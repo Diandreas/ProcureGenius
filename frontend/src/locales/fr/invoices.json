@@ -83,7 +83,9 @@
     "quoteConvertError": "Erreur lors de la conversion du devis.",
     "loadingErrorDescription": "Impossible de charger les factures. Veuillez réessayer.",
     "noProductsCreateOne": "Aucun produit. Créez-en un avec le bouton +.",
-    "batchRequired": "Veuillez sélectionner un lot pour ce produit"
+    "batchRequired": "Veuillez sélectionner un lot pour ce produit",
+    "markedSent": "Facture marquée comme envoyée",
+    "sendChoice": "Comment transmettez-vous cette facture au client ? Une fois envoyée, elle ne pourra plus être modifiée."
   },
   "actions": {
     "generateReport": "Rapport PDF"
@@ -191,7 +193,9 @@
     "viewContract": "Voir le contrat",
     "convertToInvoice": "Convertir en facture",
     "import": "Importer",
-    "newProduct": "Nouveau produit"
+    "newProduct": "Nouveau produit",
+    "markSent": "Marquer comme envoyée",
+    "sendByEmail": "Envoyer par e-mail…"
   },
   "columns": {
     "reference": "Référence",

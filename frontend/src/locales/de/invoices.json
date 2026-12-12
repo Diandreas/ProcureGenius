@@ -83,7 +83,9 @@
     "quoteConvertError": "Fehler bei der Umwandlung des Angebots.",
     "loadingErrorDescription": "Die Rechnungen konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
     "noProductsCreateOne": "Keine Produkte. Legen Sie eines mit der Schaltfläche + an.",
-    "batchRequired": "Bitte wählen Sie eine Charge für dieses Produkt aus"
+    "batchRequired": "Bitte wählen Sie eine Charge für dieses Produkt aus",
+    "markedSent": "Rechnung als versendet markiert",
+    "sendChoice": "Wie übermitteln Sie diese Rechnung an den Kunden? Nach dem Versand kann sie nicht mehr bearbeitet werden."
   },
   "actions": {
     "generateReport": "PDF-Bericht"
@@ -191,7 +193,9 @@
     "viewContract": "Vertrag anzeigen",
     "convertToInvoice": "In Rechnung umwandeln",
     "import": "Importieren",
-    "newProduct": "Neues Produkt"
+    "newProduct": "Neues Produkt",
+    "markSent": "Als versendet markieren",
+    "sendByEmail": "Per E-Mail senden…"
   },
   "columns": {
     "reference": "Referenz",

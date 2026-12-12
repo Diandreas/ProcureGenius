@@ -83,7 +83,9 @@
     "quoteConvertError": "Error converting the quote.",
     "loadingErrorDescription": "Unable to load invoices. Please try again.",
     "noProductsCreateOne": "No products. Create one with the + button.",
-    "batchRequired": "Please select a batch for this product"
+    "batchRequired": "Please select a batch for this product",
+    "markedSent": "Invoice marked as sent",
+    "sendChoice": "How are you giving this invoice to the client? Once sent, it can no longer be edited."
   },
   "actions": {
     "generateReport": "PDF Report"
@@ -191,7 +193,9 @@
     "viewContract": "View contract",
     "convertToInvoice": "Convert to invoice",
     "import": "Import",
-    "newProduct": "New product"
+    "newProduct": "New product",
+    "markSent": "Mark as sent",
+    "sendByEmail": "Send by email…"
   },
   "columns": {
     "reference": "Reference",

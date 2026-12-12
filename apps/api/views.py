@@ -1546,6 +1546,16 @@ class InvoiceViewSet(IdempotentCreateMixin, OrganizationFilterMixin, viewsets.Mo
         """Envoyer une facture par email"""
         invoice = self.get_object()
 
+        # « Marquer comme envoyée » (facture remise en main propre / imprimée) :
+        # aucun e-mail n'est envoyé, seul le statut change.
+        mark_only = str(request.data.get('mark_only', '')).lower() in ('1', 'true', 'yes')
+        if mark_only:
+            if invoice.status == 'draft':
+                invoice.status = 'sent'
+                invoice.save(update_fields=['status'])
+            serializer = self.get_serializer(invoice)
+            return Response({'invoice': serializer.data, 'message': 'marked_sent'})
+
         # Permettre l'envoi même si la facture est déjà envoyée (pour relances)
         # if invoice.status != 'draft':
         #     return Response(

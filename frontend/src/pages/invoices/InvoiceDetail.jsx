@@ -380,9 +380,9 @@ function InvoiceDetail() {
 
   const handleSend = async () => {
     try {
-      const response = await invoicesAPI.send(id);
+      const response = await invoicesAPI.markSent(id);
       setInvoice(response.data.invoice || response.data);
-      enqueueSnackbar(t('invoices:messages.invoiceSentSuccess'), { variant: 'success' });
+      enqueueSnackbar(t('invoices:messages.markedSent', { defaultValue: 'Facture marquée comme envoyée' }), { variant: 'success' });
       setSendDialogOpen(false);
     } catch (error) {
       enqueueSnackbar(t('invoices:messages.sendError'), { variant: 'error' });
@@ -1283,21 +1283,40 @@ function InvoiceDetail() {
         <DialogTitle sx={{ fontWeight: 600 }}>{t('invoices:dialogs.sendInvoice')}</DialogTitle>
         <DialogContent>
           <Typography>
-            {t('invoices:messages.sendInvoiceConfirm')}
+            {t('invoices:messages.sendChoice', { defaultValue: 'Comment transmettez-vous cette facture au client ? Une fois envoyée, elle ne pourra plus être modifiée.' })}
           </Typography>
         </DialogContent>
-        <DialogActions>
+        <DialogActions sx={{ flexWrap: 'wrap', gap: 1, px: 3, pb: 2 }}>
           <Button onClick={() => setSendDialogOpen(false)} sx={{ borderRadius: 2, textTransform: 'none' }}>
             {t('invoices:buttons.cancel')}
           </Button>
           <Button
             onClick={handleSend}
             disabled={!online}
-            color="primary"
-            variant="contained"
+            variant="outlined"
             sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
           >
-            {t('invoices:buttons.send')}
+            {t('invoices:buttons.markSent', { defaultValue: 'Marquer comme envoyée' })}
+          </Button>
+          <Button
+            onClick={() => {
+              setSendDialogOpen(false);
+              setEmailData({
+                recipient_email: invoice.client?.email || '',
+                custom_message: t('invoices:dialogs.sendEmail.defaultMessage', {
+                  name: invoice.client?.name || t('invoices:labels.client'),
+                  number: invoice.invoice_number,
+                }),
+              });
+              setSendEmailDialogOpen(true);
+            }}
+            disabled={!online}
+            color="primary"
+            variant="contained"
+            startIcon={<Email />}
+            sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
+          >
+            {t('invoices:buttons.sendByEmail', { defaultValue: 'Envoyer par e-mail…' })}
           </Button>
         </DialogActions>
       </Dialog>

@@ -50,7 +50,7 @@ export const addItemToInvoice = createAsyncThunk(
 export const sendInvoice = createAsyncThunk(
   'invoices/sendInvoice',
   async (id) => {
-    const response = await invoicesAPI.send(id);
+    const response = await invoicesAPI.markSent(id);
     return response.data;
   }
 );
