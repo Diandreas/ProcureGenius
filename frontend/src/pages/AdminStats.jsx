@@ -139,7 +139,7 @@ export default function AdminStats() {
   return (
     <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 1280, mx: 'auto' }}>
       <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between"
-             alignItems={{ sm: 'center' }} spacing={2} mb={3}>
+             alignItems={{ sm: 'center' }} spacing={2} mb={2}>
         <Box>
           <Typography variant="h4" fontWeight={800} sx={{ letterSpacing: '-0.02em' }}>
             {t('dashboard:adminStats.title')}
@@ -167,7 +167,7 @@ export default function AdminStats() {
       {error && !loading && <Alert severity="warning">{t(`dashboard:adminStats.errors.${error}`)}</Alert>}
 
       {data && !loading && !error && (
-        <Stack spacing={3}>
+        <Stack spacing={2}>
           {/* KPI principaux */}
           <Grid container spacing={2}>
             <Grid item xs={6} md={3}>
@@ -207,7 +207,7 @@ export default function AdminStats() {
                   </Stack>
                   {acq.available ? (
                     <>
-                      <Stack direction="row" spacing={3} mb={2}>
+                      <Stack direction="row" spacing={2} mb={2}>
                         <Box>
                           <Typography variant="h5" fontWeight={800}>{fmt(acq.unique_visitors)}</Typography>
                           <Typography variant="caption" color="text.secondary">{t('dashboard:adminStats.acquisition.uniqueVisitors')}</Typography>
@@ -354,7 +354,7 @@ export default function AdminStats() {
                     <Typography variant="caption" color="text.secondary" display="block" mb={2}>
                       {t('dashboard:adminStats.aiFeedback.total', { count: fb.total || 0, total: fmt(fb.total) })}
                     </Typography>
-                    <Stack direction="row" spacing={3}>
+                    <Stack direction="row" spacing={2}>
                       <Stack direction="row" spacing={0.5} alignItems="center">
                         <ThumbUpAlt fontSize="small" sx={{ color: theme.palette.success.main }} />
                         <Typography variant="body2" fontWeight={700}>{fmt(fb.positive)}</Typography>

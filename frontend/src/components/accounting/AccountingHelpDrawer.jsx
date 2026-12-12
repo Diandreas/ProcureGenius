@@ -96,7 +96,7 @@ const AccountingHelpDrawer = ({ open, onClose, context = 'journal_entry' }) => {
         {content.examples?.length > 0 && (
           <TabPanel value={tab} index={1}>
             {content.examples.map((ex, i) => (
-              <Box key={i} sx={{ mb: 3 }}>
+              <Box key={i} sx={{ mb: 2 }}>
                 <Typography variant="caption" fontWeight={600} color="text.secondary" display="block" gutterBottom>
                   {ex.label}
                 </Typography>

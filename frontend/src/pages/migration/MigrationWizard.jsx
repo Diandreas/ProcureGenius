@@ -167,7 +167,7 @@ function MigrationWizard() {
       <Typography variant="h6" gutterBottom>
         {t('dataImport:migration.step1.title')}
       </Typography>
-      <Grid container spacing={3}>
+      <Grid container spacing={2}>
         <Grid item xs={12}>
           <TextField
             fullWidth
@@ -240,7 +240,7 @@ function MigrationWizard() {
           />
         </Grid>
       </Grid>
-      <Box sx={{ mt: 3, display: 'flex', justifyContent: 'flex-end' }}>
+      <Box sx={{ mt: 2, display: 'flex', justifyContent: 'flex-end' }}>
         <Button
           variant="contained"
           onClick={handleStep1Submit}
@@ -268,7 +268,7 @@ function MigrationWizard() {
           <Typography variant="subtitle2" gutterBottom sx={{ mt: 2 }}>
             {t('dataImport:migration.step2.fieldMapping')}
           </Typography>
-          <TableContainer component={Paper} sx={{ mb: 3 }}>
+          <TableContainer component={Paper} sx={{ mb: 2 }}>
             <Table size="small">
               <TableHead>
                 <TableRow>
@@ -347,7 +347,7 @@ function MigrationWizard() {
           </TableContainer>
         </>
       )}
-      <Box sx={{ mt: 3, display: 'flex', justifyContent: 'space-between' }}>
+      <Box sx={{ mt: 2, display: 'flex', justifyContent: 'space-between' }}>
         <Button onClick={() => setActiveStep(0)}>{t('dataImport:actions.back')}</Button>
         <Button
           variant="contained"
@@ -366,7 +366,7 @@ function MigrationWizard() {
       <Typography variant="h6" gutterBottom>
         {t('dataImport:migration.step3.title')}
       </Typography>
-      <Grid container spacing={3}>
+      <Grid container spacing={2}>
         <Grid item xs={12}>
           <FormControlLabel
             control={
@@ -407,7 +407,7 @@ function MigrationWizard() {
           </Alert>
         </Grid>
       </Grid>
-      <Box sx={{ mt: 3, display: 'flex', justifyContent: 'space-between' }}>
+      <Box sx={{ mt: 2, display: 'flex', justifyContent: 'space-between' }}>
         <Button onClick={() => setActiveStep(1)}>{t('dataImport:actions.back')}</Button>
         <Button
           variant="contained"
@@ -453,7 +453,7 @@ function MigrationWizard() {
           {t('dataImport:migration.step4.failed', { message: currentJob.error_message })}
         </Alert>
       )}
-      <Grid container spacing={2} sx={{ mb: 3 }}>
+      <Grid container spacing={2} sx={{ mb: 2 }}>
         <Grid item xs={12} md={4}>
           <Card>
             <CardContent>
@@ -527,7 +527,7 @@ function MigrationWizard() {
         </Table>
       </TableContainer>
       {currentJob?.status === 'completed' && (
-        <Box sx={{ mt: 3, display: 'flex', justifyContent: 'flex-end' }}>
+        <Box sx={{ mt: 2, display: 'flex', justifyContent: 'flex-end' }}>
           <Button variant="contained" onClick={() => navigate('/migration/jobs')}>
             {t('dataImport:migration.step4.viewAll')}
           </Button>
@@ -543,7 +543,7 @@ function MigrationWizard() {
       </Typography>
       <Card>
         <CardContent>
-          <Stepper activeStep={activeStep} sx={{ mb: 4 }}>
+          <Stepper activeStep={activeStep} sx={{ mb: 2.5 }}>
             {steps.map((stepKey) => (
               <Step key={stepKey}>
                 <StepLabel>{t(`dataImport:migration.steps.${stepKey}`)}</StepLabel>

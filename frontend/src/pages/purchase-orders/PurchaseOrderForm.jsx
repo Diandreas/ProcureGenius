@@ -392,12 +392,11 @@ function PurchaseOrderForm() {
 
   return (
     <Box sx={{
-      p: { xs: 0, sm: 2, md: 3 },
-      bgcolor: 'background.default',
-      minHeight: '100vh'
+      p: 0,
+      bgcolor: 'background.default'
     }}>
       {/* Header */}
-      <Box sx={{ mb: 3, display: { xs: 'none', md: 'flex' }, justifyContent: 'space-between', alignItems: 'center' }}>
+      <Box sx={{ mb: 2, display: { xs: 'none', md: 'flex' }, justifyContent: 'space-between', alignItems: 'center' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <IconButton onClick={() => navigate('/purchase-orders')}>
             <ArrowBack />
@@ -450,10 +449,10 @@ function PurchaseOrderForm() {
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            sx={{ mb: 3 }}
+            sx={{ mb: 2 }}
           >
             <Card sx={{ 
-              mb: 3, 
+              mb: 2, 
               borderRadius: 3, 
               border: '2px solid',
               borderColor: 'secondary.light',
@@ -824,7 +823,7 @@ function PurchaseOrderForm() {
         {/* Sidebar */}
         <Grid item xs={12} md={4}>
           {/* Financial Summary */}
-          <Card sx={{ mb: 3 }}>
+          <Card sx={{ mb: 2 }}>
             <CardContent>
               <Typography variant="h6" gutterBottom>
                 {t('purchaseOrders:labels.finSummary')}

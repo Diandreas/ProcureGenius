@@ -54,11 +54,11 @@ export default function ContractAnalyzer() {
           {t('contracts:analyzer.title', 'Analyser un contrat')}
         </Typography>
       </Box>
-      <Typography variant="body2" color="text.secondary" mb={3}>
+      <Typography variant="body2" color="text.secondary" mb={2}>
         {t('contracts:analyzer.subtitle', "Collez un contrat reçu d'un tiers pour en étudier les clauses et les risques avant de l'accepter. Rien n'est enregistré.")}
       </Typography>
 
-      <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', mb: 3 }}>
+      <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', mb: 2 }}>
         <CardContent>
           <TextField
             fullWidth multiline minRows={8}
@@ -88,14 +88,14 @@ export default function ContractAnalyzer() {
           )}
 
           {result.overall_risk_assessment && (
-            <Alert severity="warning" icon={<WarningAmber />} sx={{ mb: 3 }}>
+            <Alert severity="warning" icon={<WarningAmber />} sx={{ mb: 2 }}>
               <Typography variant="subtitle2" fontWeight={700}>{t('contracts:analyzer.globalRisk', 'Évaluation globale du risque')}</Typography>
               {result.overall_risk_assessment}
             </Alert>
           )}
 
           {Object.keys(result.risk_summary || {}).length > 0 && (
-            <Box display="flex" gap={1} flexWrap="wrap" mb={3}>
+            <Box display="flex" gap={1} flexWrap="wrap" mb={2}>
               {Object.entries(result.risk_summary).map(([lvl, n]) => (
                 <Chip key={lvl} color={RISK_COLOR[lvl] || 'default'} label={t('contracts:analyzer.riskCount', { label: riskLabel(lvl), value: n })} />
               ))}

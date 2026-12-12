@@ -281,10 +281,8 @@ function SupplierDetail() {
 
   return (
     <Box sx={{
-      p: { xs: 0, sm: 2, md: 3 },
-      pb: { xs: 12, sm: 2, md: 3 }, // Space for mobile nav
-      bgcolor: 'background.default',
-      minHeight: '100vh'
+      p: 0,
+      bgcolor: 'background.default'
     }}>
       {/* Header - Simple back button on desktop */}
       <Box sx={{ mb: isMobile ? 1 : 2, display: { xs: 'none', md: 'block' } }}>
@@ -315,7 +313,7 @@ function SupplierDetail() {
               py: 1,
               bgcolor: 'primary.main',
               boxShadow: 'none',
-              '&:hover': { bgcolor: 'primary.dark', boxShadow: '6px 6px 16px #cdd4e0, -6px -6px 16px #ffffff' }
+              '&:hover': { bgcolor: 'primary.dark', boxShadow: '0 1px 2px rgba(15,23,42,0.04), 0 0 0 1px rgba(15,23,42,0.07)' }
             }}
           >
             {t('suppliers:actions.newPurchaseOrder')}
@@ -333,7 +331,7 @@ function SupplierDetail() {
               py: 1,
               bgcolor: 'success.main',
               boxShadow: 'none',
-              '&:hover': { bgcolor: 'success.dark', boxShadow: '6px 6px 16px #cdd4e0, -6px -6px 16px #ffffff' }
+              '&:hover': { bgcolor: 'success.dark', boxShadow: '0 1px 2px rgba(15,23,42,0.04), 0 0 0 1px rgba(15,23,42,0.07)' }
             }}
           >
             {t('suppliers:actions.addProducts')}
@@ -353,7 +351,7 @@ function SupplierDetail() {
                 bgcolor: 'warning.main',
                 color: 'white',
                 boxShadow: 'none',
-                '&:hover': { bgcolor: 'warning.dark', boxShadow: '6px 6px 16px #cdd4e0, -6px -6px 16px #ffffff' }
+                '&:hover': { bgcolor: 'warning.dark', boxShadow: '0 1px 2px rgba(15,23,42,0.04), 0 0 0 1px rgba(15,23,42,0.07)' }
               }}
             >
               {t('suppliers:actions.generateReport')}

@@ -86,7 +86,7 @@ export default function JournalEntryDetail() {
 
       {entry && (
         <>
-          <Card elevation={0} sx={{ border: 'none', borderRadius: 3, boxShadow: neu, mb: 3 }}>
+          <Card elevation={0} sx={{ border: 'none', borderRadius: 3, boxShadow: neu, mb: 2 }}>
             <CardContent>
               <Grid container spacing={2}>
                 <Grid item xs={12} sm={4}>
@@ -137,7 +137,7 @@ export default function JournalEntryDetail() {
           <Typography variant="subtitle1" fontWeight={600} mb={1}>{t('accounting:entryDetail.lines')}</Typography>
           {isMobile ? (
             /* ── Vue mobile : cartes ── */
-            <Stack spacing={1.25} mb={3}>
+            <Stack spacing={1.25} mb={2}>
               {entry.lines.map((line) => {
                 const debit = parseFloat(line.debit);
                 const credit = parseFloat(line.credit);
@@ -179,7 +179,7 @@ export default function JournalEntryDetail() {
             </Stack>
           ) : (
             /* ── Vue desktop : tableau ── */
-            <TableContainer component={Paper} elevation={0} sx={{ border: 'none', borderRadius: 3, boxShadow: neu, mb: 3, overflowX: 'auto' }}>
+            <TableContainer component={Paper} elevation={0} sx={{ border: 'none', borderRadius: 3, boxShadow: neu, mb: 2, overflowX: 'auto' }}>
               <Table size="small" sx={{ minWidth: 560 }}>
                 <TableHead>
                   <TableRow sx={{ bgcolor: 'action.hover' }}>
@@ -220,9 +220,9 @@ export default function JournalEntryDetail() {
           )}
 
           {entry.is_balanced ? (
-            <Alert severity="success" sx={{ mb: 3 }}>{t('accounting:entryDetail.balanced')} </Alert>
+            <Alert severity="success" sx={{ mb: 2 }}>{t('accounting:entryDetail.balanced')} </Alert>
           ) : (
-            <Alert severity="error" sx={{ mb: 3 }}>
+            <Alert severity="error" sx={{ mb: 2 }}>
               {t('accounting:entryDetail.unbalanced', { debit: format(parseFloat(entry.total_debit)), credit: format(parseFloat(entry.total_credit)) })}
             </Alert>
           )}

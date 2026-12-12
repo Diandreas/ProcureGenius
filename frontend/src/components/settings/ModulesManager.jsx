@@ -106,7 +106,7 @@ const ModulesManager = () => {
 
   if (loading) {
     return (
-      <Box display="flex" justifyContent="center" p={4}>
+      <Box display="flex" justifyContent="center" p={2.5}>
         <CircularProgress />
       </Box>
     );

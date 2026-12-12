@@ -298,7 +298,7 @@ function Contracts() {
               borderTop: `3px solid ${statusColor}`,
               boxShadow: theme.palette.mode === 'light'
                 ? '6px 6px 16px #d6dce8, -6px -6px 16px #ffffff'
-                : '6px 6px 16px #14191f, -6px -6px 16px #283041',
+                : '0 1px 2px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.06)',
               transition: 'transform 0.18s ease, box-shadow 0.18s ease',
               '&:hover': {
                 transform: 'translateY(-3px)',
@@ -383,7 +383,7 @@ function Contracts() {
       <Tabs
         value={activeTab}
         onChange={(e, val) => setActiveTab(val)}
-        sx={{ mb: 3, '& .MuiTab-root': { textTransform: 'none', fontWeight: 600 } }}
+        sx={{ mb: 2, '& .MuiTab-root': { textTransform: 'none', fontWeight: 600 } }}
       >
         <Tab label={t('contracts:title', 'Contrats')} />
         <Tab label={t('contracts:tabs.templates', 'Modèles')} />
@@ -392,7 +392,7 @@ function Contracts() {
       {activeTab === 0 && (
         <Box>
           {/* KPI Cards */}
-          <Grid container spacing={isMobile ? 1.5 : 2} sx={{ mb: 3 }}>
+          <Grid container spacing={isMobile ? 1.5 : 2} sx={{ mb: 2 }}>
             {kpiCards.map((kpi, i) => (
               <Grid item xs={6} sm={3} key={i}>
                 <motion.div

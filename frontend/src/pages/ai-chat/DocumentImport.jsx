@@ -227,7 +227,7 @@ function DocumentImport() {
   return (
     <Box sx={{ p: 2, maxWidth: 600, mx: 'auto', minHeight: '100vh', bgcolor: 'background.default' }}>
       {/* Header compact */}
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 3, pt: 1 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2, pt: 1 }}>
         <IconButton onClick={() => navigate('/ai-chat')} size="small" sx={{ color: 'text.secondary' }}>
           <ArrowBack />
         </IconButton>
@@ -324,7 +324,7 @@ function DocumentImport() {
               borderStyle: 'dashed',
               borderColor: dragOver ? 'primary.main' : 'divider',
               borderRadius: 2,
-              p: 3,
+              p: 2,
               textAlign: 'center',
               cursor: 'pointer',
               transition: 'all 0.2s',
@@ -413,7 +413,7 @@ function DocumentImport() {
             zIndex: 9999,
           }}
         >
-          <Paper sx={{ p: 4, textAlign: 'center', minWidth: 300, borderRadius: 3 }}>
+          <Paper sx={{ p: 2.5, textAlign: 'center', minWidth: 300, borderRadius: 3 }}>
             <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
               <Mascot
                 pose={analyzing ? 'thinking' : 'happy'}

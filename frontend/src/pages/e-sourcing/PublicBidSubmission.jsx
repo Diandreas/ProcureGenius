@@ -196,7 +196,7 @@ function PublicBidSubmission() {
 
   if (error) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', p: 3 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', p: 2 }}>
         <Alert severity="error">{error}</Alert>
       </Box>
     );
@@ -204,7 +204,7 @@ function PublicBidSubmission() {
 
   if (!canSubmit && event) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', p: 3 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', p: 2 }}>
         <Card sx={{ maxWidth: 600 }}>
           <CardContent>
             <Alert severity="warning">
@@ -224,7 +224,7 @@ function PublicBidSubmission() {
 
   if (!event && !loading) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', p: 3 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', p: 2 }}>
         <Card sx={{ maxWidth: 600 }}>
           <CardContent>
             <Alert severity="success">
@@ -244,10 +244,10 @@ function PublicBidSubmission() {
   const { subtotal, total } = calculateTotal();
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: 'grey.50', py: 4 }}>
+    <Box sx={{ minHeight: '100vh', bgcolor: 'grey.50', py: 2.5 }}>
       <Box sx={{ maxWidth: 1200, mx: 'auto', px: 3 }}>
         {/* En-tête */}
-        <Card sx={{ mb: 3 }}>
+        <Card sx={{ mb: 2 }}>
           <CardContent>
             <Typography variant="h4" gutterBottom>
               {event.title}
@@ -279,7 +279,7 @@ function PublicBidSubmission() {
         {/* Formulaire */}
         <form onSubmit={handleSubmit}>
           {/* Informations fournisseur */}
-          <Card sx={{ mb: 3 }}>
+          <Card sx={{ mb: 2 }}>
             <CardContent>
               <Typography variant="h6" gutterBottom>
                 {t('eSourcing:publicBid.yourInformation')}
@@ -336,7 +336,7 @@ function PublicBidSubmission() {
           </Card>
 
           {/* Articles */}
-          <Card sx={{ mb: 3 }}>
+          <Card sx={{ mb: 2 }}>
             <CardContent>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                 <Typography variant="h6">{t('eSourcing:bidDetail.proposedItems')}</Typography>
@@ -439,7 +439,7 @@ function PublicBidSubmission() {
           </Card>
 
           {/* Réponses */}
-          <Card sx={{ mb: 3 }}>
+          <Card sx={{ mb: 2 }}>
             <CardContent>
               <Typography variant="h6" gutterBottom>
                 {t('eSourcing:publicBid.yourProposal')}
@@ -471,7 +471,7 @@ function PublicBidSubmission() {
 
           {/* Termes et conditions */}
           {event.terms_and_conditions && (
-            <Card sx={{ mb: 3 }}>
+            <Card sx={{ mb: 2 }}>
               <CardContent>
                 <Typography variant="h6" gutterBottom>
                   {t('eSourcing:labels.termsAndConditions')}
@@ -494,7 +494,7 @@ function PublicBidSubmission() {
           )}
 
           {/* Bouton de soumission */}
-          <Box sx={{ textAlign: 'center', mb: 4 }}>
+          <Box sx={{ textAlign: 'center', mb: 2.5 }}>
             <Button
               type="submit"
               variant="contained"

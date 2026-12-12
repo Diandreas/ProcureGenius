@@ -166,7 +166,7 @@ const EntityCard = ({ entityKey, config, selected, onClick }) => {
                 },
             }}
         >
-            <CardContent sx={{ textAlign: 'center', py: 4 }}>
+            <CardContent sx={{ textAlign: 'center', py: 2.5 }}>
                 <Box
                     sx={{
                         width: 80,
@@ -647,11 +647,11 @@ const DataImportPage = () => {
                         <Typography variant="h5" gutterBottom textAlign="center" fontWeight={700}>
                             {t('dataImport:page.step0.title')}
                         </Typography>
-                        <Typography color="text.secondary" textAlign="center" sx={{ mb: 4 }}>
+                        <Typography color="text.secondary" textAlign="center" sx={{ mb: 2.5 }}>
                             {t('dataImport:page.step0.subtitle')}
                         </Typography>
 
-                        <Grid container spacing={3}>
+                        <Grid container spacing={2}>
                             {Object.entries(ENTITY_CONFIGS).map(([key, config]) => (
                                 <Grid item xs={12} sm={6} md={4} key={key}>
                                     <EntityCard
@@ -673,7 +673,7 @@ const DataImportPage = () => {
                             {t('dataImport:page.step1.title')}
                         </Typography>
 
-                        <Grid container spacing={4}>
+                        <Grid container spacing={2.5}>
                             <Grid item xs={12} md={8}>
                                 <FileDropzone
                                     onFileAccepted={handleFileChange}
@@ -684,7 +684,7 @@ const DataImportPage = () => {
                             </Grid>
 
                             <Grid item xs={12} md={4}>
-                                <Card sx={{ p: 3, borderRadius: 3 }}>
+                                <Card sx={{ p: 2, borderRadius: 3 }}>
                                     <Typography variant="h6" gutterBottom fontWeight={600}>
                                         {t('dataImport:page.step1.configuration')}
                                     </Typography>
@@ -749,7 +749,7 @@ const DataImportPage = () => {
 
                 return (
                     <Box>
-                        <Box display="flex" alignItems="center" justifyContent="space-between" mb={3} flexWrap="wrap" gap={2}>
+                        <Box display="flex" alignItems="center" justifyContent="space-between" mb={2} flexWrap="wrap" gap={2}>
                             <Typography variant="h5" fontWeight={700}>
                                 {t('dataImport:page.step2.title')}
                             </Typography>
@@ -760,7 +760,7 @@ const DataImportPage = () => {
                             />
                         </Box>
 
-                        <Alert severity={mappedRequired.length === config.fields.required.length ? "success" : "warning"} sx={{ mb: 3, borderRadius: 2 }}>
+                        <Alert severity={mappedRequired.length === config.fields.required.length ? "success" : "warning"} sx={{ mb: 2, borderRadius: 2 }}>
                             <AlertTitle>{t('dataImport:page.step2.requiredColumns')}</AlertTitle>
                             <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
                                 {config.fields.required.map(f => (
@@ -844,9 +844,9 @@ const DataImportPage = () => {
                             {t('dataImport:page.step3.title')}
                         </Typography>
 
-                        <Grid container spacing={3} sx={{ mt: 2 }}>
+                        <Grid container spacing={2} sx={{ mt: 2 }}>
                             <Grid item xs={12} sm={4}>
-                                <Card sx={{ p: 3, textAlign: 'center', borderRadius: 3, background: `${ENTITY_CONFIGS[selectedEntity].color}08` }}>
+                                <Card sx={{ p: 2, textAlign: 'center', borderRadius: 3, background: `${ENTITY_CONFIGS[selectedEntity].color}08` }}>
                                     <Typography variant="h2" color="primary" fontWeight={700}>
                                         {localPreview?.totalRows || 0}
                                     </Typography>
@@ -854,7 +854,7 @@ const DataImportPage = () => {
                                 </Card>
                             </Grid>
                             <Grid item xs={12} sm={4}>
-                                <Card sx={{ p: 3, textAlign: 'center', borderRadius: 3, background: '#f0fdf4' }}>
+                                <Card sx={{ p: 2, textAlign: 'center', borderRadius: 3, background: '#f0fdf4' }}>
                                     <Typography variant="h2" color="success.main" fontWeight={700}>
                                         {Object.keys(fieldMapping).length}
                                     </Typography>
@@ -862,7 +862,7 @@ const DataImportPage = () => {
                                 </Card>
                             </Grid>
                             <Grid item xs={12} sm={4}>
-                                <Card sx={{ p: 3, textAlign: 'center', borderRadius: 3, background: '#fef3c7' }}>
+                                <Card sx={{ p: 2, textAlign: 'center', borderRadius: 3, background: '#fef3c7' }}>
                                     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
                                         {React.createElement(ENTITY_CONFIGS[selectedEntity].icon, { sx: { fontSize: 40, color: ENTITY_CONFIGS[selectedEntity].color } })}
                                     </Box>
@@ -871,9 +871,9 @@ const DataImportPage = () => {
                             </Grid>
                         </Grid>
 
-                        <Card sx={{ mt: 4, p: 3, borderRadius: 3 }}>
+                        <Card sx={{ mt: 2.5, p: 2, borderRadius: 3 }}>
                             <Typography variant="h6" gutterBottom fontWeight={600}>{t('dataImport:page.step3.importOptions')}</Typography>
-                            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={3}>
+                            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
                                 <FormControlLabel
                                     control={<Switch checked={skipDuplicates} onChange={(e) => setSkipDuplicates(e.target.checked)} />}
                                     label={t('dataImport:page.step3.skipDuplicates')}
@@ -885,7 +885,7 @@ const DataImportPage = () => {
                             </Stack>
                         </Card>
 
-                        <Card sx={{ mt: 3, p: 3, borderRadius: 3 }}>
+                        <Card sx={{ mt: 2, p: 2, borderRadius: 3 }}>
                             <Typography variant="h6" gutterBottom fontWeight={600}>{t('dataImport:page.step3.dataPreview')}</Typography>
                             <TableContainer sx={{ maxHeight: 250 }}>
                                 <Table size="small" stickyHeader>
@@ -921,7 +921,7 @@ const DataImportPage = () => {
                         {(currentJob?.status === 'processing' || currentJob?.status === 'pending' || localLoading) && (
                             <Fade in>
                                 <Box>
-                                    <CircularProgress size={100} thickness={2} sx={{ mb: 3 }} />
+                                    <CircularProgress size={100} thickness={2} sx={{ mb: 2 }} />
                                     <Typography variant="h5" gutterBottom fontWeight={600}>
                                         {t('dataImport:page.step4.inProgress')}
                                     </Typography>
@@ -945,7 +945,7 @@ const DataImportPage = () => {
                                         {t('dataImport:page.step4.completed')}
                                     </Typography>
 
-                                    <Grid container spacing={3} sx={{ mt: 3, maxWidth: 600, mx: 'auto' }}>
+                                    <Grid container spacing={2} sx={{ mt: 2, maxWidth: 600, mx: 'auto' }}>
                                         <Grid item xs={4}>
                                             <Card sx={{ p: 2, background: '#f0fdf4', borderRadius: 3 }}>
                                                 <Typography variant="h3" color="success.main" fontWeight={700}>
@@ -993,7 +993,7 @@ const DataImportPage = () => {
                                 <Alert severity="error" sx={{ mt: 2, maxWidth: 500, mx: 'auto', textAlign: 'left' }}>
                                     {currentJob.error_message || t('dataImport:page.step4.genericError')}
                                 </Alert>
-                                <Button variant="contained" startIcon={<Refresh />} onClick={resetWizard} sx={{ mt: 3 }}>
+                                <Button variant="contained" startIcon={<Refresh />} onClick={resetWizard} sx={{ mt: 2 }}>
                                     {t('dataImport:page.step4.retry')}
                                 </Button>
                             </Box>
@@ -1009,7 +1009,7 @@ const DataImportPage = () => {
     return (
         <Box p={{ xs: 2, md: 4 }}>
             {/* Breadcrumb */}
-            <Breadcrumbs sx={{ mb: 3 }}>
+            <Breadcrumbs sx={{ mb: 2 }}>
                 <Link
                     underline="hover"
                     color="inherit"
@@ -1026,7 +1026,7 @@ const DataImportPage = () => {
             </Breadcrumbs>
 
             {/* En-tête */}
-            <Box display="flex" alignItems="center" justifyContent="space-between" mb={4} flexWrap="wrap" gap={2}>
+            <Box display="flex" alignItems="center" justifyContent="space-between" mb={2.5} flexWrap="wrap" gap={2}>
                 <Box>
                     <Typography variant="h4" fontWeight={700}>
                         {t('dataImport:page.title')}
@@ -1056,7 +1056,7 @@ const DataImportPage = () => {
 
             {/* Erreurs */}
             {(importError || error) && (
-                <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }} onClose={() => setImportError(null)}>
+                <Alert severity="error" sx={{ mb: 2, borderRadius: 2 }} onClose={() => setImportError(null)}>
                     {importError || error}
                 </Alert>
             )}

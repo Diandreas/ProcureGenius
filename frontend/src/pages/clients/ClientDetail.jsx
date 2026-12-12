@@ -260,12 +260,11 @@ function ClientDetail() {
   return (
     <Box
       sx={{
-        p: { xs: 1.5, sm: 2, md: 3 },
-        pb: { xs: 12, sm: 2, md: 3 }, // Space for mobile nav
+        p: 0,
       }}
     >
         {/* Header - Caché sur mobile (géré par top navbar) */}
-        <Box sx={{ mb: 3, display: { xs: 'none', md: 'block' } }}>
+        <Box sx={{ mb: 1.5, display: { xs: 'none', md: 'block' } }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
             <IconButton onClick={() => navigate('/clients')} size="medium">
               <ArrowBack />
@@ -337,13 +336,13 @@ function ClientDetail() {
 
 
       {/* Onglets segmentés neumorphiques (icônes seules sur mobile) */}
-      <Box sx={{ mb: isMobile ? 2 : 3 }}>
+      <Box sx={{ mb: isMobile ? 1 : 1.5 }}>
         <Box
           sx={{
             display: 'flex',
-            gap: isMobile ? 0.5 : 1,
-            p: isMobile ? 0.5 : 0.75,
-            borderRadius: 3,
+            gap: 0.5,
+            p: 0.5,
+            borderRadius: 2,
             boxShadow: th => neuShadows.shadowInset(th),
             bgcolor: 'background.default',
             overflowX: 'auto',
@@ -363,19 +362,21 @@ function ClientDetail() {
                   aria-label={tab.label}
                   aria-selected={selected}
                   sx={{
-                    flex: isMobile ? '0 0 auto' : 1,
+                    // Libellé visible aussi sur mobile (icône seule = peu compréhensible)
+                    flex: 1,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    gap: isMobile ? 0 : 0.75,
-                    minWidth: isMobile ? 44 : 0,
-                    px: isMobile ? 0 : 2,
-                    py: isMobile ? 1 : 1.1,
+                    gap: 0.75,
+                    minWidth: 0,
+                    minHeight: 40,
+                    px: isMobile ? 0.75 : 2,
+                    py: 0.75,
                     border: 'none',
                     cursor: 'pointer',
-                    borderRadius: 2.25,
+                    borderRadius: 1.5,
                     fontFamily: 'inherit',
-                    fontSize: '0.82rem',
+                    fontSize: isMobile ? '0.78rem' : '0.82rem',
                     fontWeight: selected ? 700 : 500,
                     whiteSpace: 'nowrap',
                     color: selected ? 'primary.main' : 'text.secondary',
@@ -385,8 +386,8 @@ function ClientDetail() {
                     '&:hover': { color: selected ? 'primary.main' : 'text.primary' },
                   }}
                 >
-                  <TabIcon sx={{ fontSize: isMobile ? 20 : 18, color: selected ? 'primary.main' : 'inherit' }} />
-                  {!isMobile && tab.label}
+                  <TabIcon sx={{ fontSize: 18, color: selected ? 'primary.main' : 'inherit' }} />
+                  <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{tab.label}</Box>
                 </Box>
               </Tooltip>
             );
@@ -399,29 +400,29 @@ function ClientDetail() {
 
       {/* Loading skeleton pendant le chargement */}
       {loading && !client && (
-        <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'center', py: 2.5 }}>
           <CircularProgress />
         </Box>
       )}
 
       {/* Tab: Informations */}
       {activeTab === 0 && client && (
-        <Grid container spacing={isMobile ? 1.5 : 2.5}>
+        <Grid container spacing={isMobile ? 1 : 1.5}>
           {/* Colonne principale */}
           <Grid item xs={12} md={8}>
             {/* Hero client */}
             <NeumorphicPanel
               accent="primary.main"
-              sx={{ mb: isMobile ? 1.5 : 2.5, p: { xs: 2, sm: 2.5 } }}
+              sx={{ mb: isMobile ? 1 : 1.5, p: { xs: 1.5, sm: 2 } }}
             >
-              <Box sx={{ display: 'flex', gap: 2 }}>
+              <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
                 <Avatar
                   sx={{
-                    width: { xs: 60, sm: 84 },
-                    height: { xs: 60, sm: 84 },
+                    width: { xs: 48, sm: 64 },
+                    height: { xs: 48, sm: 64 },
                     bgcolor: 'primary.main',
-                    borderRadius: 3,
-                    fontSize: { xs: '1.6rem', sm: '2.2rem' },
+                    borderRadius: 2,
+                    fontSize: { xs: '1.3rem', sm: '1.8rem' },
                     fontWeight: 800,
                     flexShrink: 0,
                   }}
@@ -466,36 +467,39 @@ function ClientDetail() {
               </Box>
             </NeumorphicPanel>
 
-            {/* Coordonnées */}
-            <NeumorphicPanel sx={{ mb: isMobile ? 1.5 : 2.5, p: { xs: 1.75, sm: 2.25 } }}>
-              <Typography sx={{ fontWeight: 700, fontSize: '0.95rem', mb: 1.5 }}>{t('clients:tabs.info')}</Typography>
-              <Grid container spacing={1.25}>
-                {[
-                  { show: !!client.contact_person, icon: Person, label: t('clients:labels.contactPerson'), value: client.contact_person },
-                  { show: !!client.email, icon: Email, label: t('clients:labels.email'), value: client.email },
-                  { show: !!client.phone, icon: Phone, label: t('clients:labels.phone', 'Téléphone'), value: client.phone },
-                  { show: !!client.billing_address, icon: LocationOn, label: t('clients:labels.billingAddress', 'Adresse'), value: client.billing_address, full: true },
-                ].filter(f => f.show).map((f, i) => {
-                  const FIcon = f.icon;
-                  return (
-                    <Grid item xs={12} sm={f.full ? 12 : 6} key={i}>
-                      <Box sx={{ display: 'flex', gap: 1.25, alignItems: 'flex-start', p: 1.25, borderRadius: 2, boxShadow: th => neuShadows.shadowInset(th) }}>
-                        <FIcon sx={{ fontSize: 18, color: 'primary.main', mt: 0.25, flexShrink: 0 }} />
-                        <Box sx={{ minWidth: 0 }}>
-                          <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.68rem', fontWeight: 600 }}>{f.label}</Typography>
-                          <Typography sx={{ fontWeight: 600, fontSize: '0.85rem', wordBreak: 'break-word' }}>{f.value}</Typography>
-                        </Box>
-                      </Box>
-                    </Grid>
-                  );
-                })}
-              </Grid>
+            {/* Coordonnées : lignes compactes ; e-mail et téléphone ont leur action directe */}
+            <NeumorphicPanel sx={{ mb: isMobile ? 1 : 1.5, p: { xs: 1.5, sm: 2 }, py: { xs: 0.75, sm: 1 } }}>
+              {[
+                { show: !!client.contact_person, icon: Person, label: t('clients:labels.contactPerson'), value: client.contact_person },
+                { show: !!client.email, icon: Email, label: t('clients:labels.email'), value: client.email, href: `mailto:${client.email}`, actionIcon: Email, actionLabel: t('clients:labels.email') },
+                { show: !!client.phone, icon: Phone, label: t('clients:labels.phone', 'Téléphone'), value: client.phone, href: `tel:${client.phone}`, actionIcon: Phone, actionLabel: t('clients:labels.call', 'Appeler') },
+                { show: !!client.billing_address, icon: LocationOn, label: t('clients:labels.billingAddress', 'Adresse'), value: client.billing_address },
+              ].filter(f => f.show).map((f, i, arr) => {
+                const FIcon = f.icon;
+                const AIcon = f.actionIcon;
+                return (
+                  <Box key={i} sx={{ display: 'flex', gap: 1.25, alignItems: 'center', minHeight: 48, py: 0.5, borderBottom: i < arr.length - 1 ? th => `1px solid ${th.palette.divider}` : 'none' }}>
+                    <FIcon sx={{ fontSize: 18, color: 'text.secondary', flexShrink: 0 }} />
+                    <Box sx={{ minWidth: 0, flex: 1 }}>
+                      <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.68rem', fontWeight: 600, display: 'block', lineHeight: 1.2 }}>{f.label}</Typography>
+                      <Typography sx={{ fontWeight: 600, fontSize: '0.875rem', wordBreak: 'break-word', lineHeight: 1.35 }}>{f.value}</Typography>
+                    </Box>
+                    {f.href && (
+                      <Tooltip title={f.actionLabel}>
+                        <IconButton component="a" href={f.href} aria-label={f.actionLabel} color="primary" sx={{ width: 40, height: 40, bgcolor: th => alpha(th.palette.primary.main, 0.08) }}>
+                          <AIcon sx={{ fontSize: 18 }} />
+                        </IconButton>
+                      </Tooltip>
+                    )}
+                  </Box>
+                );
+              })}
             </NeumorphicPanel>
 
             {/* Performance commerciale */}
             {statistics?.sales_summary && (
-              <NeumorphicPanel sx={{ p: { xs: 1.75, sm: 2.25 } }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
+              <NeumorphicPanel sx={{ p: { xs: 1.5, sm: 2 } }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
                   <TrendingUp sx={{ color: 'success.main', fontSize: 20 }} />
                   <Typography sx={{ fontWeight: 700, fontSize: '0.95rem' }}>{t('clients:labels.performance', 'Performance')}</Typography>
                 </Box>
@@ -507,7 +511,7 @@ function ClientDetail() {
                     { label: t('clients:labels.uniqueProducts', 'Produits'), value: statistics.sales_summary.unique_products || 0, color: 'secondary.main' },
                   ].map((s, i) => (
                     <Grid item xs={6} sm={3} key={i}>
-                      <Box sx={{ p: 1.5, borderRadius: 2, textAlign: 'center', boxShadow: th => neuShadows.shadowInset(th) }}>
+                      <Box sx={{ px: 1, py: 1, borderRadius: 2, textAlign: 'center', boxShadow: th => neuShadows.shadowInset(th) }}>
                         <Typography sx={{ fontWeight: 800, fontSize: { xs: '1rem', sm: '1.15rem' }, color: s.color, lineHeight: 1.1 }}>{s.value}</Typography>
                         <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.65rem' }}>{s.label}</Typography>
                       </Box>
@@ -521,39 +525,30 @@ function ClientDetail() {
           {/* Sidebar */}
           <Grid item xs={12} md={4}>
             {/* Conditions */}
-            <NeumorphicPanel sx={{ mb: isMobile ? 1.5 : 2.5, p: { xs: 1.75, sm: 2.25 } }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
-                <CreditCard sx={{ color: 'primary.main', fontSize: 20 }} />
-                <Typography sx={{ fontWeight: 700, fontSize: '0.95rem' }}>{t('clients:labels.paymentConditions', 'Conditions')}</Typography>
+            <NeumorphicPanel sx={{ mb: isMobile ? 1 : 1.5, p: { xs: 1.5, sm: 2 } }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.75 }}>
+                <CreditCard sx={{ color: 'primary.main', fontSize: 18 }} />
+                <Typography sx={{ fontWeight: 700, fontSize: '0.9rem' }}>{t('clients:labels.paymentConditions', 'Conditions')}</Typography>
               </Box>
-              <Stack spacing={1.25}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 1.25, borderRadius: 2, boxShadow: th => neuShadows.shadowInset(th) }}>
+              <Stack spacing={0.5}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <Typography variant="caption" color="text.secondary">{t('clients:labels.paymentTerms', 'Paiement')}</Typography>
                   <Typography sx={{ fontWeight: 700, fontSize: '0.85rem' }}>{client.payment_terms || 'CASH'}</Typography>
                 </Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 1.25, borderRadius: 2, boxShadow: th => neuShadows.shadowInset(th) }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <Typography variant="caption" color="text.secondary">{t('clients:labels.creditLimit', 'Plafond')}</Typography>
                   <Typography sx={{ fontWeight: 700, fontSize: '0.85rem' }}>{client.credit_limit ? formatCurrency(client.credit_limit) : '—'}</Typography>
                 </Box>
               </Stack>
             </NeumorphicPanel>
 
-            {/* Contact rapide */}
-            <NeumorphicPanel sx={{ mb: isMobile ? 1.5 : 2.5, p: { xs: 1.75, sm: 2.25 } }}>
-              <Typography sx={{ fontWeight: 700, fontSize: '0.95rem', mb: 1.5 }}>{t('clients:labels.quickActions', 'Contact rapide')}</Typography>
-              <Stack direction="row" spacing={1}>
-                <Button fullWidth size="small" variant="outlined" startIcon={<Email />} href={`mailto:${client.email}`} disabled={!client.email} sx={{ textTransform: 'none', borderRadius: 2 }}>{t('clients:labels.email')}</Button>
-                <Button fullWidth size="small" variant="outlined" startIcon={<Phone />} href={`tel:${client.phone}`} disabled={!client.phone} sx={{ textTransform: 'none', borderRadius: 2 }}>{t('clients:labels.call', 'Appeler')}</Button>
-              </Stack>
-            </NeumorphicPanel>
-
             {/* Dates */}
-            <NeumorphicPanel sx={{ p: { xs: 1.75, sm: 2.25 } }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
+            <NeumorphicPanel sx={{ p: { xs: 1.5, sm: 2 } }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.75 }}>
                 <CalendarToday sx={{ color: 'text.secondary', fontSize: 18 }} />
-                <Typography sx={{ fontWeight: 700, fontSize: '0.95rem' }}>{t('clients:labels.dates', 'Dates')}</Typography>
+                <Typography sx={{ fontWeight: 700, fontSize: '0.9rem' }}>{t('clients:labels.dates', 'Dates')}</Typography>
               </Box>
-              <Stack spacing={1.25}>
+              <Stack spacing={0.5}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                   <Typography variant="caption" color="text.secondary">{t('clients:labels.createdAt', 'Créé le')}</Typography>
                   <Typography sx={{ fontWeight: 600, fontSize: '0.82rem' }}>{formatDate(client.created_at)}</Typography>
@@ -576,7 +571,7 @@ function ClientDetail() {
 
       {/* Tab: Factures */}
       {activeTab === 1 && client && (
-        <NeumorphicPanel accent="primary.main" sx={{ p: { xs: 1.5, sm: 2.5 } }}>
+        <NeumorphicPanel accent="primary.main" sx={{ p: { xs: 1.5, sm: 2 } }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
             <Receipt sx={{ color: 'primary.main', fontSize: 22 }} />
             <Typography sx={{ fontWeight: 700, fontSize: { xs: '0.95rem', sm: '1.1rem' } }}>
@@ -592,7 +587,7 @@ function ClientDetail() {
 
       {/* Tab: Produits */}
       {activeTab === 2 && client && (
-        <NeumorphicPanel accent="info.main" sx={{ p: { xs: 1.5, sm: 2.5 } }}>
+        <NeumorphicPanel accent="info.main" sx={{ p: { xs: 1.5, sm: 2 } }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
             <Inventory sx={{ color: 'info.main', fontSize: 22 }} />
             <Typography sx={{ fontWeight: 700, fontSize: { xs: '0.95rem', sm: '1.1rem' } }}>

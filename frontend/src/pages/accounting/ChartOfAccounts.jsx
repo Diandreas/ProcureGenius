@@ -149,7 +149,7 @@ export default function ChartOfAccounts() {
         </FormControl>
       </Box>
 
-      {loading && <Box display="flex" justifyContent="center" p={4}><CircularProgress /></Box>}
+      {loading && <Box display="flex" justifyContent="center" p={2.5}><CircularProgress /></Box>}
       {error && <Alert severity="error">{error}</Alert>}
 
       {/* Banner : plan comptable vide → proposer l'initialisation */}

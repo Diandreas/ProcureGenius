@@ -316,7 +316,7 @@ function Suppliers() {
 
   return (
     <PullToRefresh onRefresh={fetchSuppliers}>
-    <Box sx={{ p: { xs: 1.5, sm: 2.5 }, maxWidth: 1280, mx: 'auto' }}>
+    <Box sx={{ maxWidth: 1400, mx: 'auto' }}>
 
       <NeumorphicKpis
         activeKey={quickFilter}
@@ -346,10 +346,10 @@ function Suppliers() {
           onAction={() => navigate('/suppliers/new')}
         />
       ) : (
-        <Grid container spacing={{ xs: 2, sm: 2.5 }}>
+        <Grid container spacing={{ xs: 0.75, sm: 1.5 }}>
           <AnimatePresence mode="popLayout">
             {filteredSuppliers.map((supplier, index) => (
-              <Grid item xs={6} sm={6} md={4} lg={3} key={supplier.id}>
+              <Grid item xs={12} sm={6} md={4} lg={3} key={supplier.id}>
                 <SupplierCard supplier={supplier} index={index} />
               </Grid>
             ))}

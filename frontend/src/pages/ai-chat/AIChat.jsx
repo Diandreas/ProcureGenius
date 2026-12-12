@@ -186,7 +186,7 @@ const SuggestionsPanel = ({ open, onClose, suggestions, onActionClick }) => {
               ))}
             </List>
           ) : (
-            <Box sx={{ textAlign: 'center', py: 4 }}>
+            <Box sx={{ textAlign: 'center', py: 2.5 }}>
               <Lightbulb sx={{ fontSize: 48, color: 'text.disabled', mb: 2 }} />
               <Typography variant="body2" color="text.secondary">
                 {t('aiChat:chatPage.suggestionsPanel.empty')}
@@ -1441,7 +1441,7 @@ function AIChat() {
 
                 {/* Conversations Proactives */}
                 {proactiveConversations.length > 0 && (
-                  <Box sx={{ mt: 4, mb: 2, maxWidth: 600, mx: 'auto' }}>
+                  <Box sx={{ mt: 2.5, mb: 2, maxWidth: 600, mx: 'auto' }}>
                     <Typography variant="subtitle2" fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
                       <Box sx={{ display: 'inline-flex', alignItems: 'center' }}>
                         <Mascot pose="excited" animation="wave" size={20} />

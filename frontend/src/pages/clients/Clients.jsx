@@ -327,7 +327,7 @@ function Clients() {
 
   return (
     <PullToRefresh onRefresh={handleRefresh}>
-    <Box sx={{ p: { xs: 1.5, sm: 2.5 }, maxWidth: 1280, mx: 'auto' }}>
+    <Box sx={{ maxWidth: 1400, mx: 'auto' }}>
 
       <NeumorphicKpis
         activeKey={quickFilter}
@@ -355,10 +355,10 @@ function Clients() {
           onAction={() => navigate('/clients/new')}
         />
       ) : (
-        <Grid container spacing={{ xs: 2, sm: 2.5 }}>
+        <Grid container spacing={{ xs: 0.75, sm: 1.5 }}>
           <AnimatePresence mode="popLayout">
             {filteredClients.map((client, index) => (
-              <Grid item xs={6} sm={6} md={4} lg={3} key={client.id}>
+              <Grid item xs={12} sm={6} md={4} lg={3} key={client.id}>
                 <ClientCard client={client} index={index} />
               </Grid>
             ))}
@@ -384,7 +384,7 @@ function Clients() {
             <Typography variant="caption" color="text.secondary" sx={{ mb: 2, display: 'block' }}>
               {t('clients:report.periodHelp')}
             </Typography>
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 3 }}>
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 2 }}>
               <TextField
                 label={t('clients:report.dateStart')}
                 type="date"
@@ -513,7 +513,7 @@ function Clients() {
         </DialogTitle>
         <DialogContent>
           {generatingPdf ? (
-            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 4 }}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 2.5 }}>
               <CircularProgress size={60} sx={{ mb: 2 }} />
               <Typography variant="body1" color="text.secondary">
                 {t('clients:labels.generatingLabel', 'Génération du rapport en cours...')}

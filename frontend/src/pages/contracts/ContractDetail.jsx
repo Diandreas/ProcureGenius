@@ -484,7 +484,7 @@ function ContractDetail() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
     >
-    <Box sx={{ p: { xs: 1.5, sm: 2, md: 3 } }}>
+    <Box>
       {/* Back button */}
       <Box sx={{ mb: 2 }}>
         <Button
@@ -497,7 +497,7 @@ function ContractDetail() {
         </Button>
       </Box>
 
-      <Grid container spacing={3}>
+      <Grid container spacing={2}>
         {/* En-tête hero */}
         <Grid item xs={12}>
           <Card
@@ -727,14 +727,14 @@ function ContractDetail() {
                   {currentContract.contract_body && (
                     <Box
                       className="ql-editor-view"
-                      sx={{ typography: 'body1', '& p': { mb: 2 }, '& ul, & ol': { mb: 2, pl: 3 }, '& h2': { mt: 3, mb: 1.5 } }}
+                      sx={{ typography: 'body1', '& p': { mb: 2 }, '& ul, & ol': { mb: 2, pl: 3 }, '& h2': { mt: 2, mb: 1.5 } }}
                       dangerouslySetInnerHTML={{ __html: currentContract.contract_body }}
                     />
                   )}
 
                   {currentContract.terms_and_conditions && (
                     <>
-                      <Typography variant="h6" gutterBottom sx={{ mt: 3 }}>
+                      <Typography variant="h6" gutterBottom sx={{ mt: 2 }}>
                         {t('contracts:detail.sections.terms')}
                       </Typography>
                       <Box
@@ -747,7 +747,7 @@ function ContractDetail() {
 
                   {currentContract.payment_terms && (
                     <>
-                      <Typography variant="h6" gutterBottom sx={{ mt: 3 }}>
+                      <Typography variant="h6" gutterBottom sx={{ mt: 2 }}>
                         {t('contracts:detail.sections.paymentTerms')}
                       </Typography>
                       <Box

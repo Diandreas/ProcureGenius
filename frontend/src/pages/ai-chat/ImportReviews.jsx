@@ -148,9 +148,9 @@ function ImportReviews() {
   };
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, mx: 'auto' }}>
+    <Box sx={{ p: 2, maxWidth: 1200, mx: 'auto' }}>
       {/* Header */}
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
         <IconButton onClick={() => navigate('/ai-chat')} size="small">
           <ArrowBack />
         </IconButton>
@@ -166,7 +166,7 @@ function ImportReviews() {
       </Box>
 
       {/* Status Filter */}
-      <Box sx={{ display: 'flex', gap: 1, mb: 3 }}>
+      <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
         {['pending', 'modified', 'approved', 'rejected'].map((status) => (
           <Chip
             key={status}
@@ -181,7 +181,7 @@ function ImportReviews() {
 
       {/* Reviews List */}
       {loading ? (
-        <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'center', py: 2.5 }}>
           <CircularProgress />
         </Box>
       ) : reviews.length === 0 ? (

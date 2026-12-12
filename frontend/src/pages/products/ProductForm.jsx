@@ -659,12 +659,11 @@ function ProductForm() {
         <Box sx={{
             maxWidth: 1400,
             mx: 'auto',
-            p: { xs: 0, sm: 2, md: 3 },
-            bgcolor: 'background.default',
-            minHeight: '100vh'
+            p: 0,
+            bgcolor: 'background.default'
         }}>
             {/* Header - Caché sur mobile (géré par top navbar) */}
-            <Box sx={{ mb: 3, display: { xs: 'none', md: 'block' } }}>
+            <Box sx={{ mb: 2, display: { xs: 'none', md: 'block' } }}>
                 <Typography variant={isMobile ? "h5" : "h4"} fontWeight={700} sx={{ mb: 0.5 }}>
                     {isEdit ? t('products:editProduct') : t('products:newProduct')}
                 </Typography>
@@ -841,7 +840,7 @@ function ProductForm() {
                                         {safeActiveStep === 0 && (
                                             <Card sx={{ mb: 2, borderRadius: 2.5, boxShadow: theme => `0 1px 4px ${alpha(theme.palette.common.black, 0.06)}`, border: theme => `1px solid ${alpha(theme.palette.divider, 0.7)}` }}>
                                                 <CardContent sx={{ p: isMobile ? 2 : 3 }}>
-                                                    <Box display="flex" alignItems="center" justifyContent="space-between" mb={3}>
+                                                    <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
                                                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                                                             <Box sx={{
                                                                 width: 36, height: 36,
@@ -940,7 +939,7 @@ function ProductForm() {
                                         {safeActiveStep === 1 && (
                                             <Card sx={{ mb: 2, borderRadius: 2.5, boxShadow: theme => `0 1px 4px ${alpha(theme.palette.common.black, 0.06)}`, border: theme => `1px solid ${alpha(theme.palette.divider, 0.7)}` }}>
                                                 <CardContent sx={{ p: isMobile ? 2 : 3 }}>
-                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 3 }}>
+                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
                                                         <Box sx={{
                                                             width: 36, height: 36,
                                                             borderRadius: 2,
@@ -1154,7 +1153,7 @@ function ProductForm() {
                                         {safeActiveStep === 2 && values.product_type === 'physical' && (
                                             <Card sx={{ mb: 2, borderRadius: 2.5, boxShadow: theme => `0 1px 4px ${alpha(theme.palette.common.black, 0.06)}`, border: theme => `1px solid ${alpha(theme.palette.divider, 0.7)}` }}>
                                                 <CardContent sx={{ p: isMobile ? 2 : 3 }}>
-                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 3 }}>
+                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
                                                         <Box sx={{
                                                             width: 36, height: 36,
                                                             borderRadius: 2,
@@ -1173,7 +1172,7 @@ function ProductForm() {
                                                         </Box>
                                                     </Box>
 
-                                                    <Alert severity="info" sx={{ mb: 3, borderRadius: 1.5 }}>
+                                                    <Alert severity="info" sx={{ mb: 2, borderRadius: 1.5 }}>
                                                         {t('products:form.lotsInfo')}
                                                     </Alert>
 
@@ -1182,7 +1181,7 @@ function ProductForm() {
                                                             <Box>
                                                                 {values.lots.length === 0 ? (
                                                                     <Box sx={{
-                                                                        py: 4,
+                                                                        py: 2.5,
                                                                         textAlign: 'center',
                                                                         bgcolor: 'grey.50',
                                                                         borderRadius: 2,

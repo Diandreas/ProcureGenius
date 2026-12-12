@@ -197,7 +197,7 @@ export default function JournalEntries() {
         />
       </Box>
 
-      {loading && <Box display="flex" justifyContent="center" p={4}><CircularProgress /></Box>}
+      {loading && <Box display="flex" justifyContent="center" p={2.5}><CircularProgress /></Box>}
       {error && <Alert severity="error">{error}</Alert>}
 
       {!loading && !error && (

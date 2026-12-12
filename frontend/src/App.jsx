@@ -186,7 +186,7 @@ const getDesignTokens = (mode) => ({
           dark: '#059669',
         },
         background: {
-          default: '#eef1f6',
+          default: '#f4f6fa',
           paper: '#ffffff',
           subtle: '#f8fafc',
         },
@@ -244,7 +244,7 @@ const getDesignTokens = (mode) => ({
         },
         background: {
           default: '#111827',
-          paper: '#1e2a3a',
+          paper: '#1a2333',
           subtle: '#1a2235',
         },
         text: {
@@ -275,8 +275,8 @@ const getDesignTokens = (mode) => ({
     h6: { fontWeight: 600, fontSize: '0.875rem', lineHeight: 1.5 },
     subtitle1: { fontSize: '0.938rem', lineHeight: 1.5, fontWeight: 500 },
     subtitle2: { fontSize: '0.813rem', lineHeight: 1.5, fontWeight: 500 },
-    body1: { fontSize: '0.875rem', lineHeight: 1.6 },
-    body2: { fontSize: '0.813rem', lineHeight: 1.6 },
+    body1: { fontSize: '0.875rem', lineHeight: 1.5 },
+    body2: { fontSize: '0.813rem', lineHeight: 1.45 },
     button: { fontWeight: 500, fontSize: '0.813rem', lineHeight: 1.5, letterSpacing: '0.01em' },
     caption: { fontSize: '0.75rem', lineHeight: 1.5 },
   },
@@ -330,31 +330,21 @@ const getDesignTokens = (mode) => ({
       }),
     },
     MuiButton: {
+      defaultProps: { disableElevation: true },
       styleOverrides: {
         root: {
           textTransform: 'none',
           fontWeight: 500,
-          borderRadius: 10,
+          borderRadius: 8,
           padding: '6px 14px',
           transition: 'all 0.2s ease',
         },
         contained: {
-          boxShadow: '0 2px 8px rgba(0,0,0,0.12)',
-          '&:hover': {
-            boxShadow: '0 4px 12px rgba(0,0,0,0.18)',
-            transform: 'translateY(-1px)',
-          },
-          '&:active': {
-            boxShadow: '0 1px 4px rgba(0,0,0,0.1)',
-            transform: 'translateY(0)',
-          },
+          boxShadow: 'none',
+          '&:hover': { boxShadow: 'none' },
         },
         outlined: {
           boxShadow: 'none',
-          '&:hover': {
-            boxShadow: '0 2px 6px rgba(0,0,0,0.08)',
-            transform: 'translateY(-1px)',
-          },
         },
         text: {
           '&:hover': {
@@ -368,14 +358,14 @@ const getDesignTokens = (mode) => ({
     MuiCard: {
       styleOverrides: {
         root: {
-          borderRadius: 18,
+          borderRadius: 12,
           border: 'none',
           backgroundImage: 'none',
-          background: mode === 'light' ? '#ffffff' : '#1e2530',
-          // Neumorphisme premium (charte #cdd4e0 / #fff)
+          background: mode === 'light' ? '#ffffff' : '#1a2333',
+          // Surface épurée : ombre légère + filet
           boxShadow: mode === 'light'
-            ? '6px 6px 16px #cdd4e0, -6px -6px 16px #ffffff'
-            : '6px 6px 16px #14191f, -6px -6px 16px #283041',
+            ? '0 1px 2px rgba(15,23,42,0.04), 0 0 0 1px rgba(15,23,42,0.07)'
+            : '0 1px 2px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.06)',
           transition: 'box-shadow 0.3s cubic-bezier(0.22,1,0.36,1)',
         },
       },
@@ -383,17 +373,21 @@ const getDesignTokens = (mode) => ({
     MuiCardContent: {
       styleOverrides: {
         root: {
-          padding: '16px',
-          '&:last-child': { paddingBottom: '16px' },
+          padding: '14px',
+          '&:last-child': { paddingBottom: '14px' },
+          '@media (max-width:599.95px)': {
+            padding: '12px',
+            '&:last-child': { paddingBottom: '12px' },
+          },
         },
       },
     },
     MuiPaper: {
       styleOverrides: {
         root: {
-          borderRadius: 16,
+          borderRadius: 12,
           backgroundImage: 'none',
-          background: mode === 'light' ? '#ffffff' : '#1e2a3a',
+          background: mode === 'light' ? '#ffffff' : '#1a2333',
         },
         elevation0: { boxShadow: 'none' },
         elevation1: {
@@ -434,9 +428,9 @@ const getDesignTokens = (mode) => ({
     MuiListItemButton: {
       styleOverrides: {
         root: {
-          borderRadius: 10,
-          margin: '2px 6px',
-          padding: '8px 12px',
+          borderRadius: 8,
+          margin: '1px 6px',
+          padding: '6px 10px',
           transition: 'all 0.2s ease',
           '&.Mui-selected': {
             backgroundColor: mode === 'light'
@@ -465,15 +459,16 @@ const getDesignTokens = (mode) => ({
     },
     MuiChip: {
       styleOverrides: {
-        root: { fontWeight: 500, borderRadius: 6, height: 26 },
-        sizeSmall: { height: 22, fontSize: '0.75rem' },
+        root: { fontWeight: 500, borderRadius: 6, height: 24 },
+        sizeSmall: { height: 20, fontSize: '0.72rem' },
       },
     },
     MuiTextField: {
+      defaultProps: { size: 'small' },
       styleOverrides: {
         root: {
           '& .MuiOutlinedInput-root': {
-            borderRadius: 10,
+            borderRadius: 8,
             background: mode === 'light' ? '#ffffff' : '#252f3e',
             boxShadow: 'none',
             transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
@@ -497,14 +492,24 @@ const getDesignTokens = (mode) => ({
         },
       },
     },
+    MuiFormControl: { defaultProps: { size: 'small' } },
+    MuiSelect: { defaultProps: { size: 'small' } },
+    MuiAutocomplete: { defaultProps: { size: 'small' } },
+    MuiInputBase: {
+      styleOverrides: {
+        // 16px sur mobile : évite le zoom automatique d'iOS au focus
+        input: { '@media (max-width:599.95px)': { fontSize: 16 } },
+      },
+    },
     MuiTableCell: {
       styleOverrides: {
         root: {
           borderBottom: mode === 'light'
             ? '1px solid rgba(0,0,0,0.05)'
             : '1px solid rgba(255,255,255,0.05)',
-          padding: '12px 16px',
+          padding: '8px 12px',
         },
+        sizeSmall: { padding: '6px 10px' },
         head: {
           fontWeight: 600,
           backgroundColor: mode === 'light' ? '#f8fafc' : '#0f172a',
@@ -566,7 +571,7 @@ const getDesignTokens = (mode) => ({
     MuiDialog: {
       styleOverrides: {
         paper: {
-          borderRadius: 16,
+          borderRadius: 14,
           background: mode === 'light' ? '#ffffff' : '#1a2235',
           boxShadow: mode === 'light'
             ? '0 20px 60px rgba(0,0,0,0.18), 0 8px 20px rgba(0,0,0,0.08)'
@@ -603,7 +608,9 @@ const getDesignTokens = (mode) => ({
         root: {
           textTransform: 'none',
           fontWeight: 500,
-          minHeight: 40,
+          minHeight: 38,
+          paddingTop: 6,
+          paddingBottom: 6,
         },
       },
     },

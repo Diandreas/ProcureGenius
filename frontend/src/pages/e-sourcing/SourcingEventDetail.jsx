@@ -416,7 +416,7 @@ function SourcingEventDetail() {
 
               {currentEvent.requirements && (
                 <>
-                  <Typography variant="h6" gutterBottom sx={{ mt: 3 }}>
+                  <Typography variant="h6" gutterBottom sx={{ mt: 2 }}>
                     {t('eSourcing:labels.requirements')}
                   </Typography>
                   <Typography variant="body1" paragraph style={{ whiteSpace: 'pre-line' }}>
@@ -427,7 +427,7 @@ function SourcingEventDetail() {
 
               {currentEvent.terms_and_conditions && (
                 <>
-                  <Typography variant="h6" gutterBottom sx={{ mt: 3 }}>
+                  <Typography variant="h6" gutterBottom sx={{ mt: 2 }}>
                     {t('eSourcing:labels.termsAndConditions')}
                   </Typography>
                   <Typography variant="body1" paragraph style={{ whiteSpace: 'pre-line' }}>

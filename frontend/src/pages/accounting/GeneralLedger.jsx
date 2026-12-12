@@ -75,7 +75,7 @@ export default function GeneralLedger() {
           sx={{ 
             display: 'flex', 
             gap: 2, 
-            mb: 3, 
+            mb: 2, 
             flexDirection: isMobile ? 'column' : 'row',
             p: isMobile ? 2 : 0,
             bgcolor: isMobile ? 'background.paper' : 'transparent',

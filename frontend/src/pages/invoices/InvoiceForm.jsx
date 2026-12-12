@@ -61,6 +61,8 @@ import { clearDemoInvoice, loadDemoInvoice } from '../../utils/demoInvoiceDraft'
 import { formatDate } from '../../utils/formatters';
 import useCurrency from '../../hooks/useCurrency';
 import QuickCreateDialog from '../../components/common/QuickCreateDialog';
+import MobileActionBar from '../../components/common/MobileActionBar';
+import { useHeader } from '../../contexts/HeaderContext';
 import { clientFields, getProductFields, serviceFields } from '../../config/quickCreateFields';
 import ProductSelectionDialog from '../../components/invoices/ProductSelectionDialog';
 import VatRateSelect from '../../components/invoices/VatRateSelect';
@@ -89,6 +91,13 @@ function InvoiceForm() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const isEdit = Boolean(id);
+  // Mobile : le titre va dans la barre du haut (pas de 2e en-tête dans la page)
+  const { setPageHeader } = useHeader();
+  useEffect(() => {
+    setPageHeader({ title: isEdit ? t('invoices:editInvoice') : t('invoices:newInvoice'), showTitle: true });
+    return () => setPageHeader(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isEdit, i18n.language]);
   const clientIdFromUrl = searchParams.get('clientId');
   const contractIdFromUrl = searchParams.get('contractId');
 
@@ -650,10 +659,10 @@ function InvoiceForm() {
   }
 
   return (
-    <Box sx={{ p: { xs: 1.5, sm: 2, md: 3 } }}>
+    <Box>
       {/* Header - Caché sur mobile (géré par top navbar) */}
-      <Box sx={{ mb: 3, display: { xs: 'none', md: 'flex' }, justifyContent: 'space-between', alignItems: 'center' }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+      <Box sx={{ mb: 1.5, display: { xs: 'none', md: 'flex' }, justifyContent: 'space-between', alignItems: 'center' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
           <IconButton
             onClick={() => navigate('/invoices')}
             sx={{
@@ -663,7 +672,7 @@ function InvoiceForm() {
           >
             <ArrowBack />
           </IconButton>
-          <Typography variant="h4" sx={{ fontSize: isMobile ? '1.5rem' : '2rem', fontWeight: 600 }}>
+          <Typography variant="h4" sx={{ fontSize: '1.35rem', fontWeight: 700 }}>
             {isEdit ? t('invoices:editInvoice') : t('invoices:newInvoice')}
           </Typography>
         </Box>
@@ -689,42 +698,7 @@ function InvoiceForm() {
         </Box>
       </Box>
 
-      {/* Actions Mobile - Affiché uniquement sur mobile */}
-      <Box sx={{ mb: 2, display: { xs: 'flex', md: 'none' }, justifyContent: 'space-between', alignItems: 'center' }}>
-        <Stack direction="row" spacing={1} alignItems="center">
-          <Button
-            startIcon={<ArrowBack />}
-            onClick={() => navigate('/invoices')}
-            size="small"
-          >
-            {t('common:buttons.back', 'Retour')}
-          </Button>
-          <Typography variant="h6" noWrap sx={{ flex: 1, ml: 1 }}>
-            {isEdit ? t('invoices:editInvoice') : t('invoices:newInvoice')}
-          </Typography>
-        </Stack>
-        {/* Sur mobile : actions compactes en icônes pour libérer la barre */}
-        <Stack direction="row" spacing={1} alignItems="center">
-          <IconButton
-            onClick={() => navigate('/invoices')}
-            size="small"
-            aria-label={t('invoices:buttons.cancel')}
-            sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2 }}
-          >
-            <Close fontSize="small" />
-          </IconButton>
-          <IconButton
-            onClick={handleSubmit}
-            disabled={loading}
-            size="small"
-            aria-label={t('invoices:buttons.save')}
-            sx={{ bgcolor: 'primary.main', color: '#fff', borderRadius: 2, '&:hover': { bgcolor: 'primary.dark' }, '&.Mui-disabled': { bgcolor: 'action.disabledBackground' } }}
-          >
-            {loading ? <CircularProgress size={18} color="inherit" /> : <Save fontSize="small" />}
-          </IconButton>
-        </Stack>
-      </Box>
-      <Box sx={{ px: isMobile ? 2 : 0 }}>
+      <Box>
       <form onSubmit={handleSubmit}>
         {isMobile ? (
           <Box>
@@ -736,15 +710,15 @@ function InvoiceForm() {
               onClick={() => setShowAdvanced((v) => !v)}
               startIcon={<Tune />}
               endIcon={showAdvanced ? <ExpandLess /> : <ExpandMore />}
-              sx={{ mb: 2, borderRadius: 2, textTransform: 'none', justifyContent: 'space-between', color: 'text.secondary', borderColor: 'divider' }}
+              sx={{ mb: 1, minHeight: 44, borderRadius: 2, textTransform: 'none', justifyContent: 'space-between', color: 'text.secondary', borderColor: 'divider' }}
             >
               {showAdvanced ? t('invoices:form.hideOptions') : t('invoices:form.moreOptions')}
             </Button>
 
             {/* Basic Information Mobile (replie) */}
             <Collapse in={showAdvanced} unmountOnExit>
-            <Card sx={{ mb: 2, borderRadius: 1, boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }}>
-              <CardContent sx={{ p: 2 }}>
+            <Card sx={{ mb: 1 }}>
+              <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
                 <Typography variant="h6" sx={{ fontSize: '1rem', fontWeight: 600, mb: 1.5 }}>
                   {t('invoices:labels.generalInformation')}
                 </Typography>
@@ -801,8 +775,8 @@ function InvoiceForm() {
             </Collapse>
 
             {/* Client Selection Mobile */}
-            <Card sx={{ mb: 2, borderRadius: 1, boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }}>
-              <CardContent sx={{ p: 2 }}>
+            <Card sx={{ mb: 1 }}>
+              <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
                   <Typography variant="h6" sx={{ fontSize: '1rem', fontWeight: 600 }}>
                     {t('invoices:labels.client')}
@@ -876,8 +850,8 @@ function InvoiceForm() {
             </Card>
 
             {/* Items Mobile */}
-            <Card sx={{ mb: 2, borderRadius: 1, boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }}>
-              <CardContent sx={{ p: 2 }}>
+            <Card sx={{ mb: 1 }}>
+              <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
                   <Typography variant="h6" sx={{ fontSize: '1rem', fontWeight: 600 }}>
                     {t('invoices:labels.billedItems')}
@@ -908,8 +882,8 @@ function InvoiceForm() {
             </Card>
 
             {/* Financial Summary Mobile */}
-            <Card sx={{ mb: 2, borderRadius: 1, boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }}>
-              <CardContent sx={{ p: 2 }}>
+            <Card sx={{ mb: 1 }}>
+              <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
                 <Typography variant="h6" sx={{ fontSize: '1rem', fontWeight: 600, mb: 1.5 }}>
                   {t('invoices:labels.financialSummary')}
                 </Typography>
@@ -994,8 +968,8 @@ function InvoiceForm() {
 
             {/* Status Mobile (replie) */}
             <Collapse in={showAdvanced} unmountOnExit>
-            <Card sx={{ mb: 2, borderRadius: 1, boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }}>
-              <CardContent sx={{ p: 2 }}>
+            <Card sx={{ mb: 1 }}>
+              <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
                 <Typography variant="h6" sx={{ fontSize: '1rem', fontWeight: 600, mb: 1.5 }}>
                   {t('common:labels.status')}
                 </Typography>
@@ -1038,11 +1012,11 @@ function InvoiceForm() {
             </Collapse>
           </Box>
         ) : (
-          <Grid container spacing={3}>
+          <Grid container spacing={2}>
             {/* Left Column */}
             <Grid item xs={12} md={8}>
               {/* Basic Information */}
-              <Card sx={{ mb: 3, borderRadius: 1, boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }}>
+              <Card sx={{ mb: 1.5 }}>
                 <CardContent>
                   <Typography variant="h6" gutterBottom sx={{ fontWeight: 600 }}>
                     {t('invoices:labels.generalInformation')}
@@ -1097,7 +1071,7 @@ function InvoiceForm() {
               </Card>
 
               {/* Items */}
-              <Card sx={{ mb: 3, borderRadius: 1, boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }}>
+              <Card sx={{ mb: 1.5 }}>
                 <CardContent>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                     <Typography variant="h6" sx={{ fontWeight: 600 }}>
@@ -1187,7 +1161,7 @@ function InvoiceForm() {
               </Card>
 
               {/* Financial Summary */}
-              <Card sx={{ borderRadius: 1, boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }}>
+              <Card>
                 <CardContent>
                   <Typography variant="h6" gutterBottom sx={{ fontWeight: 600 }}>
                     {t('invoices:labels.financialSummary')}
@@ -1284,7 +1258,7 @@ function InvoiceForm() {
             {/* Right Column */}
             <Grid item xs={12} md={4}>
               {/* Client Selection */}
-              <Card sx={{ mb: 3, borderRadius: 1, boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }}>
+              <Card sx={{ mb: 1.5 }}>
                 <CardContent>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                     <Typography variant="h6" sx={{ fontWeight: 600 }}>
@@ -1336,7 +1310,7 @@ function InvoiceForm() {
                     }}
                   />
 
-                  <Box sx={{ mt: 3, mb: 2 }}>
+                  <Box sx={{ mt: 2, mb: 2 }}>
                     <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
                       {t('invoices:labels.contract')}
                     </Typography>
@@ -1397,7 +1371,7 @@ function InvoiceForm() {
               </Card>
 
               {/* Status + Paiement */}
-              <Card sx={{ borderRadius: 1, boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }}>
+              <Card>
                 <CardContent>
                   <Typography variant="h6" gutterBottom sx={{ fontWeight: 600 }}>
                     {t('invoices:labels.statusAndPayment')}
@@ -1493,6 +1467,17 @@ function InvoiceForm() {
         title={t('invoices:dialogs.quickCreateService')}
       />
       </Box>
+
+      {/* Mobile : Annuler / Enregistrer toujours à portée du pouce */}
+      <MobileActionBar>
+        <Button variant="outlined" onClick={() => navigate('/invoices')} startIcon={<Close />}>
+          {t('invoices:buttons.cancel')}
+        </Button>
+        <Button variant="contained" onClick={handleSubmit} disabled={loading}
+          startIcon={loading ? <CircularProgress size={16} color="inherit" /> : <Save />}>
+          {loading ? t('invoices:labels.savingLabel') : t('invoices:buttons.save')}
+        </Button>
+      </MobileActionBar>
     </Box>
   );
 }

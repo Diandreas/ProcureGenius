@@ -39,7 +39,7 @@ export default function IncomeStatement() {
     <Box p={{ xs: 2, sm: 3 }} maxWidth={720}>
       <AccountingNav title={t('accounting:incomeStatement.title')} subtitle={t('accounting:incomeStatement.subtitle')} />
 
-      <Box display="flex" gap={2} mb={3} alignItems="center" flexWrap="wrap">
+      <Box display="flex" gap={2} mb={2} alignItems="center" flexWrap="wrap">
         <TextField size="small" type="date" label={t('accounting:common.from')} InputLabelProps={{ shrink: true }}
           value={start} onChange={(e) => setStart(e.target.value)} />
         <TextField size="small" type="date" label={t('accounting:common.to')} InputLabelProps={{ shrink: true }}
@@ -95,7 +95,7 @@ export default function IncomeStatement() {
           </Paper>
 
           {/* Charges */}
-          <Paper elevation={0} sx={{ border: 'none', borderRadius: 3, boxShadow: neu, overflow: 'hidden', mb: 3 }}>
+          <Paper elevation={0} sx={{ border: 'none', borderRadius: 3, boxShadow: neu, overflow: 'hidden', mb: 2 }}>
             <Box sx={{ bgcolor: 'error.main', color: 'white', px: 2, py: 1 }}>
               <Typography variant="subtitle1" fontWeight={700}>{t('accounting:incomeStatement.expensesSection')}</Typography>
             </Box>

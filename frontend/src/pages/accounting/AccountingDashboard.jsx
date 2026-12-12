@@ -140,14 +140,14 @@ export default function AccountingDashboard() {
     <Box p={{ xs: 2, sm: 3 }}>
       <AccountingNav title={t('accounting:dashboard.title')} subtitle={t('accounting:dashboard.subtitle')} />
 
-      <Alert severity="info" sx={{ mb: 3, borderRadius: 2 }}>
+      <Alert severity="info" sx={{ mb: 2, borderRadius: 2 }}>
         {t('accounting:dashboard.infoBefore')}
         <strong> {t('accounting:dashboard.infoAuto')}</strong>{t('accounting:dashboard.infoMiddle')}<strong>{t('accounting:dashboard.infoNetProfit')}</strong>.
       </Alert>
 
       {/* KPIs mois courant */}
       <Typography variant="overline" color="text.secondary">{t('accounting:dashboard.currentMonth')}</Typography>
-      <Grid container spacing={{ xs: 1.5, sm: 2 }} mt={0.5} mb={3}>
+      <Grid container spacing={{ xs: 1.5, sm: 2 }} mt={0.5} mb={2}>
         <Grid item xs={6} md={3}>
           <KpiCard label={t('accounting:dashboard.revenue')} value={format(parseFloat(m.revenue))} icon={<TrendingUp />} color="#10b981" neu={neu} />
         </Grid>
@@ -169,11 +169,11 @@ export default function AccountingDashboard() {
         </Grid>
       </Grid>
 
-      <Divider sx={{ mb: 3 }} />
+      <Divider sx={{ mb: 2 }} />
 
       {/* KPIs année */}
       <Typography variant="overline" color="text.secondary">{t('accounting:dashboard.currentYear')}</Typography>
-      <Grid container spacing={{ xs: 1.5, sm: 2 }} mt={0.5} mb={3}>
+      <Grid container spacing={{ xs: 1.5, sm: 2 }} mt={0.5} mb={2}>
         <Grid item xs={12} sm={4}>
           <YearCard label={t('accounting:dashboard.totalRevenue')} value={format(parseFloat(y.revenue))} color="success.main" />
         </Grid>

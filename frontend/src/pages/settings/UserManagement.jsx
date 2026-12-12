@@ -347,7 +347,7 @@ function UserManagement() {
 
     return (
         <Box>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2.5 }}>
                 <Box>
                     <Typography variant="h4" gutterBottom sx={{ fontWeight: 600 }}>
                         {t('settings:userManagement.title')}
@@ -384,7 +384,7 @@ function UserManagement() {
             </Box>
 
             {/* Statistiques */}
-            <Grid container spacing={2} sx={{ mb: 3 }}>
+            <Grid container spacing={2} sx={{ mb: 2 }}>
                 <Grid item xs={12} md={3}>
                     <Card>
                         <CardContent>
@@ -670,7 +670,7 @@ function UserManagement() {
                                 />
                             </FormGroup>
 
-                            <Typography variant="subtitle1" gutterBottom sx={{ fontWeight: 600, mt: 3 }}>
+                            <Typography variant="subtitle1" gutterBottom sx={{ fontWeight: 600, mt: 2 }}>
                                 {t('settings:userManagement.permissionsDialog.moduleAccess')}
                             </Typography>
                             <FormGroup>

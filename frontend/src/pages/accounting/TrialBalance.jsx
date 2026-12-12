@@ -46,7 +46,7 @@ export default function TrialBalance() {
       <AccountingNav title={t('accounting:trialBalance.title')} subtitle={t('accounting:trialBalance.subtitle')} />
 
       {/* Filtres */}
-      <Box display="flex" gap={1.5} mb={3} alignItems="center" flexWrap="wrap">
+      <Box display="flex" gap={1.5} mb={2} alignItems="center" flexWrap="wrap">
         <TextField
           size="small" type="date" label={t('accounting:common.from')} InputLabelProps={{ shrink: true }}
           value={start} onChange={(e) => setStart(e.target.value)}

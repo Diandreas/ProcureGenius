@@ -139,9 +139,8 @@ function SupplierForm() {
 
   return (
     <Box sx={{
-      p: { xs: 0, sm: 2, md: 3 },
-      bgcolor: 'background.default',
-      minHeight: '100vh'
+      p: 0,
+      bgcolor: 'background.default'
     }}>
       {/* Header - Caché sur mobile (géré par top navbar) */}
       <Box sx={{ mb: 2.5, display: { xs: 'none', md: 'block' } }}>

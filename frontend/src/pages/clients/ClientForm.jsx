@@ -129,7 +129,7 @@ function ClientForm() {
 
     return (
         <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 720, mx: 'auto' }}>
-            <Box sx={{ mb: 3, display: { xs: 'none', md: 'block' } }}>
+            <Box sx={{ mb: 2, display: { xs: 'none', md: 'block' } }}>
                 <Typography variant="h5" fontWeight={700}>
                     {isEdit ? t('clients:editClient') : t('clients:form.newClient')}
                 </Typography>
@@ -224,7 +224,7 @@ function ClientForm() {
                         </Card>
 
                         {/* Détails optionnels */}
-                        <Card sx={{ mb: 3, borderRadius: 2 }}>
+                        <Card sx={{ mb: 2, borderRadius: 2 }}>
                             <Box
                                 sx={{
                                     display: 'flex',

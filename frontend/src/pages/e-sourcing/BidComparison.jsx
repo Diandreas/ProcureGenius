@@ -101,7 +101,7 @@ function BidComparison() {
 
   if (loading || !bidComparison) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', py: 2.5 }}>
         <CircularProgress />
       </Box>
     );
@@ -112,7 +112,7 @@ function BidComparison() {
   const itemComparison = getItemComparison();
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box sx={{ p: 2 }}>
       <Button
         startIcon={<ArrowBack />}
         onClick={() => navigate(`/e-sourcing/events/${eventId}`)}
@@ -121,7 +121,7 @@ function BidComparison() {
         {t('eSourcing:bidComparison.backToEvent')}
       </Button>
 
-      <Card sx={{ mb: 3 }}>
+      <Card sx={{ mb: 2 }}>
         <CardContent>
           <Typography variant="h5" component="h1" gutterBottom>
             {t('eSourcing:bidComparison.title')}
@@ -133,7 +133,7 @@ function BidComparison() {
       </Card>
 
       {/* Résumé des soumissions */}
-      <Card sx={{ mb: 3 }}>
+      <Card sx={{ mb: 2 }}>
         <CardContent>
           <Typography variant="h6" gutterBottom>
             {t('eSourcing:bidComparison.submissionsSummary', { count: bidComparison.bids?.length || 0 })}
@@ -251,7 +251,7 @@ function BidComparison() {
             </Typography>
 
             {itemComparison.map((item, index) => (
-              <Box key={index} sx={{ mb: 3 }}>
+              <Box key={index} sx={{ mb: 2 }}>
                 <Typography variant="subtitle1" fontWeight="medium" gutterBottom>
                   {item.product_reference} - {item.description}
                 </Typography>

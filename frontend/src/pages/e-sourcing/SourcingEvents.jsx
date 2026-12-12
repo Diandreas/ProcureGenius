@@ -242,9 +242,9 @@ function SourcingEvents() {
   const closedEvents = events.filter(e => e.status === 'closed').length;
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box sx={{ p: 2 }}>
       {/* Stats Cards - Clickable Filters */}
-      <Box sx={{ mb: 3 }}>
+      <Box sx={{ mb: 2 }}>
         <Grid container spacing={isMobile ? 1 : 2}>
           {/* Brouillons */}
           <Grid item xs={6} sm={2.4}>
@@ -443,7 +443,7 @@ function SourcingEvents() {
 
       <Card>
         <CardContent>
-          <Box sx={{ display: 'flex', gap: 2, mb: 3 }}>
+          <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
             <TextField
               placeholder={t('common:search')}
               value={searchTerm}
@@ -547,7 +547,7 @@ function SourcingEvents() {
               </TableContainer>
 
               {totalCount > 20 && (
-                <Box sx={{ display: 'flex', justifyContent: 'center', mt: 3 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2 }}>
                   <Pagination
                     count={Math.ceil(totalCount / 20)}
                     page={page}

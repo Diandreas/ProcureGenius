@@ -4,18 +4,18 @@
 export const getNeumorphicShadow = (mode, type = 'medium') => {
   const shadows = {
     light: {
-      soft: '6px 6px 14px #cdd4e0, -6px -6px 14px #ffffff',
-      medium: '9px 9px 22px #c9d1de, -9px -9px 22px #ffffff',
-      strong: '14px 14px 32px #c4cddc, -14px -14px 32px #ffffff',
-      inset: 'inset 4px 4px 9px #cdd4e0, inset -4px -4px 9px #ffffff',
-      insetMedium: 'inset 7px 7px 15px #c9d1de, inset -7px -7px 15px #ffffff',
+      soft: '0 1px 2px rgba(15,23,42,0.04), 0 0 0 1px rgba(15,23,42,0.07)',
+      medium: '0 1px 2px rgba(15,23,42,0.04), 0 0 0 1px rgba(15,23,42,0.07)',
+      strong: '0 8px 24px rgba(15,23,42,0.08), 0 0 0 1px rgba(15,23,42,0.06)',
+      inset: 'inset 0 0 0 1px rgba(15,23,42,0.08)',
+      insetMedium: 'inset 0 0 0 1px rgba(15,23,42,0.08)',
     },
     dark: {
-      soft: '6px 6px 14px #14191f, -6px -6px 14px #283041',
-      medium: '9px 9px 22px #11161c, -9px -9px 22px #2a3344',
-      strong: '14px 14px 32px #0e1217, -14px -14px 32px #2c3648',
-      inset: 'inset 4px 4px 9px #14191f, inset -4px -4px 9px #283041',
-      insetMedium: 'inset 7px 7px 15px #11161c, inset -7px -7px 15px #2a3344',
+      soft: '0 1px 2px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.06)',
+      medium: '0 1px 2px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.06)',
+      strong: '0 8px 24px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.06)',
+      inset: 'inset 0 0 0 1px rgba(255,255,255,0.08)',
+      insetMedium: 'inset 0 0 0 1px rgba(255,255,255,0.08)',
     },
   };
 
@@ -25,16 +25,16 @@ export const getNeumorphicShadow = (mode, type = 'medium') => {
 // Survol : l'élément « se rapproche » (ombre resserrée + légère montée)
 export const getNeumorphicHover = (mode) => ({
   boxShadow: mode === 'light'
-    ? '4px 4px 10px #cdd4e0, -4px -4px 10px #ffffff'
-    : '4px 4px 10px #14191f, -4px -4px 10px #283041',
+    ? '0 1px 2px rgba(15,23,42,0.04), 0 0 0 1px rgba(15,23,42,0.07)'
+    : '0 1px 2px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.06)',
   transform: 'translateY(-2px)',
 });
 
 // Pressé : enfoncement doux (inset)
 export const getNeumorphicActive = (mode) => ({
   boxShadow: mode === 'light'
-    ? 'inset 3px 3px 7px #cdd4e0, inset -3px -3px 7px #ffffff'
-    : 'inset 3px 3px 7px #14191f, inset -3px -3px 7px #283041',
+    ? 'inset 0 0 0 1px rgba(15,23,42,0.08)'
+    : 'inset 0 0 0 1px rgba(255,255,255,0.08)',
   transform: 'translateY(0)',
 });
 

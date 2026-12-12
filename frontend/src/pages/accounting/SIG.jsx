@@ -154,7 +154,7 @@ export default function SIG() {
     <Box p={{ xs: 2, sm: 3 }} maxWidth={860}>
       <AccountingNav title={t('accounting:sig.title')} subtitle={t('accounting:sig.subtitle')} />
 
-      <Box display="flex" gap={2} mb={3} alignItems="center" flexWrap="wrap">
+      <Box display="flex" gap={2} mb={2} alignItems="center" flexWrap="wrap">
         <TextField size="small" type="date" label={t('accounting:common.from')} InputLabelProps={{ shrink: true }}
           value={start} onChange={(e) => setStart(e.target.value)} />
         <TextField size="small" type="date" label={t('accounting:common.to')} InputLabelProps={{ shrink: true }}

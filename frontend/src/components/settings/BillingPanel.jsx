@@ -86,7 +86,7 @@ export default function BillingPanel() {
     <Box>
       {/* ─── Carte plan actuel ─────────────────────────────────────────── */}
       <Box sx={{
-        position: 'relative', borderRadius: 4, overflow: 'hidden', mb: 3,
+        position: 'relative', borderRadius: 4, overflow: 'hidden', mb: 2,
         bgcolor: planCode === 'pro' ? '#0b1f4d' : 'background.paper',
         color: planCode === 'pro' ? '#fff' : 'text.primary',
         boxShadow: (th) => neuShadows.shadowRaised(th),
@@ -140,7 +140,7 @@ export default function BillingPanel() {
 
       {/* ─── Quotas / utilisation ──────────────────────────────────────── */}
       {Object.keys(quotas).length > 0 && (
-        <Box sx={{ borderRadius: 4, bgcolor: 'background.paper', boxShadow: (th) => neuShadows.shadowRaised(th), p: { xs: 2.5, sm: 3 }, mb: 3 }}>
+        <Box sx={{ borderRadius: 4, bgcolor: 'background.paper', boxShadow: (th) => neuShadows.shadowRaised(th), p: { xs: 2.5, sm: 3 }, mb: 2 }}>
           <Typography sx={{ fontWeight: 700, fontSize: '1.05rem', mb: 2 }}>{t('settings:billingPanel.usage')}</Typography>
           <Grid container spacing={2.5}>
             {Object.entries(quotas).map(([key, q]) => {

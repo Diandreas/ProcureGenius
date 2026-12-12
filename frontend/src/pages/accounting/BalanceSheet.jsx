@@ -77,7 +77,7 @@ export default function BalanceSheet() {
     <Box p={{ xs: 2, sm: 3 }} maxWidth={900}>
       <AccountingNav title={t('accounting:balanceSheet.title')} subtitle={t('accounting:balanceSheet.subtitle')} />
 
-      <Box display="flex" gap={2} mb={3} alignItems="center" flexWrap="wrap">
+      <Box display="flex" gap={2} mb={2} alignItems="center" flexWrap="wrap">
         <TextField size="small" type="date" label={t('accounting:balanceSheet.asOf')} InputLabelProps={{ shrink: true }}
           value={endDate} onChange={(e) => setEndDate(e.target.value)} />
         <Button variant="contained" onClick={load} disabled={loading}>

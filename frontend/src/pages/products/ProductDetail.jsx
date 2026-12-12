@@ -261,13 +261,11 @@ function ProductDetail() {
 
   return (
     <Box sx={{
-      p: { xs: 0, sm: 2, md: 3 },
-      pb: isMobile ? 12 : 3, // Space for mobile nav
-      bgcolor: 'background.default',
-      minHeight: '100vh'
+      p: 0,
+      bgcolor: 'background.default'
     }}>
       {/* Header - Simple back button on desktop */}
-      <Box sx={{ mb: 3, display: { xs: 'none', md: 'block' } }}>
+      <Box sx={{ mb: 2, display: { xs: 'none', md: 'block' } }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
           <IconButton onClick={() => navigate('/products')} size="medium">
             <ArrowBack />
@@ -493,7 +491,7 @@ function ProductDetail() {
       {/* Tab: Factures */}
       {activeTab === 1 && (
         <Box sx={{ px: isMobile ? 1.5 : 0 }}>
-          <NeumorphicPanel accent={typeConfig.color} sx={{ p: { xs: 1.5, sm: 2.5 } }}>
+          <NeumorphicPanel accent={typeConfig.color} sx={{ p: { xs: 1.5, sm: 2 } }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
               <Receipt sx={{ color: typeConfig.color, fontSize: 22 }} />
               <Typography sx={{ fontWeight: 700, fontSize: { xs: '0.95rem', sm: '1.1rem' } }}>
@@ -511,7 +509,7 @@ function ProductDetail() {
       {/* Tab: Clients */}
       {activeTab === 2 && (
         <Box sx={{ px: isMobile ? 1.5 : 0 }}>
-          <NeumorphicPanel accent={typeConfig.color} sx={{ p: { xs: 1.5, sm: 2.5 } }}>
+          <NeumorphicPanel accent={typeConfig.color} sx={{ p: { xs: 1.5, sm: 2 } }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
               <People sx={{ color: typeConfig.color, fontSize: 22 }} />
               <Typography sx={{ fontWeight: 700, fontSize: { xs: '0.95rem', sm: '1.1rem' } }}>
@@ -529,7 +527,7 @@ function ProductDetail() {
       {/* Tab: Lots - Affiché uniquement pour les produits physiques (Index 3 si type physical) */}
       {product?.product_type === 'physical' && activeTab === 3 && (
         <Box sx={{ px: isMobile ? 1.5 : 0 }}>
-          <NeumorphicPanel accent={typeConfig.color} sx={{ p: { xs: 1.5, sm: 2.5 } }}>
+          <NeumorphicPanel accent={typeConfig.color} sx={{ p: { xs: 1.5, sm: 2 } }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
               <Warehouse sx={{ color: typeConfig.color, fontSize: 22 }} />
               <Typography sx={{ fontWeight: 700, fontSize: { xs: '0.95rem', sm: '1.1rem' } }}>{t('products:tabs.batches')}</Typography>
@@ -542,7 +540,7 @@ function ProductDetail() {
       {/* Tab: Mouvements de Stock - Affiché uniquement pour les produits physiques (Index 4 maintenant car on a ajouté Lots) */}
       {product?.product_type === 'physical' && activeTab === 4 && (
         <Box sx={{ px: isMobile ? 1.5 : 0 }}>
-          <NeumorphicPanel accent={typeConfig.color} sx={{ p: { xs: 1.5, sm: 2.5 } }}>
+          <NeumorphicPanel accent={typeConfig.color} sx={{ p: { xs: 1.5, sm: 2 } }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
               <History sx={{ color: typeConfig.color, fontSize: 22 }} />
               <Typography sx={{ fontWeight: 700, fontSize: { xs: '0.95rem', sm: '1.1rem' } }}>

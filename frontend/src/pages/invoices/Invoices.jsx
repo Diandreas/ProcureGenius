@@ -64,6 +64,7 @@ import { useHeader } from '../../contexts/HeaderContext';
 import useCurrency from '../../hooks/useCurrency';
 import PullToRefresh from '../../components/mobile/PullToRefresh';
 import OfflineBadge from '../../components/mobile/OfflineBadge';
+import { NeumorphicKpis, NeumorphicSearch, NeumorphicCard, neuShadows } from '../../components/neumorphic/NeumorphicList';
 import EmptyState from '../../components/EmptyState';
 import LoadingState from '../../components/LoadingState';
 import ErrorState from '../../components/ErrorState';
@@ -304,198 +305,6 @@ function Invoices() {
 
   const statusColorMap = { paid: '#10b981', sent: '#3b82f6', overdue: '#ef4444', draft: '#94a3b8', cancelled: '#94a3b8' };
 
-  const InvoiceRow = ({ invoice, index, isLast }) => {
-    const statusColor = statusColorMap[invoice.status] || '#94a3b8';
-    return (
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.2, delay: index * 0.03 }}
-      >
-        <Box
-          onClick={() => navigate(`/invoices/${invoice.id}`)}
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            px: isMobile ? 1.5 : 2.5,
-            py: isMobile ? 1.25 : 1,
-            cursor: 'pointer',
-            borderBottom: isLast ? 'none' : theme => `1px solid ${alpha(theme.palette.divider, 0.35)}`,
-            borderLeft: `3px solid ${statusColor}`,
-            transition: 'background 0.15s ease',
-            '&:hover': {
-              bgcolor: theme => alpha(theme.palette.action.hover, 0.5),
-              '& .invoice-actions': { opacity: 1 },
-            },
-            minHeight: isMobile ? 52 : 48,
-          }}
-        >
-          {isMobile ? (
-            <>
-              <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Typography variant="body2" sx={{ fontWeight: 500, fontSize: '0.8rem', mb: 0.25 }}>
-                  {invoice.invoice_number}
-                </Typography>
-                <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '0.7rem' }}>
-                  {invoice.client_name || invoice.title}
-                </Typography>
-              </Box>
-              <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
-                <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.82rem' }}>
-                  {formatCurrency(invoice.total_amount)}
-                </Typography>
-                <Chip label={getStatusLabel(invoice.status)} size="small" sx={{ height: 16, fontSize: '0.58rem', mt: 0.25, bgcolor: alpha(statusColor, 0.12), color: statusColor, border: 'none' }} />
-              </Box>
-            </>
-          ) : (
-            <>
-              {/* Invoice number */}
-              <Box sx={{ width: 130, flexShrink: 0 }}>
-                <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.8rem', color: 'text.primary', fontFamily: 'monospace' }}>
-                  {invoice.invoice_number}
-                </Typography>
-              </Box>
-              {/* Title + client */}
-              <Box sx={{ flex: 1, minWidth: 0, pr: 2 }}>
-                <Typography variant="body2" sx={{ fontWeight: 500, fontSize: '0.825rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {invoice.title}
-                </Typography>
-                {invoice.client_name && (
-                  <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.72rem' }}>
-                    {invoice.client_name}
-                  </Typography>
-                )}
-              </Box>
-              {/* Amount */}
-              <Box sx={{ width: 110, textAlign: 'right', flexShrink: 0, pr: 2 }}>
-                <Typography variant="body2" sx={{ fontWeight: 700, fontSize: '0.875rem' }}>
-                  {formatCurrency(invoice.total_amount)}
-                </Typography>
-              </Box>
-              {/* Status */}
-              <Box sx={{ width: 100, flexShrink: 0, pr: 2 }}>
-                <Chip
-                  label={getStatusLabel(invoice.status)}
-                  size="small"
-                  sx={{ height: 20, fontSize: '0.68rem', bgcolor: alpha(statusColor, 0.1), color: statusColor, border: `1px solid ${alpha(statusColor, 0.2)}` }}
-                />
-              </Box>
-              {/* Due date */}
-              <Box sx={{ width: 90, flexShrink: 0, pr: 2 }}>
-                {invoice.due_date && (
-                  <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.72rem' }}>
-                    {formatDate(invoice.due_date)}
-                  </Typography>
-                )}
-              </Box>
-              {/* Hover actions */}
-              <Box className="invoice-actions" sx={{ opacity: 0, transition: 'opacity 0.15s', display: 'flex', gap: 0.5, flexShrink: 0 }}>
-                <IconButton size="small" onClick={async (e) => { e.stopPropagation(); const blob = await generateInvoicePDF(invoice); openSinglePDF(blob); }} sx={{ width: 28, height: 28, color: 'text.disabled', '&:hover': { color: 'success.main' } }}>
-                  <PictureAsPdf sx={{ fontSize: 15 }} />
-                </IconButton>
-                <IconButton size="small" onClick={(e) => { e.stopPropagation(); navigate(`/invoices/${invoice.id}/edit`); }} sx={{ width: 28, height: 28, color: 'text.disabled', '&:hover': { color: 'primary.main' } }}>
-                  <Edit sx={{ fontSize: 15 }} />
-                </IconButton>
-              </Box>
-            </>
-          )}
-        </Box>
-      </motion.div>
-    );
-  };
-
-  // ─── Carte facture — design neumorphique moderne, epure et anime ─────────
-  const InvoiceCard = ({ invoice, index }) => {
-    const statusColor = statusColorMap[invoice.status] || '#94a3b8';
-    return (
-      <motion.div
-        layout
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.97 }}
-        transition={{ duration: 0.4, delay: Math.min(index * 0.035, 0.4), ease: [0.22, 1, 0.36, 1] }}
-        whileHover={{ y: -4 }}
-        style={{ height: '100%' }}
-      >
-        <Box
-          onClick={() => navigate(`/invoices/${invoice.id}`)}
-          sx={{
-            cursor: 'pointer',
-            height: '100%',
-            display: 'flex',
-            flexDirection: 'column',
-            p: { xs: 1.5, sm: 2.25 },
-            borderRadius: { xs: 3, sm: 4 },
-            bgcolor: 'background.paper',
-            position: 'relative',
-            overflow: 'hidden',
-            transition: 'box-shadow 0.3s cubic-bezier(0.22,1,0.36,1)',
-            boxShadow: theme => theme.palette.mode === 'light'
-              ? '6px 6px 16px #cdd4e0, -6px -6px 16px #ffffff'
-              : '6px 6px 16px #14191f, -6px -6px 16px #283041',
-            '&:hover': {
-              boxShadow: theme => theme.palette.mode === 'light'
-                ? '10px 10px 24px #c4cddc, -10px -10px 24px #ffffff'
-                : '10px 10px 24px #11161c, -10px -10px 24px #2a3344',
-              '& .inv-actions': { opacity: 1 },
-            },
-          }}
-        >
-          {/* Accent de statut en haut */}
-          <Box sx={{ position: 'absolute', top: 0, left: 0, right: 0, height: 4, bgcolor: statusColor, opacity: 0.9 }} />
-
-          {/* Ligne haut : numero + pastille statut (point seul sur mobile) */}
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: { xs: 1, sm: 1.5 }, mt: 0.5, gap: 1 }}>
-            <Typography sx={{ fontFamily: 'monospace', fontWeight: 700, fontSize: { xs: '0.68rem', sm: '0.78rem' }, color: 'text.secondary', letterSpacing: '0.02em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {invoice.invoice_number}
-            </Typography>
-            <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.6, px: { xs: 0.6, sm: 1 }, py: 0.3, borderRadius: 999, bgcolor: alpha(statusColor, 0.12), flexShrink: 0 }}>
-              <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: statusColor }} />
-              <Typography sx={{ display: { xs: 'none', sm: 'block' }, fontSize: '0.62rem', fontWeight: 700, color: statusColor, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                {getStatusLabel(invoice.status)}
-              </Typography>
-            </Box>
-          </Box>
-
-          {/* Titre + client */}
-          <Box sx={{ flex: 1, minWidth: 0, mb: { xs: 1, sm: 1.5 } }}>
-            <Typography sx={{ fontWeight: 600, fontSize: { xs: '0.82rem', sm: '0.95rem' }, color: 'text.primary', lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>
-              {invoice.title || invoice.client_name || t('invoices:labels.invoiceFallback')}
-            </Typography>
-            {invoice.client_name && invoice.title && (
-              <Typography sx={{ fontSize: '0.72rem', color: 'text.disabled', mt: 0.25, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {invoice.client_name}
-              </Typography>
-            )}
-          </Box>
-
-          {/* Montant (police de l'app) */}
-          <Typography sx={{ fontWeight: 800, fontSize: { xs: '1.05rem', sm: '1.45rem' }, color: 'text.primary', lineHeight: 1, mb: { xs: 0.75, sm: 1.25 }, letterSpacing: '-0.01em' }}>
-            {formatCurrency(invoice.total_amount)}
-          </Typography>
-
-          {/* Bas : echeance + actions (actions cachees sur mobile) */}
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mt: 'auto', pt: { xs: 0.75, sm: 1.25 }, borderTop: theme => `1px solid ${alpha(theme.palette.divider, 0.5)}` }}>
-            <Typography sx={{ fontSize: { xs: '0.62rem', sm: '0.68rem' }, color: 'text.disabled', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {invoice.due_date ? t('invoices:labels.dueOn', { date: formatDate(invoice.due_date) }) : (invoice.issue_date ? formatDate(invoice.issue_date) : '')}
-            </Typography>
-            <Box className="inv-actions" sx={{ display: { xs: 'none', md: 'flex' }, gap: 0.5, opacity: 0, transition: 'opacity 0.2s' }}>
-              <IconButton size="small" onClick={async (e) => { e.stopPropagation(); try { const blob = await generateInvoicePDF(invoice); openSinglePDF(blob); } catch {} }}
-                sx={{ width: 30, height: 30, borderRadius: 2, color: 'text.disabled', '&:hover': { color: 'success.main', bgcolor: alpha('#10b981', 0.1) } }}>
-                <PictureAsPdf sx={{ fontSize: 16 }} />
-              </IconButton>
-              <IconButton size="small" onClick={(e) => { e.stopPropagation(); navigate(`/invoices/${invoice.id}/edit`); }}
-                sx={{ width: 30, height: 30, borderRadius: 2, color: 'text.disabled', '&:hover': { color: 'primary.main', bgcolor: alpha(theme.palette.primary.main, 0.1) } }}>
-                <Edit sx={{ fontSize: 16 }} />
-              </IconButton>
-            </Box>
-          </Box>
-        </Box>
-      </motion.div>
-    );
-  };
-
   if (loading && invoices.length === 0) {
     return <LoadingState message={t('invoices:messages.loading', 'Chargement des factures...')} />;
   }
@@ -513,107 +322,54 @@ function Invoices() {
 
   return (
     <PullToRefresh onRefresh={handleRefresh}>
-    <Box sx={{ p: { xs: 1.5, sm: 2.5 }, maxWidth: 1280, mx: 'auto' }}>
+    <Box sx={{ maxWidth: 1400, mx: 'auto' }}>
 
-      {/* KPI / Filtres rapides (tuiles neumorphiques) */}
-      <Grid container spacing={{ xs: 1.25, sm: 2 }} sx={{ mb: 2.5 }}>
-        {[
+      {/* KPI / Filtres rapides */}
+      <NeumorphicKpis
+        kpis={[
           { key: '', label: t('invoices:kpi.total'), value: formatCurrency(totalAmount), sub: t('invoices:kpi.invoiceCount', { count: totalInvoices }), color: '#2563eb' },
           { key: 'paid', label: t('invoices:kpi.paid'), value: paidInvoices, sub: t('invoices:kpi.paidSub'), color: '#10b981' },
           { key: 'unpaid', label: t('invoices:kpi.unpaid'), value: unpaidInvoices, sub: t('invoices:kpi.unpaidSub'), color: '#3b82f6' },
           { key: 'overdue', label: t('invoices:kpi.overdue'), value: overdueInvoices, sub: t('invoices:kpi.overdueSub'), color: '#ef4444' },
           { key: 'draft', label: t('invoices:kpi.drafts'), value: draftInvoices, sub: t('invoices:kpi.draftsSub'), color: '#94a3b8' },
-        ].map((kpi) => {
-          const active = quickFilter === kpi.key && kpi.key !== '';
-          return (
-            <Grid item xs={kpi.key === '' ? 12 : 3} sm={4} md={kpi.key === '' ? 4 : 2} key={kpi.label}>
-              <Box
-                onClick={() => kpi.key !== '' && handleQuickFilterClick(kpi.key)}
-                sx={{
-                  cursor: kpi.key !== '' ? 'pointer' : 'default',
-                  p: { xs: 1.1, sm: 2 },
-                  borderRadius: { xs: 3, sm: 4 },
-                  textAlign: { xs: 'center', sm: 'left' },
-                  bgcolor: 'background.paper',
-                  transition: 'box-shadow 0.25s, transform 0.25s',
-                  boxShadow: (th) => active
-                    ? (th.palette.mode === 'light'
-                        ? 'inset 4px 4px 10px #cdd4e0, inset -4px -4px 10px #ffffff'
-                        : 'inset 4px 4px 10px #14191f, inset -4px -4px 10px #283041')
-                    : (th.palette.mode === 'light'
-                        ? '5px 5px 14px #cdd4e0, -5px -5px 14px #ffffff'
-                        : '5px 5px 14px #14191f, -5px -5px 14px #283041'),
-                  '&:hover': kpi.key !== '' && !active ? { transform: 'translateY(-2px)' } : {},
-                }}
-              >
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: { xs: 'center', sm: 'flex-start' }, gap: { xs: 0.5, sm: 1 }, mb: { xs: 0.4, sm: 0.75 } }}>
-                  <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: kpi.color, flexShrink: 0 }} />
-                  <Typography sx={{ fontSize: { xs: '0.58rem', sm: '0.7rem' }, fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.03em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {kpi.label}
-                  </Typography>
-                </Box>
-                <Typography sx={{ fontWeight: 800, fontSize: { xs: '1.05rem', sm: '1.6rem' }, lineHeight: 1, color: 'text.primary', letterSpacing: '-0.01em' }}>
-                  {kpi.value}
-                </Typography>
-                <Typography sx={{ display: { xs: 'none', sm: 'block' }, fontSize: '0.68rem', color: 'text.disabled', mt: 0.5 }}>{kpi.sub}</Typography>
-              </Box>
-            </Grid>
-          );
-        })}
-      </Grid>
+        ]}
+        activeKey={quickFilter}
+        onSelect={handleQuickFilterClick}
+      />
 
-      {/* Barre de recherche neumorphique (inset) */}
-      <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', mb: 2, flexWrap: 'wrap' }}>
-        <Box sx={{
-          flex: 1, minWidth: 220, display: 'flex', alignItems: 'center', gap: 1,
-          px: 2, py: 1, borderRadius: 999, bgcolor: 'background.paper',
-          boxShadow: (th) => th.palette.mode === 'light'
-            ? 'inset 4px 4px 9px #cdd4e0, inset -4px -4px 9px #ffffff'
-            : 'inset 4px 4px 9px #14191f, inset -4px -4px 9px #283041',
-        }}>
-          <Search sx={{ fontSize: 20, color: 'text.disabled' }} />
-          <Box
-            component="input"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder={t('invoices:search.placeholderFull')}
-            sx={{
-              flex: 1, border: 'none', outline: 'none', bgcolor: 'transparent',
-              fontSize: '0.9rem', color: 'text.primary', fontFamily: 'inherit',
-              '&::placeholder': { color: 'text.disabled' },
-            }}
-          />
-          {searchTerm && (
-            <IconButton size="small" onClick={() => setSearchTerm('')} sx={{ p: 0.25 }}>
-              <Close sx={{ fontSize: 16 }} />
-            </IconButton>
-          )}
-        </Box>
-        {/* Filtre date — pastille neumorphique cohérente avec la recherche */}
-        <Box sx={{
-          display: 'flex', alignItems: 'center', gap: 1,
-          px: 1.75, py: 1, borderRadius: 999, bgcolor: 'background.paper',
-          boxShadow: theme => theme.palette.mode === 'light'
-            ? 'inset 4px 4px 9px #cdd4e0, inset -4px -4px 9px #ffffff'
-            : 'inset 4px 4px 9px #14191f, inset -4px -4px 9px #283041',
-        }}>
-          <CalendarToday sx={{ fontSize: 17, color: 'text.disabled' }} />
-          <Box
-            component="input"
-            type="date"
-            value={selectedDate || ''}
-            onChange={(e) => setSelectedDate(e.target.value)}
-            sx={{
-              border: 'none', outline: 'none', bgcolor: 'transparent',
-              fontSize: '0.85rem', color: selectedDate ? 'text.primary' : 'text.disabled',
-              fontFamily: 'inherit', cursor: 'pointer', colorScheme: 'light',
-            }}
-          />
-        </Box>
-      </Box>
+      {/* Recherche + filtre date */}
+      <NeumorphicSearch
+        value={searchTerm}
+        onChange={setSearchTerm}
+        placeholder={t('invoices:search.placeholderFull')}
+        right={(
+          <Box sx={{
+            position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.75,
+            minWidth: 44, minHeight: 44, px: { xs: selectedDate ? 1.25 : 0, sm: 1.5 }, borderRadius: 999, bgcolor: 'background.paper',
+            boxShadow: (th) => selectedDate ? `inset 0 0 0 1.5px ${th.palette.primary.main}` : neuShadows.shadowInset(th),
+          }}>
+            <CalendarToday sx={{ fontSize: 17, color: selectedDate ? 'primary.main' : 'text.disabled' }} />
+            <Box
+              component="input"
+              type="date"
+              aria-label={t('invoices:filters.date', 'Date')}
+              value={selectedDate || ''}
+              onChange={(e) => setSelectedDate(e.target.value)}
+              sx={{
+                // Mobile : l'icône suffit (le champ invisible couvre la pastille) ; ordinateur : champ visible
+                position: { xs: selectedDate ? 'static' : 'absolute', sm: 'static' },
+                inset: 0, opacity: { xs: selectedDate ? 1 : 0, sm: 1 }, width: { xs: selectedDate ? 'auto' : '100%', sm: 'auto' },
+                border: 'none', outline: 'none', bgcolor: 'transparent',
+                fontSize: { xs: '16px', sm: '0.85rem' }, color: selectedDate ? 'text.primary' : 'text.disabled',
+                fontFamily: 'inherit', cursor: 'pointer', colorScheme: theme.palette.mode,
+              }}
+            />
+          </Box>
+        )}
+      />
 
       {(quickFilter || selectedDate) && (
-        <Box sx={{ display: 'flex', gap: 1, mb: 2.5, flexWrap: 'wrap' }}>
+        <Box sx={{ display: 'flex', gap: 1, mb: 1.25, flexWrap: 'wrap' }}>
           {quickFilter && (
             <Chip label={t('invoices:filters.chipStatus', { label: getStatusLabel(quickFilter === 'unpaid' ? 'sent' : quickFilter) })} onDelete={() => setQuickFilter('')} size="small" sx={{ fontWeight: 600 }} />
           )}
@@ -632,11 +388,34 @@ function Invoices() {
           onAction={() => navigate('/invoices/new')}
         />
       ) : (
-        <Grid container spacing={{ xs: 2, sm: 2.5 }}>
+        <Grid container spacing={{ xs: 0.75, sm: 1.5 }}>
           <AnimatePresence mode="popLayout">
             {filteredInvoices.map((invoice, index) => (
-              <Grid item xs={6} sm={6} md={4} lg={3} key={invoice.id}>
-                <InvoiceCard invoice={invoice} index={index} />
+              <Grid item xs={12} sm={6} md={4} lg={3} key={invoice.id}>
+                <NeumorphicCard
+                  index={index}
+                  accentColor={statusColorMap[invoice.status] || '#94a3b8'}
+                  code={invoice.invoice_number}
+                  status={{ label: getStatusLabel(invoice.status), color: statusColorMap[invoice.status] || '#94a3b8' }}
+                  title={invoice.client_name || invoice.title || t('invoices:labels.invoiceFallback')}
+                  subtitle={invoice.client_name && invoice.title ? invoice.title : null}
+                  amount={formatCurrency(invoice.total_amount)}
+                  badge={<OfflineBadge record={invoice} compact />}
+                  footer={invoice.due_date ? t('invoices:labels.dueOn', { date: formatDate(invoice.due_date) }) : (invoice.issue_date ? formatDate(invoice.issue_date) : '')}
+                  onClick={() => navigate(`/invoices/${invoice.id}`)}
+                  actions={(
+                    <>
+                      <IconButton size="small" aria-label="PDF" onClick={async (e) => { e.stopPropagation(); try { const blob = await generateInvoicePDF(invoice); openSinglePDF(blob); } catch {} }}
+                        sx={{ width: 30, height: 30, borderRadius: 2, color: 'text.disabled', '&:hover': { color: 'success.main', bgcolor: alpha('#10b981', 0.1) } }}>
+                        <PictureAsPdf sx={{ fontSize: 16 }} />
+                      </IconButton>
+                      <IconButton size="small" aria-label={t('common:edit', 'Modifier')} onClick={(e) => { e.stopPropagation(); navigate(`/invoices/${invoice.id}/edit`); }}
+                        sx={{ width: 30, height: 30, borderRadius: 2, color: 'text.disabled', '&:hover': { color: 'primary.main', bgcolor: alpha(theme.palette.primary.main, 0.1) } }}>
+                        <Edit sx={{ fontSize: 16 }} />
+                      </IconButton>
+                    </>
+                  )}
+                />
               </Grid>
             ))}
           </AnimatePresence>
@@ -661,7 +440,7 @@ function Invoices() {
             <Typography variant="caption" color="text.secondary" sx={{ mb: 2, display: 'block' }}>
               {t('invoices:report.periodHelp')}
             </Typography>
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 3 }}>
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 2 }}>
               <TextField
                 label={t('invoices:report.dateStart')}
                 type="date"
@@ -790,7 +569,7 @@ function Invoices() {
         </DialogTitle>
         <DialogContent>
           {generatingPdf ? (
-            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 4 }}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 2.5 }}>
               <CircularProgress size={60} sx={{ mb: 2 }} />
               <Typography variant="body1" color="text.secondary">
                 {t('invoices:labels.generatingLabel', 'Génération du rapport en cours...')}

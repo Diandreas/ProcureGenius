@@ -48,7 +48,7 @@ export default function ChartStandardBanner({ onChanged }) {
     <>
       <Alert
         severity="warning"
-        sx={{ mb: 3, borderRadius: 2 }}
+        sx={{ mb: 2, borderRadius: 2 }}
         action={<Button color="inherit" size="small" onClick={() => setOpen(true)}>{t('accounting:banner.viewChange')}</Button>}
       >
         <Trans

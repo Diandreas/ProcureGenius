@@ -116,7 +116,7 @@ function BidDetail() {
 
   if (loading || !bid) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', py: 2.5 }}>
         <CircularProgress />
       </Box>
     );
@@ -450,7 +450,7 @@ function BidDetail() {
                 </Box>
 
                 {bid.evaluation_score && (
-                  <Box sx={{ mt: 3, p: 2, bgcolor: 'primary.50', borderRadius: 2 }}>
+                  <Box sx={{ mt: 2, p: 2, bgcolor: 'primary.50', borderRadius: 2 }}>
                     <Typography variant="body2" color="text.secondary">
                       {t('eSourcing:bidDetail.currentScore')}
                     </Typography>

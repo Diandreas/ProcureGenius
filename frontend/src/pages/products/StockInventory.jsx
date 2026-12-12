@@ -65,7 +65,7 @@ function InventoryHome() {
             components={{ strong: <strong /> }} />
         </Alert>
       ) : (
-        <Card sx={{ mb: 3, borderRadius: 3 }}>
+        <Card sx={{ mb: 2, borderRadius: 3 }}>
           <CardContent>
             <Typography variant="h6" fontWeight={700} gutterBottom>{t('stock:inventory.countMyStock')}</Typography>
             <Typography variant="body2" color="text.secondary" mb={2}>

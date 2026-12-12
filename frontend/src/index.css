@@ -23,11 +23,11 @@ body.light,
   --color-secondary: #64748b;
   
   /* Backgrounds - Neumorphism (surface unifiée, premium) */
-  --color-bg: #eef1f6;
-  --color-bg-paper: #eef1f6;
-  --color-bg-subtle: #eef1f6;
+  --color-bg: #f4f6fa;
+  --color-bg-paper: #ffffff;
+  --color-bg-subtle: #f8fafc;
   --color-bg-hover: rgba(15, 23, 42, 0.035);
-  --color-bg-card: #eef1f6;
+  --color-bg-card: #ffffff;
   
   /* Text */
   --color-text: #0f172a;
@@ -49,10 +49,10 @@ body.light,
   --color-info-bg: rgba(59, 130, 246, 0.1);
   
   /* Shadows - Neumorphism premium (doux, diffus, teinte froide subtile) */
-  --shadow-sm: 4px 4px 10px #cdd4e0, -4px -4px 10px #ffffff;
-  --shadow-md: 7px 7px 18px #c9d1de, -7px -7px 18px #ffffff;
-  --shadow-lg: 12px 12px 28px #c4cddc, -12px -12px 28px #ffffff;
-  --shadow-inset: inset 4px 4px 9px #cdd4e0, inset -4px -4px 9px #ffffff;
+  --shadow-sm: 0 1px 2px rgba(15,23,42,0.04), 0 0 0 1px rgba(15,23,42,0.07);
+  --shadow-md: 0 1px 2px rgba(15,23,42,0.04), 0 0 0 1px rgba(15,23,42,0.07);
+  --shadow-lg: 0 8px 24px rgba(15,23,42,0.08), 0 0 0 1px rgba(15,23,42,0.06);
+  --shadow-inset: inset 0 0 0 1px rgba(15,23,42,0.08);
   
   /* Scrollbar */
   --scrollbar-track: #f1f5f9;
@@ -79,11 +79,11 @@ body.dark,
   --color-secondary: #94a3b8;
   
   /* Backgrounds - Neumorphism */
-  --color-bg: #1e2530;
-  --color-bg-paper: #1e2530;
-  --color-bg-subtle: #1e2530;
+  --color-bg: #111827;
+  --color-bg-paper: #1a2333;
+  --color-bg-subtle: #162031;
   --color-bg-hover: rgba(255, 255, 255, 0.05);
-  --color-bg-card: #1e2530;
+  --color-bg-card: #1a2333;
   
   /* Text */
   --color-text: #f1f5f9;
@@ -105,10 +105,10 @@ body.dark,
   --color-info-bg: rgba(96, 165, 250, 0.15);
   
   /* Shadows - Neumorphism Doux */
-  --shadow-sm: 3px 3px 6px #0f1419, -3px -3px 6px #2d3340;
-  --shadow-md: 5px 5px 10px #0f1419, -5px -5px 10px #2d3340;
-  --shadow-lg: 8px 8px 16px #0f1419, -8px -8px 16px #2d3340;
-  --shadow-inset: inset 3px 3px 6px #0f1419, inset -3px -3px 6px #2d3340;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.06);
+  --shadow-md: 0 1px 2px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.06);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.06);
+  --shadow-inset: inset 0 0 0 1px rgba(255,255,255,0.08);
   
   /* Scrollbar */
   --scrollbar-track: #1e293b;
@@ -287,7 +287,7 @@ pre {
 
 .card {
   background: var(--color-bg-card);
-  border-radius: 20px;
+  border-radius: 12px;
   border: none;
   box-shadow: var(--shadow-md);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -353,15 +353,10 @@ pre {
 }
 
 .MuiCard-root {
-  background-color: var(--color-bg-card) !important;
-  box-shadow: var(--shadow-md) !important;
-  border-radius: 20px !important;
-  border: none !important;
-}
-
-.MuiPaper-root {
-  background-color: var(--color-bg-paper);
-  border-radius: 20px !important;
+  background-color: var(--color-bg-card);
+  box-shadow: var(--shadow-sm);
+  border-radius: 12px;
+  border: none;
 }
 
 .MuiListItemButton-root:hover {
@@ -371,8 +366,6 @@ pre {
 .MuiDialog-paper {
   margin: 16px;
   background-color: var(--color-bg-paper);
-  border-radius: 20px !important;
-  box-shadow: var(--shadow-lg) !important;
 }
 
 /* ===================================

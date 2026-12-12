@@ -162,7 +162,7 @@ function TemplateStep({ formData, setFormData, onNext, isEditMode }) {
         {t('contracts:wizard.template.selectType')}
       </Typography>
 
-      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 1.5, mb: 3 }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 1.5, mb: 2 }}>
         {BUILTIN_TEMPLATES.map(tpl => (
           <Card
             key={tpl.id}
@@ -418,7 +418,7 @@ function SectionsStep({ formData, sections, setSections, isEditMode }) {
 
       {/* Notes internes */}
       {sections.length > 0 && (
-        <Box sx={{ mt: 3 }}>
+        <Box sx={{ mt: 2 }}>
           <Typography variant="subtitle2" fontWeight={700} mb={1}>{t('contracts:wizard.sections.internalNotes')}</Typography>
           <TextField
             fullWidth
@@ -571,7 +571,7 @@ function SignatureSection({ formData, setFormData, onSignedPdfUpload }) {
         {t('contracts:wizard.signatures.title')}
       </Typography>
 
-      <Grid container spacing={3} mb={3}>
+      <Grid container spacing={2} mb={2}>
         <Grid item xs={12} md={6}>
           <Box sx={{ border: '1.5px solid', borderColor: 'divider', borderRadius: 2, p: 2.5 }}>
             <Typography variant="subtitle2" fontWeight={700} mb={2} color="primary">
@@ -652,7 +652,7 @@ function SignatureSection({ formData, setFormData, onSignedPdfUpload }) {
       </Grid>
 
       {/* Upload PDF signé */}
-      <Box sx={{ border: '2px dashed', borderColor: 'divider', borderRadius: 2, p: 3, textAlign: 'center', bgcolor: 'grey.50' }}>
+      <Box sx={{ border: '2px dashed', borderColor: 'divider', borderRadius: 2, p: 2, textAlign: 'center', bgcolor: 'grey.50' }}>
         <input
           ref={fileInputRef}
           type="file"
@@ -1156,7 +1156,7 @@ function ContractForm() {
   return (
     <Box sx={{ p: { xs: 1, md: 3 }, maxWidth: 960, mx: 'auto' }}>
       {/* Header */}
-      <Box sx={{ mb: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+      <Box sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1.5 }}>
         <IconButton onClick={() => navigate('/contracts')} size="small">
           <ArrowBack />
         </IconButton>
@@ -1171,7 +1171,7 @@ function ContractForm() {
       </Box>
 
       {/* Stepper */}
-      <Stepper activeStep={activeStep} alternativeLabel={!isMobile} sx={{ mb: 4 }}>
+      <Stepper activeStep={activeStep} alternativeLabel={!isMobile} sx={{ mb: 2.5 }}>
         {STEPS.map((step, i) => (
           <Step key={step.key} completed={i < activeStep}>
             <StepLabel
@@ -1187,7 +1187,7 @@ function ContractForm() {
       </Stepper>
 
       {/* Content */}
-      <Card sx={{ mb: 3 }}>
+      <Card sx={{ mb: 2 }}>
         <CardContent sx={{ p: { xs: 2, md: 3 } }}>
           {renderStepContent(activeStep)}
         </CardContent>

@@ -103,7 +103,7 @@ export default function JournalEntryForm() {
       <AccountingNav title={t('accounting:entryForm.title')} subtitle={t('accounting:entryForm.subtitle')} />
 
       {/* En-tête */}
-      <Card elevation={0} sx={{ border: 'none', borderRadius: 3, boxShadow: neu, mb: 3 }}>
+      <Card elevation={0} sx={{ border: 'none', borderRadius: 3, boxShadow: neu, mb: 2 }}>
         <CardContent>
           <Box display="flex" gap={2} flexWrap="wrap">
             <FormControl required sx={{ flex: '1 1 200px' }}>
@@ -215,10 +215,10 @@ export default function JournalEntryForm() {
         </Paper>
       )}
 
-      <Button startIcon={<Add />} onClick={addLine} size="small" sx={{ mb: 3 }}>{t('accounting:entryForm.addLine')}</Button>
+      <Button startIcon={<Add />} onClick={addLine} size="small" sx={{ mb: 2 }}>{t('accounting:entryForm.addLine')}</Button>
 
       {/* Totaux */}
-      <Box display="flex" justifyContent={{ xs: 'stretch', sm: 'flex-end' }} mb={3}>
+      <Box display="flex" justifyContent={{ xs: 'stretch', sm: 'flex-end' }} mb={2}>
         <Box sx={{ borderRadius: 3, boxShadow: neu, bgcolor: 'background.paper', p: 2, width: { xs: '100%', sm: 'auto' }, minWidth: { sm: 260 } }}>
           <Box display="flex" justifyContent="space-between" mb={0.5}>
             <Typography variant="body2">{t('accounting:common.totalDebit')}</Typography>

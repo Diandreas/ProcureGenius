@@ -507,13 +507,11 @@ function PurchaseOrderDetail() {
 
   return (
     <Box sx={{
-      p: { xs: 0, sm: 2, md: 3 },
-      pb: isMobile ? 12 : 3, // Space for mobile nav
-      bgcolor: 'background.default',
-      minHeight: '100vh'
+      p: 0,
+      bgcolor: 'background.default'
     }}>
       {/* Header - Caché sur mobile (géré par top navbar) */}
-      <Box sx={{ mb: 3, display: { xs: 'none', md: 'block' } }}>
+      <Box sx={{ mb: 2, display: { xs: 'none', md: 'block' } }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
           <IconButton onClick={() => navigate('/purchase-orders')} size="medium">
             <ArrowBack />
@@ -744,7 +742,7 @@ function PurchaseOrderDetail() {
       </Box>
 
       {/* Onglets segmentés neumorphiques (icônes seules sur mobile) */}
-      <Box sx={{ mb: 3 }}>
+      <Box sx={{ mb: 2 }}>
         <Box
           sx={{
             display: 'flex',
@@ -1498,7 +1496,7 @@ function PurchaseOrderDetail() {
         <DialogContent>
           <Box sx={{ mt: 2 }}>
             {settings?.paperSize === 'thermal_80' || settings?.paperSize === 'thermal_58' ? (
-              <Alert severity="info" sx={{ mb: 3 }}>
+              <Alert severity="info" sx={{ mb: 2 }}>
                 <Typography variant="body2">
                   {t('purchaseOrders:messages.thermalPrintingMode')}
                 </Typography>
@@ -1507,7 +1505,7 @@ function PurchaseOrderDetail() {
                 </Typography>
               </Alert>
             ) : (
-              <FormControl fullWidth sx={{ mb: 3 }}>
+              <FormControl fullWidth sx={{ mb: 2 }}>
                 <InputLabel>{t('purchaseOrders:labels.poTemplate')}</InputLabel>
                 <Select
                   value={selectedTemplate}

@@ -1181,7 +1181,7 @@ function Settings() {
           <Typography variant="h6" gutterBottom>
             {t('settings:data.importSection.title')}
           </Typography>
-          <Alert severity="info" sx={{ mb: 3 }}>
+          <Alert severity="info" sx={{ mb: 2 }}>
             {t('settings:legacySettings.importInfo')}
           </Alert>
 
@@ -1207,7 +1207,7 @@ function Settings() {
                   setOpenImportDialog(true);
                 }}
               >
-                <CardContent sx={{ textAlign: 'center', py: 4 }}>
+                <CardContent sx={{ textAlign: 'center', py: 2.5 }}>
                   <Business sx={{ fontSize: 48, color: 'primary.main', mb: 2 }} />
                   <Typography variant="h6" gutterBottom>
                     {t('settings:legacySettings.importClients')}
@@ -1239,7 +1239,7 @@ function Settings() {
                   setOpenImportDialog(true);
                 }}
               >
-                <CardContent sx={{ textAlign: 'center', py: 4 }}>
+                <CardContent sx={{ textAlign: 'center', py: 2.5 }}>
                   <Storage sx={{ fontSize: 48, color: 'success.main', mb: 2 }} />
                   <Typography variant="h6" gutterBottom>
                     {t('settings:legacySettings.importProducts')}
@@ -1271,7 +1271,7 @@ function Settings() {
                   setOpenImportDialog(true);
                 }}
               >
-                <CardContent sx={{ textAlign: 'center', py: 4 }}>
+                <CardContent sx={{ textAlign: 'center', py: 2.5 }}>
                   <Email sx={{ fontSize: 48, color: 'info.main', mb: 2 }} />
                   <Typography variant="h6" gutterBottom>
                     {t('settings:legacySettings.phoneContacts')}
@@ -1352,7 +1352,7 @@ function Settings() {
         </TabPanel>
 
         <CardContent>
-          <Divider sx={{ mb: 3 }} />
+          <Divider sx={{ mb: 2 }} />
           <Box display="flex" justifyContent="flex-end" gap={2}>
             <Button variant="outlined">
               {t('settings:buttons.reset')}

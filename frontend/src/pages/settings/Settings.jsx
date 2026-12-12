@@ -483,7 +483,7 @@ const Settings = () => {
   return (
     <Box p={{ xs: 2, sm: 2, md: 3 }}>
       {/* Header page */}
-      <Box mb={3}>
+      <Box mb={2}>
         <Typography variant="h5" fontWeight={700}>{t('settings:title')}</Typography>
         <Typography variant="body2" color="text.secondary">
           {t('settings:pageSubtitle')}
@@ -715,7 +715,7 @@ const Settings = () => {
               />
             )}
           </Box>
-          <Box sx={{ mt: 3 }}>
+          <Box sx={{ mt: 2 }}>
             <Typography gutterBottom>{t('settings:logo.zoom')}</Typography>
             <Slider
               value={zoom}
