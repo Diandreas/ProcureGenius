@@ -31,12 +31,14 @@ import useCurrency from '../../hooks/useCurrency';
 import PullToRefresh from '../../components/mobile/PullToRefresh';
 import { useHeader } from '../../contexts/HeaderContext';
 import { NeumorphicKpis, NeumorphicSearch, NeumorphicCard } from '../../components/neumorphic/NeumorphicList';
+import OfflineBadge from '../../components/mobile/OfflineBadge';
 import EmptyState from '../../components/EmptyState';
 import LoadingState from '../../components/LoadingState';
 import ErrorState from '../../components/ErrorState';
 import DateNavigator from '../../components/common/DateNavigator';
 import { generatePurchaseOrdersBulkReport, downloadPDF, openPDFInNewTab } from '../../services/pdfReportService';
 import { generatePurchaseOrderPDF, openPDFInNewTab as openSinglePDF } from '../../services/pdfService';
+import { printPdfBlob } from '../../services/pdfPrint';
 
 function PurchaseOrders() {
   const { t } = useTranslation(['purchaseOrders', 'common']);
@@ -179,14 +181,8 @@ function PurchaseOrders() {
     } else if (action === 'preview') {
       openPDFInNewTab(generatedPdfBlob);
     } else if (action === 'print') {
-      const pdfUrl = URL.createObjectURL(generatedPdfBlob);
-      const printWindow = window.open(pdfUrl, '_blank');
-      if (printWindow) {
-        printWindow.onload = () => {
-          printWindow.print();
-          setTimeout(() => URL.revokeObjectURL(pdfUrl), 100);
-        };
-      }
+      // Impression sans popup (cadre cache sur ordinateur, visionneuse sur mobile)
+      printPdfBlob(generatedPdfBlob);
     }
     setReportDialogOpen(false);
   };
@@ -249,6 +245,7 @@ function PurchaseOrders() {
         index={index}
         accentColor={accent}
         code={po.po_number}
+        badge={po._offline ? <OfflineBadge record={po} compact /> : null}
         status={{ label: getStatusLabel(po.status), color: accent }}
         title={po.supplier_name || po.title || t('purchaseOrders:labels.poFallback')}
         subtitle={po.supplier_name && po.title ? po.title : ''}

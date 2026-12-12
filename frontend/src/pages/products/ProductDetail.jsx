@@ -50,6 +50,9 @@ import { useSnackbar } from 'notistack';
 import { useTranslation } from 'react-i18next';
 import { productsAPI } from '../../services/api';
 import { offlineData } from '../../services/offline/entities';
+import { isOffline } from '../../services/offline';
+import useOnline from '../../hooks/useOnline';
+import OfflineBadge from '../../components/mobile/OfflineBadge';
 import { formatDate } from '../../utils/formatters';
 import useCurrency from '../../hooks/useCurrency';
 import LoadingState from '../../components/LoadingState';
@@ -67,6 +70,7 @@ import useSwipeTabs from '../../hooks/useSwipeTabs';
 const IS_NATIVE = isNativePlatform();
 import { useHeader } from '../../contexts/HeaderContext';
 import { NeumorphicPanel, neuShadows } from '../../components/neumorphic/NeumorphicList';
+import { printPdfBlob } from '../../services/pdfPrint';
 
 // Configuration des types de produits (harmonisé avec ProductCard)
 const TYPE_CONFIG = {
@@ -91,7 +95,8 @@ const TYPE_CONFIG = {
 };
 
 function ProductDetail() {
-  const { t } = useTranslation(['products', 'common']);
+  const { t } = useTranslation(['products', 'common', 'offline']);
+  const online = useOnline();
   const { format: formatCurrency } = useCurrency();
   const { id } = useParams();
   const navigate = useNavigate();
@@ -111,9 +116,15 @@ function ProductDetail() {
   const { setPageHeader } = useHeader();
 
   useEffect(() => {
+    setStatistics(null);
     fetchProduct();
     fetchStatistics();
   }, [id]);
+
+  // Statistiques : chargees au retour du reseau si elles manquent
+  useEffect(() => {
+    if (online && product && !statistics) fetchStatistics();
+  }, [online]);
 
   // Update Global Header
   useEffect(() => {
@@ -145,6 +156,8 @@ function ProductDetail() {
   };
 
   const fetchStatistics = async () => {
+    // Hors ligne : pas d'appel (statistiques calculees par le serveur)
+    if (isOffline()) return;
     try {
       const response = await productsAPI.getStatistics(id);
       setStatistics(response.data);
@@ -156,8 +169,13 @@ function ProductDetail() {
   const handleDelete = async () => {
     if (window.confirm(t('products:messages.deleteConfirmation', { name: product.name }))) {
       try {
-        await productsAPI.delete(id);
-        enqueueSnackbar(t('products:messages.productDeleted'), { variant: 'success' });
+        const wasOffline = isOffline();
+        await offlineData.products.delete(id);
+        if (wasOffline) {
+          enqueueSnackbar(t('offline:deletedOffline'), { variant: 'info' });
+        } else {
+          enqueueSnackbar(t('products:messages.productDeleted'), { variant: 'success' });
+        }
         navigate('/products');
       } catch (error) {
         enqueueSnackbar(t('products:messages.deleteError'), { variant: 'error' });
@@ -200,17 +218,8 @@ function ProductDetail() {
         pdfViewer.preview(generatedPdfBlob, fname, t('products:pdf.previewTitle', { name: product.name }));
         return;
       }
-      const pdfUrl = URL.createObjectURL(generatedPdfBlob);
-      const printWindow = window.open(pdfUrl, '_blank');
-      if (printWindow) {
-        printWindow.onload = () => {
-          printWindow.print();
-          setTimeout(() => URL.revokeObjectURL(pdfUrl), 100);
-        };
-        enqueueSnackbar(t('products:messages.printWindowOpened', 'Fenêtre d\'impression ouverte'), { variant: 'success' });
-      } else {
-        enqueueSnackbar(t('products:messages.cannotOpenPrintWindow', 'Impossible d\'ouvrir la fenêtre d\'impression'), { variant: 'error' });
-      }
+      // Impression sans popup (cadre cache sur ordinateur, visionneuse sur mobile)
+      printPdfBlob(generatedPdfBlob);
     }
     setPdfDialogOpen(false);
     setGeneratedPdfBlob(null);
@@ -273,6 +282,7 @@ function ProductDetail() {
           <Typography variant="h4" fontWeight="bold">
             {product.name}
           </Typography>
+          <OfflineBadge record={product} />
         </Box>
       </Box>
 
@@ -354,7 +364,12 @@ function ProductDetail() {
                   </Avatar>
                   <Box sx={{ flex: 1, minWidth: 0 }}>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 1 }}>
-                      <Typography sx={{ fontWeight: 800, fontSize: { xs: '1.05rem', sm: '1.4rem' }, lineHeight: 1.2 }}>{product.name}</Typography>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0 }}>
+                        <Typography sx={{ fontWeight: 800, fontSize: { xs: '1.05rem', sm: '1.4rem' }, lineHeight: 1.2 }}>{product.name}</Typography>
+                        <Box sx={{ display: { xs: 'flex', md: 'none' }, flexShrink: 0 }}>
+                          <OfflineBadge record={product} compact />
+                        </Box>
+                      </Box>
                       {/* Actions (mobile + desktop) */}
                       <Stack direction="row" spacing={0.5} sx={{ flexShrink: 0 }}>
                         <IconButton size="small" aria-label={t('products:tooltips.downloadPdfReport')} onClick={() => setPdfDialogOpen(true)} sx={{ borderRadius: 2, color: 'success.main', boxShadow: th => neuShadows.shadowInset(th) }}><PictureAsPdf sx={{ fontSize: 18 }} /></IconButton>
@@ -463,6 +478,11 @@ function ProductDetail() {
                   </Grid>
                 </NeumorphicPanel>
               )}
+              {!statistics && !online && (
+                <Typography variant="caption" color="text.disabled" sx={{ display: 'block', px: 0.5 }}>
+                  {t('products:detail.performance')} — {t('offline:unavailable')}
+                </Typography>
+              )}
             </Grid>
 
             {/* Sidebar : stock */}
@@ -498,10 +518,14 @@ function ProductDetail() {
                 {t('products:tabs.invoices')}
               </Typography>
             </Box>
-            <ProductInvoicesTable
-              invoices={statistics?.recent_invoices}
-              loading={!statistics}
-            />
+            {!statistics && !online ? (
+              <Typography variant="body2" color="text.disabled" sx={{ py: 2, textAlign: 'center' }}>{t('offline:unavailable')}</Typography>
+            ) : (
+              <ProductInvoicesTable
+                invoices={statistics?.recent_invoices}
+                loading={!statistics}
+              />
+            )}
           </NeumorphicPanel>
         </Box>
       )}
@@ -516,10 +540,14 @@ function ProductDetail() {
                 {t('products:tabs.clients')}
               </Typography>
             </Box>
-            <ProductClientsTable
-              clients={statistics?.top_clients}
-              loading={!statistics}
-            />
+            {!statistics && !online ? (
+              <Typography variant="body2" color="text.disabled" sx={{ py: 2, textAlign: 'center' }}>{t('offline:unavailable')}</Typography>
+            ) : (
+              <ProductClientsTable
+                clients={statistics?.top_clients}
+                loading={!statistics}
+              />
+            )}
           </NeumorphicPanel>
         </Box>
       )}
@@ -532,7 +560,12 @@ function ProductDetail() {
               <Warehouse sx={{ color: typeConfig.color, fontSize: 22 }} />
               <Typography sx={{ fontWeight: 700, fontSize: { xs: '0.95rem', sm: '1.1rem' } }}>{t('products:tabs.batches')}</Typography>
             </Box>
-            <ProductBatchesTab productId={id} onStockChange={fetchProduct} />
+            {/* Outils de stock (lots, ajustements, pertes) : serveur uniquement */}
+            {online ? (
+              <ProductBatchesTab productId={id} onStockChange={fetchProduct} />
+            ) : (
+              <Typography variant="body2" color="text.disabled" sx={{ py: 2, textAlign: 'center' }}>{t('offline:unavailable')}</Typography>
+            )}
           </NeumorphicPanel>
         </Box>
       )}
@@ -547,7 +580,11 @@ function ProductDetail() {
                 {t('products:tabs.movements')}
               </Typography>
             </Box>
-            <StockMovementsTab productId={id} productType={product?.product_type} />
+            {online ? (
+              <StockMovementsTab productId={id} productType={product?.product_type} />
+            ) : (
+              <Typography variant="body2" color="text.disabled" sx={{ py: 2, textAlign: 'center' }}>{t('offline:unavailable')}</Typography>
+            )}
           </NeumorphicPanel>
         </Box>
       )}

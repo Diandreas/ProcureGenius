@@ -89,6 +89,8 @@ import { useSnackbar } from 'notistack';
 import { useTranslation } from 'react-i18next';
 import { productsAPI, suppliersAPI, productCategoriesAPI, warehousesAPI } from '../../services/api';
 import { offlineData } from '../../services/offline/entities';
+import { newUuid } from '../../services/offline';
+import { loadOptionsWithCache } from '../../services/offline/prefetch';
 import useCurrency from '../../hooks/useCurrency';
 
 function ProductForm() {
@@ -114,6 +116,8 @@ function ProductForm() {
     });
     const [activeStep, setActiveStep] = useState(0);
     const isLastStepRef = useRef(false);
+    // Cle d'idempotence du formulaire : un double appui ne cree pas de doublon
+    const idemKey = useRef(newUuid());
     const [currentProductType, setCurrentProductType] = useState('physical');
 
     // Modal states
@@ -198,7 +202,7 @@ function ProductForm() {
 
     const fetchData = async () => {
         setLoading(true);
-        let warehousesRes = null;
+        let warehousesList = [];
         try {
             // Charger les données de manière indépendante pour gérer les erreurs 403
             // Suppliers (optionnel si module désactivé)
@@ -216,8 +220,8 @@ function ProductForm() {
 
             // Categories (optionnel)
             try {
-                const categoriesRes = await productCategoriesAPI.list();
-                setCategories(categoriesRes.data.results || categoriesRes.data);
+                // Hors ligne : dernieres categories connues (cache)
+                setCategories(await loadOptionsWithCache('productCategories', () => productCategoriesAPI.list()));
             } catch (error) {
                 if (error.response?.status === 403) {
                     console.log('Catégories non accessibles - continuer sans');
@@ -230,8 +234,9 @@ function ProductForm() {
 
             // Warehouses (requis pour produits physiques)
             try {
-                warehousesRes = await warehousesAPI.list();
-                setWarehouses(warehousesRes.data.results || warehousesRes.data);
+                // Hors ligne : derniers entrepots connus (cache)
+                warehousesList = await loadOptionsWithCache('warehouses', () => warehousesAPI.list());
+                setWarehouses(warehousesList);
             } catch (error) {
                 console.error('Error loading warehouses:', error);
                 setWarehouses([]);
@@ -255,7 +260,7 @@ function ProductForm() {
                 if (defaultType === 'physical') {
                     const year = new Date().getFullYear();
                     const random = Math.floor(1000 + Math.random() * 9000);
-                    const defaultWarehouseId = (warehousesRes?.data?.results?.[0]?.id || warehousesRes?.data?.[0]?.id || '');
+                    const defaultWarehouseId = (warehousesList?.[0]?.id || '');
 
                     setInitialValues(prev => ({
                         ...prev,
@@ -505,16 +510,24 @@ function ProductForm() {
                 await offlineData.products.update(id, cleanedValues);
                 enqueueSnackbar(t('products:messages.updateSuccess'), { variant: 'success' });
             } else {
-                const createdProduct = await offlineData.products.create(cleanedValues);
+                const createdProduct = await offlineData.products.create(cleanedValues, { idempotencyKey: idemKey.current });
                 const productId = createdProduct.data.id;
+                const savedOffline = Boolean(createdProduct.data?._offline);
                 enqueueSnackbar(t('products:messages.createSuccess'), { variant: 'success' });
 
-                // Créer les lots initiaux si définis
-                if (values.product_type === 'physical' && values.lots && values.lots.length > 0) {
+                const pendingLots = (values.product_type === 'physical' && values.lots)
+                    ? values.lots.filter(lot => lot.batch_number && lot.batch_number.trim())
+                    : [];
+                // Produit enregistre sur l'appareil (hors ligne) : l'id est provisoire,
+                // les lots ne peuvent pas etre crees maintenant. On previent l'utilisateur
+                // plutot que de les perdre sans rien dire.
+                if (savedOffline && pendingLots.length > 0) {
+                    enqueueSnackbar(t('products:form.lotsOfflineWarning', { count: pendingLots.length }), { variant: 'warning', autoHideDuration: 8000 });
+                } else if (pendingLots.length > 0) {
+                    // Créer les lots initiaux si définis
                     try {
                         const { productBatchesAPI } = await import('../../services/api');
-                        const lotPromises = values.lots
-                            .filter(lot => lot.batch_number && lot.batch_number.trim())
+                        const lotPromises = pendingLots
                             .map(lot => productBatchesAPI.create({
                                 product: productId,
                                 batch_number: lot.batch_number,

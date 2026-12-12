@@ -67,5 +67,13 @@
   },
   "unavailable": "Nécessite une connexion",
   "paymentQueued": "Paiement enregistré sur l'appareil — il sera envoyé au retour du réseau",
-  "deletedOffline": "Suppression enregistrée — elle sera envoyée au retour du réseau"
+  "deletedOffline": "Suppression enregistrée — elle sera envoyée au retour du réseau",
+  "logout": {
+    "title": "Modifications non envoyées",
+    "body_one": "{{count}} modification n'a pas encore été envoyée. Elle sera gardée sur cet appareil et envoyée la prochaine fois que ce compte se connectera sur cet appareil.",
+    "body_other": "{{count}} modifications n'ont pas encore été envoyées. Elles seront gardées sur cet appareil et envoyées la prochaine fois que ce compte se connectera sur cet appareil.",
+    "confirm": "Se déconnecter",
+    "cancel": "Rester connecté",
+    "syncing": "Envoi des modifications…"
+  }
 }

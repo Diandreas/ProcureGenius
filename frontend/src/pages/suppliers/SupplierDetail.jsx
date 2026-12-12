@@ -61,6 +61,9 @@ import { useSnackbar } from 'notistack';
 import { useTranslation } from 'react-i18next';
 import { suppliersAPI } from '../../services/api';
 import { offlineData } from '../../services/offline/entities';
+import { isOffline } from '../../services/offline';
+import useOnline from '../../hooks/useOnline';
+import OfflineBadge from '../../components/mobile/OfflineBadge';
 import reportsAPI from '../../services/reportsAPI';
 import { getStatusColor, getStatusLabel, formatDate, parseRating } from '../../utils/formatters';
 import useCurrency from '../../hooks/useCurrency';
@@ -75,12 +78,14 @@ import useSwipeTabs from '../../hooks/useSwipeTabs';
 
 const IS_NATIVE = isNativePlatform();
 import { NeumorphicPanel, neuShadows } from '../../components/neumorphic/NeumorphicList';
+import { printPdfBlob } from '../../services/pdfPrint';
 
 function SupplierDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { enqueueSnackbar } = useSnackbar();
-  const { t } = useTranslation(['suppliers', 'common']);
+  const { t } = useTranslation(['suppliers', 'common', 'offline']);
+  const online = useOnline();
   const { format: formatCurrency } = useCurrency();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -97,9 +102,15 @@ function SupplierDetail() {
   const { setHeaderConfig } = useHeader();
 
   useEffect(() => {
+    setStatistics(null);
     fetchSupplier();
     fetchStatistics();
   }, [id]);
+
+  // Statistiques : chargees au retour du reseau si elles manquent
+  useEffect(() => {
+    if (online && supplier && !statistics) fetchStatistics();
+  }, [online]);
 
   // Global Header Integration
   useEffect(() => {
@@ -150,6 +161,8 @@ function SupplierDetail() {
   };
 
   const fetchStatistics = async () => {
+    // Hors ligne : pas d'appel (statistiques calculees par le serveur)
+    if (isOffline()) return;
     try {
       const response = await suppliersAPI.getStatistics(id);
       setStatistics(response.data);
@@ -161,8 +174,13 @@ function SupplierDetail() {
   const handleDelete = async () => {
     if (window.confirm(t('suppliers:messages.deleteConfirmation', { name: supplier.name }))) {
       try {
-        await suppliersAPI.delete(id);
-        enqueueSnackbar(t('suppliers:messages.supplierDeleted'), { variant: 'success' });
+        const wasOffline = isOffline();
+        await offlineData.suppliers.delete(id);
+        if (wasOffline) {
+          enqueueSnackbar(t('offline:deletedOffline'), { variant: 'info' });
+        } else {
+          enqueueSnackbar(t('suppliers:messages.supplierDeleted'), { variant: 'success' });
+        }
         navigate('/suppliers');
       } catch (error) {
         enqueueSnackbar(t('suppliers:messages.deleteError'), { variant: 'error' });
@@ -233,17 +251,8 @@ function SupplierDetail() {
         pdfViewer.preview(generatedPdfBlob, fname, t('suppliers:report.supplierViewerTitle', { name: supplier.name }));
         return;
       }
-      const pdfUrl = URL.createObjectURL(generatedPdfBlob);
-      const printWindow = window.open(pdfUrl, '_blank');
-      if (printWindow) {
-        printWindow.onload = () => {
-          printWindow.print();
-          setTimeout(() => URL.revokeObjectURL(pdfUrl), 100);
-        };
-        enqueueSnackbar(t('suppliers:messages.printWindowOpened', 'Fenêtre d\'impression ouverte'), { variant: 'success' });
-      } else {
-        enqueueSnackbar(t('suppliers:messages.cannotOpenPrintWindow', 'Impossible d\'ouvrir la fenêtre d\'impression'), { variant: 'error' });
-      }
+      // Impression sans popup (cadre cache sur ordinateur, visionneuse sur mobile)
+      printPdfBlob(generatedPdfBlob);
     }
     setPdfDialogOpen(false);
     setGeneratedPdfBlob(null);
@@ -293,6 +302,7 @@ function SupplierDetail() {
           <Typography variant="h4" fontWeight="bold">
             {supplier.name}
           </Typography>
+          <OfflineBadge record={supplier} />
         </Box>
       </Box>
 
@@ -337,11 +347,14 @@ function SupplierDetail() {
             {t('suppliers:actions.addProducts')}
           </Button>
           {!isMobile && (
+            <Tooltip title={online ? '' : t('offline:unavailable')}>
+            <Box component="span" sx={{ display: 'flex', flex: 1 }}>
             <Button
               fullWidth
               variant="contained"
               size="small"
               startIcon={<Assessment />}
+              disabled={!online}
               onClick={() => handleGenerateReport('pdf')}
               sx={{
                 borderRadius: 1.5,
@@ -356,6 +369,8 @@ function SupplierDetail() {
             >
               {t('suppliers:actions.generateReport')}
             </Button>
+            </Box>
+            </Tooltip>
           )}
         </Stack>
       </Box>
@@ -435,9 +450,14 @@ function SupplierDetail() {
                   </Avatar>
                   <Box sx={{ flex: 1, minWidth: 0 }}>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 1 }}>
-                      <Typography sx={{ fontWeight: 800, fontSize: { xs: '1.05rem', sm: '1.4rem' }, lineHeight: 1.2, overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {supplier.name}
-                      </Typography>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0 }}>
+                        <Typography sx={{ fontWeight: 800, fontSize: { xs: '1.05rem', sm: '1.4rem' }, lineHeight: 1.2, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {supplier.name}
+                        </Typography>
+                        <Box sx={{ display: { xs: 'flex', md: 'none' }, flexShrink: 0 }}>
+                          <OfflineBadge record={supplier} compact />
+                        </Box>
+                      </Box>
                       {/* Actions mobile */}
                       <Stack direction="row" spacing={0.5} sx={{ display: { xs: 'flex', md: 'none' }, flexShrink: 0 }}>
                         <IconButton size="small" onClick={() => setPdfDialogOpen(true)} sx={{ color: 'success.main' }}><PictureAsPdf fontSize="small" /></IconButton>
@@ -513,6 +533,11 @@ function SupplierDetail() {
                     ))}
                   </Grid>
                 </NeumorphicPanel>
+              )}
+              {!statistics && !online && (
+                <Typography variant="caption" color="text.disabled" sx={{ display: 'block', px: 0.5 }}>
+                  {t('suppliers:labels.performance', 'Performance')} — {t('offline:unavailable')}
+                </Typography>
               )}
             </Grid>
 
@@ -640,7 +665,7 @@ function SupplierDetail() {
                 </Box>
               </>
             ) : (
-              <Alert severity="info" sx={{ borderRadius: 2 }}>{t('suppliers:labels.noOrders')}</Alert>
+              <Alert severity="info" sx={{ borderRadius: 2 }}>{!statistics && !online ? t('offline:unavailable') : t('suppliers:labels.noOrders')}</Alert>
             )}
           </NeumorphicPanel>
         </Box>
@@ -688,7 +713,7 @@ function SupplierDetail() {
                 </Box>
               </>
             ) : (
-              <Alert severity="info" sx={{ borderRadius: 2 }}>{t('suppliers:labels.noProducts')}</Alert>
+              <Alert severity="info" sx={{ borderRadius: 2 }}>{!statistics && !online ? t('offline:unavailable') : t('suppliers:labels.noProducts')}</Alert>
             )}
           </NeumorphicPanel>
         </Box>

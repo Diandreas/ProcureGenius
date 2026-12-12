@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { alpha } from '@mui/material/styles';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
@@ -51,6 +51,8 @@ import { useSnackbar } from 'notistack';
 import { useTranslation } from 'react-i18next';
 import { purchaseOrdersAPI, suppliersAPI, warehousesAPI, aiChatAPI } from '../../services/api';
 import { offlineData } from '../../services/offline/entities';
+import { newUuid } from '../../services/offline';
+import { loadOptionsWithCache } from '../../services/offline/prefetch';
 import useCurrency from '../../hooks/useCurrency';
 import useOrgTaxSettings, { vatFromNet, loadOrgTaxSettings } from '../../hooks/useOrgTaxSettings';
 import QuickCreateDialog from '../../components/common/QuickCreateDialog';
@@ -100,6 +102,8 @@ function PurchaseOrderForm() {
   const [showAiInput, setShowAiAiInput] = useState(false);
   const [suppliers, setSuppliers] = useState([]);
   const [warehouses, setWarehouses] = useState([]);
+  // Cle d'idempotence du formulaire : un double appui ne cree pas de doublon
+  const idemKey = useRef(newUuid());
   const [addItemDialogOpen, setAddItemDialogOpen] = useState(false);
   const [editingItemIndex, setEditingItemIndex] = useState(-1);
 
@@ -226,8 +230,8 @@ function PurchaseOrderForm() {
 
   const fetchWarehouses = async () => {
     try {
-      const response = await warehousesAPI.list();
-      setWarehouses(response.data.results || response.data);
+      // Hors ligne : derniers entrepots connus (cache)
+      setWarehouses(await loadOptionsWithCache('warehouses', () => warehousesAPI.list()));
     } catch (error) {
       console.error(t('purchaseOrders:messages.warehousesLoadError'), error);
       setWarehouses([]);
@@ -369,7 +373,7 @@ function PurchaseOrderForm() {
         await offlineData.purchaseOrders.update(id, payload);
         enqueueSnackbar(t('purchaseOrders:messages.poUpdatedSuccess'), { variant: 'success' });
       } else {
-        const response = await offlineData.purchaseOrders.create(payload);
+        const response = await offlineData.purchaseOrders.create(payload, { idempotencyKey: idemKey.current });
         enqueueSnackbar(t('purchaseOrders:messages.poCreatedSuccess'), { variant: 'success' });
         navigate(`/purchase-orders/${response.data.id}`);
         return;

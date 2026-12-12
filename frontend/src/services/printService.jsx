@@ -224,16 +224,21 @@ export async function printInvoice({ invoice, format, payments, currency, getPdf
   }
 
   document.body.classList.add('pi-printing');
-  cleanup = () => {
-    cleanup = null;
-    document.body.classList.remove('pi-printing');
+  let cleaned = false;
+  const myCleanup = () => {
+    if (cleaned) return; // deja nettoyee (une seule fois)
+    cleaned = true;
+    const current = cleanup === myCleanup;
+    if (current) { cleanup = null; document.body.classList.remove('pi-printing'); }
     window.removeEventListener('afterprint', onAfter);
     try { root.unmount(); } catch { /* ignore */ }
     host.remove();
   };
+  cleanup = myCleanup;
   // iPhone : afterprint est peu fiable -> on garde le contenu jusqu'a la
   // prochaine impression ou au retour sur la page, jamais pendant l'aperçu.
-  const onAfter = () => setTimeout(() => cleanup && cleanup(), 300);
+  // Ne nettoie que SA propre impression (une impression suivante peut deja etre prete)
+  const onAfter = () => setTimeout(myCleanup, 300);
   window.addEventListener('afterprint', onAfter);
   window.print();
   return 'printed';

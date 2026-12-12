@@ -69,6 +69,7 @@ import PdfViewerDialog from '../../components/pdf/PdfViewerDialog';
 import { isNativePlatform } from '../../utils/platform';
 import PullToRefresh from '../../components/mobile/PullToRefresh';
 import OfflineBadge from '../../components/mobile/OfflineBadge';
+import { printPdfBlob } from '../../services/pdfPrint';
 
 const IS_NATIVE = isNativePlatform();
 
@@ -309,14 +310,8 @@ function Clients() {
         pdfViewer.preview(generatedPdfBlob, fname, t('clients:report.viewerTitle'));
         return;
       }
-      const pdfUrl = URL.createObjectURL(generatedPdfBlob);
-      const printWindow = window.open(pdfUrl, '_blank');
-      if (printWindow) {
-        printWindow.onload = () => {
-          printWindow.print();
-          setTimeout(() => URL.revokeObjectURL(pdfUrl), 100);
-        };
-      }
+      // Impression sans popup (cadre cache sur ordinateur, visionneuse sur mobile)
+      printPdfBlob(generatedPdfBlob);
       enqueueSnackbar(t('clients:messages.printWindowOpened', 'Fenêtre d\'impression ouverte'), {
         variant: 'success',
       });

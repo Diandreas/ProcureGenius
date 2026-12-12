@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Formik, Form } from 'formik';
 import * as Yup from 'yup';
@@ -33,6 +33,7 @@ import { useSnackbar } from 'notistack';
 import { useTranslation } from 'react-i18next';
 import { suppliersAPI } from '../../services/api';
 import { offlineData } from '../../services/offline/entities';
+import { newUuid } from '../../services/offline';
 
 function SupplierForm() {
   const navigate = useNavigate();
@@ -72,6 +73,8 @@ function SupplierForm() {
   ];
 
   const [loading, setLoading] = useState(false);
+  // Cle d'idempotence du formulaire : un double appui ne cree pas de doublon
+  const idemKey = useRef(newUuid());
   const [initialValues, setInitialValues] = useState({
     name: '',
     contact_person: '',
@@ -118,7 +121,7 @@ function SupplierForm() {
         await offlineData.suppliers.update(id, values);
         enqueueSnackbar(t('suppliers:messages.updateSuccess'), { variant: 'success' });
       } else {
-        await offlineData.suppliers.create(values);
+        await offlineData.suppliers.create(values, { idempotencyKey: idemKey.current });
         enqueueSnackbar(t('suppliers:messages.createSuccess'), { variant: 'success' });
       }
       navigate('/suppliers');

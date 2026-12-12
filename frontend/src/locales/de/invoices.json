@@ -270,6 +270,8 @@
     "applied": "Rabatt angewendet"
   },
   "offlinePdf": {
+    "gst": "GST",
+    "qst": "QST",
     "title": "RECHNUNG",
     "draftTag": "SCHNELLVERSION — Offline-Entwurf, nicht synchronisiert",
     "number": "Nr. {{number}}",
@@ -407,5 +409,27 @@
       "fr": "TVA non applicable, art. 293 B du CGI",
       "generic": "Umsatzsteuerfrei (Kleinunternehmerregelung)"
     }
+  },
+  "print": {
+    "error": "Drucken nicht möglich. Versuchen Sie „PDF herunterladen“.",
+    "collect": "Kassieren",
+    "format": "Druckformat",
+    "formats": {
+      "A4": "A4",
+      "A5": "A5",
+      "Letter": "US-Letter",
+      "thermal_80": "Bon 80 mm",
+      "thermal_58": "Bon 58 mm"
+    },
+    "quote": "ANGEBOT",
+    "number": "Nr.",
+    "issueDate": "Datum",
+    "dueDate": "Fällig am",
+    "subject": "Betreff",
+    "vat": "USt.",
+    "paid": "Bereits bezahlt",
+    "balance": "Offener Betrag",
+    "client": "Kunde",
+    "draftShort": "— ENTWURF —"
   }
 }

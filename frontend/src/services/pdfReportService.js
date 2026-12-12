@@ -1,3 +1,4 @@
+import { openPdfViewer } from './pdfPrint';
 import api from './api';
 import { isNativePlatform, savePdfToDevice, openPdfNatively } from './pdfNative';
 
@@ -31,9 +32,8 @@ export const openPDFInNewTab = async (blob, filename = 'document.pdf') => {
       await openPdfNatively(blob, filename);
       return;
     }
-    const url = window.URL.createObjectURL(blob);
-    window.open(url, '_blank');
-    // Note: URL is not revoked here as the new tab needs it
+    // Visionneuse integree (pas de popup bloquee, marche sur mobile et hors ligne)
+    openPdfViewer(blob, filename);
   } catch (error) {
     console.error('Error opening PDF in new tab:', error);
     throw error;

@@ -73,6 +73,7 @@ import { warehousesAPI } from '../../services/api';
 import { useHeader } from '../../contexts/HeaderContext';
 import useCurrency from '../../hooks/useCurrency';
 import { NeumorphicKpis, NeumorphicSearch, NeumorphicCard } from '../../components/neumorphic/NeumorphicList';
+import OfflineBadge from '../../components/mobile/OfflineBadge';
 import EmptyState from '../../components/EmptyState';
 import LoadingState from '../../components/LoadingState';
 import ErrorState from '../../components/ErrorState';
@@ -81,6 +82,7 @@ import usePdfViewer from '../../hooks/usePdfViewer';
 import PdfViewerDialog from '../../components/pdf/PdfViewerDialog';
 import { isNativePlatform } from '../../utils/platform';
 import PullToRefresh from '../../components/mobile/PullToRefresh';
+import { printPdfBlob } from '../../services/pdfPrint';
 
 const IS_NATIVE = isNativePlatform();
 
@@ -375,14 +377,8 @@ function Products() {
         pdfViewer.preview(generatedPdfBlob, fname, t('products:report.previewTitle', 'Rapport produits'));
         return;
       }
-      const pdfUrl = URL.createObjectURL(generatedPdfBlob);
-      const printWindow = window.open(pdfUrl, '_blank');
-      if (printWindow) {
-        printWindow.onload = () => {
-          printWindow.print();
-          setTimeout(() => URL.revokeObjectURL(pdfUrl), 100);
-        };
-      }
+      // Impression sans popup (cadre cache sur ordinateur, visionneuse sur mobile)
+      printPdfBlob(generatedPdfBlob);
       enqueueSnackbar(t('products:messages.printWindowOpened', 'Fenêtre d\'impression ouverte'), {
         variant: 'success',
       });
@@ -415,6 +411,7 @@ function Products() {
         code={product.sku || product.reference || ''}
         status={{ label: statusLabel, color: accent }}
         title={product.name}
+        badge={product._offline ? <OfflineBadge record={product} compact /> : null}
         subtitle={product.category?.name || ''}
         amount={product.price != null ? formatCurrency(product.price) : null}
         footer={footer}

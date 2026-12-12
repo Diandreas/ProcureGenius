@@ -13,6 +13,7 @@ import i18n from './i18n/config';
 import { isNativePlatform } from './utils/platform';
 import OfflineBanner from './components/mobile/OfflineBanner';
 import OfflineSyncEffects from './components/mobile/OfflineSyncEffects';
+import GlobalPdfViewer from './components/pdf/GlobalPdfViewer';
 import { apiUrl } from './services/api';
 import { rememberOfflineUser } from './services/offline/store';
 import PublicPageTracker from './components/PublicPageTracker';
@@ -888,6 +889,7 @@ function App() {
                         <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
                       <OfflineBanner />
                       <OfflineSyncEffects />
+                      <GlobalPdfViewer />
                       <PublicPageTracker />
                       <ErrorBoundary>
                       <React.Suspense fallback={<PageSkeleton />}>

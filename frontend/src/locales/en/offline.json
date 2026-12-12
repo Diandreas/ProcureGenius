@@ -67,5 +67,13 @@
   },
   "unavailable": "Requires a connection",
   "paymentQueued": "Payment saved on this device — it will be sent when the network is back",
-  "deletedOffline": "Deletion saved — it will be sent when the network is back"
+  "deletedOffline": "Deletion saved — it will be sent when the network is back",
+  "logout": {
+    "title": "Unsent changes",
+    "body_one": "{{count}} change has not been sent yet. It will be kept on this device and sent the next time this account signs in on this device.",
+    "body_other": "{{count}} changes have not been sent yet. They will be kept on this device and sent the next time this account signs in on this device.",
+    "confirm": "Log out",
+    "cancel": "Stay signed in",
+    "syncing": "Sending changes…"
+  }
 }

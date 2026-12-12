@@ -21,6 +21,7 @@ import {
 } from '@mui/material';
 import { PictureAsPdf, CheckCircle, Receipt, Print, Download } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
+import { printPdfBlob } from '../../services/pdfPrint';
 
 /**
  * Dialog pour générer des rapports PDF avec filtres de période et sélection d'éléments
@@ -113,14 +114,8 @@ function ReportGenerationDialog({
       window.open(url, '_blank');
       setTimeout(() => window.URL.revokeObjectURL(url), 100);
     } else if (action === 'print') {
-      const url = window.URL.createObjectURL(pdfBlob);
-      const printWindow = window.open(url, '_blank');
-      if (printWindow) {
-        printWindow.onload = () => {
-          printWindow.print();
-          setTimeout(() => window.URL.revokeObjectURL(url), 100);
-        };
-      }
+      // Impression sans popup (cadre cache sur ordinateur, visionneuse sur mobile)
+      printPdfBlob(pdfBlob);
     }
     handleClose();
   };

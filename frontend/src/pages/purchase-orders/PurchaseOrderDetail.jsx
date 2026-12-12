@@ -87,6 +87,9 @@ import { useTranslation } from 'react-i18next';
 import i18n from '../../i18n/config';
 import { purchaseOrdersAPI } from '../../services/api';
 import { offlineData } from '../../services/offline/entities';
+import { isOffline } from '../../services/offline';
+import useOnline from '../../hooks/useOnline';
+import OfflineBadge from '../../components/mobile/OfflineBadge';
 import { settingsAPI } from '../../services/settingsAPI';
 import { getStatusColor, getStatusLabel, formatDate } from '../../utils/formatters';
 import useCurrency from '../../hooks/useCurrency';
@@ -102,13 +105,15 @@ const IS_NATIVE = isNativePlatform();
 import LoadingState from '../../components/LoadingState';
 import ErrorState from '../../components/ErrorState';
 import { NeumorphicPanel, neuShadows } from '../../components/neumorphic/NeumorphicList';
+import { printPdfBlob } from '../../services/pdfPrint';
 
 function PurchaseOrderDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
   const { enqueueSnackbar } = useSnackbar();
-  const { t } = useTranslation(['purchaseOrders', 'common']);
+  const { t } = useTranslation(['purchaseOrders', 'common', 'offline']);
+  const online = useOnline();
   const { format: formatCurrency } = useCurrency();
   const { isCanada } = useOrgTaxSettings();
   const theme = useTheme();
@@ -146,7 +151,18 @@ function PurchaseOrderDetail() {
 
   const { setPageHeader } = useHeader();
 
+  // Actions serveur (PDF, e-mail, approbation, conversion...) : hors ligne,
+  // bouton desactive + infobulle « Necessite une connexion » (pas masque).
+  const needsOnline = (node, title = '') => (
+    <Tooltip title={online ? title : t('offline:unavailable')} arrow>
+      <span>{node}</span>
+    </Tooltip>
+  );
+
   useEffect(() => {
+    // Changement de BC (ex. id provisoire remplace apres synchro) : on repart a zero
+    setAiResults({});
+    setAiConversations({});
     fetchPurchaseOrder();
   }, [id]);
 
@@ -158,13 +174,17 @@ function PurchaseOrderDetail() {
         showTitle: isMobile,
         actions: isMobile ? (
           <Stack direction="row" spacing={0.5}>
+            {needsOnline(
             <IconButton
               onClick={() => setPdfDialogOpen(true)}
+              disabled={!online}
               size="small"
               sx={{ color: 'primary.main' }}
             >
               <PictureAsPdf fontSize="small" />
             </IconButton>
+            )}
+            {needsOnline(
             <IconButton
               onClick={() => {
                 const defaultMessage = t('purchaseOrders:dialogs.sendEmail.defaultMessage', {
@@ -177,12 +197,13 @@ function PurchaseOrderDetail() {
                 });
                 setSendEmailDialogOpen(true);
               }}
-              disabled={!purchaseOrder.supplier?.email}
+              disabled={!online || !purchaseOrder.supplier?.email}
               size="small"
               sx={{ color: 'info.main' }}
             >
               <Email fontSize="small" />
             </IconButton>
+            )}
             <IconButton
               onClick={handleEdit}
               size="small"
@@ -190,9 +211,10 @@ function PurchaseOrderDetail() {
             >
               <Edit fontSize="small" />
             </IconButton>
-            {purchaseOrder.status === 'draft' && (
+            {purchaseOrder.status === 'draft' && needsOnline(
               <IconButton
                 onClick={() => setApproveDialogOpen(true)}
+                disabled={!online}
                 size="small"
                 sx={{ color: 'success.main' }}
               >
@@ -212,7 +234,7 @@ function PurchaseOrderDetail() {
     }
     
     return () => setPageHeader(null);
-  }, [purchaseOrder, isMobile, id, t]);
+  }, [purchaseOrder, isMobile, id, t, online]);
 
   // Charger les paramètres d'organisation pour détecter le format thermal
   useEffect(() => {
@@ -310,7 +332,7 @@ function PurchaseOrderDetail() {
       setAiResults(newResults);
 
       // Persist in backend
-      purchaseOrdersAPI.update(id, { 
+      offlineData.purchaseOrders.update(id, {
         ai_insights: { results: newResults, conversations: newConversations } 
       }).catch(e => console.error('Failed to save AI insights:', e));
 
@@ -329,7 +351,7 @@ function PurchaseOrderDetail() {
   const handleAiInputKeyPress = (e, type) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      if (aiInputs[type]?.trim()) {
+      if (aiInputs[type]?.trim() && online) {
         runAiAnalysis(type, true);
       }
     }
@@ -342,8 +364,13 @@ function PurchaseOrderDetail() {
   const handleDelete = async () => {
     if (window.confirm(t('purchaseOrders:messages.confirmDelete'))) {
       try {
-        await purchaseOrdersAPI.delete(id);
-        enqueueSnackbar(t('purchaseOrders:messages.poDeletedSuccess'), { variant: 'success' });
+        const wasOffline = isOffline();
+        await offlineData.purchaseOrders.delete(id);
+        if (wasOffline) {
+          enqueueSnackbar(t('offline:deletedOffline'), { variant: 'info' });
+        } else {
+          enqueueSnackbar(t('purchaseOrders:messages.poDeletedSuccess'), { variant: 'success' });
+        }
         navigate('/purchase-orders');
       } catch (error) {
         enqueueSnackbar(t('purchaseOrders:messages.deleteError'), { variant: 'error' });
@@ -444,17 +471,8 @@ function PurchaseOrderDetail() {
         if (IS_NATIVE) {
           pdfViewer.preview(pdfBlob, fname, t('purchaseOrders:pdf.viewerTitle', { number: purchaseOrder.po_number }));
         } else {
-          const pdfUrl = URL.createObjectURL(pdfBlob);
-          const printWindow = window.open(pdfUrl, '_blank');
-          if (printWindow) {
-            printWindow.onload = () => {
-              printWindow.print();
-              setTimeout(() => URL.revokeObjectURL(pdfUrl), 100);
-            };
-            enqueueSnackbar(t('purchaseOrders:messages.printWindowOpened'), { variant: 'success' });
-          } else {
-            enqueueSnackbar(t('purchaseOrders:messages.printWindowError'), { variant: 'error' });
-          }
+          // Impression sans popup (cadre cache sur ordinateur, visionneuse sur mobile)
+          printPdfBlob(pdfBlob);
         }
       }
 
@@ -516,9 +534,12 @@ function PurchaseOrderDetail() {
           <IconButton onClick={() => navigate('/purchase-orders')} size="medium">
             <ArrowBack />
           </IconButton>
-          <Typography variant="h4" fontWeight="bold" sx={{ flex: 1, minWidth: 'fit-content' }}>
-            {purchaseOrder.po_number}
-          </Typography>
+          <Box sx={{ flex: 1, minWidth: 'fit-content', display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Typography variant="h4" fontWeight="bold">
+              {purchaseOrder.po_number}
+            </Typography>
+            <OfflineBadge record={purchaseOrder} />
+          </Box>
           <Chip
             icon={getStatusIcon(purchaseOrder.status)}
             label={getStatusLabel(purchaseOrder.status)}
@@ -527,18 +548,22 @@ function PurchaseOrderDetail() {
           />
           {(
             <>
-              <Tooltip title={t('purchaseOrders:tooltips.generatePDF')}>
+              {needsOnline(
                 <Button
                   variant="outlined"
                   startIcon={<PictureAsPdf />}
                   onClick={() => setPdfDialogOpen(true)}
+                  disabled={!online}
                 >
                   {t('purchaseOrders:buttons.generatePDF')}
-                </Button>
-              </Tooltip>
+                </Button>,
+                t('purchaseOrders:tooltips.generatePDF')
+              )}
               <Tooltip
                 title={
-                  !purchaseOrder.supplier?.email
+                  !online
+                    ? t('offline:unavailable')
+                    : !purchaseOrder.supplier?.email
                     ? t('purchaseOrders:tooltips.noSupplierEmail', 'Le fournisseur n\'a pas d\'adresse email')
                     : t('purchaseOrders:tooltips.sendEmail')
                 }
@@ -559,7 +584,7 @@ function PurchaseOrderDetail() {
                       });
                       setSendEmailDialogOpen(true);
                     }}
-                    disabled={!purchaseOrder.supplier?.email}
+                    disabled={!online || !purchaseOrder.supplier?.email}
                   >
                     {t('purchaseOrders:buttons.sendEmail')}
                   </Button>
@@ -580,16 +605,18 @@ function PurchaseOrderDetail() {
                 </IconButton>
               </Tooltip>
               {purchaseOrder.status === 'draft' && (
-                <Tooltip title={t('purchaseOrders:tooltips.approvePO')}>
+                needsOnline(
                   <Button
                     variant="contained"
                     startIcon={<Done />}
                     onClick={() => setApproveDialogOpen(true)}
+                    disabled={!online}
                     color="success"
                   >
                     {t('purchaseOrders:buttons.approve')}
-                  </Button>
-                </Tooltip>
+                  </Button>,
+                  t('purchaseOrders:tooltips.approvePO')
+                )
               )}
             </>
           )}
@@ -605,13 +632,17 @@ function PurchaseOrderDetail() {
           >
             {isMobile && (
               <>
-                <MenuItem onClick={() => setPdfDialogOpen(true)}>
-                  <PictureAsPdf fontSize="small" sx={{ mr: 1 }} />
-                  {t('purchaseOrders:buttons.generatePDF')}
-                </MenuItem>
+                {needsOnline(
+                  <MenuItem onClick={() => setPdfDialogOpen(true)} disabled={!online}>
+                    <PictureAsPdf fontSize="small" sx={{ mr: 1 }} />
+                    {t('purchaseOrders:buttons.generatePDF')}
+                  </MenuItem>
+                )}
                 <Tooltip
                   title={
-                    !purchaseOrder.supplier?.email
+                    !online
+                      ? t('offline:unavailable')
+                      : !purchaseOrder.supplier?.email
                       ? t('purchaseOrders:tooltips.noSupplierEmail', 'Le fournisseur n\'a pas d\'adresse email')
                       : ''
                   }
@@ -631,7 +662,7 @@ function PurchaseOrderDetail() {
                         });
                         setSendEmailDialogOpen(true);
                       }}
-                      disabled={!purchaseOrder.supplier?.email}
+                      disabled={!online || !purchaseOrder.supplier?.email}
                     >
                       <Email fontSize="small" sx={{ mr: 1 }} />
                       {t('purchaseOrders:buttons.sendEmail')}
@@ -642,14 +673,14 @@ function PurchaseOrderDetail() {
                   <Edit fontSize="small" sx={{ mr: 1 }} />
                   {t('purchaseOrders:buttons.edit')}
                 </MenuItem>
-                {purchaseOrder.status === 'draft' && (
-                  <MenuItem onClick={() => setApproveDialogOpen(true)} sx={{ color: 'success.main' }}>
+                {purchaseOrder.status === 'draft' && needsOnline(
+                  <MenuItem onClick={() => setApproveDialogOpen(true)} disabled={!online} sx={{ color: 'success.main' }}>
                     <Done fontSize="small" sx={{ mr: 1 }} />
                     {t('purchaseOrders:buttons.approve')}
                   </MenuItem>
                 )}
-                {['approved', 'sent', 'received'].includes(purchaseOrder.status) && (
-                  <MenuItem onClick={handleConvertToInvoice} sx={{ color: 'primary.main' }}>
+                {['approved', 'sent', 'received'].includes(purchaseOrder.status) && needsOnline(
+                  <MenuItem onClick={handleConvertToInvoice} disabled={!online} sx={{ color: 'primary.main' }}>
                     <Receipt fontSize="small" sx={{ mr: 1 }} />
                     {t('purchaseOrders:buttons.convertToInvoice')}
                   </MenuItem>
@@ -657,10 +688,12 @@ function PurchaseOrderDetail() {
                 <Divider />
               </>
             )}
-            <MenuItem onClick={() => setAddItemDialogOpen(true)}>
-              <Add fontSize="small" sx={{ mr: 1 }} />
-              {t('purchaseOrders:buttons.addItem')}
-            </MenuItem>
+            {needsOnline(
+              <MenuItem onClick={() => setAddItemDialogOpen(true)} disabled={!online}>
+                <Add fontSize="small" sx={{ mr: 1 }} />
+                {t('purchaseOrders:buttons.addItem')}
+              </MenuItem>
+            )}
             <MenuItem onClick={handleDelete} sx={{ color: 'error.main' }}>
               <Delete fontSize="small" sx={{ mr: 1 }} />
               {t('purchaseOrders:buttons.delete')}
@@ -671,24 +704,29 @@ function PurchaseOrderDetail() {
 
       {/* Actions Mobile - Affiché uniquement sur mobile */}
       <Box sx={{ mb: 2, display: { xs: 'flex', md: 'none' }, justifyContent: 'flex-end', gap: 1, alignItems: 'center' }}>
+        <OfflineBadge record={purchaseOrder} compact />
         <Chip
           icon={getStatusIcon(purchaseOrder.status)}
           label={getStatusLabel(purchaseOrder.status)}
           color={getStatusColor(purchaseOrder.status)}
           size="small"
         />
-        <Tooltip title={t('purchaseOrders:tooltips.generatePDF')}>
+        {needsOnline(
           <IconButton
             onClick={() => setPdfDialogOpen(true)}
+            disabled={!online}
             size="small"
             sx={{ color: 'success.main' }}
           >
             <PictureAsPdf />
-          </IconButton>
-        </Tooltip>
+          </IconButton>,
+          t('purchaseOrders:tooltips.generatePDF')
+        )}
         <Tooltip
           title={
-            !purchaseOrder.supplier?.email
+            !online
+              ? t('offline:unavailable')
+              : !purchaseOrder.supplier?.email
               ? t('purchaseOrders:tooltips.noSupplierEmail', 'Le fournisseur n\'a pas d\'adresse email')
               : t('purchaseOrders:tooltips.sendEmail')
           }
@@ -706,7 +744,7 @@ function PurchaseOrderDetail() {
                 });
                 setSendEmailDialogOpen(true);
               }}
-              disabled={!purchaseOrder.supplier?.email}
+              disabled={!online || !purchaseOrder.supplier?.email}
               size="small"
               sx={{ color: 'info.main' }}
             >
@@ -723,16 +761,16 @@ function PurchaseOrderDetail() {
             <Edit />
           </IconButton>
         </Tooltip>
-        {purchaseOrder.status === 'draft' && (
-          <Tooltip title={t('purchaseOrders:tooltips.approvePO')}>
-            <IconButton
-              onClick={() => setApproveDialogOpen(true)}
-              size="small"
-              sx={{ color: 'success.main' }}
-            >
-              <Done />
-            </IconButton>
-          </Tooltip>
+        {purchaseOrder.status === 'draft' && needsOnline(
+          <IconButton
+            onClick={() => setApproveDialogOpen(true)}
+            disabled={!online}
+            size="small"
+            sx={{ color: 'success.main' }}
+          >
+            <Done />
+          </IconButton>,
+          t('purchaseOrders:tooltips.approvePO')
         )}
         <Tooltip title={t('common:buttons.moreActions')}>
           <IconButton onClick={(e) => setAnchorEl(e.currentTarget)} size="small">
@@ -914,15 +952,17 @@ function PurchaseOrderDetail() {
                     <Inventory color="primary" fontSize="small" />
                     {t('purchaseOrders:labels.orderedItems')} ({purchaseOrder.items?.length || 0})
                   </Typography>
-                  <Button
-                    size="small"
-                    startIcon={<Add />}
-                    onClick={() => setAddItemDialogOpen(true)}
-                    disabled={purchaseOrder.status !== 'draft'}
-                    sx={{ borderRadius: 1.5, textTransform: 'none', fontWeight: 600 }}
-                  >
-                    {t('purchaseOrders:buttons.addItem')}
-                  </Button>
+                  {needsOnline(
+                    <Button
+                      size="small"
+                      startIcon={<Add />}
+                      onClick={() => setAddItemDialogOpen(true)}
+                      disabled={!online || purchaseOrder.status !== 'draft'}
+                      sx={{ borderRadius: 1.5, textTransform: 'none', fontWeight: 600 }}
+                    >
+                      {t('purchaseOrders:buttons.addItem')}
+                    </Button>
+                  )}
                 </Box>
                 {isMobile ? (
                   <Stack spacing={1.5}>
@@ -1035,12 +1075,12 @@ function PurchaseOrderDetail() {
                   <Inventory color="primary" />
                   {t('purchaseOrders:labels.orderedItems')}
                 </Typography>
-                {!isMobile && (
+                {!isMobile && needsOnline(
                   <Button
                     size="small"
                     startIcon={<Add />}
                     onClick={() => setAddItemDialogOpen(true)}
-                    disabled={purchaseOrder.status !== 'draft'}
+                    disabled={!online || purchaseOrder.status !== 'draft'}
                   >
                     {t('purchaseOrders:buttons.addItem')}
                   </Button>
@@ -1096,15 +1136,19 @@ function PurchaseOrderDetail() {
                     </Alert>
                   )}
                   {isMobile && purchaseOrder.status === 'draft' && (
-                    <Button
-                      fullWidth
-                      variant="outlined"
-                      startIcon={<Add />}
-                      onClick={() => setAddItemDialogOpen(true)}
-                      sx={{ mt: 2 }}
-                    >
-                      {t('purchaseOrders:buttons.addItem')}
-                    </Button>
+                    <Tooltip title={online ? '' : t('offline:unavailable')} arrow>
+                      <Box component="span" sx={{ display: 'block', mt: 2 }}>
+                        <Button
+                          fullWidth
+                          variant="outlined"
+                          startIcon={<Add />}
+                          onClick={() => setAddItemDialogOpen(true)}
+                          disabled={!online}
+                        >
+                          {t('purchaseOrders:buttons.addItem')}
+                        </Button>
+                      </Box>
+                    </Tooltip>
                   )}
                 </Box>
               ) : (
@@ -1346,17 +1390,19 @@ function PurchaseOrderDetail() {
                         <Typography variant="subtitle1" fontWeight={700}>{title}</Typography>
                         <Typography variant="body2" color="text.secondary">{subtitle}</Typography>
                       </Box>
-                      <Button
-                        variant={aiResults[key] ? 'outlined' : 'contained'}
-                        size="small"
-                        color={color}
-                        disabled={aiLoading[key]}
-                        startIcon={aiLoading[key] ? <CircularProgress size={16} /> : (aiResults[key] ? <Refresh fontSize="small" /> : null)}
-                        onClick={() => runAiAnalysis(key)}
-                        sx={{ minWidth: 130, flexShrink: 0 }}
-                      >
-                        {aiLoading[key] ? t('purchaseOrders:ai.analyzing') : (aiResults[key] ? t('purchaseOrders:ai.rerun') : btnLabel)}
-                      </Button>
+                      {needsOnline(
+                        <Button
+                          variant={aiResults[key] ? 'outlined' : 'contained'}
+                          size="small"
+                          color={color}
+                          disabled={!online || aiLoading[key]}
+                          startIcon={aiLoading[key] ? <CircularProgress size={16} /> : (aiResults[key] ? <Refresh fontSize="small" /> : null)}
+                          onClick={() => runAiAnalysis(key)}
+                          sx={{ minWidth: 130, flexShrink: 0 }}
+                        >
+                          {aiLoading[key] ? t('purchaseOrders:ai.analyzing') : (aiResults[key] ? t('purchaseOrders:ai.rerun') : btnLabel)}
+                        </Button>
+                      )}
                     </Box>
 
                     {aiLoading[key] && (
@@ -1399,7 +1445,7 @@ function PurchaseOrderDetail() {
                           <IconButton 
                             color="primary" 
                             onClick={() => runAiAnalysis(key, true)}
-                            disabled={aiLoading[key] || !aiInputs[key]?.trim()}
+                            disabled={!online || aiLoading[key] || !aiInputs[key]?.trim()}
                             sx={{ bgcolor: alpha(theme.palette.primary.main, 0.1), '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.2) } }}
                           >
                             {aiLoading[key] ? <CircularProgress size={24} /> : <Send />}
@@ -1428,7 +1474,7 @@ function PurchaseOrderDetail() {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setApproveDialogOpen(false)}>{t('purchaseOrders:buttons.cancel')}</Button>
-          <Button onClick={handleApprove} color="success" variant="contained">
+          <Button onClick={handleApprove} color="success" variant="contained" disabled={!online}>
             {t('purchaseOrders:buttons.approve')}
           </Button>
         </DialogActions>
@@ -1483,7 +1529,7 @@ function PurchaseOrderDetail() {
           <Button
             onClick={handleAddItem}
             variant="contained"
-            disabled={!newItem.description || newItem.quantity <= 0}
+            disabled={!online || !newItem.description || newItem.quantity <= 0}
           >
             {t('purchaseOrders:buttons.add')}
           </Button>
@@ -1531,7 +1577,7 @@ function PurchaseOrderDetail() {
           <Button
             onClick={() => handleGeneratePDF('preview')}
             variant={IS_NATIVE ? 'contained' : 'outlined'}
-            disabled={generatingPdf}
+            disabled={!online || generatingPdf}
             startIcon={generatingPdf ? <CircularProgress size={20} /> : <PictureAsPdf />}
           >
             {t('purchaseOrders:buttons.preview')}
@@ -1541,7 +1587,7 @@ function PurchaseOrderDetail() {
             <Button
               onClick={() => handleGeneratePDF('print')}
               variant="outlined"
-              disabled={generatingPdf}
+              disabled={!online || generatingPdf}
               startIcon={<Print />}
             >
               {t('purchaseOrders:buttons.print')}
@@ -1551,7 +1597,7 @@ function PurchaseOrderDetail() {
             <Button
               onClick={() => handleGeneratePDF('download')}
               variant="contained"
-              disabled={generatingPdf}
+              disabled={!online || generatingPdf}
               startIcon={generatingPdf ? <CircularProgress size={20} /> : <Download />}
             >
               {generatingPdf ? t('purchaseOrders:labels.generating') : t('purchaseOrders:buttons.download')}
@@ -1634,7 +1680,7 @@ function PurchaseOrderDetail() {
             onClick={handleSendEmail}
             color="primary"
             variant="contained"
-            disabled={!emailData.recipient_email || sendingEmail}
+            disabled={!online || !emailData.recipient_email || sendingEmail}
             startIcon={sendingEmail ? <CircularProgress size={20} /> : <Send />}
             sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
           >

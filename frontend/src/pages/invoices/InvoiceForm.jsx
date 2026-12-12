@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { getPaymentMethods } from '../../constants/paymentMethods';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -54,9 +54,9 @@ import {
 } from '@mui/icons-material';
 import { useSnackbar } from 'notistack';
 import { useTranslation } from 'react-i18next';
-import { invoicesAPI, clientsAPI, productsAPI, contractsAPI } from '../../services/api';
+import { clientsAPI, productsAPI, contractsAPI } from '../../services/api';
 import { offlineData } from '../../services/offline/entities';
-import { queueSettleInvoice } from '../../services/offline';
+import { queueSettleInvoice, newUuid } from '../../services/offline';
 import { clearDemoInvoice, loadDemoInvoice } from '../../utils/demoInvoiceDraft';
 import { formatDate } from '../../utils/formatters';
 import useCurrency from '../../hooks/useCurrency';
@@ -91,6 +91,10 @@ function InvoiceForm() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const isEdit = Boolean(id);
+  // Cles d'idempotence propres a ce formulaire : un double appui sur
+  // « Enregistrer » ne cree jamais deux factures ni deux paiements automatiques
+  const idemKey = useRef(newUuid());
+  const autoPaymentIdemKey = useRef(newUuid());
   // Mobile : le titre va dans la barre du haut (pas de 2e en-tête dans la page)
   const { setPageHeader } = useHeader();
   useEffect(() => {
@@ -507,7 +511,7 @@ function InvoiceForm() {
         await offlineData.invoices.update(id, payload);
         enqueueSnackbar(t('invoices:messages.invoiceUpdatedSuccess'), { variant: 'success' });
       } else {
-        const res = await offlineData.invoices.create(payload);
+        const res = await offlineData.invoices.create(payload, { idempotencyKey: idemKey.current });
         targetId = res?.data?.id || null;
         enqueueSnackbar(t('invoices:messages.invoiceCreatedSuccess'), { variant: 'success' });
 
@@ -523,12 +527,14 @@ function InvoiceForm() {
           }
           enqueueSnackbar(t('invoices:messages.offlineSaved'), { variant: 'info' });
         } else if (targetId && formData.status === 'paid' && (totalAmount || 0) > 0) {
+          // Coupure reseau entre la creation et le paiement : le paiement est
+          // garde sur l'appareil et envoye a la synchro (au lieu d'etre perdu)
           try {
-            await invoicesAPI.addPayment(targetId, {
+            await offlineData.invoices.addPayment(targetId, {
               amount: totalAmount,
               payment_date: new Date().toISOString().split('T')[0],
               payment_method: formData.payment_method || 'cash',
-            });
+            }, { idempotencyKey: autoPaymentIdemKey.current });
           } catch (payErr) {
             console.warn('paiement auto:', payErr?.response?.data || payErr?.message);
           }

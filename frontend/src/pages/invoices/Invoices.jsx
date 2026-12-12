@@ -72,6 +72,7 @@ import DateNavigator from '../../components/common/DateNavigator';
 import Mascot from '../../components/Mascot';
 import { generateInvoicesBulkReport, downloadPDF, openPDFInNewTab } from '../../services/pdfReportService';
 import { generateInvoicePDF, openPDFInNewTab as openSinglePDF } from '../../services/pdfService';
+import { printPdfBlob } from '../../services/pdfPrint';
 
 function Invoices() {
   const { t } = useTranslation(['invoices', 'common']);
@@ -225,14 +226,8 @@ function Invoices() {
     } else if (action === 'preview') {
       openPDFInNewTab(generatedPdfBlob);
     } else if (action === 'print') {
-      const pdfUrl = URL.createObjectURL(generatedPdfBlob);
-      const printWindow = window.open(pdfUrl, '_blank');
-      if (printWindow) {
-        printWindow.onload = () => {
-          printWindow.print();
-          setTimeout(() => URL.revokeObjectURL(pdfUrl), 100);
-        };
-      }
+      // Impression sans popup (cadre cache sur ordinateur, visionneuse sur mobile)
+      printPdfBlob(generatedPdfBlob);
       enqueueSnackbar(t('invoices:messages.printWindowOpened', 'Fenêtre d\'impression ouverte'), {
         variant: 'success',
       });

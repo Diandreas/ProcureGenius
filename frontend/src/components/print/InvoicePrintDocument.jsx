@@ -130,7 +130,7 @@ function A4Invoice({ invoice, currency, vat, seller, logo, payments }) {
               </td>
               <td className="pi-r">{it.qty}</td>
               <td className="pi-r">{money(it.unit, currency)}</td>
-              {f.breakdown.length > 1 || f.items.some((x) => toNumber(x.tax_rate) > 0) ? <td className="pi-r">{formatRate(toNumber(it.tax_rate), lang)}</td> : null}
+              {f.breakdown.length > 1 || f.items.some((x) => toNumber(x.tax_rate) > 0) ? <td className="pi-r">{formatRate(toNumber(it.tax_rate), lang)} %</td> : null}
               <td className="pi-r">{money(it.line, currency)}</td>
             </tr>
           ))}

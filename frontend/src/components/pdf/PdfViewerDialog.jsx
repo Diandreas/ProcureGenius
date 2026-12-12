@@ -13,11 +13,12 @@ import {
   Dialog, Box, IconButton, Typography, CircularProgress, Button, useMediaQuery,
 } from '@mui/material';
 import {
-  Close, Download, Share as ShareIcon, NavigateBefore, NavigateNext,
+  Close, Download, Share as ShareIcon, NavigateBefore, NavigateNext, Print as PrintIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { isNativePlatform, savePdfToDevice, sharePdf } from '../../services/pdfNative';
 // eslint-disable-next-line import/no-unresolved
+import { printPdfBlob } from '../../services/pdfPrint';
 import PdfJsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?worker';
 
 
@@ -36,6 +37,11 @@ if (typeof window !== 'undefined' && !pdfjs.GlobalWorkerOptions.workerPort) {
 }
 
 const BG = '#1e222d';
+
+// Bouton Imprimer : ordinateur uniquement (cadre cache). Sur telephone, on
+// imprime depuis Partager (feuille du systeme) ; dans l'app, depuis Telecharger.
+const canFramePrint = typeof window !== 'undefined' && !isNativePlatform()
+  && !(window.matchMedia?.('(pointer: coarse)').matches || /iPhone|iPad|Android/i.test(navigator.userAgent || ''));
 
 export default function PdfViewerDialog({ open, blob, filename = 'document.pdf', title, onClose }) {
   const { t } = useTranslation(['invoices', 'common']);
@@ -102,6 +108,11 @@ export default function PdfViewerDialog({ open, blob, filename = 'document.pdf',
           overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {title || filename}
         </Typography>
+        {canFramePrint && (
+          <IconButton onClick={() => printPdfBlob(blob, filename, title)} disabled={busy || !blob} sx={{ color: '#fff' }} aria-label={t('invoices:buttons.print')}>
+            <PrintIcon />
+          </IconButton>
+        )}
         <IconButton onClick={handleShare} disabled={busy} sx={{ color: '#fff' }} aria-label={t('invoices:pdfViewer.share')}>
           <ShareIcon />
         </IconButton>

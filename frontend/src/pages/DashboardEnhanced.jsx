@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Grid,
   Card,
@@ -47,6 +47,7 @@ import {
   Inventory2,
   NotificationsActive,
   ErrorOutline,
+  CloudOff,
 } from '@mui/icons-material';
 import { Line, Doughnut } from 'react-chartjs-2';
 import {
@@ -65,7 +66,8 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { analyticsAPI } from '../services/analyticsAPI';
 import { isNativePlatform } from '../utils/platform';
-import { cacheOne, readOne, isOffline } from '../services/offline';
+import { loadForAccount, saveForAccount } from '../services/offline/orgCache';
+import useOnline from '../hooks/useOnline';
 import useCurrency from '../hooks/useCurrency';
 import { useModules } from '../contexts/ModuleContext';
 import Mascot from '../components/Mascot';
@@ -118,6 +120,7 @@ function DashboardEnhanced() {
   const navigate = useNavigate();
   const { t } = useTranslation(['dashboard', 'common']);
   const { format: formatCurrency } = useCurrency();
+  const online = useOnline();
   const [currentTab, setCurrentTab] = useState(0);
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -179,20 +182,30 @@ function DashboardEnhanced() {
     // (l'endpoint ai-greeting renvoyait 500 en boucle et gaspillait des tokens).
   }, [period, compare]);
 
+  // Retour du reseau : on rafraichit les chiffres (ils peuvent dater).
+  // Le premier rendu est deja couvert par l'effet ci-dessus.
+  const wasOnline = useRef(online);
+  useEffect(() => {
+    if (online && !wasOnline.current) fetchDashboardData();
+    wasOnline.current = online;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [online]);
+
   const fetchDashboardData = async () => {
     // Stale-while-revalidate : on affiche INSTANTANEMENT les derniers chiffres
-    // connus (cache localStorage), puis on rafraichit en arriere-plan. Plus
-    // d'ecran de chargement quand on a deja des donnees a montrer.
-    const cacheKey = `dash_stats_${period}_${compare}`;
+    // connus (cache range sous le compte connecte : un autre compte sur le
+    // meme appareil ne les voit jamais), puis on rafraichit en arriere-plan.
+    const cacheKey = `dash_${period}_${compare}`;
 
-    let hadCache = false;
-    try {
-      const cached = localStorage.getItem(cacheKey);
-      if (cached) {
-        setStats(JSON.parse(cached));
-        hadCache = true;
-      }
-    } catch { /* ignore */ }
+    const cached = loadForAccount(cacheKey);
+    const hadCache = !!cached;
+    if (hadCache) setStats(cached);
+
+    // Hors ligne : pas d'appel reseau, on garde ce qu'on a.
+    if (!online) {
+      setLoading(false);
+      return;
+    }
 
     // Loading visible seulement si on n'a rien a afficher.
     if (!hadCache && !stats) setLoading(true);
@@ -206,7 +219,7 @@ function DashboardEnhanced() {
 
       const response = await analyticsAPI.getStats(params);
       setStats(response.data.data);
-      try { localStorage.setItem(cacheKey, JSON.stringify(response.data.data)); } catch { /* quota */ }
+      saveForAccount(cacheKey, response.data.data);
     } catch (error) {
       // On garde les donnees en cache deja affichees (pas d'erreur bloquante).
       if (!hadCache) console.error('Error fetching dashboard data:', error);
@@ -276,6 +289,17 @@ function DashboardEnhanced() {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh', p: 2 }}>
         <LoadingState message={t('dashboard:loading')} />
+      </Box>
+    );
+  }
+
+  if (!stats && !online) {
+    // Hors ligne sans chiffres memorises : message doux plutot qu'une erreur.
+    return (
+      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '50vh', p: 3, textAlign: 'center', gap: 1 }}>
+        <CloudOff sx={{ fontSize: 36, color: 'text.disabled' }} />
+        <Typography variant="body2" sx={{ fontWeight: 600 }}>{t('offline:unavailable')}</Typography>
+        <Typography variant="caption" color="text.secondary" sx={{ maxWidth: 300 }}>{t('offline:banner.offlineSaved')}</Typography>
       </Box>
     );
   }
@@ -725,10 +749,12 @@ function DashboardEnhanced() {
               </Box>
             ))}
           </Box>
-          <MuiTooltip title={t('common:buttons.export')}>
-            <IconButton size="small" onClick={(e) => setAnchorEl(e.currentTarget)} disabled={exporting} sx={{ border: '1px solid', borderColor: 'divider' }}>
-              {exporting ? <CircularProgress size={16} /> : <GetApp fontSize="small" />}
-            </IconButton>
+          <MuiTooltip title={online ? t('common:buttons.export') : t('offline:unavailable')}>
+            <span>
+              <IconButton size="small" onClick={(e) => setAnchorEl(e.currentTarget)} disabled={exporting || !online} sx={{ border: '1px solid', borderColor: 'divider' }}>
+                {exporting ? <CircularProgress size={16} /> : <GetApp fontSize="small" />}
+              </IconButton>
+            </span>
           </MuiTooltip>
           <MuiTooltip title={t('common:buttons.refresh')}>
             <IconButton size="small" onClick={fetchDashboardData} sx={{ border: '1px solid', borderColor: 'divider' }}>

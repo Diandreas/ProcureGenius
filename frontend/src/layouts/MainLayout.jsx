@@ -23,6 +23,12 @@ import {
   alpha,
   Badge,
   Divider,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions,
+  CircularProgress,
 } from '@mui/material';
 import { motion, LayoutGroup, AnimatePresence } from 'framer-motion';
 import { getNeumorphicShadow } from '../styles/neumorphism/mixins';
@@ -44,6 +50,9 @@ import {
   PowerSettingsNew,
 } from '@mui/icons-material';
 import { logout } from '../store/slices/authSlice';
+import { pendingCount, failedCount } from '../services/offline/mutationQueue';
+import { syncNow } from '../services/offline/syncEngine';
+import useOnline from '../hooks/useOnline';
 import { isNativePlatform } from '../utils/platform';
 import TrialChip from '../components/TrialChip';
 import PastDueBanner from '../components/PastDueBanner';
@@ -268,9 +277,42 @@ function MainLayout() {
   const handleMenuClick = (event) => setAnchorEl(event.currentTarget);
   const handleMenuClose = () => setAnchorEl(null);
 
-  const handleLogout = () => {
+  const online = useOnline();
+  const [loggingOut, setLoggingOut] = useState(false); // envoi des modifs avant deconnexion
+  const [logoutPending, setLogoutPending] = useState(0); // > 0 : dialogue de confirmation
+
+  const doLogout = () => {
+    setLogoutPending(0);
     dispatch(logout());
     navigate('/login');
+  };
+
+  // Avant de se deconnecter : on tente d'envoyer les modifications saisies
+  // hors ligne (8 s max). S'il en reste, on previent l'utilisateur : elles
+  // restent sur l'appareil, rangees sous son compte, pour sa prochaine connexion.
+  const handleLogout = async () => {
+    if (loggingOut) return;
+    let count = await pendingCount();
+    if (count > 0 && online) {
+      setLoggingOut(true);
+      try {
+        await Promise.race([
+          syncNow().catch(() => {}),
+          new Promise((resolve) => setTimeout(resolve, 8000)),
+        ]);
+      } finally {
+        setLoggingOut(false);
+      }
+      count = await pendingCount();
+    }
+    // Les envois refuses (« à vérifier ») comptent aussi : ils ne sont pas sur le serveur
+    count += await failedCount();
+    if (count > 0) {
+      setAnchorEl(null);
+      setLogoutPending(count);
+      return;
+    }
+    doLogout();
   };
 
   const handleModuleClick = (item) => {
@@ -1148,11 +1190,11 @@ function MainLayout() {
               <NotificationsMenuItem handleMenuClose={handleMenuClose} />
               
               <Divider sx={{ my: 0.5 }} />
-              <MenuItem onClick={handleLogout} sx={{ py: 1.25, px: 2, fontSize: '0.875rem', gap: 1.5, color: 'error.main' }}>
+              <MenuItem onClick={handleLogout} disabled={loggingOut} sx={{ py: 1.25, px: 2, fontSize: '0.875rem', gap: 1.5, color: 'error.main' }}>
                 <ListItemIcon sx={{ minWidth: 32, color: 'error.main' }}>
-                  <PowerSettingsNew fontSize="small" />
+                  {loggingOut ? <CircularProgress size={16} color="inherit" /> : <PowerSettingsNew fontSize="small" />}
                 </ListItemIcon>
-                {t('navigation:userMenu.logout')}
+                {loggingOut ? t('offline:logout.syncing') : t('navigation:userMenu.logout')}
               </MenuItem>
             </Menu>
           </Toolbar>
@@ -1270,6 +1312,20 @@ function MainLayout() {
           moduleName={lockedModuleName}
           onClose={() => setLockedModuleName(null)}
         />
+
+        {/* Deconnexion avec des modifications pas encore envoyees */}
+        <Dialog open={logoutPending > 0} onClose={() => setLogoutPending(0)} maxWidth="xs" fullWidth>
+          <DialogTitle sx={{ fontSize: '1rem', fontWeight: 600, pb: 1 }}>{t('offline:logout.title')}</DialogTitle>
+          <DialogContent sx={{ pb: 1 }}>
+            <DialogContentText sx={{ fontSize: '0.875rem' }}>
+              {t('offline:logout.body', { count: logoutPending })}
+            </DialogContentText>
+          </DialogContent>
+          <DialogActions sx={{ px: 2, pb: 1.5 }}>
+            <Button size="small" onClick={() => setLogoutPending(0)}>{t('offline:logout.cancel')}</Button>
+            <Button size="small" variant="contained" color="error" onClick={doLogout}>{t('offline:logout.confirm')}</Button>
+          </DialogActions>
+        </Dialog>
 
         {/* Tutorial System */}
         <SimpleTutorial />
