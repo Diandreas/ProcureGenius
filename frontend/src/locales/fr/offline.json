@@ -32,6 +32,40 @@
     "create": "création",
     "update": "modification",
     "delete": "suppression",
-    "settle": "paiement"
-  }
+    "settle": "paiement",
+    "payment": "paiement"
+  },
+  "pill": {
+    "offline": "Hors ligne",
+    "offlinePending": "Hors ligne · {{count}} en attente",
+    "syncing": "Envoi en cours…",
+    "pending": "{{count}} en attente d'envoi",
+    "failed_one": "{{count}} envoi à vérifier",
+    "failed_other": "{{count}} envois à vérifier",
+    "synced": "Tout est à jour"
+  },
+  "sheet": {
+    "title": "Modifications sur cet appareil",
+    "offlineIntro": "Vous êtes hors ligne. Continuez à travailler : tout est gardé sur cet appareil et partira automatiquement au retour du réseau.",
+    "onlineIntro": "Ces modifications partent automatiquement. En cas de refus, corrigez puis réessayez, ou annulez.",
+    "empty": "Rien en attente : tout est envoyé.",
+    "syncNow": "Envoyer maintenant",
+    "lastSync": "Dernier envoi : {{when}}",
+    "neverSynced": "Aucun envoi pour l'instant",
+    "open": "Ouvrir",
+    "cancel": "Annuler",
+    "cancelConfirm": "Annuler cette modification ? Elle sera retirée de l'appareil.",
+    "cascade_one": "{{count}} élément lié a aussi été annulé.",
+    "cascade_other": "{{count}} éléments liés ont aussi été annulés.",
+    "nextTry": "Nouvel essai {{when}}"
+  },
+  "status": {
+    "pending": "En attente",
+    "inflight": "Envoi…",
+    "error": "Nouvel essai prévu",
+    "failed": "À vérifier"
+  },
+  "unavailable": "Nécessite une connexion",
+  "paymentQueued": "Paiement enregistré sur l'appareil — il sera envoyé au retour du réseau",
+  "deletedOffline": "Suppression enregistrée — elle sera envoyée au retour du réseau"
 }

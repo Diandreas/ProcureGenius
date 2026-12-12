@@ -12,6 +12,9 @@ import { I18nextProvider } from 'react-i18next';
 import i18n from './i18n/config';
 import { isNativePlatform } from './utils/platform';
 import OfflineBanner from './components/mobile/OfflineBanner';
+import OfflineSyncEffects from './components/mobile/OfflineSyncEffects';
+import { apiUrl } from './services/api';
+import { rememberOfflineUser } from './services/offline/store';
 import PublicPageTracker from './components/PublicPageTracker';
 import ErrorBoundary from './components/ErrorBoundary';
 
@@ -835,12 +838,18 @@ function App() {
         return;
       }
 
-      const response = await fetch('/api/v1/accounts/profile/', {
+      // Wifi sans internet : on n'attend pas plus de 5 s avant d'ouvrir l'app
+      // (elle fonctionne hors ligne avec les donnees de l'appareil).
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 5000);
+      const response = await fetch(apiUrl('/api/v1/accounts/profile/'), {
         headers: { 'Authorization': `Token ${authToken}` },
-      });
+        signal: ctrl.signal,
+      }).finally(() => clearTimeout(timer));
 
       if (response.ok) {
         const data = await response.json();
+        rememberOfflineUser(data?.id); // base hors ligne de ce compte
         const needsOnboarding = checkIfOnboardingNeeded(data);
 
         if (needsOnboarding) {
@@ -878,6 +887,7 @@ function App() {
                       {onboardingChecked && (
                         <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
                       <OfflineBanner />
+                      <OfflineSyncEffects />
                       <PublicPageTracker />
                       <ErrorBoundary>
                       <React.Suspense fallback={<PageSkeleton />}>

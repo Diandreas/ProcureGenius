@@ -1702,20 +1702,52 @@ class InvoiceViewSet(IdempotentCreateMixin, OrganizationFilterMixin, viewsets.Mo
                 'payment_status': invoice.get_payment_status(),
             })
 
-        # POST — ajouter un paiement
-        data = request.data.copy()
-        data['invoice'] = str(invoice.id)
-        serializer = PaymentSerializer(data=data)
-        if serializer.is_valid():
-            serializer.save(created_by=request.user)
+        # POST — ajouter un paiement.
+        # Avec un en-tête Idempotency-Key (paiement saisi hors ligne puis rejoué,
+        # ou double appui sur « Enregistrer »), le même paiement n'est jamais
+        # enregistré deux fois : on renvoie celui déjà créé.
+        from django.db import IntegrityError, transaction
+        from apps.core.models import IdempotencyKey
+
+        def payment_response(payment_data, http_status, replay=False):
             invoice.refresh_from_db()
             return Response({
-                'payment': serializer.data,
+                'payment': payment_data,
                 'balance_due': round(float(invoice.get_balance_due()), 2),
                 'payment_status': invoice.get_payment_status(),
                 'invoice_status': invoice.status,
-            }, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            }, status=http_status, headers={'Idempotent-Replay': 'true'} if replay else None)
+
+        def replay(done):
+            payment = invoice.payments.filter(pk=done.object_id).first()
+            return payment_response(PaymentSerializer(payment).data if payment else {'id': done.object_id, 'deleted': True},
+                                    status.HTTP_200_OK, replay=True)
+
+        key = (request.headers.get('Idempotency-Key') or '').strip()[:64]
+        if key:
+            done = IdempotencyKey.objects.filter(user=request.user, key=key).first()
+            if done:
+                return replay(done)
+
+        data = request.data.copy()
+        data['invoice'] = str(invoice.id)
+        serializer = PaymentSerializer(data=data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            with transaction.atomic():
+                payment = serializer.save(created_by=request.user)
+                if key:
+                    IdempotencyKey.objects.create(
+                        user=request.user, key=key, scope='invoice-payment', object_id=str(payment.pk),
+                    )
+        except IntegrityError:
+            # Deux envois identiques en même temps : le second a perdu la course
+            done = IdempotencyKey.objects.filter(user=request.user, key=key).first() if key else None
+            if done:
+                return replay(done)
+            raise
+        return payment_response(serializer.data, status.HTTP_201_CREATED)
 
     @action(detail=True, methods=['delete'], url_path='payments/(?P<payment_id>[^/.]+)')
     def delete_payment(self, request, pk=None, payment_id=None):

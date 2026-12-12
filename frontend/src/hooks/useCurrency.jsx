@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import api from '../services/api';
 import { formatCurrency, formatCurrencyCompact, getCurrencySymbol } from '../utils/currency';
+import { saveOrgSettings, cachedCurrency } from '../services/offline/orgCache';
 
 // Devise de l'organisation, partagée par tous les composants : une seule requête
 // au chargement (et après un changement dans les paramètres), au lieu d'une
@@ -17,8 +18,12 @@ function charger(forcer = false) {
   if (enCours) return enCours;
   if (devise && !forcer) return Promise.resolve(devise);
   enCours = api.get('/accounts/organization/settings/')
-    .then((r) => r.data.defaultCurrency || r.data.default_currency || DEFAUT)
-    .catch(() => devise || DEFAUT)
+    .then((r) => {
+      saveOrgSettings(r.data); // hors ligne : meme devise, PDF complets
+      return r.data.defaultCurrency || r.data.default_currency || DEFAUT;
+    })
+    // Pas de reseau : derniere devise connue de ce compte (jamais le defaut FCFA)
+    .catch(() => devise || cachedCurrency() || DEFAUT)
     .then((d) => {
       devise = d;
       abonnes.forEach((cb) => cb(d));
@@ -38,7 +43,7 @@ if (typeof window !== 'undefined') {
  * Récupère automatiquement la devise depuis les paramètres
  */
 export const useCurrency = () => {
-  const [currency, setCurrency] = useState(devise || DEFAUT);
+  const [currency, setCurrency] = useState(() => devise || cachedCurrency() || DEFAUT);
   const [loading, setLoading] = useState(!devise);
 
   useEffect(() => {

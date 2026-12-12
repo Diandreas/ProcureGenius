@@ -2,8 +2,8 @@
 // bouton retour Android. Appele une fois au demarrage (main.jsx), no-op en web.
 
 import { isNativePlatform } from '../utils/platform';
-import { startSyncEngine } from './offline/syncEngine';
-import { startConnectivityWatch } from './offline/connectivity';
+import { startSyncEngine, syncNow } from './offline/syncEngine';
+import { startConnectivityWatch, checkConnectivity } from './offline/connectivity';
 import { BACKEND_ROOT } from './api';
 
 const THEME_BG = '#e0e5ec'; // fond neumorphique clair de l'app
@@ -47,6 +47,15 @@ export function initOffline() {
   startConnectivityWatch();
   // La base locale s'ouvre a la demande, une fois l'utilisateur connu (store.js)
   startSyncEngine();
+  // App native remise au premier plan : on reverifie la connexion et on envoie
+  // tout de suite ce qui attend (sans attendre la prochaine verification).
+  if (isNativePlatform()) {
+    import('@capacitor/app').then(({ App }) => {
+      App.addListener('appStateChange', ({ isActive }) => {
+        if (isActive) checkConnectivity().then((ok) => { if (ok) syncNow(); });
+      });
+    }).catch(() => { /* plugin absent */ });
+  }
 }
 
 export async function initNativeApp() {

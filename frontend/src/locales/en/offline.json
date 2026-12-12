@@ -32,6 +32,40 @@
     "create": "creation",
     "update": "update",
     "delete": "deletion",
-    "settle": "payment"
-  }
+    "settle": "payment",
+    "payment": "payment"
+  },
+  "pill": {
+    "offline": "Offline",
+    "offlinePending": "Offline · {{count}} pending",
+    "syncing": "Sending…",
+    "pending": "{{count}} waiting to send",
+    "failed_one": "{{count}} item to review",
+    "failed_other": "{{count}} items to review",
+    "synced": "All up to date"
+  },
+  "sheet": {
+    "title": "Changes on this device",
+    "offlineIntro": "You are offline. Keep working: everything is kept on this device and will be sent automatically when the network is back.",
+    "onlineIntro": "These changes are sent automatically. If one is rejected, fix it and retry, or cancel it.",
+    "empty": "Nothing pending: everything has been sent.",
+    "syncNow": "Send now",
+    "lastSync": "Last sent: {{when}}",
+    "neverSynced": "Nothing sent yet",
+    "open": "Open",
+    "cancel": "Cancel",
+    "cancelConfirm": "Cancel this change? It will be removed from this device.",
+    "cascade_one": "{{count}} linked item was cancelled too.",
+    "cascade_other": "{{count}} linked items were cancelled too.",
+    "nextTry": "Next try {{when}}"
+  },
+  "status": {
+    "pending": "Pending",
+    "inflight": "Sending…",
+    "error": "Retry scheduled",
+    "failed": "To review"
+  },
+  "unavailable": "Requires a connection",
+  "paymentQueued": "Payment saved on this device — it will be sent when the network is back",
+  "deletedOffline": "Deletion saved — it will be sent when the network is back"
 }

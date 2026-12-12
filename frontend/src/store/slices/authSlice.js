@@ -1,5 +1,18 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { authAPI } from '../../services/api';
+import api from '../../services/api';
+import { rememberOfflineUser } from '../../services/offline/store';
+
+// Mode hors ligne : chaque compte a sa propre base sur l'appareil. A chaque
+// connexion on oublie le compte precedent puis on memorise le nouveau, pour
+// que les saisies hors ligne soient toujours rangees au bon endroit.
+const bindOfflineUser = async () => {
+  try { localStorage.removeItem('procura_offline_scope'); } catch { /* ignore */ }
+  try {
+    const { data } = await api.get('/accounts/profile/');
+    rememberOfflineUser(data?.id);
+  } catch { /* reessaye au prochain demarrage */ }
+};
 
 // Async thunks
 export const login = createAsyncThunk(
@@ -9,6 +22,7 @@ export const login = createAsyncThunk(
       const response = await authAPI.login(credentials);
       const { token } = response.data;
       localStorage.setItem('authToken', token);
+      bindOfflineUser();
       // Rétention : sauvegarder la date du 1er login pour le trigger J+2
       if (!localStorage.getItem('signup_date')) {
         localStorage.setItem('signup_date', Date.now().toString());
@@ -49,6 +63,7 @@ export const googleLogin = createAsyncThunk(
       const response = await authAPI.googleLogin(token);
       const { token: authToken } = response.data;
       localStorage.setItem('authToken', authToken);
+      bindOfflineUser();
       if (!localStorage.getItem('signup_date')) {
         localStorage.setItem('signup_date', Date.now().toString());
       }
