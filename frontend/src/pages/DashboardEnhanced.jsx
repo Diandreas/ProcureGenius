@@ -108,7 +108,7 @@ function TabPanel(props) {
       {...other}
     >
       {value === index && (
-        <Box sx={{ pt: 3 }}>
+        <Box sx={{ pt: 1.25 }}>
           {children}
         </Box>
       )}
@@ -720,12 +720,12 @@ function DashboardEnhanced() {
   return (
     <Box sx={{ maxWidth: '100%', overflow: 'hidden' }}>
       {/* ── En-tête ── */}
-      <Box sx={{ mb: 1.25, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
+      <Box sx={{ mb: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
         <Box sx={{ minWidth: 0 }}>
-          <Typography variant="h5" sx={{ fontWeight: 700, lineHeight: 1.2 }}>
+          <Typography variant="h5" sx={{ fontWeight: 700, lineHeight: 1.2, fontSize: '1.2rem' }}>
             {welcome.greeting} 
           </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
+          <Typography variant="body2" color="text.secondary" noWrap sx={{ mt: 0.125 }}>
             {aiGreeting ? cleanAiMessage(aiGreeting.greeting) : t('dashboard:dashboardPage.welcomeSubtitle', { message: welcome.message })}
           </Typography>
         </Box>
@@ -770,14 +770,24 @@ function DashboardEnhanced() {
       </Menu>
 
       {/* Bandeau d'essai / alertes de quota (s'affiche seulement si pertinent) */}
-      <SubscriptionStatus compact />
+      {/* Wrapper : rend le bandeau d'abonnement plat et sur une ligne (sans toucher au composant partagé) */}
+      <Box sx={{
+        '& > .MuiCard-root': { mb: 1, boxShadow: 'none', border: 'none', bgcolor: 'transparent', borderRadius: '12px' },
+        '& > .MuiCard-root > .MuiCardContent-root': { p: 0, '&:last-child': { pb: 0 } },
+        '& > .MuiBox-root': { mb: 1 },
+        '& > .MuiBox-root > .MuiAlert-root:last-child': { mb: 0 },
+        '& .MuiAlert-root': { py: 0, borderRadius: '12px', alignItems: 'center' },
+        '& .MuiAlert-action': { py: 0 },
+      }}>
+        <SubscriptionStatus compact />
+      </Box>
 
       {/* Facture préparée dans la démo IA de la page d'accueil, avant l'inscription */}
       <DemoInvoiceRestore />
 
       {/* Tabs Navigation */}
-      <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 1 }}>
-        <Tabs value={currentTab} onChange={(e, v) => setCurrentTab(v)} variant="scrollable" scrollButtons="auto">
+      <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 0 }}>
+        <Tabs value={currentTab} onChange={(e, v) => setCurrentTab(v)} variant="scrollable" scrollButtons="auto" sx={{ minHeight: 42, '& .MuiTab-root': { minHeight: 42, py: 1 } }}>
           <Tab label={t('dashboard:dashboardPage.tabs.generalOverview')} />
           <Tab label={t('dashboard:dashboardPage.tabs.billing')} />
           <Tab label={t('dashboard:dashboardPage.tabs.performance')} />
@@ -794,23 +804,23 @@ function DashboardEnhanced() {
 
       {/* ── Tab 0 : Aperçu Général ── */}
       <TabPanel value={currentTab} index={0}>
-        <Grid container spacing={1.25} sx={{ mb: 1.5 }}>
+        <Grid container spacing={1.25} sx={{ mb: 1.25 }}>
           {statsCards.map((stat, index) => {
             const numericValue = typeof stat.value === 'string'
               ? parseFloat(stat.value.replace(/[^0-9.-]/g, '') || 0) : stat.value;
             const comparison = stat.previous !== undefined && stat.previous !== null
               ? formatComparison(numericValue, stat.previous) : null;
             return (
-              <Grid item xs={6} sm={4} lg={2} key={index}>
+              <Grid item xs={6} sm={4} lg={12 / Math.max(statsCards.length, 1)} key={index}>
                 <Card elevation={0} sx={{
                   height: '100%', borderRadius: 2, border: '1px solid', borderColor: 'divider',
                   borderLeft: `3px solid ${stat.color}`, bgcolor: 'background.paper',
                   transition: 'box-shadow 0.2s', '&:hover': { boxShadow: `0 4px 20px ${stat.color}22` },
                 }}>
-                  <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 0.75 }}>
-                      <Box sx={{ width: 32, height: 32, borderRadius: 1.5, bgcolor: `${stat.color}15`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        {React.cloneElement(stat.icon, { sx: { fontSize: '1.1rem', color: stat.color } })}
+                  <CardContent sx={{ px: 1.5, py: 1.25, '&:last-child': { pb: 1.25 } }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
+                      <Box sx={{ width: 28, height: 28, borderRadius: 1.5, bgcolor: `${stat.color}15`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        {React.cloneElement(stat.icon, { sx: { fontSize: '1rem', color: stat.color } })}
                       </Box>
                       {comparison && compare && (
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25, color: comparison.color, fontSize: '0.68rem', fontWeight: 700 }}>
@@ -818,7 +828,7 @@ function DashboardEnhanced() {
                         </Box>
                       )}
                     </Box>
-                    <Typography sx={{ fontWeight: 800, fontSize: '1.3rem', lineHeight: 1.1, color: 'text.primary', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', mb: 0.25 }}>
+                    <Typography sx={{ fontWeight: 800, fontSize: '1.25rem', lineHeight: 1.15, color: 'text.primary', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', mb: 0.125 }}>
                       {stat.value}
                     </Typography>
                     <Typography sx={{ fontSize: '0.68rem', fontWeight: 600, color: 'text.disabled', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
@@ -836,17 +846,17 @@ function DashboardEnhanced() {
           elevation={0}
           onClick={() => navigate('/products/margins')}
           sx={{
-            borderRadius: 2, border: '1px solid', borderColor: 'divider', mb: 1.5, cursor: 'pointer',
+            borderRadius: 2, border: '1px solid', borderColor: 'divider', mb: 1.25, cursor: 'pointer',
             background: 'rgba(16,185,129,0.06)',
             transition: 'box-shadow 0.2s', '&:hover': { boxShadow: '0 4px 20px rgba(16,185,129,0.18)' },
           }}
         >
-          <CardContent sx={{ py: 1, px: 1.5, '&:last-child': { pb: 1 }, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <Box sx={{ width: 32, height: 32, borderRadius: 1.5, bgcolor: 'rgba(16,185,129,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <TrendingUp sx={{ color: '#10b981' }} />
+          <CardContent sx={{ py: 0.5, px: 1.5, '&:last-child': { pb: 0.5 }, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
+              <Box sx={{ width: 28, height: 28, flexShrink: 0, borderRadius: 1.5, bgcolor: 'rgba(16,185,129,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <TrendingUp sx={{ color: '#10b981', fontSize: '1.1rem' }} />
               </Box>
-              <Box>
+              <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1, minWidth: 0, flexWrap: 'wrap' }}>
                 <Typography variant="subtitle2" fontWeight={700}>{t('dashboard:dashboardPage.marginsTitle')}</Typography>
                 <Typography variant="caption" color="text.secondary">
                   {t('dashboard:dashboardPage.marginsSubtitle')}
@@ -857,12 +867,12 @@ function DashboardEnhanced() {
           </CardContent>
         </Card>
 
-        <Grid container spacing={1.5} sx={{ mb: 1.5 }}>
+        <Grid container spacing={1.25} sx={{ mb: 1.25 }}>
           <Grid item xs={12} md={8}>
             <Card elevation={0} sx={{ borderRadius: 2, border: '1px solid', borderColor: 'divider', height: '100%' }}>
-              <CardContent sx={{ p: 1.75, '&:last-child': { pb: 1.75 } }}>
-                <Typography variant="subtitle1" fontWeight={700} mb={1}>{t('dashboard:dashboardPage.dailyTrends')}</Typography>
-                <Box sx={{ height: 230 }}>
+              <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
+                <Typography variant="subtitle1" fontWeight={700} mb={0.5}>{t('dashboard:dashboardPage.dailyTrends')}</Typography>
+                <Box sx={{ height: 170 }}>
                 <Line data={lineChartData} options={{
                   responsive: true,
                   maintainAspectRatio: false,
@@ -879,8 +889,8 @@ function DashboardEnhanced() {
           {showInvoices && (
           <Grid item xs={12} md={4}>
             <Card elevation={0} sx={{ borderRadius: 2, border: '1px solid', borderColor: 'divider', height: '100%' }}>
-              <CardContent sx={{ p: 1.75, '&:last-child': { pb: 1.75 } }}>
-                <Typography variant="subtitle1" fontWeight={700} mb={1}>{t('dashboard:dashboardPage.tabs.billing')}</Typography>
+              <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
+                <Typography variant="subtitle1" fontWeight={700} mb={0.5}>{t('dashboard:dashboardPage.tabs.billing')}</Typography>
                 {[
                   { label: t('dashboard:dashboardPage.invoicesIssued'), value: invoiceStats.period?.count || 0, color: 'text.primary' },
                   { label: t('dashboard:dashboardPage.amountPaid'), value: formatCurrency(invoiceStats.period?.paid_amount || 0), color: 'success.main' },
@@ -892,7 +902,7 @@ function DashboardEnhanced() {
                     <Typography variant="body2" fontWeight={700} color={row.color}>{row.value}</Typography>
                   </Box>
                 ))}
-                <Box sx={{ mt: 1, height: 120, display: 'flex', justifyContent: 'center' }}>
+                <Box sx={{ mt: 0.75, height: 96, display: 'flex', justifyContent: 'center' }}>
                   <Doughnut data={donutData} options={{ responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } }, cutout: '68%' }} />
                 </Box>
               </CardContent>
@@ -901,20 +911,20 @@ function DashboardEnhanced() {
           )}
         </Grid>
 
-        <Grid container spacing={2}>
+        <Grid container spacing={1.25}>
           {showClients && (
           <Grid item xs={12} md={6}>
             <Card elevation={0} sx={{ borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
-              <CardContent sx={{ p: 1.75, '&:last-child': { pb: 1.75 } }}>
+              <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
                 <Typography variant="subtitle1" fontWeight={700} mb={0.75}>{t('dashboard:dashboardPage.topClients')}</Typography>
                 {(clientStats.top_clients || []).length === 0
                   ? <Typography variant="body2" color="text.secondary" textAlign="center" py={2}>{t('dashboard:dashboardPage.noClientsForPeriod')}</Typography>
                   : (clientStats.top_clients || []).map((client, i, arr) => (
-                    <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 0.75, borderBottom: i < arr.length - 1 ? '1px solid' : 'none', borderColor: 'divider' }}>
-                      <Avatar sx={{ width: 32, height: 32, fontSize: '0.78rem', fontWeight: 700, bgcolor: 'primary.main', borderRadius: 1.5 }}>{(client.name || '?')[0].toUpperCase()}</Avatar>
-                      <Box flex={1} minWidth={0}>
-                        <Typography variant="body2" fontWeight={600} noWrap>{client.name}</Typography>
-                        <Typography variant="caption" color="text.secondary">{t('dashboard:dashboardPage.invoiceCount', { count: client.total_invoices || 0 })}</Typography>
+                    <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, py: 0.5, borderBottom: i < arr.length - 1 ? '1px solid' : 'none', borderColor: 'divider' }}>
+                      <Avatar sx={{ width: 28, height: 28, fontSize: '0.75rem', fontWeight: 700, bgcolor: 'primary.main', borderRadius: 1.5 }}>{(client.name || '?')[0].toUpperCase()}</Avatar>
+                      <Box flex={1} minWidth={0} sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
+                        <Typography variant="body2" fontWeight={600} noWrap sx={{ minWidth: 0 }}>{client.name}</Typography>
+                        <Typography variant="caption" color="text.secondary" noWrap sx={{ flexShrink: 0 }}>{t('dashboard:dashboardPage.invoiceCount', { count: client.total_invoices || 0 })}</Typography>
                       </Box>
                       <Typography variant="body2" fontWeight={700} color="primary.main" noWrap>{formatCurrency(client.total_revenue || 0)}</Typography>
                     </Box>
@@ -927,16 +937,16 @@ function DashboardEnhanced() {
           {showSuppliers && (
           <Grid item xs={12} md={6}>
             <Card elevation={0} sx={{ borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
-              <CardContent sx={{ p: 1.75, '&:last-child': { pb: 1.75 } }}>
+              <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
                 <Typography variant="subtitle1" fontWeight={700} mb={0.75}>{t('dashboard:dashboardPage.topSuppliers')}</Typography>
                 {(stats.suppliers?.top_suppliers || []).length === 0
                   ? <Typography variant="body2" color="text.secondary" textAlign="center" py={2}>{t('dashboard:dashboardPage.noSuppliersForPeriod')}</Typography>
                   : (stats.suppliers?.top_suppliers || []).map((s, i, arr) => (
-                    <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 0.75, borderBottom: i < arr.length - 1 ? '1px solid' : 'none', borderColor: 'divider' }}>
-                      <Avatar sx={{ width: 32, height: 32, fontSize: '0.78rem', fontWeight: 700, bgcolor: 'success.main', borderRadius: 1.5 }}>{(s.name || '?')[0].toUpperCase()}</Avatar>
-                      <Box flex={1} minWidth={0}>
-                        <Typography variant="body2" fontWeight={600} noWrap>{s.name}</Typography>
-                        <Typography variant="caption" color="text.secondary">{t('dashboard:dashboardPage.poCount', { count: s.total_orders || 0 })}</Typography>
+                    <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, py: 0.5, borderBottom: i < arr.length - 1 ? '1px solid' : 'none', borderColor: 'divider' }}>
+                      <Avatar sx={{ width: 28, height: 28, fontSize: '0.75rem', fontWeight: 700, bgcolor: 'success.main', borderRadius: 1.5 }}>{(s.name || '?')[0].toUpperCase()}</Avatar>
+                      <Box flex={1} minWidth={0} sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
+                        <Typography variant="body2" fontWeight={600} noWrap sx={{ minWidth: 0 }}>{s.name}</Typography>
+                        <Typography variant="caption" color="text.secondary" noWrap sx={{ flexShrink: 0 }}>{t('dashboard:dashboardPage.poCount', { count: s.total_orders || 0 })}</Typography>
                       </Box>
                       <Typography variant="body2" fontWeight={700} color="success.main" noWrap>{formatCurrency(s.total_amount || 0)}</Typography>
                     </Box>
@@ -951,10 +961,10 @@ function DashboardEnhanced() {
 
       {/* ── Tab 1 : Facturation ── */}
       <TabPanel value={currentTab} index={1}>
-        <Grid container spacing={2}>
+        <Grid container spacing={1.25}>
           <Grid item xs={12} md={5}>
             <Card elevation={0} sx={{ borderRadius: 2, border: '1px solid', borderColor: 'divider', height: '100%' }}>
-              <CardContent sx={{ p: 1.75, '&:last-child': { pb: 1.75 } }}>
+              <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
                 <Typography variant="subtitle1" fontWeight={700} mb={1}>{t('dashboard:dashboardPage.invoiceStatusTitle')}</Typography>
                 <Box sx={{ height: 200, display: 'flex', justifyContent: 'center' }}>
                   <Doughnut data={donutData} options={{ responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }, cutout: '68%' }} />
@@ -964,7 +974,7 @@ function DashboardEnhanced() {
           </Grid>
           <Grid item xs={12} md={7}>
             <Card elevation={0} sx={{ borderRadius: 2, border: '1px solid', borderColor: 'divider', height: '100%' }}>
-              <CardContent sx={{ p: 1.75, '&:last-child': { pb: 1.75 } }}>
+              <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
                 <Typography variant="subtitle1" fontWeight={700} mb={0.75}>{t('dashboard:dashboardPage.billingSummary')}</Typography>
                 {[
                   { label: t('dashboard:dashboardPage.totalInvoices'), value: invoiceStats.period?.count || 0, note: t('dashboard:dashboardPage.selectedPeriod') },
@@ -988,10 +998,10 @@ function DashboardEnhanced() {
 
       {/* ── Tab 2 : Performances ── */}
       <TabPanel value={currentTab} index={2}>
-        <Grid container spacing={2}>
+        <Grid container spacing={1.25}>
           <Grid item xs={12} md={6}>
             <Card elevation={0} sx={{ borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
-              <CardContent sx={{ p: 1.75, '&:last-child': { pb: 1.75 } }}>
+              <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
                 <Typography variant="subtitle1" fontWeight={700} mb={0.75}>{t('dashboard:labels.topClients')}</Typography>
                 {(clientStats.top_clients || []).length === 0
                   ? <Typography variant="body2" color="text.secondary" textAlign="center" py={2}>{t('dashboard:dashboardPage.noClientsForPeriod')}</Typography>
@@ -1011,7 +1021,7 @@ function DashboardEnhanced() {
           </Grid>
           <Grid item xs={12} md={6}>
             <Card elevation={0} sx={{ borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
-              <CardContent sx={{ p: 1.75, '&:last-child': { pb: 1.75 } }}>
+              <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
                 <Typography variant="subtitle1" fontWeight={700} mb={0.75}>{t('dashboard:labels.topSuppliers')}</Typography>
                 {(stats.suppliers?.top_suppliers || []).length === 0
                   ? <Typography variant="body2" color="text.secondary" textAlign="center" py={2}>{t('dashboard:dashboardPage.noSuppliersForPeriod')}</Typography>
@@ -1034,10 +1044,10 @@ function DashboardEnhanced() {
 
       {/* ── Tab 3 : Produits & Alertes ── */}
       <TabPanel value={currentTab} index={3}>
-        <Grid container spacing={2}>
+        <Grid container spacing={1.25}>
           <Grid item xs={12} md={6}>
             <Card elevation={0} sx={{ borderRadius: 2, border: '1px solid', borderColor: 'divider', height: '100%' }}>
-              <CardContent sx={{ p: 1.75, '&:last-child': { pb: 1.75 } }}>
+              <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
                   <ErrorOutline color="error" fontSize="small" />
                   <Typography variant="subtitle1" fontWeight={700}>{t('dashboard:dashboardPage.alertsCount', { count: stats.alerts?.length || 0 })}</Typography>
@@ -1059,7 +1069,7 @@ function DashboardEnhanced() {
           </Grid>
           <Grid item xs={12} md={6}>
             <Card elevation={0} sx={{ borderRadius: 2, border: '1px solid', borderColor: 'divider', height: '100%' }}>
-              <CardContent sx={{ p: 1.75, '&:last-child': { pb: 1.75 } }}>
+              <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
                   <Inventory2 color="info" fontSize="small" />
                   <Typography variant="subtitle1" fontWeight={700}>{t('dashboard:dashboardPage.stock')}</Typography>
