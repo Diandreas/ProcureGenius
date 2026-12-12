@@ -91,6 +91,7 @@ import { isOffline } from '../../services/offline';
 import useOnline from '../../hooks/useOnline';
 import OfflineBadge from '../../components/mobile/OfflineBadge';
 import { settingsAPI } from '../../services/settingsAPI';
+import { loadForAccount, saveForAccount } from '../../services/offline/orgCache';
 import { getStatusColor, getStatusLabel, formatDate } from '../../utils/formatters';
 import useCurrency from '../../hooks/useCurrency';
 import useOrgTaxSettings from '../../hooks/useOrgTaxSettings';
@@ -239,11 +240,15 @@ function PurchaseOrderDetail() {
   // Charger les paramètres d'organisation pour détecter le format thermal
   useEffect(() => {
     const fetchSettings = async () => {
+      // Hors ligne : derniers paramètres connus pour ce compte
+      const cached = loadForAccount('settings_all');
+      if (cached) setSettings(cached);
       try {
         const response = await settingsAPI.getAll();
         setSettings(response.data);
+        saveForAccount('settings_all', response.data);
       } catch (error) {
-        console.error('Error loading settings:', error);
+        if (!cached) console.warn('Error loading settings:', error?.message);
       }
     };
     fetchSettings();
