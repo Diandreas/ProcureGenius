@@ -23,10 +23,10 @@ import { flushSync } from 'react-dom';
 import { I18nextProvider } from 'react-i18next';
 import i18n from '../i18n/config';
 import InvoicePrintDocument, { sellerFromSettings } from '../components/print/InvoicePrintDocument';
-import { loadOrgSettings, loadForAccount, saveForAccount } from './offline/orgCache';
+import { loadOrgSettings, loadForAccount } from './offline/orgCache';
+import { getPrintLogo, logoUrlFrom } from './printLogo';
 import { normaliser, getCachedVatSettings } from '../hooks/useVatSettings';
 import { isNativePlatform } from '../utils/platform';
-import { BACKEND_ROOT } from './api';
 
 export const PRINT_FORMATS = ['A4', 'A5', 'Letter', 'thermal_80', 'thermal_58'];
 export const isThermal = (f) => f === 'thermal_80' || f === 'thermal_58';
@@ -112,35 +112,11 @@ function setPageRule(css) {
   el.textContent = `@media print { ${css} }`;
 }
 
-// ── Logo (memorise en data URL : imprimable hors ligne, sans attente) ─────
-
-async function logoDataUrl(url) {
-  if (!url) return null;
-  const cached = loadForAccount('print_logo');
-  if (cached?.url === url && cached.data) return cached.data;
-  try {
-    const abs = /^https?:/i.test(url) ? url : `${BACKEND_ROOT || ''}${url}`;
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 3000);
-    const blob = await fetch(abs, { signal: ctrl.signal }).then((r) => (r.ok ? r.blob() : null)).finally(() => clearTimeout(timer));
-    if (!blob || blob.size > 400000) return null;
-    const data = await new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = () => resolve(null);
-      reader.readAsDataURL(blob);
-    });
-    if (data) saveForAccount('print_logo', { url, data });
-    return data;
-  } catch {
-    return cached?.data || null;
-  }
-}
-
 /** A appeler a l'ouverture d'une facture : le logo sera pret au moment d'imprimer. */
 export function preparePrint() {
   const s = loadOrgSettings();
-  if (s?.company_logo) logoDataUrl(s.company_logo);
+  const url = logoUrlFrom(s);
+  if (url) getPrintLogo(url);
 }
 
 // ── Impression ───────────────────────────────────────────────────────────
@@ -187,7 +163,7 @@ export async function printInvoice({ invoice, format, payments, currency, getPdf
   let vat = null;
   try { vat = settings ? normaliser(settings) : getCachedVatSettings(); } catch { vat = null; }
   const code = currency || settings?.default_currency || settings?.defaultCurrency || invoice.currency || 'XAF';
-  const logo = await logoDataUrl(settings?.company_logo);
+  const logo = await getPrintLogo(logoUrlFrom(settings));
 
   const host = document.createElement('div');
   host.id = 'procura-print-root';

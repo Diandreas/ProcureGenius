@@ -94,6 +94,8 @@ export function prefetchCatalogue({ force = false } = {}) {
         if (!lsGet('authToken') || lsGet('authToken') !== token || getOffline()) return false;
         await prefetchEntity(entity, api);
       }
+      // Logo de l'entreprise : imprimable / PDF hors ligne
+      try { await (await import('../printLogo')).getPrintLogo(); } catch { /* facultatif */ }
       lsSet(PREFETCH_KEY, String(Date.now()));
       lsSet(PREFETCH_TOKEN_KEY, tokenSig(token));
       return true;

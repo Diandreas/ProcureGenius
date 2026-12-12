@@ -6,12 +6,13 @@
 // totaux. Mention "BROUILLON" si la facture n'a pas encore de numero serveur.
 
 import React from 'react';
-import { Document, Page, Text, View, StyleSheet, pdf } from '@react-pdf/renderer';
+import { Document, Page, Text, View, Image, StyleSheet, pdf } from '@react-pdf/renderer';
 import i18n from '../i18n/config';
 import { computeVat, exemptionMentionKey, formatRate, toNumber, LEGAL_MENTION_DEFAULTS } from '../utils/vat';
 import { getCachedVatSettings, normaliser } from '../hooks/useVatSettings';
 import { formatCurrency } from '../utils/currency';
 import { loadOrgSettings } from './offline/orgCache';
+import { getPrintLogo, logoUrlFrom } from './printLogo';
 
 // Libelles traduits dans la langue courante de l'interface
 const t = (key, options) => i18n.t(`invoices:offlinePdf.${key}`, options);
@@ -20,6 +21,7 @@ const tv = (key, options) => i18n.t(`invoices:vat.${key}`, options);
 const styles = StyleSheet.create({
   page: { padding: 36, fontSize: 10, color: '#1f2733', fontFamily: 'Helvetica' },
   header: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 20 },
+  logo: { maxWidth: 160, maxHeight: 52, objectFit: 'contain', marginBottom: 6 },
   brand: { fontSize: 18, fontWeight: 'bold', color: '#2563eb' },
   title: { fontSize: 22, fontWeight: 'bold' },
   draftTag: {
@@ -69,7 +71,7 @@ const sellerFromSettings = (s) => {
   };
 };
 
-const InvoiceDoc = ({ invoice, currency, vat, seller }) => {
+const InvoiceDoc = ({ invoice, currency, vat, seller, logo }) => {
   const items = invoice.items || [];
   const isDraft = !invoice.invoice_number || String(invoice.invoice_number).startsWith('BROUILLON');
   const clientName = invoice.client_detail?.name || invoice.client_name || invoice.client?.name || '—';
@@ -92,7 +94,8 @@ const InvoiceDoc = ({ invoice, currency, vat, seller }) => {
     <Document>
       <Page size="A4" style={styles.page}>
         <View style={styles.header}>
-          <View>
+          <View style={{ maxWidth: '62%' }}>
+            {logo ? <Image style={styles.logo} src={logo} /> : null}
             <Text style={styles.brand}>{seller?.name || 'Procura'}</Text>
             {seller?.address ? <Text style={styles.sellerId}>{seller.address}</Text> : null}
             {seller?.phone || seller?.email ? (
@@ -196,5 +199,14 @@ export const buildOfflineInvoicePdf = async (invoice, currency = null, orgSettin
     vat = settings ? normaliser(settings) : getCachedVatSettings();
   } catch (e) { /* PDF sans TVA détaillée */ }
   const seller = sellerFromSettings(settings);
-  return await pdf(<InvoiceDoc invoice={invoice} currency={code} vat={vat} seller={seller} />).toBlob();
+  // Logo : memorise sur l'appareil (hors ligne), sinon telecharge
+  let logo = null;
+  try { logo = await getPrintLogo(logoUrlFrom(settings)); } catch { logo = null; }
+  try {
+    return await pdf(<InvoiceDoc invoice={invoice} currency={code} vat={vat} seller={seller} logo={logo} />).toBlob();
+  } catch (e) {
+    if (!logo) throw e;
+    // Image illisible par le moteur PDF : la facture d'abord, sans logo
+    return await pdf(<InvoiceDoc invoice={invoice} currency={code} vat={vat} seller={seller} />).toBlob();
+  }
 };
