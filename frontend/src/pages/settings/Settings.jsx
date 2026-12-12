@@ -481,10 +481,10 @@ const Settings = () => {
   }
 
   return (
-    <Box p={{ xs: 2, sm: 2, md: 3 }}>
-      {/* Header page */}
-      <Box mb={2}>
-        <Typography variant="h5" fontWeight={700}>{t('settings:title')}</Typography>
+    <Box p={{ xs: 1.5, sm: 2, md: 2.5 }}>
+      {/* Header page — masqué sur xs (titre déjà dans la barre du haut) */}
+      <Box mb={1.5} sx={{ display: { xs: 'none', md: 'block' } }}>
+        <Typography variant="h5" fontWeight={700} lineHeight={1.25}>{t('settings:title')}</Typography>
         <Typography variant="body2" color="text.secondary">
           {t('settings:pageSubtitle')}
         </Typography>
@@ -492,9 +492,10 @@ const Settings = () => {
 
       {/* Sélecteur mobile — select compact */}
       {isMobile && (
-        <FormControl fullWidth size="small" sx={{ mb: 2 }}>
+        <FormControl fullWidth size="small" sx={{ mb: 1.25 }}>
           <Select
             value={activeTab}
+            inputProps={{ 'aria-label': t('settings:title') }}
             onChange={(e) => setActiveTab(e.target.value)}
             renderValue={(val) => {
               const item = allItems.find(i => i.id === val);
@@ -594,14 +595,14 @@ const Settings = () => {
               bgcolor: 'background.paper',
             }}
           >
-            {/* Section header — simple, pas de fond coloré */}
+            {/* Section header — masqué sur mobile (doublon du sélecteur de section) */}
             <Box
               sx={{
-                px: { xs: 2.5, md: 3 },
-                py: 2,
+                px: { xs: 2, md: 2.5 },
+                py: 1.25,
                 borderBottom: '1px solid',
                 borderColor: 'divider',
-                display: 'flex',
+                display: { xs: 'none', sm: 'flex' },
                 alignItems: 'center',
                 gap: 1.5,
               }}
@@ -614,7 +615,7 @@ const Settings = () => {
             </Box>
 
             {/* Section content */}
-            <Box p={{ xs: 2, sm: 2.5, md: 3 }}>
+            <Box p={{ xs: 1.5, sm: 2, md: 2.5 }}>
               {activeTab === 0 && (
                 <GeneralSection
                   settings={settings}
@@ -638,7 +639,7 @@ const Settings = () => {
               {activeTab === 3 && (
                 <>
                   <NotificationSection settings={settings} onUpdate={handleUpdateSetting} />
-                  <Divider sx={{ my: 4 }} />
+                  <Divider sx={{ my: { xs: 2.5, md: 3 } }} />
                   <PushNotificationSettings />
                 </>
               )}
@@ -648,7 +649,7 @@ const Settings = () => {
               {activeTab === 5 && (
                 <>
                   <ProfileSection settings={settings} onUpdate={handleUpdateSetting} />
-                  <Divider sx={{ my: 4 }} />
+                  <Divider sx={{ my: { xs: 2.5, md: 3 } }} />
                   {/* Changement mot de passe inclus dans ProfileSection */}
                 </>
               )}
@@ -662,7 +663,7 @@ const Settings = () => {
 
               {/* Bouton de sauvegarde (masqué pour onglets sans save global) */}
               {[0, 2, 6].includes(activeTab) && (
-                <Box mt={4}>
+                <Box mt={{ xs: 2, md: 2.5 }}>
                   <Button
                     variant="contained"
                     size="large"
@@ -814,92 +815,103 @@ const GeneralSection = ({ settings, onUpdate, onFileSelect, logoFormat, setLogoF
           />
         </Grid>
 
-        {/* Logo et Branding */}
-        <Grid item xs={12}>
-          <Stack spacing={1}>
-            <Typography variant="subtitle2" color="text.secondary">
-              {t('settings:general.logoAndBrand')}
-            </Typography>
-            <Divider />
-            <Stack direction="row" spacing={1} flexWrap="wrap" pt={0.5}>
-              {LOGO_FORMATS.map((fmt) => (
+        {/* Logo et Branding — aperçu + formats + bouton sur une seule rangée compacte */}
+        <Grid item xs={12} md={6}>
+          <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 0.75 }}>
+            {t('settings:general.logoAndBrand')}
+          </Typography>
+          <Stack direction="row" alignItems="center" spacing={1.5}>
+            <Box
+              sx={{
+                width: logoFormat === 'landscape' ? 112 : logoFormat === 'portrait' ? 48 : 64,
+                height: logoFormat === 'landscape' ? 28 : 64,
+                borderRadius: '12px',
+                border: '1px dashed',
+                borderColor: settings.companyLogo ? 'transparent' : 'divider',
+                overflow: 'hidden',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                bgcolor: settings.companyLogo ? 'transparent' : 'action.hover',
+                flexShrink: 0,
+              }}
+            >
+              {settings.companyLogo ? (
                 <Box
-                  key={fmt.value}
-                  onClick={() => setLogoFormat(fmt.value)}
-                  sx={{
-                    px: 1.5,
-                    py: 0.5,
-                    borderRadius: 1.5,
-                    border: '1.5px solid',
-                    borderColor: logoFormat === fmt.value ? 'primary.main' : 'divider',
-                    bgcolor: logoFormat === fmt.value ? 'primary.50' : 'transparent',
-                    color: logoFormat === fmt.value ? 'primary.main' : 'text.secondary',
-                    fontSize: '0.75rem',
-                    fontWeight: 500,
-                    cursor: 'pointer',
-                    transition: 'all 0.15s',
-                    userSelect: 'none',
-                    '&:hover': { borderColor: 'primary.main', color: 'primary.main' },
-                  }}
-                >
-                  {t(fmt.labelKey)} <Box component="span" sx={{ opacity: 0.6, ml: 0.5 }}>{fmt.hintKey ? t(fmt.hintKey) : fmt.hint}</Box>
-                </Box>
-              ))}
-            </Stack>
-            <Stack direction="row" alignItems="center" spacing={2}>
-              <Box
-                sx={{
-                  width: logoFormat === 'landscape' ? 160 : logoFormat === 'portrait' ? 72 : 80,
-                  height: logoFormat === 'landscape' ? 40 : logoFormat === 'portrait' ? 96 : 80,
-                  borderRadius: 1.5,
-                  border: '2px dashed',
-                  borderColor: settings.companyLogo ? 'transparent' : 'divider',
-                  overflow: 'hidden',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  bgcolor: settings.companyLogo ? 'transparent' : 'action.hover',
-                  flexShrink: 0,
-                }}
-              >
-                {settings.companyLogo ? (
-                  <Box
-                    component="img"
-                    src={settings.companyLogo}
-                    alt="Logo"
-                    sx={{ width: '100%', height: '100%', objectFit: 'contain' }}
-                  />
-                ) : (
-                  <Typography variant="caption" color="text.disabled" textAlign="center" px={1}>
-                    {t('settings:general.logoPreview')}
-                  </Typography>
-                )}
-              </Box>
-              <Button
-                variant="outlined"
-                component="label"
-                startIcon={<CloudUploadIcon />}
-                size="small"
-              >
-                {settings.companyLogo ? t('settings:logo.change') : t('settings:logo.choose')}
-                <input
-                  type="file"
-                  hidden
-                  accept="image/*"
-                  onChange={(e) => {
-                    if (e.target.files?.[0]) {
-                      onFileSelect(e.target.files[0]);
-                    }
-                  }}
+                  component="img"
+                  src={settings.companyLogo}
+                  alt="Logo"
+                  sx={{ width: '100%', height: '100%', objectFit: 'contain' }}
                 />
-              </Button>
-            </Stack>
+              ) : (
+                <Typography variant="caption" color="text.disabled" textAlign="center" px={0.5} sx={{ fontSize: '0.65rem' }}>
+                  {t('settings:general.logoPreview')}
+                </Typography>
+              )}
+            </Box>
+            <Box sx={{ minWidth: 0, flex: 1 }}>
+              <Stack direction="row" spacing={0.5} useFlexGap flexWrap="wrap" sx={{ mb: 0.75 }}>
+                {LOGO_FORMATS.map((fmt) => (
+                  <Box
+                    key={fmt.value}
+                    role="button"
+                    tabIndex={0}
+                    aria-pressed={logoFormat === fmt.value}
+                    onClick={() => setLogoFormat(fmt.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setLogoFormat(fmt.value); } }}
+                    sx={{
+                      px: 1,
+                      py: 0.25,
+                      borderRadius: '12px',
+                      border: '1px solid',
+                      borderColor: logoFormat === fmt.value ? 'primary.main' : 'divider',
+                      bgcolor: logoFormat === fmt.value ? 'primary.50' : 'transparent',
+                      color: logoFormat === fmt.value ? 'primary.main' : 'text.secondary',
+                      fontSize: '0.72rem',
+                      fontWeight: 500,
+                      lineHeight: 1.6,
+                      whiteSpace: 'nowrap',
+                      cursor: 'pointer',
+                      transition: 'all 0.15s',
+                      userSelect: 'none',
+                      '&:hover': { borderColor: 'primary.main', color: 'primary.main' },
+                    }}
+                  >
+                    {t(fmt.labelKey)} <Box component="span" sx={{ opacity: 0.6, ml: 0.25 }}>{fmt.hintKey ? t(fmt.hintKey) : fmt.hint}</Box>
+                  </Box>
+                ))}
+              </Stack>
+              <Stack direction="row" alignItems="center" spacing={1} sx={{ minWidth: 0 }}>
+                <Button
+                  variant="outlined"
+                  component="label"
+                  startIcon={<CloudUploadIcon />}
+                  size="small"
+                  sx={{ flexShrink: 0, minHeight: 36 }}
+                >
+                  {settings.companyLogo ? t('settings:logo.change') : t('settings:logo.choose')}
+                  <input
+                    type="file"
+                    hidden
+                    accept="image/*"
+                    onChange={(e) => {
+                      if (e.target.files?.[0]) {
+                        onFileSelect(e.target.files[0]);
+                      }
+                    }}
+                  />
+                </Button>
+                <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.3, minWidth: 0 }}>
+                  {t('settings:general.logoOnDocuments')}
+                </Typography>
+              </Stack>
+            </Box>
           </Stack>
         </Grid>
 
         {/* Couleur de marque */}
-        <Grid item xs={12} md={6}>
-          <Stack direction="row" spacing={1} alignItems="center">
+        <Grid item xs={12} md={6} sx={{ display: 'flex', alignItems: { md: 'center' } }}>
+          <Stack direction="row" spacing={1} alignItems="center" sx={{ width: '100%' }}>
             <TextField
               type="color"
               value={settings.brandColor || '#2563eb'}
@@ -921,7 +933,7 @@ const GeneralSection = ({ settings, onUpdate, onFileSelect, logoFormat, setLogoF
           <Typography variant="subtitle2" color="text.secondary" gutterBottom>
             {t('settings:general.legalInfo')}
           </Typography>
-          <Divider sx={{ mb: 2 }} />
+          <Divider sx={{ mb: { xs: 1.25, md: 1.5 } }} />
           <Grid container spacing={{ xs: 1.25, md: 2 }}>
             <Grid item xs={12} md={6}>
               <CountrySelect
@@ -1085,8 +1097,8 @@ const GeneralSection = ({ settings, onUpdate, onFileSelect, logoFormat, setLogoF
           <Typography variant="subtitle2" color="text.secondary" gutterBottom>
             {t('settings:general.bankInfo')}
           </Typography>
-          <Divider sx={{ mb: 2 }} />
-          <Grid container spacing={2}>
+          <Divider sx={{ mb: { xs: 1.25, md: 1.5 } }} />
+          <Grid container spacing={{ xs: 1.25, md: 2 }}>
             <Grid item xs={12} md={6}>
               <TextField
                 fullWidth
@@ -1126,8 +1138,8 @@ const GeneralSection = ({ settings, onUpdate, onFileSelect, logoFormat, setLogoF
           <Typography variant="subtitle2" color="text.secondary" gutterBottom>
             {t('settings:billing.title')}
           </Typography>
-          <Divider sx={{ mb: 2 }} />
-          <Grid container spacing={2}>
+          <Divider sx={{ mb: { xs: 1.25, md: 1.5 } }} />
+          <Grid container spacing={{ xs: 1.25, md: 2 }}>
             {/* TPS/TVH et TVQ : Canada seulement */}
             {(settings.country === 'CA' || settings.taxRegion === 'canada') && (
               <>
@@ -1208,7 +1220,7 @@ const PrintSection = ({ settings, printTemplate, printConfiguration, onUpdateTem
 
   return (
     <Box>
-      <Grid container spacing={2}>
+      <Grid container spacing={{ xs: 1.25, md: 2 }}>
         {/* Format de papier */}
         <Grid item xs={12} md={6}>
           <FormControl fullWidth size="small">
@@ -1340,7 +1352,7 @@ const AppearanceSection = ({ settings, onUpdate }) => {
 
   return (
     <Box>
-      <Grid container spacing={2}>
+      <Grid container spacing={{ xs: 1.25, md: 2 }}>
         <Grid item xs={12} md={6}>
           <FormControl fullWidth size="small">
             <InputLabel>{t('settings:appearance.theme')}</InputLabel>
@@ -1491,8 +1503,8 @@ const ProfileSection = ({ settings, onUpdate }) => {
       <Typography variant="subtitle2" color="text.secondary" gutterBottom>
         {t('settings:profile.personalInfo')}
       </Typography>
-      <Divider sx={{ mb: 2 }} />
-      <Grid container spacing={2}>
+      <Divider sx={{ mb: { xs: 1.25, md: 1.5 } }} />
+      <Grid container spacing={{ xs: 1.25, md: 2 }}>
         <Grid item xs={12} md={6}>
           <TextField fullWidth size="small" label={t('settings:profile.firstName')} value={profileData.first_name}
             onChange={(e) => setProfileData(p => ({ ...p, first_name: e.target.value }))} />
@@ -1518,19 +1530,19 @@ const ProfileSection = ({ settings, onUpdate }) => {
         </Grid>
       </Grid>
 
-      <Divider sx={{ my: 3 }} />
+      <Divider sx={{ my: { xs: 2, md: 2.5 } }} />
 
       {/* Changement de mot de passe */}
       <Typography variant="subtitle2" color="text.secondary" gutterBottom>
         {t('settings:profile.changePasswordTitle')}
       </Typography>
-      <Divider sx={{ mb: 2 }} />
+      <Divider sx={{ mb: { xs: 1.25, md: 1.5 } }} />
       {!hasUsablePassword && (
         <Alert severity="info" sx={{ mb: 2 }}>
           {t('settings:profile.googleInfo')}
         </Alert>
       )}
-      <Grid container spacing={2}>
+      <Grid container spacing={{ xs: 1.25, md: 2 }}>
         {hasUsablePassword && (
         <Grid item xs={12} md={4}>
           <TextField fullWidth size="small" type={showPasswords ? 'text' : 'password'} label={t('settings:profile.currentPassword')}
@@ -1649,8 +1661,8 @@ const DataSection = ({ settings, showSnackbar }) => {
       <Typography variant="subtitle2" color="text.secondary" gutterBottom>
         {t('settings:data.importSection.title')}
       </Typography>
-      <Divider sx={{ mb: 2 }} />
-      <Grid container spacing={2} mb={2}>
+      <Divider sx={{ mb: { xs: 1.25, md: 1.5 } }} />
+      <Grid container spacing={{ xs: 1.25, md: 2 }} mb={{ xs: 1.5, md: 2 }}>
         {importTypes.map((type) => (
           <Grid item xs={12} sm={4} key={type.key}>
             <Paper
@@ -1706,13 +1718,13 @@ const DataSection = ({ settings, showSnackbar }) => {
         {t('settings:dataSection.openImportWizard')}
       </Button>
 
-      <Divider sx={{ my: 3 }} />
+      <Divider sx={{ my: { xs: 2, md: 2.5 } }} />
 
       {/* Export */}
       <Typography variant="subtitle2" color="text.secondary" gutterBottom>
         {t('settings:dataSection.exportTitle')}
       </Typography>
-      <Divider sx={{ mb: 2 }} />
+      <Divider sx={{ mb: { xs: 1.25, md: 1.5 } }} />
       <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap>
         {hasModule('suppliers') && (
           <Button
@@ -1749,13 +1761,13 @@ const DataSection = ({ settings, showSnackbar }) => {
         )}
       </Stack>
 
-      <Divider sx={{ my: 3 }} />
+      <Divider sx={{ my: { xs: 2, md: 2.5 } }} />
 
       {/* Historique */}
       <Typography variant="subtitle2" color="text.secondary" gutterBottom>
         {t('settings:dataSection.importHistory')}
       </Typography>
-      <Divider sx={{ mb: 2 }} />
+      <Divider sx={{ mb: { xs: 1.25, md: 1.5 } }} />
       <Button
         variant="outlined"
         size="small"
@@ -1960,9 +1972,9 @@ const EmailSection = ({ settings, showSnackbar }) => {
       <Typography variant="subtitle2" color="text.secondary" gutterBottom>
         {t('settings:emailConfig.smtpTitle')}
       </Typography>
-      <Divider sx={{ mb: 2 }} />
+      <Divider sx={{ mb: { xs: 1.25, md: 1.5 } }} />
 
-      <Grid container spacing={2}>
+      <Grid container spacing={{ xs: 1.25, md: 2 }}>
         <Grid item xs={12} sm={6}>
           <TextField
             fullWidth

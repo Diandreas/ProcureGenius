@@ -137,7 +137,8 @@
     "annualResult": "Jahresergebnis",
     "profitLower": "Gewinn",
     "deficitLower": "Verlust",
-    "monthlyTrend": "Monatliche Entwicklung — letzte 12 Monate"
+    "monthlyTrend": "Monatliche Entwicklung — letzte 12 Monate",
+    "infoShort": "Verkäufe und Einkäufe werden automatisch erfasst — ergänzen Sie Ihre übrigen Kosten."
   },
   "status": {
     "draft": "Entwurf",

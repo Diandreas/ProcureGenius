@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Box, Typography, Table, TableHead, TableBody, TableRow, TableCell, Card, CardContent,
   CircularProgress, Alert, Button, Select, MenuItem, FormControl, InputLabel,
-  ToggleButtonGroup, ToggleButton, Divider, Stack, useTheme,
+  ToggleButtonGroup, ToggleButton, Divider, Stack, useTheme, useMediaQuery, Tooltip,
 } from '@mui/material';
 import { Download as DownloadIcon, InfoOutlined as InfoIcon } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
@@ -22,10 +22,10 @@ const num = (v) => {
 /** Carte simple, fond uni (pas de dégradé). */
 function SectionCard({ title, subtitle, children, neu, accent }) {
   return (
-    <Card elevation={0} sx={{ borderRadius: 2.5, boxShadow: neu, bgcolor: 'background.paper', borderTop: accent ? 3 : 0, borderTopColor: accent }}>
-      <CardContent sx={{ p: { xs: 1.5, sm: 2.5 }, '&:last-child': { pb: { xs: 1.5, sm: 2.5 } } }}>
-        <Typography variant="subtitle1" fontWeight={700}>{title}</Typography>
-        {subtitle && <Typography variant="caption" color="text.secondary" display="block" mb={1}>{subtitle}</Typography>}
+    <Card elevation={0} sx={{ borderRadius: '12px', border: '1px solid', borderColor: 'divider', boxShadow: 'none', bgcolor: 'background.paper', borderTop: accent ? 3 : undefined, borderTopColor: accent }}>
+      <CardContent sx={{ p: { xs: 1.5, md: 2 }, '&:last-child': { pb: { xs: 1.5, md: 2 } } }}>
+        <Typography variant="subtitle2" fontWeight={700}>{title}</Typography>
+        {subtitle && <Typography variant="caption" color="text.secondary" display="block" mb={0.75}>{subtitle}</Typography>}
         {children}
       </CardContent>
     </Card>
@@ -79,7 +79,7 @@ function TotalRow({ label, base, vat, format, strong = true }) {
 /** Une Kennzahl de l'UStVA : numéro, libellé, montant à saisir. */
 function KzRow({ kz, label, value, tax }) {
   return (
-    <Box display="flex" alignItems="center" gap={1.5} py={1} sx={{ borderBottom: '1px solid', borderColor: 'divider' }}>
+    <Box display="flex" alignItems="center" gap={1.5} py={0.75} sx={{ borderBottom: '1px solid', borderColor: 'divider' }}>
       <Box sx={{ minWidth: 52, px: 1, py: 0.5, borderRadius: 1.5, bgcolor: 'primary.main', color: 'primary.contrastText', textAlign: 'center', fontWeight: 700, fontSize: '0.8rem', flexShrink: 0 }}>
         {kz}
       </Box>
@@ -98,6 +98,7 @@ export default function VatReport() {
   const { enqueueSnackbar } = useSnackbar();
   const theme = useTheme();
   const neu = getNeumorphicShadow(theme.palette.mode === 'dark' ? 'dark' : 'light', 'soft');
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const lang = (i18n.language || 'fr').slice(0, 2);
 
   const [kind, setKind] = useState(null);   // null = laisser le serveur choisir (fréquence de l'organisation)
@@ -192,20 +193,20 @@ export default function VatReport() {
   const howToKey = isDE ? 'de' : data?.country === 'FR' ? 'fr' : 'generic';
 
   return (
-    <Box p={{ xs: 2, sm: 3 }} sx={{ maxWidth: 1200, mx: 'auto' }}>
+    <Box p={{ xs: 1.5, sm: 2, md: 3 }} sx={{ maxWidth: 1200, mx: 'auto' }}>
       <AccountingNav title={t('accounting:vatReport.title')} subtitle={t('accounting:vatReport.subtitle')} />
 
       {/* ── Choix de la période ── */}
-      <Box display="flex" gap={1.5} mb={2.5} alignItems="center" flexWrap="wrap">
+      <Box display="flex" gap={{ xs: 1, md: 1.5 }} mb={{ xs: 1.5, md: 2 }} alignItems="center" flexWrap="wrap">
         <ToggleButtonGroup size="small" exclusive value={kind} onChange={changeKind} sx={{ flexShrink: 0 }}>
           {KINDS.map((k) => (
-            <ToggleButton key={k} value={k} sx={{ textTransform: 'none', px: { xs: 1.25, sm: 2 } }}>
+            <ToggleButton key={k} value={k} sx={{ textTransform: 'none', px: { xs: 1, sm: 2 }, minHeight: 40 }}>
               {t(`accounting:vatReport.kinds.${k}`)}
             </ToggleButton>
           ))}
         </ToggleButtonGroup>
 
-        <FormControl size="small" sx={{ minWidth: 96 }}>
+        <FormControl size="small" sx={{ minWidth: { xs: 84, sm: 96 } }}>
           <InputLabel id="vat-year-label">{t('accounting:vatReport.year')}</InputLabel>
           <Select labelId="vat-year-label" label={t('accounting:vatReport.year')} value={year || ''} onChange={(e) => setYear(e.target.value)}>
             {years.map((y) => <MenuItem key={y} value={y}>{y}</MenuItem>)}
@@ -213,7 +214,7 @@ export default function VatReport() {
         </FormControl>
 
         {kind === 'month' && (
-          <FormControl size="small" sx={{ minWidth: 130 }}>
+          <FormControl size="small" sx={{ minWidth: { xs: 112, sm: 130 } }}>
             <InputLabel id="vat-month-label">{t('accounting:vatReport.month')}</InputLabel>
             <Select labelId="vat-month-label" label={t('accounting:vatReport.month')} value={index || ''} onChange={(e) => setIndex(e.target.value)}>
               {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
@@ -232,12 +233,26 @@ export default function VatReport() {
         )}
 
         <Box flex={1} />
-        <Button
-          variant="outlined" size="small" startIcon={exporting ? <CircularProgress size={16} /> : <DownloadIcon />}
-          onClick={handleExport} disabled={exporting || !data} sx={{ whiteSpace: 'nowrap', textTransform: 'none' }}
-        >
-          {t('accounting:vatReport.exportCsv')}
-        </Button>
+        {isMobile ? (
+          /* Téléphone : bouton icône pour garder la période sur une ligne */
+          <Tooltip title={t('accounting:vatReport.exportCsv')}>
+            <span>
+              <Button
+                variant="outlined" size="small" onClick={handleExport} disabled={exporting || !data}
+                aria-label={t('accounting:vatReport.exportCsv')} sx={{ minWidth: 40, width: 40, height: 40, p: 0 }}
+              >
+                {exporting ? <CircularProgress size={16} /> : <DownloadIcon fontSize="small" />}
+              </Button>
+            </span>
+          </Tooltip>
+        ) : (
+          <Button
+            variant="outlined" size="small" startIcon={exporting ? <CircularProgress size={16} /> : <DownloadIcon />}
+            onClick={handleExport} disabled={exporting || !data} sx={{ whiteSpace: 'nowrap', textTransform: 'none' }}
+          >
+            {t('accounting:vatReport.exportCsv')}
+          </Button>
+        )}
       </Box>
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
@@ -246,44 +261,46 @@ export default function VatReport() {
       {data && (
         <Box sx={{ opacity: loading ? 0.5 : 1, transition: 'opacity .2s' }}>
           {data.small_business && (
-            <Alert severity="info" sx={{ mb: 2 }}>
+            <Alert severity="info" sx={{ mb: 1.5, borderRadius: '12px' }}>
               <Typography variant="body2" fontWeight={700}>{t(`accounting:vatReport.smallBusiness.${data.small_business_reason || 'small_business'}.title`)}</Typography>
               <Typography variant="body2">{t(`accounting:vatReport.smallBusiness.${data.small_business_reason || 'small_business'}.text`)}</Typography>
             </Alert>
           )}
           {(data.warnings || []).map((w) => (
-            <Alert key={w.code} severity="warning" sx={{ mb: 2 }}>{t(`accounting:vatReport.warnings.${w.code}`, { count: w.count, currency: data.currency })}</Alert>
+            <Alert key={w.code} severity="warning" sx={{ mb: 1.5, borderRadius: '12px' }}>{t(`accounting:vatReport.warnings.${w.code}`, { count: w.count, currency: data.currency })}</Alert>
           ))}
 
           {/* ── Résultat : à payer / remboursement ── */}
-          <Card elevation={0} sx={{ borderRadius: 2.5, boxShadow: neu, mb: 2.5, bgcolor: 'background.paper', borderLeft: 6, borderLeftColor: statusColor }}>
-            <CardContent sx={{ p: { xs: 2, sm: 3 }, '&:last-child': { pb: { xs: 2, sm: 3 } } }}>
-              <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}>
+          <Card elevation={0} sx={{ borderRadius: '12px', border: '1px solid', borderColor: 'divider', boxShadow: 'none', mb: { xs: 1.5, md: 2 }, bgcolor: 'background.paper', borderLeft: 6, borderLeftColor: statusColor }}>
+            <CardContent sx={{ p: { xs: 1.5, md: 2 }, '&:last-child': { pb: { xs: 1.5, md: 2 } } }}>
+              <Typography variant="caption" color="text.secondary" display="block" noWrap sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}>
                 {t('accounting:vatReport.periodOf', { period: periodLabel })} · {fmtDate(data.period.start)} – {fmtDate(data.period.end)}
               </Typography>
-              <Typography variant="h6" fontWeight={700} mt={0.5}>
-                {t(`accounting:vatReport.result.${status}`)}
-              </Typography>
-              <Typography sx={{ fontSize: { xs: '2rem', sm: '2.6rem' }, fontWeight: 800, color: statusColor, lineHeight: 1.15, wordBreak: 'break-word' }}>
-                {format(Math.abs(payable))}
-              </Typography>
-              <Typography variant="body2" color="text.secondary" mt={0.5}>
+              <Box display="flex" alignItems="baseline" justifyContent="space-between" gap={1.5} flexWrap="wrap" mt={0.25}>
+                <Typography fontWeight={700} sx={{ fontSize: { xs: '0.95rem', md: '1.1rem' } }}>
+                  {t(`accounting:vatReport.result.${status}`)}
+                </Typography>
+                <Typography noWrap sx={{ fontSize: { xs: '1.6rem', md: '2.1rem' }, fontWeight: 800, color: statusColor, lineHeight: 1.15 }}>
+                  {format(Math.abs(payable))}
+                </Typography>
+              </Box>
+              <Typography variant="body2" color="text.secondary" mt={0.25}>
                 {t('accounting:vatReport.result.formula', { output: format(num(data.output_vat)), input: format(num(data.input_vat)) })}
               </Typography>
               {ustva && (
-                <Typography variant="body2" mt={1}>
+                <Typography variant="body2" mt={0.5}>
                   <b>{t('accounting:vatReport.deadline')}:</b> {fmtDate(ustva.deadline)}
                 </Typography>
               )}
               {ca3 && (
-                <Typography variant="body2" mt={1}>
+                <Typography variant="body2" mt={0.5}>
                   <b>{t('accounting:vatReport.deadline')}:</b> {t('accounting:vatReport.ca3.window', { from: fmtDate(ca3.deadline_from), to: fmtDate(ca3.deadline_to) })}
                 </Typography>
               )}
             </CardContent>
           </Card>
 
-          <Box display="grid" gridTemplateColumns={{ xs: '1fr', md: '1fr 1fr' }} gap={2.5} mb={2.5}>
+          <Box display="grid" gridTemplateColumns={{ xs: '1fr', md: '1fr 1fr' }} gap={{ xs: 1.5, md: 2 }} mb={{ xs: 1.5, md: 2 }}>
             {/* ── TVA collectée ── */}
             <SectionCard
               neu={neu} accent="primary.main"
@@ -317,7 +334,7 @@ export default function VatReport() {
               title={t('accounting:vatReport.input.title')}
               subtitle={data.purchases.deductible ? t('accounting:vatReport.input.subtitle') : t('accounting:vatReport.input.notDeductible')}
             >
-              <Stack spacing={0.5} mb={1.5}>
+              <Stack spacing={0.25} mb={1}>
                 <Box display="flex" justifyContent="space-between" gap={1}>
                   <Typography variant="body2">{t('accounting:vatReport.input.purchaseOrders', { count: data.purchases.po_count })}</Typography>
                   <Typography variant="body2" fontWeight={600} sx={{ whiteSpace: 'nowrap' }}>{format(num(data.purchases.po_vat))}</Typography>
@@ -339,7 +356,7 @@ export default function VatReport() {
           {/* ── UStVA (Allemagne) ── */}
           {ustva && (
             <SectionCard neu={neu} accent="primary.main" title={t('accounting:vatReport.ustva.title')} subtitle={t('accounting:vatReport.ustva.subtitle')}>
-              <Box mb={2}>
+              <Box mb={1.5}>
                 <KzRow kz="81" label={t('accounting:vatReport.ustva.kz81')} value={format(ustva.kz81, 0)} tax={t('accounting:vatReport.ustva.taxLine', { amount: format(num(ustva.kz81_vat)) })} />
                 <KzRow kz="86" label={t('accounting:vatReport.ustva.kz86')} value={format(ustva.kz86, 0)} tax={t('accounting:vatReport.ustva.taxLine', { amount: format(num(ustva.kz86_vat)) })} />
                 {(ustva.kz35 !== 0 || num(ustva.kz36) !== 0) && (
@@ -366,7 +383,7 @@ export default function VatReport() {
           {/* ── CA3 (France) ── */}
           {ca3 && (
             <SectionCard neu={neu} accent="primary.main" title={t('accounting:vatReport.ca3.title')} subtitle={t('accounting:vatReport.ca3.subtitle')}>
-              <Box mb={2}>
+              <Box mb={1.5}>
                 <KzRow kz="A1" label={t('accounting:vatReport.ca3.a1')} value={format(ca3.a1, 0)} />
                 {[['08', '20'], ['9B', '10'], ['09', '5.5']].map(([code, rate]) => (
                   (ca3.lines[code].base !== 0 || code === '08') && (
@@ -398,7 +415,7 @@ export default function VatReport() {
           )}
 
           {/* ── Que faire de ces chiffres ? ── */}
-          <Box mt={2.5}>
+          <Box mt={{ xs: 1.5, md: 2 }}>
             <SectionCard neu={neu} title={t('accounting:vatReport.howTo.title')}>
               <Box display="flex" gap={1} alignItems="flex-start">
                 <InfoIcon fontSize="small" color="action" sx={{ mt: 0.25 }} />

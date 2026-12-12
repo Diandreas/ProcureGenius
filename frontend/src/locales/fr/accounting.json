@@ -137,7 +137,8 @@
     "annualResult": "Résultat Annuel",
     "profitLower": "bénéfice",
     "deficitLower": "déficit",
-    "monthlyTrend": "Évolution mensuelle — 12 derniers mois"
+    "monthlyTrend": "Évolution mensuelle — 12 derniers mois",
+    "infoShort": "Ventes et achats saisis automatiquement — ajoutez vos autres charges."
   },
   "status": {
     "draft": "Brouillon",

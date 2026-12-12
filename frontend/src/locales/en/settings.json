@@ -86,6 +86,7 @@
     "bankSwiftHelper": "Bank identifier code (international transactions)",
     "logoAndBrand": "Logo & Brand",
     "logoPreview": "Preview",
+    "logoOnDocuments": "Shown on your invoices and purchase orders",
     "examplePlaceholder": "e.g. {{value}}"
   },
   "billing": {

@@ -137,7 +137,8 @@
     "annualResult": "Annual result",
     "profitLower": "profit",
     "deficitLower": "loss",
-    "monthlyTrend": "Monthly trend — last 12 months"
+    "monthlyTrend": "Monthly trend — last 12 months",
+    "infoShort": "Sales and purchases are recorded automatically — just add your other expenses."
   },
   "status": {
     "draft": "Draft",

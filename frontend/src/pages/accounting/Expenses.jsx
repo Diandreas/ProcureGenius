@@ -142,14 +142,26 @@ export default function Expenses() {
   ) : actions;
 
   return (
-    <Box p={{ xs: 2, sm: 3 }}>
+    <Box p={{ xs: 1.5, sm: 2, md: 3 }}>
       <AccountingNav title={t('accounting:expenses.title')} subtitle={t('accounting:expenses.subtitle')} action={headerActions} />
 
-      <Card sx={{ mb: 2, borderRadius: 3 }}>
-        <CardContent>
-          <Typography variant="overline" color="text.secondary">{t('accounting:expenses.thisMonth')}</Typography>
-          <Typography variant="h4" fontWeight={800}>{format(parseFloat(summary.total || 0))}</Typography>
-          <Stack direction="row" spacing={1} mt={1.5} flexWrap="wrap" useFlexGap>
+      <Card elevation={0} sx={{ mb: { xs: 1.5, md: 2 }, borderRadius: '12px', border: '1px solid', borderColor: 'divider', boxShadow: 'none' }}>
+        <CardContent sx={{ p: { xs: 1.5, md: 2 }, '&:last-child': { pb: { xs: 1.5, md: 2 } } }}>
+          <Box display="flex" alignItems="baseline" justifyContent="space-between" gap={1}>
+            <Typography variant="overline" color="text.secondary" sx={{ lineHeight: 1.6 }} noWrap>{t('accounting:expenses.thisMonth')}</Typography>
+            <Typography fontWeight={800} noWrap sx={{ fontSize: { xs: '1.35rem', md: '1.6rem' }, lineHeight: 1.2 }}>{format(parseFloat(summary.total || 0))}</Typography>
+          </Box>
+          {/* Catégories : une seule ligne défilable horizontalement */}
+          <Stack
+            direction="row" spacing={1} mt={1}
+            sx={{
+              flexWrap: { xs: 'nowrap', md: 'wrap' }, overflowX: { xs: 'auto', md: 'visible' },
+              mx: { xs: -1.5, md: 0 }, px: { xs: 1.5, md: 0 },
+              scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' },
+              '& .MuiChip-root': { flexShrink: 0 },
+            }}
+            useFlexGap
+          >
             <Chip label={t('accounting:expenses.allCategories')} color={!filter ? 'primary' : 'default'} onClick={() => setFilter('')} />
             {summary.by_category.map((c) => (
               <Chip key={c.category} label={`${c.label} · ${format(parseFloat(c.total))}`}
@@ -163,9 +175,9 @@ export default function Expenses() {
       {loading ? (
         <Box textAlign="center" py={6}><CircularProgress /></Box>
       ) : items.length === 0 ? (
-        <Card sx={{ borderRadius: 3 }}>
-          <CardContent sx={{ textAlign: 'center', py: 6 }}>
-            <ReceiptLong sx={{ fontSize: 48, color: 'text.disabled' }} />
+        <Card elevation={0} sx={{ borderRadius: '12px', border: '1px solid', borderColor: 'divider', boxShadow: 'none' }}>
+          <CardContent sx={{ textAlign: 'center', py: { xs: 3, md: 5 } }}>
+            <ReceiptLong sx={{ fontSize: { xs: 36, md: 48 }, color: 'text.disabled' }} />
             <Typography variant="h6" mt={1}>{t('accounting:expenses.emptyTitle')}</Typography>
             <Typography variant="body2" color="text.secondary" mb={2}>
               {t('accounting:expenses.emptyText')}
@@ -174,29 +186,39 @@ export default function Expenses() {
           </CardContent>
         </Card>
       ) : isMobile ? (
-        <Stack spacing={1.5}>
-          {items.map((e) => (
-            <Card key={e.id} sx={{ borderRadius: 3 }} onClick={() => edit(e)}>
-              <CardContent sx={{ py: 1.5 }}>
-                <Box display="flex" justifyContent="space-between" gap={1}>
-                  <Box minWidth={0}>
-                    <Typography fontWeight={700} noWrap>{e.description}</Typography>
-                    <Typography variant="caption" color="text.secondary">
-                      {new Date(e.date).toLocaleDateString(i18n.language)} · {e.category_display}
-                    </Typography>
-                  </Box>
-                  <Box textAlign="right">
-                    <Typography fontWeight={800}>{format(parseFloat(e.amount))}</Typography>
-                    <Chip size="small" label={e.is_paid ? paymentMethodLabel(e.payment_method) : t('accounting:expenses.toPay')}
-                      color={e.is_paid ? 'default' : 'warning'} />
-                  </Box>
-                </Box>
-              </CardContent>
-            </Card>
+        /* Téléphone : lignes denses (2 lignes), toucher pour modifier */
+        <Card elevation={0} sx={{ borderRadius: '12px', border: '1px solid', borderColor: 'divider', boxShadow: 'none' }}>
+          {items.map((e, i) => (
+            <Box
+              key={e.id}
+              role="button"
+              tabIndex={0}
+              onClick={() => edit(e)}
+              onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); edit(e); } }}
+              sx={{
+                px: 1.5, py: 1, minHeight: 52, cursor: 'pointer',
+                borderTop: i ? '1px solid' : 'none', borderColor: 'divider',
+                '&:active': { bgcolor: 'action.hover' },
+              }}
+            >
+              <Box display="flex" justifyContent="space-between" alignItems="baseline" gap={1}>
+                <Typography variant="body2" fontWeight={600} noWrap sx={{ minWidth: 0 }}>{e.description}</Typography>
+                <Typography variant="body2" fontWeight={700} noWrap sx={{ flexShrink: 0 }}>{format(parseFloat(e.amount))}</Typography>
+              </Box>
+              <Box display="flex" justifyContent="space-between" alignItems="center" gap={1}>
+                <Typography variant="caption" color="text.secondary" noWrap sx={{ minWidth: 0 }}>
+                  {new Date(e.date).toLocaleDateString(i18n.language)} · {e.category_display}
+                </Typography>
+                <Typography variant="caption" noWrap fontWeight={e.is_paid ? 400 : 600}
+                  color={e.is_paid ? 'text.secondary' : 'warning.main'} sx={{ flexShrink: 0 }}>
+                  {e.is_paid ? paymentMethodLabel(e.payment_method) : t('accounting:expenses.toPay')}
+                </Typography>
+              </Box>
+            </Box>
           ))}
-        </Stack>
+        </Card>
       ) : (
-        <Card sx={{ borderRadius: 3 }}>
+        <Card elevation={0} sx={{ borderRadius: '12px', border: '1px solid', borderColor: 'divider', boxShadow: 'none' }}>
           <Table size="small">
             <TableHead>
               <TableRow>
