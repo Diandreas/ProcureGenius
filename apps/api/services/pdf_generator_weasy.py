@@ -36,9 +36,11 @@ class InvoiceWeasyPDFGenerator:
         # Générer le QR code
         qr_code_base64 = self._generate_qr_code(invoice)
 
-        # Activer la langue pour les traductions du template
+        # Langue des traductions du gabarit, limitée à ce rendu (activate() la
+        # laissait active pour les requêtes suivantes du même processus).
         from django.utils import translation
-        translation.activate(language)
+        lang_ctx = translation.override(language)
+        lang_ctx.__enter__()
 
         # Préparer le contexte pour le template
         context = {
@@ -72,21 +74,15 @@ class InvoiceWeasyPDFGenerator:
 
         # Détecter le format thermal et utiliser le template approprié
         paper_size = org_data.get('paper_size', 'A4')
-        print(f"\n{'='*80}")
-        print(f"[DEBUG] generate_invoice_pdf - Invoice PDF")
-        print(f"[DEBUG] paper_size from org_data: '{paper_size}'")
-        print(f"[DEBUG] template_type requested: '{template_type}'")
-        print(f"[DEBUG] Is thermal? {paper_size in ['thermal_80', 'thermal_58']}")
-        print(f"{'='*80}\n")
+        if template_type not in ('classic', 'modern', 'minimal', 'professional'):
+            template_type = 'classic'
 
         # Si format thermique, utiliser le template de ticket
         if paper_size in ['thermal_80', 'thermal_58']:
             template_name = 'invoicing/pdf_templates/invoice_thermal.html'
-            print(f"[INFO] ✓ Utilisation du template THERMAL pour facture")
         else:
             # Sinon, utiliser le template spécifié par l'utilisateur
             template_name = f'invoicing/pdf_templates/invoice_{template_type}.html'
-            print(f"[INFO] Utilisation du template standard: {template_type}")
 
         try:
             # Rendu HTML
@@ -99,13 +95,9 @@ class InvoiceWeasyPDFGenerator:
             # Convertir en BytesIO pour compatibilité avec l'API existante
             buffer = BytesIO(pdf_bytes)
             buffer.seek(0)
-
-            print(f"✓ PDF généré avec WeasyPrint (template: {template_type})")
             return buffer
-
-        except Exception as e:
-            print(f"✗ Erreur WeasyPrint: {e}")
-            raise
+        finally:
+            lang_ctx.__exit__(None, None, None)
 
     def _generate_qr_code(self, invoice):
         """
@@ -332,9 +324,11 @@ class PurchaseOrderWeasyPDFGenerator:
         # Générer le QR code
         qr_code_base64 = self._generate_qr_code(po)
 
-        # Activer la langue pour les traductions du template
+        # Langue des traductions du gabarit, limitée à ce rendu (activate() la
+        # laissait active pour les requêtes suivantes du même processus).
         from django.utils import translation
-        translation.activate(language)
+        lang_ctx = translation.override(language)
+        lang_ctx.__enter__()
 
         # Préparer le contexte pour le template
         context = {

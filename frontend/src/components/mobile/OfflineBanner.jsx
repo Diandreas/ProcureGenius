@@ -144,7 +144,7 @@ export default function OfflineBanner() {
     pill = { icon: <CloudDone sx={{ fontSize: 16 }} />, label: t('offline:pill.synced'), bg: '#15803d' };
   }
 
-  const pillEl = pill && (
+  const pillEl = pill && !open && (
     <ButtonBase
       onClick={() => setOpen(true)}
       role="status"

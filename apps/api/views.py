@@ -6,6 +6,10 @@ from django.db.models import Q, Sum, Count, F
 from django.db import models
 from django.utils import timezone
 from datetime import timedelta
+import logging
+from django.http import Http404
+
+logger = logging.getLogger(__name__)
 
 from apps.suppliers.models import Supplier, SupplierCategory, SupplierProduct
 from apps.purchase_orders.models import PurchaseOrder, PurchaseOrderItem
@@ -1780,7 +1784,11 @@ class InvoiceViewSet(IdempotentCreateMixin, OrganizationFilterMixin, viewsets.Mo
             from django.http import HttpResponse
 
             invoice = self.get_object()
+            # Liste fermée : un nom inconnu (ou forgé) ne doit jamais atteindre le
+            # chemin du gabarit — avant, il provoquait une erreur 500.
             template_type = request.query_params.get('template', 'classic')
+            if template_type not in ('classic', 'modern', 'minimal', 'professional'):
+                template_type = 'classic'
 
             # Langue : priorité au paramètre explicite, sinon préférence de
             # l'utilisateur, sinon langue active de la requête (LocaleMiddleware).
@@ -1795,7 +1803,6 @@ class InvoiceViewSet(IdempotentCreateMixin, OrganizationFilterMixin, viewsets.Mo
             # Générer le PDF avec WeasyPrint
             from .services.pdf_generator_weasy import generate_invoice_pdf_weasy
             pdf_buffer = generate_invoice_pdf_weasy(invoice, template_type, language=language)
-            print(f"✓ PDF généré avec WeasyPrint (template: {template_type}, langue: {language})")
 
             # Créer la réponse HTTP avec le PDF
             response = HttpResponse(
@@ -1810,14 +1817,20 @@ class InvoiceViewSet(IdempotentCreateMixin, OrganizationFilterMixin, viewsets.Mo
 
             return response
 
-        except ImportError as e:
+        except Http404:
+            raise
+        except (ImportError, OSError) as e:
+            # WeasyPrint absent ou bibliothèques système (Pango/Cairo) manquantes :
+            # code explicite, l'app bascule sur le PDF généré sur l'appareil.
+            logger.exception('PDF facture : moteur indisponible')
             return Response(
-                {'error': 'PDF generation service not available', 'details': str(e)},
+                {'error': 'PDF generation service not available', 'code': 'pdf_engine_unavailable', 'details': str(e)},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE
             )
         except Exception as e:
+            logger.exception('PDF facture : échec de génération')
             return Response(
-                {'error': f'Error generating PDF: {str(e)}'},
+                {'error': f'Error generating PDF: {str(e)}', 'code': 'pdf_generation_failed'},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 

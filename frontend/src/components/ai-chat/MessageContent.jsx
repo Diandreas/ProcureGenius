@@ -826,10 +826,9 @@ const MessageContent = ({ content, streaming = false, actionResults, actionButto
                             color="success"
                             startIcon={<GetApp sx={{ fontSize: 14 }} />}
                             onClick={() => {
-                              const pdfUrl = entityType === 'invoice'
-                                ? `/api/invoices/${data.id}/pdf/`
-                                : `/api/purchase-orders/${data.id}/pdf/`;
-                              window.open(pdfUrl, '_blank');
+                              // Ancien lien direct vers l'API : mauvais chemin et sans
+                              // authentification. On ouvre la fiche, qui affiche le PDF.
+                              navigate(`${entityType === 'invoice' ? '/invoices' : '/purchase-orders'}/${data.id}?pdf=1`);
                             }}
                             sx={{
                               textTransform: 'none',

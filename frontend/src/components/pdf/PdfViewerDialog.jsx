@@ -17,16 +17,23 @@ import {
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { isNativePlatform, savePdfToDevice, sharePdf } from '../../services/pdfNative';
+// eslint-disable-next-line import/no-unresolved
+import PdfJsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?worker';
 
-// Worker pdf.js.
-// - Natif (Capacitor) : worker local du bundle (servi correctement par la
-//   webview, fonctionne hors-ligne).
-// - Web : worker depuis un CDN. Le worker local .mjs est servi par Nginx en
-//   "application/octet-stream" -> rejete par le navigateur (MIME strict). Le
-//   CDN le sert avec le bon type JS.
-pdfjs.GlobalWorkerOptions.workerSrc = isNativePlatform()
-  ? new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString()
-  : `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+
+// Worker pdf.js, embarque dans le build (Vite le livre en fichier .js : bon
+// type MIME quel que soit le serveur, et precharge par le service worker).
+// L'aperçu fonctionne donc aussi hors ligne, dans le navigateur comme dans
+// l'app native. Avant : CDN unpkg -> aperçu impossible sans reseau.
+
+if (typeof window !== 'undefined' && !pdfjs.GlobalWorkerOptions.workerPort) {
+  try {
+    pdfjs.GlobalWorkerOptions.workerPort = new PdfJsWorker();
+  } catch {
+    // Navigateur sans worker module : repli sur l'ancien chargement
+    pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+  }
+}
 
 const BG = '#1e222d';
 
@@ -69,8 +76,8 @@ export default function PdfViewerDialog({ open, blob, filename = 'document.pdf',
       } else if (navigator.share) {
         await navigator.share({ files: [new File([blob], filename, { type: 'application/pdf' })], title });
       } else {
-        const url = URL.createObjectURL(blob);
-        window.open(url, '_blank');
+        await handleDownload(); // pas de partage (ordinateur) : on telecharge
+        return;
       }
     } catch { /* annulation utilisateur : silencieux */ }
     finally { setBusy(false); }

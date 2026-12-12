@@ -320,10 +320,8 @@ const ListModal = ({ open, onClose, title, items, entityType }) => {
               size="small"
               onClick={(e) => {
                 e.stopPropagation();
-                const pdfUrl = entityType === 'invoice'
-                  ? `/api/invoices/${item.id}/pdf/`
-                  : `/api/purchase-orders/${item.id}/pdf/`;
-                window.open(pdfUrl, '_blank');
+                // La fiche ouvre l'aperçu PDF (requête authentifiée, marche dans l'app native)
+                navigate(`${entityType === 'invoice' ? '/invoices' : '/purchase-orders'}/${item.id}?pdf=1`);
               }}
               sx={{
                 bgcolor: alpha(theme.palette.success.main, 0.08),
