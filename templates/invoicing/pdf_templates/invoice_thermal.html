@@ -6,10 +6,10 @@
     <style>
         @page {
             {% if paper_size == 'thermal_58' %}
-            size: 58mm 297mm;
+            size: 58mm {{ page_height_mm|default:"297" }}mm;
             margin: 3mm 2mm;
             {% else %}
-            size: 80mm 297mm;
+            size: 80mm {{ page_height_mm|default:"297" }}mm;
             margin: 5mm 3mm;
             {% endif %}
         }

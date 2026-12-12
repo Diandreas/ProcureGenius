@@ -1,4 +1,5 @@
 # PDF generation service using WeasyPrint (HTML/CSS → PDF)
+import logging
 from io import BytesIO
 from django.template.loader import render_to_string
 from django.conf import settings
@@ -8,6 +9,54 @@ import qrcode
 import json
 from datetime import datetime
 
+
+
+logger = logging.getLogger(__name__)
+
+def _render_pdf(template_name, context, thermal=False):
+    """Rend le template en PDF. Ticket thermique : hauteur de page = contenu.
+
+    1re passe sur une page tres haute pour mesurer le bas du contenu, 2e passe
+    a la hauteur exacte (sinon un rouleau de 297 mm sortait a chaque ticket).
+    """
+    from weasyprint import HTML
+
+    def render(ctx):
+        return HTML(string=render_to_string(template_name, ctx), base_url=settings.BASE_DIR)
+
+    if not thermal:
+        return render(context).write_pdf()
+
+    tall = dict(context, page_height_mm=3000)
+    html = render(tall)
+    try:
+        doc = html.render()
+        page = doc.pages[0]
+        bottom = 0.0
+
+        def walk(box):
+            nonlocal bottom
+            try:
+                y = box.position_y + box.margin_height()
+                if box.margin_height() > 0 and y > bottom:
+                    bottom = y
+            except Exception:
+                pass
+            for child in getattr(box, 'children', None) or []:
+                walk(child)
+
+        root = page._page_box
+        for child in getattr(root, 'children', None) or []:
+            walk(child)
+        if len(doc.pages) > 1 or bottom <= 0:
+            return html.write_pdf()
+        # px CSS (96/pouce) -> mm, + marge basse de la page (5 mm) + securite
+        height_mm = int(bottom * 25.4 / 96 + 8)
+        height_mm = max(60, min(height_mm, 3000))
+        return render(dict(context, page_height_mm=height_mm)).write_pdf()
+    except Exception as exc:  # mesure impossible : ticket a la hauteur par defaut
+        logger.warning('Mesure du ticket thermique impossible: %s', exc)
+        return render(context).write_pdf()
 
 class InvoiceWeasyPDFGenerator:
     """Service pour générer des PDFs de facture avec WeasyPrint (HTML/CSS)
@@ -86,11 +135,7 @@ class InvoiceWeasyPDFGenerator:
 
         try:
             # Rendu HTML
-            html_string = render_to_string(template_name, context)
-
-            # Générer le PDF avec WeasyPrint
-            html = HTML(string=html_string, base_url=settings.BASE_DIR)
-            pdf_bytes = html.write_pdf()
+            pdf_bytes = _render_pdf(template_name, context, thermal=paper_size in ('thermal_80', 'thermal_58'))
 
             # Convertir en BytesIO pour compatibilité avec l'API existante
             buffer = BytesIO(pdf_bytes)
@@ -367,11 +412,7 @@ class PurchaseOrderWeasyPDFGenerator:
 
         try:
             # Rendu HTML
-            html_string = render_to_string(template_name, context)
-
-            # Générer le PDF avec WeasyPrint
-            html = HTML(string=html_string, base_url=settings.BASE_DIR)
-            pdf_bytes = html.write_pdf()
+            pdf_bytes = _render_pdf(template_name, context, thermal=paper_size in ('thermal_80', 'thermal_58'))
 
             # Convertir en BytesIO pour compatibilité avec l'API existante
             buffer = BytesIO(pdf_bytes)
