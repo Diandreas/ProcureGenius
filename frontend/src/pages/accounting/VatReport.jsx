@@ -273,7 +273,7 @@ export default function VatReport() {
           {/* ── Résultat : à payer / remboursement ── */}
           <Card elevation={0} sx={{ borderRadius: '12px', border: '1px solid', borderColor: 'divider', boxShadow: 'none', mb: { xs: 1.5, md: 2 }, bgcolor: 'background.paper', borderLeft: 6, borderLeftColor: statusColor }}>
             <CardContent sx={{ p: { xs: 1.5, md: 2 }, '&:last-child': { pb: { xs: 1.5, md: 2 } } }}>
-              <Typography variant="caption" color="text.secondary" display="block" noWrap sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}>
+              <Typography variant="caption" color="text.secondary" display="block" sx={{ lineHeight: 1.4, textTransform: 'uppercase', letterSpacing: 0.5 }}>
                 {t('accounting:vatReport.periodOf', { period: periodLabel })} · {fmtDate(data.period.start)} – {fmtDate(data.period.end)}
               </Typography>
               <Box display="flex" alignItems="baseline" justifyContent="space-between" gap={1.5} flexWrap="wrap" mt={0.25}>
@@ -284,16 +284,16 @@ export default function VatReport() {
                   {format(Math.abs(payable))}
                 </Typography>
               </Box>
-              <Typography variant="body2" color="text.secondary" mt={0.25}>
+              <Typography variant="body2" color="text.secondary" mt={0.25} sx={{ fontSize: { xs: '0.8rem', md: '0.875rem' } }}>
                 {t('accounting:vatReport.result.formula', { output: format(num(data.output_vat)), input: format(num(data.input_vat)) })}
               </Typography>
               {ustva && (
-                <Typography variant="body2" mt={0.5}>
+                <Typography variant="body2" mt={0.5} sx={{ fontSize: { xs: '0.8rem', md: '0.875rem' } }}>
                   <b>{t('accounting:vatReport.deadline')}:</b> {fmtDate(ustva.deadline)}
                 </Typography>
               )}
               {ca3 && (
-                <Typography variant="body2" mt={0.5}>
+                <Typography variant="body2" mt={0.5} sx={{ fontSize: { xs: '0.8rem', md: '0.875rem' } }}>
                   <b>{t('accounting:vatReport.deadline')}:</b> {t('accounting:vatReport.ca3.window', { from: fmtDate(ca3.deadline_from), to: fmtDate(ca3.deadline_to) })}
                 </Typography>
               )}

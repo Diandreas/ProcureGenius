@@ -725,7 +725,8 @@ function DashboardEnhanced() {
           <Typography variant="h5" sx={{ fontWeight: 700, lineHeight: 1.2, fontSize: '1.2rem' }}>
             {welcome.greeting} 
           </Typography>
-          <Typography variant="body2" color="text.secondary" noWrap sx={{ mt: 0.125 }}>
+          <Typography variant="body2" color="text.secondary" noWrap sx={{ mt: 0.125 }}
+            title={aiGreeting ? cleanAiMessage(aiGreeting.greeting) : t('dashboard:dashboardPage.welcomeSubtitle', { message: welcome.message })}>
             {aiGreeting ? cleanAiMessage(aiGreeting.greeting) : t('dashboard:dashboardPage.welcomeSubtitle', { message: welcome.message })}
           </Typography>
         </Box>
@@ -787,7 +788,7 @@ function DashboardEnhanced() {
 
       {/* Tabs Navigation */}
       <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 0 }}>
-        <Tabs value={currentTab} onChange={(e, v) => setCurrentTab(v)} variant="scrollable" scrollButtons="auto" sx={{ minHeight: 42, '& .MuiTab-root': { minHeight: 42, py: 1 } }}>
+        <Tabs value={currentTab} onChange={(e, v) => setCurrentTab(v)} variant="scrollable" scrollButtons="auto" sx={{ minHeight: 40, '& .MuiTab-root': { minHeight: 40, py: 0.75 } }}>
           <Tab label={t('dashboard:dashboardPage.tabs.generalOverview')} />
           <Tab label={t('dashboard:dashboardPage.tabs.billing')} />
           <Tab label={t('dashboard:dashboardPage.tabs.performance')} />
@@ -828,7 +829,7 @@ function DashboardEnhanced() {
                         </Box>
                       )}
                     </Box>
-                    <Typography sx={{ fontWeight: 800, fontSize: '1.25rem', lineHeight: 1.15, color: 'text.primary', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', mb: 0.125 }}>
+                    <Typography title={String(stat.value ?? '')} sx={{ fontWeight: 800, fontSize: '1.25rem', lineHeight: 1.15, color: 'text.primary', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', mb: 0.125 }}>
                       {stat.value}
                     </Typography>
                     <Typography sx={{ fontSize: '0.68rem', fontWeight: 600, color: 'text.disabled', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
@@ -872,7 +873,7 @@ function DashboardEnhanced() {
             <Card elevation={0} sx={{ borderRadius: 2, border: '1px solid', borderColor: 'divider', height: '100%' }}>
               <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
                 <Typography variant="subtitle1" fontWeight={700} mb={0.5}>{t('dashboard:dashboardPage.dailyTrends')}</Typography>
-                <Box sx={{ height: 170 }}>
+                <Box sx={{ height: 155 }}>
                 <Line data={lineChartData} options={{
                   responsive: true,
                   maintainAspectRatio: false,
@@ -897,12 +898,12 @@ function DashboardEnhanced() {
                   { label: t('dashboard:dashboardPage.invoiceStatus.pending'), value: formatCurrency(invoiceStats.period?.pending_amount || 0), color: 'warning.main' },
                   { label: t('dashboard:dashboardPage.paymentRate'), value: `${(invoiceStats.period?.payment_rate || 0).toFixed(1)}%`, color: 'info.main' },
                 ].map((row, i, arr) => (
-                  <Box key={i} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', py: 0.75, borderBottom: i < arr.length - 1 ? '1px solid' : 'none', borderColor: 'divider' }}>
+                  <Box key={i} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', py: 0.5, borderBottom: i < arr.length - 1 ? '1px solid' : 'none', borderColor: 'divider' }}>
                     <Typography variant="body2" color="text.secondary">{row.label}</Typography>
                     <Typography variant="body2" fontWeight={700} color={row.color}>{row.value}</Typography>
                   </Box>
                 ))}
-                <Box sx={{ mt: 0.75, height: 96, display: 'flex', justifyContent: 'center' }}>
+                <Box sx={{ mt: 0.5, height: 88, display: 'flex', justifyContent: 'center' }}>
                   <Doughnut data={donutData} options={{ responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } }, cutout: '68%' }} />
                 </Box>
               </CardContent>

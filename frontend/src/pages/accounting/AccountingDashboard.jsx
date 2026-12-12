@@ -69,7 +69,7 @@ export default function AccountingDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const { format } = useCurrency();
-  const { t } = useTranslation(['accounting', 'common']);
+  const { t, i18n } = useTranslation(['accounting', 'common']);
   const theme = useTheme();
   const [infoDismissed, setInfoDismissed] = useState(() => {
     try { return localStorage.getItem(INFO_DISMISS_KEY) === '1'; } catch { return false; }
@@ -221,7 +221,7 @@ export default function AccountingDashboard() {
       {/* Graphe mensuel */}
       <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '12px', bgcolor: 'background.paper', boxShadow: 'none', p: { xs: 1.5, md: 2 } }}>
         <Typography variant="subtitle2" fontWeight={600} mb={1}>{t('accounting:dashboard.monthlyTrend')}</Typography>
-        <ResponsiveContainer width="100%" height={isMobile ? 200 : 240}>
+        <ResponsiveContainer width="100%" height={isMobile ? 180 : 240}>
           <AreaChart data={chartData}>
             <defs>
               <linearGradient id="gradRev" x1="0" y1="0" x2="0" y2="1">
@@ -235,7 +235,11 @@ export default function AccountingDashboard() {
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
             <XAxis dataKey="month" tick={{ fontSize: 11, fill: theme.palette.text.secondary }} />
-            <YAxis tick={{ fontSize: 11, fill: theme.palette.text.secondary }} tickFormatter={(v) => format(v)} width={70} />
+            <YAxis
+              tick={{ fontSize: 11, fill: theme.palette.text.secondary }}
+              tickFormatter={(v) => (isMobile ? new Intl.NumberFormat(i18n.language, { notation: 'compact', maximumFractionDigits: 1 }).format(v) : format(v))}
+              width={isMobile ? 40 : 70}
+            />
             <Tooltip content={<CustomTooltip fmt={format} />} />
             <Legend />
             <Area type="monotone" dataKey="revenue" name={t('accounting:dashboard.revenue')} stroke="#10b981" fill="url(#gradRev)" strokeWidth={2} />

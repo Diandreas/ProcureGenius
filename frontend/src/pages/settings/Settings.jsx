@@ -850,7 +850,7 @@ const GeneralSection = ({ settings, onUpdate, onFileSelect, logoFormat, setLogoF
               )}
             </Box>
             <Box sx={{ minWidth: 0, flex: 1 }}>
-              <Stack direction="row" spacing={0.5} useFlexGap flexWrap="wrap" sx={{ mb: 0.75 }}>
+              <Stack direction="row" spacing={0.5} useFlexGap flexWrap="wrap" sx={{ mb: 0.75, rowGap: 0.5 }}>
                 {LOGO_FORMATS.map((fmt) => (
                   <Box
                     key={fmt.value}
@@ -874,7 +874,11 @@ const GeneralSection = ({ settings, onUpdate, onFileSelect, logoFormat, setLogoF
                       cursor: 'pointer',
                       transition: 'all 0.15s',
                       userSelect: 'none',
+                      position: 'relative',
+                      // Zone tactile étendue (~40px de haut) sans grossir la pastille
+                      '&::after': { content: '""', position: 'absolute', top: -9, bottom: -9, left: -2, right: -2 },
                       '&:hover': { borderColor: 'primary.main', color: 'primary.main' },
+                      '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: 1 },
                     }}
                   >
                     {t(fmt.labelKey)} <Box component="span" sx={{ opacity: 0.6, ml: 0.25 }}>{fmt.hintKey ? t(fmt.hintKey) : fmt.hint}</Box>
@@ -887,7 +891,7 @@ const GeneralSection = ({ settings, onUpdate, onFileSelect, logoFormat, setLogoF
                   component="label"
                   startIcon={<CloudUploadIcon />}
                   size="small"
-                  sx={{ flexShrink: 0, minHeight: 36 }}
+                  sx={{ flexShrink: 0, minHeight: 40 }}
                 >
                   {settings.companyLogo ? t('settings:logo.change') : t('settings:logo.choose')}
                   <input

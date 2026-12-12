@@ -27,6 +27,14 @@ const SOURCE_COLORS = {
   payment: 'success',
   purchase_order: 'info',
 };
+// Date courte (jj/mm/aa). « AAAA-MM-JJ » est lu en heure locale : new Date('2026-03-01') serait
+// interprété en UTC et afficherait la veille dans les fuseaux à l'ouest de Greenwich.
+function shortDate(value, lang) {
+  if (!value) return '';
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  const d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(value);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(lang, { day: '2-digit', month: '2-digit', year: '2-digit' });
+}
 // Construit l'URL du document source pour navigation directe
 function getSourceUrl(entry) {
   if (entry.source === 'invoice' || entry.source === 'invoice_reversal') {
@@ -292,7 +300,7 @@ export default function JournalEntries() {
                         {e.reference && <Box component="span" sx={{ color: 'text.secondary' }}> · {e.reference}</Box>}
                       </Typography>
                       <Typography variant="caption" color="text.secondary" noWrap sx={{ flexShrink: 0 }}>
-                        {new Date(e.date).toLocaleDateString(i18n.language, { day: '2-digit', month: '2-digit', year: '2-digit' })}
+                        {shortDate(e.date, i18n.language)}
                       </Typography>
                       <Tooltip title={statusLabel(e.status)}>
                         <Box
