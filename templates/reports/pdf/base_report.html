@@ -458,7 +458,7 @@
                     {% if organization.niu and organization.rccm_number and not organization.rc_number %}<span> · </span>{% endif %}
                     {% if organization.rccm_number and not organization.rc_number %}<span><strong>RCCM:</strong> {{ organization.rccm_number }}</span>{% endif %}
                 {% elif organization.tax_region == 'eu' %}
-                    {% if organization.vat_number %}<span><strong>VAT:</strong> {{ organization.vat_number }}</span>{% endif %}
+                    {% if organization.vat_number %}<span><strong>{% trans "VAT no." %}</strong> {{ organization.vat_number }}</span>{% endif %}
                 {% elif organization.tax_region == 'canada' %}
                     {% if organization.neq %}<span><strong>NEQ:</strong> {{ organization.neq }}</span>{% endif %}
                     {% if organization.neq and organization.gst_number %}<span> · </span>{% endif %}

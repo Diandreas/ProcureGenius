@@ -1484,11 +1484,6 @@ msgstr[1] "%(n)s aktiv (%(pct)s)"
 msgid "Invoices Report"
 msgstr "Rechnungsbericht"
 
-msgid "report subtitle%(n)s invoice"
-msgid_plural "%(n)s invoices"
-msgstr[0] "%(n)s Rechnung"
-msgstr[1] "%(n)s Rechnungen"
-
 msgid "%(pct)s vs last month"
 msgstr "%(pct)s ggü. Vormonat"
 
@@ -1552,12 +1547,6 @@ msgstr "Inkassoverfahren in Betracht ziehen"
 msgid "%% of Total"
 msgstr "%% vom Gesamt"
 
-msgid "invoice statusPaid"
-msgstr "Bezahlt"
-
-msgid "invoice statusCancelled"
-msgstr "Storniert"
-
 msgid "Invoice List"
 msgstr "Rechnungsliste"
 
@@ -1602,11 +1591,6 @@ msgstr "bis %(date)s"
 
 msgid "Clients Report"
 msgstr "Kundenbericht"
-
-msgid "report subtitle%(n)s client"
-msgid_plural "%(n)s clients"
-msgstr[0] "%(n)s Kunde"
-msgstr[1] "%(n)s Kunden"
 
 msgid "Total Clients"
 msgstr "Kunden gesamt"
@@ -1693,11 +1677,6 @@ msgstr[1] "%(n)s Kunden mit Zahlungsverzug."
 
 msgid "Products Report"
 msgstr "Produktbericht"
-
-msgid "report subtitle%(n)s product"
-msgid_plural "%(n)s products"
-msgstr[0] "%(n)s Produkt"
-msgstr[1] "%(n)s Produkte"
 
 msgid "Total Products"
 msgstr "Produkte gesamt"
@@ -1792,11 +1771,6 @@ msgstr "%(n)s mit niedrigem Bestand."
 
 msgid "Suppliers Report"
 msgstr "Lieferantenbericht"
-
-msgid "report subtitle%(n)s supplier"
-msgid_plural "%(n)s suppliers"
-msgstr[0] "%(n)s Lieferant"
-msgstr[1] "%(n)s Lieferanten"
 
 msgid "Total Suppliers"
 msgstr "Lieferanten gesamt"
@@ -1894,11 +1868,6 @@ msgstr "Konzentration beobachten."
 msgid "Purchase Orders Report"
 msgstr "Bestellbericht"
 
-msgid "report subtitle%(n)s order"
-msgid_plural "%(n)s orders"
-msgstr[0] "%(n)s Bestellung"
-msgstr[1] "%(n)s Bestellungen"
-
 msgid "Orders Issued"
 msgstr "Erstellte Bestellungen"
 
@@ -1941,12 +1910,6 @@ msgid_plural "%(n)s pending approval"
 msgstr[0] "%(n)s wartet auf Genehmigung"
 msgstr[1] "%(n)s warten auf Genehmigung"
 
-msgid "purchase order statusSent"
-msgstr "Versendet"
-
-msgid "purchase order statusReceived"
-msgstr "Erhalten"
-
 msgid "Purchase Order List"
 msgstr "Bestellliste"
 
@@ -1983,5 +1946,55 @@ msgstr "Unbekanntes Produkt"
 msgid "Unknown supplier"
 msgstr "Unbekannter Lieferant"
 
-msgid "purchase order countOrders"
+msgctxt "report subtitle"
+msgid "%(n)s invoice"
+msgid_plural "%(n)s invoices"
+msgstr[0] "%(n)s Rechnung"
+msgstr[1] "%(n)s Rechnungen"
+
+msgctxt "invoice status"
+msgid "Paid"
+msgstr "Bezahlt"
+
+msgctxt "invoice status"
+msgid "Cancelled"
+msgstr "Storniert"
+
+msgctxt "report subtitle"
+msgid "%(n)s client"
+msgid_plural "%(n)s clients"
+msgstr[0] "%(n)s Kunde"
+msgstr[1] "%(n)s Kunden"
+
+msgctxt "report subtitle"
+msgid "%(n)s product"
+msgid_plural "%(n)s products"
+msgstr[0] "%(n)s Produkt"
+msgstr[1] "%(n)s Produkte"
+
+msgctxt "report subtitle"
+msgid "%(n)s supplier"
+msgid_plural "%(n)s suppliers"
+msgstr[0] "%(n)s Lieferant"
+msgstr[1] "%(n)s Lieferanten"
+
+msgctxt "report subtitle"
+msgid "%(n)s order"
+msgid_plural "%(n)s orders"
+msgstr[0] "%(n)s Bestellung"
+msgstr[1] "%(n)s Bestellungen"
+
+msgctxt "purchase order status"
+msgid "Sent"
+msgstr "Versendet"
+
+msgctxt "purchase order status"
+msgid "Received"
+msgstr "Erhalten"
+
+msgctxt "purchase order count"
+msgid "Orders"
 msgstr "Bestellungen"
+
+msgid "VAT no."
+msgstr "USt-IdNr."

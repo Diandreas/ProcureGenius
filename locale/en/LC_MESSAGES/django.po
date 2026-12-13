@@ -1,7 +1,6 @@
 # English translations for ProcureGenius
 # Copyright (C) 2024
 # This file is distributed under the same license as the ProcureGenius package.
-
 msgid ""
 msgstr ""
 "Project-Id-Version: ProcureGenius 1.0\n"
@@ -405,7 +404,6 @@ msgstr "Nunavut"
 msgid "Yukon"
 msgstr "Yukon"
 
-
 # --- Totaux PDF facture (remise / i18n) ---
 msgid "Discount"
 msgstr "Discount"
@@ -433,7 +431,6 @@ msgstr "Taxes"
 
 msgid "Payment upon receipt"
 msgstr "Payment upon receipt"
-
 
 # --- Devis / en-tete PDF pro ---
 msgid "Quote"
@@ -469,7 +466,8 @@ msgstr "Pending"
 msgid "INVOICE"
 msgstr "INVOICE"
 
-# --- PDF documents (invoices, quotes, purchase orders) and invoice e-mails ---
+# --- PDF documents (invoices, quotes, purchase orders) and invoice e-mails
+# ---
 #: templates/invoicing/pdf_templates/invoice_classic.html:418
 #: templates/invoicing/pdf_templates/invoice_minimal.html:473
 #: templates/invoicing/pdf_templates/invoice_modern.html:464
@@ -901,7 +899,6 @@ msgstr ""
 msgid "Your Company"
 msgstr ""
 
-
 # --- Model choice labels (French source strings) shown in PDF documents ---
 #: apps/invoicing/models.py:455
 msgid "Devis"
@@ -946,3 +943,56 @@ msgstr "High"
 #: apps/purchase_orders/models.py:16
 msgid "Urgent"
 msgstr "Urgent"
+
+msgctxt "report subtitle"
+msgid "%(n)s invoice"
+msgid_plural "%(n)s invoices"
+msgstr[0] ""
+msgstr[1] ""
+
+msgctxt "invoice status"
+msgid "Paid"
+msgstr ""
+
+msgctxt "invoice status"
+msgid "Cancelled"
+msgstr ""
+
+msgctxt "report subtitle"
+msgid "%(n)s client"
+msgid_plural "%(n)s clients"
+msgstr[0] ""
+msgstr[1] ""
+
+msgctxt "report subtitle"
+msgid "%(n)s product"
+msgid_plural "%(n)s products"
+msgstr[0] ""
+msgstr[1] ""
+
+msgctxt "report subtitle"
+msgid "%(n)s supplier"
+msgid_plural "%(n)s suppliers"
+msgstr[0] ""
+msgstr[1] ""
+
+msgctxt "report subtitle"
+msgid "%(n)s order"
+msgid_plural "%(n)s orders"
+msgstr[0] ""
+msgstr[1] ""
+
+msgctxt "purchase order status"
+msgid "Sent"
+msgstr ""
+
+msgctxt "purchase order status"
+msgid "Received"
+msgstr ""
+
+msgctxt "purchase order count"
+msgid "Orders"
+msgstr ""
+
+msgid "VAT no."
+msgstr ""
