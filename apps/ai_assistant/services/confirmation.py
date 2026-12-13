@@ -343,6 +343,21 @@ def _item_lines(items: Any, currency: Optional[str] = None, lang: str = "fr") ->
     return lines
 
 
+def _human_date(value: Any, lang: str) -> str:
+    """« 2027-01-12 » -> « 12/01/2027 » (fr), « 12 Jan 2027 » (en, sans ambiguïté), « 12.01.2027 » (de)."""
+    from datetime import date as _date
+    try:
+        d = _date.fromisoformat(str(value)[:10])
+    except (TypeError, ValueError):
+        return str(value)
+    if lang == "en":
+        months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+        return f"{d.day} {months[d.month - 1]} {d.year}"
+    if lang == "de":
+        return d.strftime("%d.%m.%Y")
+    return d.strftime("%d/%m/%Y")
+
+
 def build_action_confirmation(action: str, params: Dict[str, Any], lang: str = "fr") -> PendingAction:
     """PendingAction pour une action sensible interceptée AVANT exécution."""
     t = _t(lang)
@@ -474,7 +489,7 @@ def build_creation_confirmation(action: str, params: Dict[str, Any], entity_type
             details.extend(_item_lines(draft.get("items") or params.get("items"),
                                        draft.get("currency"), lang))
             if draft.get("due_date"):
-                details.append(t["due"].format(date=draft["due_date"]))
+                details.append(t["due"].format(date=_human_date(draft["due_date"], lang)))
         else:
             name = params.get("name") or params.get("product_name") or draft.get("name") or ""
             summary = t["create_entity"].format(entity=t["entity"].get(entity_type, noun), name=name).replace("  ", " ")

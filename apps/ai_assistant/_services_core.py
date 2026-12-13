@@ -136,6 +136,16 @@ def _find_catalogue_product(organization, name):
     product = qs.filter(name__iexact=name).first() or qs.filter(name__icontains=name).first()
     if product is not None:
         return product
+    # Mots de la demande tous présents dans le nom, au pluriel près
+    # (« classeurs A4 » -> « Classeurs A4 dos large (lot de 10) »).
+    def _words(value):
+        return {w[:-1] if len(w) > 3 and w[-1] in 'sx' else w
+                for w in _normalize_name(value).replace('(', ' ').replace(')', ' ').split() if len(w) > 1}
+    wanted = _words(name)
+    if wanted:
+        matches = [p for p in qs.only('id', 'name', 'price') if wanted <= _words(p.name)]
+        if matches:
+            return min(matches, key=lambda p: len(p.name))
     try:
         from .entity_matcher import entity_matcher
         similar = entity_matcher.find_similar_products(name=name, reference=None)
