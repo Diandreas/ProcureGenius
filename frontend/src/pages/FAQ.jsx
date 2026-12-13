@@ -291,15 +291,15 @@ const FAQ = () => {
   };
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 1.5, md: 3 }, px: { xs: 1.5, sm: 3 } }}>
+    <Container maxWidth="lg" sx={{ py: { xs: 1, md: 2 }, px: { xs: 1.5, sm: 3 } }}>
       {/* En-tête */}
-      <Box sx={{ mb: { xs: 1.5, md: 2 } }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: { xs: 1, md: 1.5 }, flexWrap: 'wrap' }}>
+      <Box sx={{ mb: { xs: 1, md: 1.5 } }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: { xs: 0.5, md: 1 }, flexWrap: 'wrap' }}>
           <Button
             startIcon={<ArrowBack />}
             onClick={() => navigate('/help')}
             size="small"
-            sx={{ minHeight: 40, ml: -1 }}
+            sx={{ minHeight: 36, ml: -1 }}
           >
             {t('help:faq.backToHelp', 'Retour à l\'aide')}
           </Button>
@@ -325,7 +325,7 @@ const FAQ = () => {
         <Typography
           variant="body2"
           color="text.secondary"
-          sx={{ mb: 1.5, display: { xs: 'none', sm: 'block' } }}
+          sx={{ mb: 1, display: { xs: 'none', sm: 'block' } }}
         >
           {t(
             'help:faq.subtitle',
@@ -383,20 +383,20 @@ const FAQ = () => {
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+            gridTemplateColumns: { xs: '1fr', md: '1fr 1fr', lg: 'repeat(3, minmax(0, 1fr))' },
             columnGap: 2,
             alignItems: 'start',
           }}
         >
         {filteredFaq.map((categoryData) => (
-          <Box key={categoryData.category} sx={{ mb: { xs: 1, md: 2 } }}>
+          <Box key={categoryData.category} sx={{ mb: { xs: 0.75, md: 1.25 } }}>
             <ButtonBase
               onClick={() => toggleGroup(categoryData.category)}
               aria-expanded={isGroupOpen(categoryData.category)}
               sx={{
                 width: '100%',
                 justifyContent: 'flex-start',
-                minHeight: 36,
+                minHeight: 32,
                 mb: 0.25,
                 borderRadius: 1,
                 fontWeight: 600,
@@ -463,9 +463,9 @@ const FAQ = () => {
                   <AccordionSummary
                     expandIcon={<ExpandMore fontSize="small" />}
                     sx={{
-                      minHeight: 44,
-                      px: { xs: 1.25, md: 2 },
-                      '& .MuiAccordionSummary-content': { my: 0.75 },
+                      minHeight: 40,
+                      px: { xs: 1.25, md: 1.5 },
+                      '& .MuiAccordionSummary-content': { my: 0.5 },
                       '&.Mui-expanded': {
                         backgroundColor: alpha(theme.palette.primary.main, 0.05),
                       },
@@ -473,7 +473,7 @@ const FAQ = () => {
                   >
                     <Typography variant="body2" fontWeight={500}>{question.question}</Typography>
                   </AccordionSummary>
-                  <AccordionDetails sx={{ px: { xs: 1.25, md: 2 }, py: 1.25 }}>
+                  <AccordionDetails sx={{ px: { xs: 1.25, md: 1.5 }, py: 1 }}>
                     <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6 }}>
                       {question.answer}
                     </Typography>
@@ -499,9 +499,9 @@ const FAQ = () => {
       {/* Contact support */}
       <Box
         sx={{
-          mt: { xs: 1.5, md: 2.5 },
+          mt: { xs: 1, md: 1.5 },
           px: { xs: 1.25, md: 2 },
-          py: 1.25,
+          py: 1,
           display: 'flex',
           alignItems: 'center',
           gap: 1.5,
@@ -523,7 +523,7 @@ const FAQ = () => {
         <Button
           variant="contained"
           size="small"
-          sx={{ minHeight: 40 }}
+          sx={{ minHeight: 36 }}
           onClick={() => window.open('mailto:support@procuregenius.com', '_blank')}
         >
           {t('help:faq.contactSupport', 'Contacter le support')}

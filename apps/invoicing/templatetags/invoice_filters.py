@@ -73,3 +73,45 @@ def money(value, code=None):
     else:
         text = f'{number} {symbol}'
     return f'−{text}' if negative else text
+
+
+# ── Nombres et pourcentages dans les rapports PDF (separateurs selon la langue)
+
+def _format_number(value, decimals=0):
+    from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+    try:
+        decimals = max(int(decimals), 0)
+    except (ValueError, TypeError):
+        decimals = 0
+    try:
+        amount = Decimal(str(value if value not in (None, '') else 0))
+    except (InvalidOperation, ValueError, TypeError):
+        return None
+    q = Decimal(1) if decimals == 0 else Decimal(1).scaleb(-decimals)
+    amount = amount.quantize(q, rounding=ROUND_HALF_UP)
+    negative = amount < 0
+    raw = f'{abs(amount):,.{decimals}f}'
+    lang = _lang()
+    if lang == 'en':
+        number = raw
+    elif lang == 'de':
+        number = raw.replace(',', '§').replace('.', ',').replace('§', '.')
+    else:
+        number = raw.replace(',', ' ').replace('.', ',')
+    return f'−{number}' if negative else number
+
+
+@register.filter
+def num(value, decimals=0):
+    """Nombre avec separateur de milliers : « 1 234 », « 1 234,5 »."""
+    text = _format_number(value, decimals)
+    return value if text is None else text
+
+
+@register.filter
+def pct(value, decimals=1):
+    """Pourcentage : « 20,0 % » (fr), « 20.0% » (en)."""
+    text = _format_number(value, decimals)
+    if text is None:
+        return value
+    return f'{text}%' if _lang() == 'en' else f'{text} %'

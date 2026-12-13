@@ -119,9 +119,9 @@ const Help = () => {
   const borderColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)';
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 1.5, md: 3 }, px: { xs: 1.5, sm: 3 } }}>
+    <Container maxWidth="lg" sx={{ py: { xs: 1, md: 2 }, px: { xs: 1.5, sm: 3 } }}>
       {/* En-tête */}
-      <Box sx={{ mb: { xs: 1.5, md: 2.5 }, textAlign: 'center' }}>
+      <Box sx={{ mb: { xs: 1, md: 2 }, textAlign: 'center' }}>
         <Typography
           variant="h5"
           component="h1"
@@ -166,7 +166,7 @@ const Help = () => {
               onClick={() => handleQuickAction(action.key)}
               size="small"
               sx={{
-                minHeight: 40,
+                minHeight: 36,
                 justifyContent: { xs: 'flex-start', sm: 'center' },
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
@@ -227,8 +227,8 @@ const Help = () => {
                   alignItems: 'center',
                   gap: 1.25,
                   px: { xs: 1.25, md: 2 },
-                  py: 1,
-                  minHeight: 48,
+                  py: { xs: 0.5, md: 0.75 },
+                  minHeight: { xs: 40, md: 44 },
                   textAlign: 'left',
                   bgcolor: open ? alpha(category.color, 0.05) : 'transparent',
                   '&:hover': { bgcolor: alpha(category.color, 0.06) },
@@ -236,8 +236,8 @@ const Help = () => {
               >
                 <Box
                   sx={{
-                    width: 32,
-                    height: 32,
+                    width: { xs: 26, md: 30 },
+                    height: { xs: 26, md: 30 },
                     flexShrink: 0,
                     borderRadius: 1,
                     backgroundColor: alpha(category.color, 0.1),
@@ -246,13 +246,13 @@ const Help = () => {
                     justifyContent: 'center',
                   }}
                 >
-                  <IconComponent sx={{ fontSize: 18, color: category.color }} />
+                  <IconComponent sx={{ fontSize: { xs: 16, md: 18 }, color: category.color }} />
                 </Box>
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                   <Typography variant="subtitle2" fontWeight={600} color={category.color} noWrap>
                     {category.title}
                   </Typography>
-                  <Typography variant="caption" color="text.secondary" noWrap component="div">
+                  <Typography variant="caption" color="text.secondary" noWrap component="div" sx={{ display: { xs: 'none', sm: 'block' } }}>
                     {category.description}
                   </Typography>
                 </Box>
@@ -299,8 +299,8 @@ const Help = () => {
                         gap: 1,
                         textAlign: 'left',
                         px: { xs: 1.25, md: 2 },
-                        py: 0.75,
-                        minHeight: 44,
+                        py: 0.5,
+                        minHeight: 40,
                         borderBottom: 1,
                         borderColor,
                         '&:hover': { bgcolor: alpha(category.color, 0.05) },
@@ -332,9 +332,9 @@ const Help = () => {
       {/* Besoin d'aide supplémentaire */}
       <Box
         sx={{
-          mt: { xs: 1.5, md: 2.5 },
+          mt: { xs: 1, md: 2 },
           px: { xs: 1.25, md: 2 },
-          py: 1.25,
+          py: 1,
           display: 'flex',
           alignItems: 'center',
           gap: 1.5,
@@ -361,7 +361,7 @@ const Help = () => {
             variant="contained"
             size="small"
             startIcon={<Support />}
-            sx={{ minHeight: 40 }}
+            sx={{ minHeight: 36 }}
             onClick={() => window.open('mailto:report.makeitreal@gmail.com', '_blank')}
           >
             {t('help:needMoreHelp.contact', 'Contacter le support')}
@@ -370,7 +370,7 @@ const Help = () => {
             variant="outlined"
             size="small"
             startIcon={<School />}
-            sx={{ minHeight: 40 }}
+            sx={{ minHeight: 36 }}
             onClick={() => window.dispatchEvent(new CustomEvent('start-tutorial'))}
           >
             {t('help:needMoreHelp.startTutorial', 'Lancer le tutoriel')}

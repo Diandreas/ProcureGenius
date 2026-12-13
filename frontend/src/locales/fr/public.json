@@ -182,5 +182,10 @@
       "title": "Prêt à reprendre le contrôle ?",
       "trial": "30 jours d'essai gratuit — sans carte bancaire"
     }
+  },
+  "compactFooter": {
+    "support": "Support",
+    "privacy": "Confidentialité",
+    "terms": "CGU"
   }
 }

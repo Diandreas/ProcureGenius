@@ -9,51 +9,63 @@
 {% block extra_styles %}
 <style>
     .receipt-meta {
-        background: #f8fafc;
-        border-radius: 8px;
-        padding: 20px;
-        margin-bottom: 30px;
-        border: 1px solid #e2e8f0;
+        margin-bottom: 18px;
     }
     .receipt-body {
-        font-size: 11pt;
+        font-size: 9.5pt;
         line-height: 1.6;
-        color: #334155;
+        color: #1f2733;
     }
     .receipt-amount-box {
-        background: #ecfdf5;
-        border: 2px solid #34d399;
-        color: #065f46;
-        padding: 20px;
+        border: 1px solid #e3e7ee;
+        border-top: 2px solid #2f4b7c;
+        border-radius: 4px;
+        color: #1f2733;
+        padding: 14px;
         text-align: center;
-        border-radius: 8px;
-        margin: 30px 0;
+        margin: 20px 0;
+        page-break-inside: avoid;
+    }
+    .receipt-amount-box .caption {
+        font-size: 7pt;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #6b7685;
+        font-weight: 600;
     }
     .receipt-amount-box .amount {
-        font-size: 24pt;
-        font-weight: bold;
+        font-size: 16pt;
+        font-weight: 700;
         display: block;
-        margin: 10px 0;
+        margin: 4px 0;
+        font-variant-numeric: tabular-nums;
     }
     .receipt-amount-box .status {
+        display: inline-block;
+        font-size: 7pt;
         text-transform: uppercase;
-        font-weight: bold;
-        letter-spacing: 2px;
-        color: #059669;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        color: #1f6f4a;
+        border: 0.75pt solid #8cc3a6;
+        border-radius: 3px;
+        padding: 0 6px;
     }
     .receipt-table {
-        margin-top: 30px;
+        margin-top: 16px;
         width: 100%;
         border-collapse: collapse;
     }
     .receipt-table th, .receipt-table td {
-        padding: 12px;
-        border-bottom: 1px solid #e2e8f0;
+        padding: 6px 10px;
+        border-bottom: 0.5pt solid #e8ebf0;
     }
     .receipt-table th {
-        background: #f1f5f9;
+        background: #f3f5f8;
         text-align: left;
-        color: #475569;
+        color: #6b7685;
+        font-weight: 400;
+        width: 35%;
     }
     .signatures {
         margin-top: 60px;
@@ -62,14 +74,14 @@
     }
     .signature-box {
         width: 45%;
-        border-top: 1px solid #94a3b8;
+        border-top: 0.75pt solid #9aa4b2;
         padding-top: 10px;
         text-align: right;
     }
     .signature-box p {
         margin: 5px 0;
         font-weight: 600;
-        color: #1e293b;
+        color: #1f2733;
     }
 </style>
 {% endblock %}
@@ -77,7 +89,7 @@
 {% block content %}
 <div class="receipt-meta">
     <div class="info-grid" style="margin-bottom: 0;">
-        <div class="info-box" style="border-left-color: #3b82f6;">
+        <div class="info-box">
             <h3>Émis Pour</h3>
             <div class="content">
                 <strong>{% if organization %}{{ organization.name }}{% else %}Organisation{% endif %}</strong>
@@ -118,14 +130,14 @@
     </table>
 
     <div class="receipt-amount-box">
-        <span style="font-size: 14pt;">MONTANT TOTAL REÇU / ENGAGÉ</span>
+        <span class="caption">MONTANT TOTAL REÇU / ENGAGÉ</span>
         <span class="amount">{{ contract.total_value|money:contract.currency }}</span>
         <span class="status">Valide et Certifié</span>
     </div>
 
     {% if generated_content %}
-    <h3 style="margin-top: 30px; font-size: 12pt; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px;">Détails Additionnels (Générés par l'IA)</h3>
-    <div style="font-size: 10pt; background: #f8fafc; padding: 15px; border-radius: 4px; border: 1px dashed #cbd5e1; margin-top: 15px;">
+    <h3 class="section-title" style="margin-top: 18px;">Détails Additionnels (Générés par l'IA)</h3>
+    <div class="highlight-box">
         {{ generated_content|safe }}
     </div>
     {% endif %}

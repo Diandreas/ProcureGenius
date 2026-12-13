@@ -4,7 +4,7 @@
 {% block title %}Rapport Client - {{ client.name }}{% endblock %}
 
 {% block report_title %}Rapport Client{% endblock %}
-{% block report_subtitle %}{{ client.name }} • Généré le {{ generated_at|date:"d/m/Y à H:i" }}{% endblock %}
+{% block report_subtitle %}{{ client.name }}<span class="sep">·</span>Généré le {{ generated_at|date:"d/m/Y à H:i" }}{% endblock %}
 
 {% block content %}
 <!-- Informations du client -->
@@ -23,7 +23,7 @@
     <div class="info-box">
         <h3>Informations Commerciales</h3>
         <div class="content">
-            <div><span class="label">Statut:</span> 
+            <div><span class="label">Statut:</span>
                 {% if client.is_active %}
                     <span class="badge success">Actif</span>
                 {% else %}
@@ -37,37 +37,34 @@
     </div>
 </div>
 
-<!-- Statistiques Financières -->
-<div class="stats-grid">
-    <div class="stat-card primary">
+<!-- Statistiques financières -->
+<div class="stats-grid cols-3">
+    <div class="stat-card">
         <div class="label">Total Facturé</div>
-        <div class="value">{{ total_invoiced|floatformat:2 }} $</div>
-        <div class="subvalue">{{ organization.currency|currency_symbol }}</div>
+        <div class="value">{{ total_invoiced|money:organization.currency }}</div>
     </div>
-    
-    <div class="stat-card success">
+    <div class="stat-card">
         <div class="label">Nombre de Factures</div>
-        <div class="value">{{ total_invoices }}</div>
+        <div class="value">{{ total_invoices|num }}</div>
         <div class="subvalue">Factures émises</div>
     </div>
-    
-    <div class="stat-card warning">
+    <div class="stat-card">
         <div class="label">Valeur Moyenne</div>
-        <div class="value">{{ avg_invoice_value|floatformat:2 }} $</div>
+        <div class="value">{{ avg_invoice_value|money:organization.currency }}</div>
         <div class="subvalue">Par facture</div>
     </div>
 </div>
 
-<!-- Factures par Statut -->
+<!-- Factures par statut -->
 {% if invoices_by_status %}
 <div class="section">
     <h2 class="section-title">Répartition des Factures par Statut</h2>
     <table>
         <thead>
             <tr>
-                <th>Statut</th>
-                <th class="text-center">Nombre</th>
-                <th class="text-right">Montant Total</th>
+                <th style="width: 50%;">Statut</th>
+                <th class="text-right" style="width: 20%;">Nombre</th>
+                <th class="text-right" style="width: 30%;">Montant Total</th>
             </tr>
         </thead>
         <tbody>
@@ -81,7 +78,7 @@
                     {% elif stat.status == 'cancelled' %}<span class="badge danger">Annulée</span>
                     {% else %}{{ stat.status }}{% endif %}
                 </td>
-                <td class="text-center">{{ stat.count }}</td>
+                <td class="text-right">{{ stat.count|num }}</td>
                 <td class="text-right">{{ stat.total|default:0|money:organization.currency }}</td>
             </tr>
             {% endfor %}
@@ -90,26 +87,26 @@
 </div>
 {% endif %}
 
-<!-- Factures Récentes -->
+<!-- Factures récentes -->
 {% if recent_invoices %}
 <div class="section">
     <h2 class="section-title">Factures Récentes</h2>
     <table>
         <thead>
             <tr>
-                <th>N° Facture</th>
-                <th>Date d'émission</th>
-                <th>Date d'échéance</th>
+                <th style="width: 22%;">N° Facture</th>
+                <th style="width: 18%;">Date d'émission</th>
+                <th style="width: 18%;">Date d'échéance</th>
                 <th>Statut</th>
-                <th class="text-right">Montant</th>
+                <th class="text-right" style="width: 20%;">Montant</th>
             </tr>
         </thead>
         <tbody>
             {% for invoice in recent_invoices %}
             <tr>
-                <td><strong>{{ invoice.invoice_number }}</strong></td>
-                <td>{{ invoice.issue_date|date:"d/m/Y" }}</td>
-                <td>{{ invoice.due_date|date:"d/m/Y"|default:"-" }}</td>
+                <td class="num"><strong>{{ invoice.invoice_number }}</strong></td>
+                <td class="num">{% if invoice.issue_date %}{{ invoice.issue_date|date:"d/m/Y" }}{% elif invoice.created_at %}{{ invoice.created_at|date:"d/m/Y" }}{% else %}-{% endif %}</td>
+                <td class="num">{{ invoice.due_date|date:"d/m/Y"|default:"-" }}</td>
                 <td>
                     {% if invoice.status == 'draft' %}<span class="badge info">Brouillon</span>
                     {% elif invoice.status == 'sent' %}<span class="badge warning">Envoyée</span>
@@ -128,13 +125,12 @@
 
 <!-- Résumé -->
 <div class="highlight-box">
-    <strong>Résumé de la relation commerciale:</strong>
-    <div style="margin-top: 8px;">
-        Ce client a généré un chiffre d'affaires total de <strong>{{ total_invoiced|money:organization.currency }}</strong> 
-        sur un total de <strong>{{ total_invoices }}</strong> facture(s), avec une valeur moyenne de 
+    <div class="box-title">Résumé de la relation commerciale</div>
+    <div>
+        Ce client a généré un chiffre d'affaires total de <strong>{{ total_invoiced|money:organization.currency }}</strong>
+        sur un total de <strong>{{ total_invoices|num }}</strong> facture(s), avec une valeur moyenne de
         <strong>{{ avg_invoice_value|money:organization.currency }}</strong> par facture.
     </div>
 </div>
 
 {% endblock %}
-

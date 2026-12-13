@@ -4,13 +4,28 @@
     <meta charset="UTF-8">
     <title>{% block title %}Rapport{% endblock %}</title>
     <style>
+        /* ------------------------------------------------------------------
+           Rapports PDF : mise en page sobre (type cabinet comptable).
+           Une seule famille, gris neutres, un seul accent discret.
+           ------------------------------------------------------------------ */
         @page {
             size: A4 portrait;
-            margin: 15mm;
+            margin: 16mm 16mm 18mm 16mm;
+            @bottom-left {
+                content: string(doc-title);
+                font-family: 'Inter', 'Helvetica Neue', Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif;
+                font-size: 7pt;
+                color: #8a94a3;
+                vertical-align: top;
+                padding-top: 4mm;
+            }
             @bottom-right {
-                content: "Page " counter(page) " sur " counter(pages);
-                font-size: 8pt;
-                color: #666;
+                content: "Page " counter(page) " / " counter(pages);
+                font-family: 'Inter', 'Helvetica Neue', Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif;
+                font-size: 7pt;
+                color: #8a94a3;
+                vertical-align: top;
+                padding-top: 4mm;
             }
         }
 
@@ -21,341 +36,396 @@
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-            font-size: 10pt;
-            line-height: 1.5;
-            color: #1a1a1a;
+            font-family: 'Inter', 'Helvetica Neue', Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif;
+            font-size: 9pt;
+            line-height: 1.45;
+            color: #1f2733;
         }
 
+        strong, b { font-weight: 600; }
+
+        /* ---------- En-tete ---------- */
         .header {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            margin-bottom: 15px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid #2563eb;
+            padding-bottom: 8px;
+            margin-bottom: 18px;
+            border-bottom: 0.75pt solid #d5dbe3;
         }
 
         .logo {
-            max-width: 120px;
+            max-width: 130px;
             flex-shrink: 0;
         }
 
         .logo img {
             max-width: 100%;
             height: auto;
-            max-height: 50px;
+            max-height: 34px;
         }
 
         .company-info {
             text-align: right;
-            font-size: 8pt;
-            color: #555;
-            line-height: 1.2;
+            font-size: 7.5pt;
+            color: #6b7685;
+            line-height: 1.35;
             flex: 1;
             margin-left: 12px;
         }
 
         .company-info > strong {
             display: block;
-            font-size: 10pt;
-            color: #2563eb;
-            margin-bottom: 1px;
+            font-size: 8.5pt;
+            color: #1f2733;
             font-weight: 600;
-            line-height: 1.2;
+            margin-bottom: 1px;
         }
 
         .company-info .company-line {
-            margin: 0.5px 0;
-            line-height: 1.2;
-            font-size: 8pt;
+            font-size: 7.5pt;
         }
 
         .company-info .tax-info {
             font-size: 7pt;
-            color: #666;
-            margin-top: 2px;
-            line-height: 1.1;
-            display: block;
-            white-space: nowrap;
-            overflow: hidden;
-        }
-
-        .company-info .tax-info span {
-            display: inline;
+            color: #8a94a3;
+            margin-top: 1px;
             white-space: nowrap;
         }
 
         .company-info .tax-info strong {
             display: inline;
             font-size: 7pt;
-            color: #555;
+            color: #6b7685;
             font-weight: 600;
-            margin: 0;
-            padding: 0;
         }
 
+        /* ---------- Titre ---------- */
         .report-title {
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
 
         .report-title h1 {
-            font-size: 24pt;
-            font-weight: 700;
-            color: #2563eb;
-            margin-bottom: 5px;
+            font-size: 16pt;
+            font-weight: 600;
+            color: #1f2733;
+            letter-spacing: -0.01em;
+            line-height: 1.2;
+            margin-bottom: 3px;
+            string-set: doc-title content();
         }
 
         .report-title .subtitle {
-            font-size: 10pt;
-            color: #666;
+            font-size: 8.5pt;
+            color: #6b7685;
         }
 
-        .info-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 15px;
-            margin-bottom: 25px;
+        .report-title .subtitle .sep {
+            color: #b3bac5;
+            padding: 0 4px;
         }
 
-        .info-box {
-            background: #f8f9fa;
-            padding: 15px;
-            border-radius: 4px;
-            border-left: 3px solid #2563eb;
-        }
-
-        .info-box h3 {
-            font-size: 8pt;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: #2563eb;
-            margin-bottom: 8px;
-            font-weight: 600;
-        }
-
-        .info-box .content {
-            font-size: 9pt;
-            line-height: 1.6;
-        }
-
-        .info-box .content strong {
-            display: block;
-            color: #1a1a1a;
-            margin-bottom: 3px;
-        }
-
-        .info-box .content .label {
-            color: #666;
-            font-size: 8pt;
-        }
-
-        .info-box .content .value {
-            color: #1a1a1a;
-            font-weight: 500;
-        }
-
+        /* ---------- Sections ---------- */
         .section {
-            margin-bottom: 25px;
+            margin-bottom: 16px;
         }
 
         .section-title {
-            font-size: 14pt;
+            font-size: 11pt;
             font-weight: 600;
-            color: #2563eb;
-            margin-bottom: 12px;
-            padding-bottom: 5px;
-            border-bottom: 2px solid #e5e7eb;
+            color: #1f2733;
+            margin: 0 0 8px 0;
+            padding-bottom: 4px;
+            border-bottom: 0.75pt solid #d5dbe3;
+            page-break-after: avoid;
         }
 
+        .muted { color: #6b7685; }
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+        .num {
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        /* ---------- Fiches d'identite ---------- */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .info-box {
+            background: #ffffff;
+            border: 1px solid #e3e7ee;
+            border-radius: 4px;
+            padding: 10px 12px;
+        }
+
+        .info-box h3 {
+            font-size: 7pt;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #6b7685;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .info-box .content {
+            font-size: 8.5pt;
+            line-height: 1.6;
+        }
+
+        .info-box .content > strong {
+            display: block;
+            font-size: 9.5pt;
+            color: #1f2733;
+            margin-bottom: 2px;
+        }
+
+        .info-box .content .label {
+            color: #6b7685;
+        }
+
+        .info-box .content .value {
+            color: #1f2733;
+        }
+
+        /* ---------- Indicateurs (KPI) ---------- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin: 0 0 16px 0;
+        }
+
+        .stats-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+        .stats-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+
+        .stat-card {
+            background: #ffffff;
+            border: 1px solid #e3e7ee;
+            border-top: 2px solid #2f4b7c;
+            border-radius: 4px;
+            padding: 8px 10px 9px 10px;
+            page-break-inside: avoid;
+        }
+
+        .stat-card.plain { border-top: 1px solid #e3e7ee; }
+        .stat-card.danger { border-top-color: #a8323a; }
+
+        .stat-card .label {
+            font-size: 6.5pt;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #6b7685;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .stat-card .value {
+            font-size: 13pt;
+            font-weight: 700;
+            color: #1f2733;
+            line-height: 1.2;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .stat-card .value.small { font-size: 11pt; }
+
+        .stat-card .subvalue {
+            font-size: 7pt;
+            color: #6b7685;
+            margin-top: 2px;
+        }
+
+        /* ---------- Tableaux ---------- */
         table {
             width: 100%;
             border-collapse: collapse;
-            margin: 12px 0;
-            font-size: 9pt;
+            margin: 0 0 6px 0;
+            font-size: 8.5pt;
         }
 
-        thead {
-            background: #2563eb;
-            color: white;
-        }
+        thead { display: table-header-group; }
 
         thead th {
-            padding: 10px 8px;
+            background: #f3f5f8;
+            color: #3c4655;
+            padding: 5px 7px;
             text-align: left;
-            font-size: 8pt;
+            font-size: 7pt;
             font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 0.3px;
+            letter-spacing: 0.05em;
+            border-top: 0.75pt solid #d5dbe3;
+            border-bottom: 0.75pt solid #d5dbe3;
         }
 
-        thead th.text-center {
-            text-align: center;
-        }
+        thead th.text-center { text-align: center; }
+        thead th.text-right { text-align: right; }
 
-        thead th.text-right {
-            text-align: right;
-        }
+        tbody tr { page-break-inside: avoid; }
 
         tbody td {
-            padding: 8px;
-            border-bottom: 1px solid #e5e7eb;
+            padding: 5px 7px;
+            border-bottom: 0.5pt solid #e8ebf0;
+            vertical-align: top;
         }
 
-        tbody tr:last-child td {
-            border-bottom: none;
-        }
-
-        tbody tr:nth-child(even) {
-            background: #fafafa;
-        }
+        tbody td strong { font-weight: 600; }
 
         tbody td.text-center {
             text-align: center;
+            font-variant-numeric: tabular-nums;
         }
 
         tbody td.text-right {
             text-align: right;
-            font-weight: 500;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
         }
 
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 15px;
-            margin: 20px 0;
-        }
-
-        .stat-card {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 15px;
-            border-radius: 6px;
+        tbody td.empty {
             text-align: center;
+            color: #8a94a3;
+            padding: 10px;
         }
 
-        .stat-card.primary {
-            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        tfoot td {
+            padding: 5px 7px;
+            font-weight: 600;
+            border-top: 0.75pt solid #9aa4b2;
         }
 
-        .stat-card.success {
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        /* Tableau cle / valeur */
+        table.kv td {
+            padding: 4px 7px;
         }
 
-        .stat-card.warning {
-            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        table.kv td:first-child {
+            color: #6b7685;
+            width: 40%;
         }
 
-        .stat-card .label {
-            font-size: 8pt;
+        /* ---------- Statuts (puces discretes) ---------- */
+        .badge {
+            display: inline-block;
+            padding: 0 5px;
+            border: 0.75pt solid #9aa4b2;
+            border-radius: 3px;
+            font-size: 6.5pt;
+            line-height: 1.6;
+            font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            opacity: 0.9;
-            margin-bottom: 5px;
+            letter-spacing: 0.04em;
+            color: #4a5567;
+            background: transparent;
+            white-space: nowrap;
         }
 
-        .stat-card .value {
-            font-size: 20pt;
-            font-weight: 700;
-            margin-bottom: 3px;
+        .badge.success { color: #1f6f4a; border-color: #8cc3a6; }
+        .badge.warning { color: #8a5a00; border-color: #d9b56a; }
+        .badge.danger  { color: #a8323a; border-color: #df9aa0; }
+        .badge.info    { color: #4a5567; border-color: #b3bac5; }
+
+        /* ---------- Notes et alertes ---------- */
+        .note {
+            border-left: 2px solid #9aa4b2;
+            padding: 3px 0 3px 10px;
+            margin: 0 0 8px 0;
+            font-size: 8.5pt;
+            page-break-inside: avoid;
         }
 
-        .stat-card .subvalue {
+        .note.danger  { border-left-color: #a8323a; }
+        .note.warning { border-left-color: #c08a1e; }
+        .note.info    { border-left-color: #2f4b7c; }
+
+        .note .note-title {
+            font-weight: 600;
+            color: #1f2733;
+        }
+
+        .note .note-text {
+            color: #5b6573;
+            margin-top: 1px;
+        }
+
+        .table-note {
             font-size: 8pt;
-            opacity: 0.8;
+            color: #5b6573;
+            margin-top: 4px;
         }
 
+        /* Encadre de synthese */
+        .highlight-box {
+            border: 1px solid #e3e7ee;
+            border-radius: 4px;
+            background: #fafbfc;
+            padding: 10px 12px;
+            margin: 6px 0 14px 0;
+            font-size: 8.5pt;
+            line-height: 1.6;
+            page-break-inside: avoid;
+        }
+
+        .highlight-box > strong:first-child,
+        .highlight-box .box-title {
+            display: block;
+            font-size: 7pt;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #6b7685;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        /* ---------- Pied de document ---------- */
         .footer {
-            margin-top: 30px;
-            padding-top: 15px;
-            border-top: 2px solid #e5e7eb;
+            margin-top: 22px;
+            padding-top: 8px;
+            border-top: 0.75pt solid #d5dbe3;
             display: flex;
             justify-content: space-between;
-            align-items: center;
+            align-items: flex-start;
+            page-break-inside: avoid;
         }
 
         .qr-code {
             text-align: center;
+            margin-right: 14px;
         }
 
         .qr-code img {
-            width: 70px;
-            height: 70px;
-            border: 2px solid #2563eb;
-            border-radius: 4px;
-            padding: 3px;
+            width: 46px;
+            height: 46px;
         }
 
         .qr-code .label {
-            font-size: 7pt;
-            color: #999;
-            margin-top: 4px;
+            font-size: 6pt;
+            color: #8a94a3;
             text-transform: uppercase;
-            letter-spacing: 0.3px;
+            letter-spacing: 0.05em;
         }
 
         .footer-info {
             flex: 1;
-            margin-left: 20px;
-            font-size: 8pt;
-            color: #666;
-            line-height: 1.6;
+            font-size: 7pt;
+            color: #6b7685;
+            line-height: 1.5;
         }
 
         .footer-info strong {
-            color: #1a1a1a;
+            color: #3c4655;
         }
 
         .footer-meta {
-            margin-top: 8px;
-            padding-top: 8px;
-            border-top: 1px solid #e5e7eb;
-            font-size: 7pt;
-            color: #999;
-        }
-
-        .badge {
-            display: inline-block;
-            padding: 3px 8px;
-            border-radius: 3px;
-            font-size: 7pt;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-        }
-
-        .badge.success {
-            background: #d1fae5;
-            color: #065f46;
-        }
-
-        .badge.warning {
-            background: #fef3c7;
-            color: #92400e;
-        }
-
-        .badge.danger {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-
-        .badge.info {
-            background: #dbeafe;
-            color: #1e40af;
-        }
-
-        .highlight-box {
-            background: #eff6ff;
-            border-left: 4px solid #2563eb;
-            padding: 12px;
-            margin: 15px 0;
-            border-radius: 4px;
-        }
-
-        .highlight-box strong {
-            color: #2563eb;
-            display: block;
-            margin-bottom: 5px;
+            margin-top: 4px;
+            font-size: 6.5pt;
+            color: #8a94a3;
         }
     </style>
     {% block extra_styles %}{% endblock %}
@@ -376,24 +446,24 @@
             </div>
             <div class="company-line">
                 {% if organization.phone %}{{ organization.phone }}{% endif %}
-                {% if organization.phone and organization.email %} • {% endif %}
+                {% if organization.phone and organization.email %} · {% endif %}
                 {% if organization.email %}{{ organization.email }}{% endif %}
             </div>
-            {# Informations fiscales sur une seule ligne compacte - TOUT EN INLINE #}
+            {# Informations fiscales sur une seule ligne compacte #}
             <div class="tax-info">
                 {% if organization.tax_region == 'cameroon' or organization.tax_region == 'ohada' %}
                     {% if organization.niu %}<span><strong>NIU:</strong> {{ organization.niu }}</span>{% endif %}
-                    {% if organization.niu and organization.rc_number %}<span> • </span>{% endif %}
+                    {% if organization.niu and organization.rc_number %}<span> · </span>{% endif %}
                     {% if organization.rc_number %}<span><strong>RC:</strong> {{ organization.rc_number }}</span>{% endif %}
-                    {% if organization.niu and organization.rccm_number and not organization.rc_number %}<span> • </span>{% endif %}
+                    {% if organization.niu and organization.rccm_number and not organization.rc_number %}<span> · </span>{% endif %}
                     {% if organization.rccm_number and not organization.rc_number %}<span><strong>RCCM:</strong> {{ organization.rccm_number }}</span>{% endif %}
                 {% elif organization.tax_region == 'eu' %}
                     {% if organization.vat_number %}<span><strong>VAT:</strong> {{ organization.vat_number }}</span>{% endif %}
                 {% elif organization.tax_region == 'canada' %}
                     {% if organization.neq %}<span><strong>NEQ:</strong> {{ organization.neq }}</span>{% endif %}
-                    {% if organization.neq and organization.gst_number %}<span> • </span>{% endif %}
+                    {% if organization.neq and organization.gst_number %}<span> · </span>{% endif %}
                     {% if organization.gst_number %}<span><strong>GST/HST:</strong> {{ organization.gst_number }}</span>{% endif %}
-                    {% if organization.gst_number and organization.qst_number %}<span> • </span>{% endif %}
+                    {% if organization.gst_number and organization.qst_number %}<span> · </span>{% endif %}
                     {% if organization.qst_number %}<span><strong>QST:</strong> {{ organization.qst_number }}</span>{% endif %}
                 {% elif organization.tax_region == 'usa' %}
                     {% if organization.tax_number %}<span><strong>TIN:</strong> {{ organization.tax_number }}</span>{% endif %}
@@ -422,19 +492,19 @@
         {% endif %}
 
         <div class="footer-info">
-            {% if organization.name %}<strong>{{ organization.name }}</strong><br>{% endif %}
-            {% if organization.address %}{{ organization.address|striptags|truncatewords:15 }}{% endif %}
+            {% if organization.name %}<strong>{{ organization.name }}</strong>{% endif %}
+            {% if organization.address %}<span class="sep"> · </span>{{ organization.address|striptags|truncatewords:15 }}{% endif %}
             {% if organization.phone or organization.email %}
-            <div style="margin-top: 5px;">
+            <div>
                 {% if organization.phone %}{{ organization.phone }}{% endif %}
-                {% if organization.phone and organization.email %} • {% endif %}
+                {% if organization.phone and organization.email %} · {% endif %}
                 {% if organization.email %}{{ organization.email }}{% endif %}
             </div>
             {% endif %}
             {# Informations bancaires (optionnel) #}
             {% if organization.bank_account %}
-            <div style="margin-top: 5px;">
-                <strong>Banque:</strong> {{ organization.bank_name|default:"" }}{% if organization.bank_name %} • {% endif %}<strong>Compte:</strong> {{ organization.bank_account }}
+            <div>
+                <strong>Banque:</strong> {{ organization.bank_name|default:"" }}{% if organization.bank_name %} · {% endif %}<strong>Compte:</strong> {{ organization.bank_account }}
             </div>
             {% endif %}
             <div class="footer-meta">
@@ -444,4 +514,3 @@
     </div>
 </body>
 </html>
-

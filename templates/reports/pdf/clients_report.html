@@ -3,67 +3,65 @@
 
 {% block title %}Rapport des Clients{% endblock %}
 
-{% block report_title %}👥 Rapport des Clients{% endblock %}
-{% block report_subtitle %}
-    {% if date_start or date_end %}
-        Période: {% if date_start %}{{ date_start|date:"d/m/Y" }}{% else %}Début{% endif %} - {% if date_end %}{{ date_end|date:"d/m/Y" }}{% else %}Aujourd'hui{% endif %}
-    {% endif %}
-    • {{ total_count }} client(s) • Généré le {{ generated_at|date:"d/m/Y à H:i" }}
-{% endblock %}
+{% block report_title %}Rapport des Clients{% endblock %}
+{% block report_subtitle %}{% if date_start or date_end %}Période: {% if date_start %}{{ date_start|date:"d/m/Y" }}{% else %}Début{% endif %} - {% if date_end %}{{ date_end|date:"d/m/Y" }}{% else %}Aujourd'hui{% endif %}<span class="sep">·</span>{% endif %}{{ total_count|num }} client(s)<span class="sep">·</span>Généré le {{ generated_at|date:"d/m/Y à H:i" }}{% endblock %}
 
 {% block content %}
 
-<div class="stats-grid" style="margin-bottom: 15px;">
-    <div class="stat-card primary">
+<div class="stats-grid">
+    <div class="stat-card">
         <div class="label">Total Clients</div>
-        <div class="value">{{ total_count }}</div>
-        <div class="subvalue">{{ active_count }} actifs ({{ active_percentage|floatformat:0 }}%)</div>
+        <div class="value">{{ total_count|num }}</div>
+        <div class="subvalue">{{ active_count|num }} actifs ({{ active_percentage|pct:0 }})</div>
     </div>
-    <div class="stat-card success">
+    <div class="stat-card">
         <div class="label">CA Total</div>
-        <div class="value">{{ total_revenue|floatformat:2 }}</div>
-        <div class="subvalue">{{ organization.currency|currency_symbol }}</div>
+        <div class="value">{{ total_revenue|money:organization.currency }}</div>
     </div>
-    <div class="stat-card warning">
+    <div class="stat-card">
         <div class="label">Panier Moyen</div>
-        <div class="value">{{ avg_basket|floatformat:2 }}</div>
-        <div class="subvalue">{{ organization.currency|currency_symbol }}</div>
+        <div class="value">{{ avg_basket|money:organization.currency }}</div>
     </div>
-    <div class="stat-card {% if active_clients_percentage >= 50 %}success{% else %}warning{% endif %}">
+    <div class="stat-card">
         <div class="label">Clients Actifs</div>
-        <div class="value">{{ active_clients_this_month }}</div>
-        <div class="subvalue">{{ active_clients_percentage|floatformat:0 }}% ce mois</div>
+        <div class="value">{{ active_clients_this_month|num }}</div>
+        <div class="subvalue">{{ active_clients_percentage|pct:0 }} ce mois</div>
     </div>
 </div>
 
-<div class="section" style="margin-bottom: 15px;">
-    <h2 class="section-title">🎯 Segmentation (Pareto 80/20)</h2>
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 11px;">
-        <div style="background: #e8f5e9; padding: 8px; border-radius: 4px;">
-            <div style="font-weight: bold; color: #2e7d32;">👑 VIP (Top 20%)</div>
-            <div style="font-size: 14px; font-weight: bold;">{{ vip_count }} clients</div>
-            <div style="color: #666;">{{ vip_revenue|money:organization.currency }} ({{ vip_percentage|floatformat:0 }}%)</div>
+<div class="section">
+    <h2 class="section-title">Segmentation (Pareto 80/20)</h2>
+    <div class="stats-grid cols-2">
+        <div class="stat-card plain">
+            <div class="label">VIP (Top 20%)</div>
+            <div class="value small">{{ vip_count|num }} clients</div>
+            <div class="subvalue">{{ vip_revenue|money:organization.currency }} ({{ vip_percentage|pct:0 }})</div>
         </div>
-        <div style="background: #fff3e0; padding: 8px; border-radius: 4px;">
-            <div style="font-weight: bold; color: #ef6c00;">💤 Inactifs (90j+)</div>
-            <div style="font-size: 14px; font-weight: bold;">{{ inactive_count }} clients</div>
-            <div style="color: #666;">{{ inactive_percentage|floatformat:0 }}% du total</div>
+        <div class="stat-card plain">
+            <div class="label">Inactifs (90j+)</div>
+            <div class="value small">{{ inactive_count|num }} clients</div>
+            <div class="subvalue">{{ inactive_percentage|pct:0 }} du total</div>
         </div>
     </div>
 </div>
 
 {% if top_clients %}
-<div class="section" style="margin-bottom: 15px;">
-    <h2 class="section-title">👑 Top 10 Clients (CA)</h2>
-    <table style="font-size: 10px;">
+<div class="section">
+    <h2 class="section-title">Top 10 Clients (CA)</h2>
+    <table>
         <thead>
-            <tr><th style="width: 40%;">Client</th><th class="text-center" style="width: 15%;">Factures</th><th class="text-right" style="width: 25%;">CA</th><th class="text-right" style="width: 20%;">Panier Moy.</th></tr>
+            <tr>
+                <th style="width: 40%;">Client</th>
+                <th class="text-right" style="width: 15%;">Factures</th>
+                <th class="text-right" style="width: 25%;">CA</th>
+                <th class="text-right" style="width: 20%;">Panier Moy.</th>
+            </tr>
         </thead>
         <tbody>
             {% for client in top_clients|slice:":10" %}
             <tr>
                 <td><strong>{{ client.name|truncatewords:5 }}</strong></td>
-                <td class="text-center">{{ client.invoice_count }}</td>
+                <td class="text-right">{{ client.invoice_count|num }}</td>
                 <td class="text-right">{{ client.total_revenue|money:organization.currency }}</td>
                 <td class="text-right">{{ client.avg_basket|money:organization.currency }}</td>
             </tr>
@@ -74,42 +72,39 @@
 {% endif %}
 
 {% if payment_issues_count > 0 or inactive_count > 0 or new_clients_count > 0 %}
-<div class="section" style="margin-bottom: 15px;">
-    <h2 class="section-title">⚠️ Alertes & Opportunités</h2>
-    <div style="font-size: 10px;">
-        {% if payment_issues_count > 0 %}
-        <div style="background: #ffebee; padding: 8px; margin-bottom: 5px; border-left: 3px solid #c62828; border-radius: 3px;">
-            <strong style="color: #c62828;">⚠️ {{ payment_issues_count }} client(s) avec retards de paiement</strong>
-            <div style="color: #666; margin-top: 3px;">→ {{ payment_issues_amount|money:organization.currency }} en retard</div>
-        </div>
-        {% endif %}
-        {% if inactive_count > 0 %}
-        <div style="background: #fff3e0; padding: 8px; margin-bottom: 5px; border-left: 3px solid #ef6c00; border-radius: 3px;">
-            <strong style="color: #ef6c00;">💤 {{ inactive_count }} client(s) inactifs depuis 90+ jours</strong>
-            <div style="color: #666; margin-top: 3px;">→ Opportunité de réactivation</div>
-        </div>
-        {% endif %}
-        {% if new_clients_count > 0 %}
-        <div style="background: #e3f2fd; padding: 8px; border-left: 3px solid #1565c0; border-radius: 3px;">
-            <strong style="color: #1565c0;">✨ {{ new_clients_count }} nouveau(x) client(s) ce mois</strong>
-            <div style="color: #666; margin-top: 3px;">→ Surveiller la satisfaction initiale</div>
-        </div>
-        {% endif %}
+<div class="section">
+    <h2 class="section-title">Alertes &amp; Opportunités</h2>
+    {% if payment_issues_count > 0 %}
+    <div class="note danger">
+        <div class="note-title">{{ payment_issues_count|num }} client(s) avec retards de paiement</div>
+        <div class="note-text">{{ payment_issues_amount|money:organization.currency }} en retard</div>
     </div>
+    {% endif %}
+    {% if inactive_count > 0 %}
+    <div class="note warning">
+        <div class="note-title">{{ inactive_count|num }} client(s) inactifs depuis 90+ jours</div>
+        <div class="note-text">Opportunité de réactivation</div>
+    </div>
+    {% endif %}
+    {% if new_clients_count > 0 %}
+    <div class="note info">
+        <div class="note-title">{{ new_clients_count|num }} nouveau(x) client(s) ce mois</div>
+        <div class="note-text">Surveiller la satisfaction initiale</div>
+    </div>
+    {% endif %}
 </div>
 {% endif %}
 
-<!-- LISTE DES CLIENTS (ESSENTIEL - GARDÉ) -->
-<div class="section" style="margin-bottom: 15px;">
-    <h2 class="section-title">📋 Liste des Clients</h2>
-    <table style="font-size: 10px;">
+<div class="section">
+    <h2 class="section-title">Liste des Clients</h2>
+    <table>
         <thead>
             <tr>
-                <th>Nom</th>
+                <th style="width: 28%;">Nom</th>
                 <th>Email</th>
-                <th>Téléphone</th>
-                <th class="text-center">Statut</th>
-                <th class="text-right">CA Total</th>
+                <th style="width: 17%;">Téléphone</th>
+                <th class="text-center" style="width: 11%;">Statut</th>
+                <th class="text-right" style="width: 16%;">CA Total</th>
             </tr>
         </thead>
         <tbody>
@@ -117,7 +112,7 @@
             <tr>
                 <td><strong>{{ client.name|truncatewords:4 }}</strong></td>
                 <td>{{ client.email|default:"-" }}</td>
-                <td>{{ client.phone|default:"-" }}</td>
+                <td class="num">{{ client.phone|default:"-" }}</td>
                 <td class="text-center">
                     {% if client.is_active %}<span class="badge success">Actif</span>
                     {% else %}<span class="badge info">Inactif</span>{% endif %}
@@ -126,20 +121,20 @@
             </tr>
             {% empty %}
             <tr>
-                <td colspan="5" style="text-align: center; color: #999;">Aucun client</td>
+                <td colspan="5" class="empty">Aucun client</td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
 </div>
 
-<div class="highlight-box" style="font-size: 10px;">
-    <strong style="font-size: 11px;">📝 Résumé Exécutif</strong>
-    <div style="margin-top: 6px; line-height: 1.5;">
-        <strong>{{ total_count }} clients</strong> dont {{ active_count }} actifs ({{ active_percentage|floatformat:0 }}%).
+<div class="highlight-box">
+    <div class="box-title">Résumé Exécutif</div>
+    <div>
+        <strong>{{ total_count|num }} clients</strong> dont {{ active_count|num }} actifs ({{ active_percentage|pct:0 }}).
         CA total: <strong>{{ total_revenue|money:organization.currency }}</strong>.
-        <strong>Concentration:</strong> Les {{ vip_count }} meilleurs clients (20%) = {{ vip_percentage|floatformat:0 }}% du CA.
-        {% if payment_issues_count > 0 %}⚠️ {{ payment_issues_count }} clients avec retards.{% endif %}
+        <strong>Concentration:</strong> Les {{ vip_count|num }} meilleurs clients (20%) = {{ vip_percentage|pct:0 }} du CA.
+        {% if payment_issues_count > 0 %}{{ payment_issues_count|num }} clients avec retards.{% endif %}
     </div>
 </div>
 

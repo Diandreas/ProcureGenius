@@ -9,32 +9,31 @@
 {% block extra_styles %}
 <style>
     .quote-meta {
-        background: #f8fafc;
-        border-radius: 8px;
-        padding: 20px;
-        margin-bottom: 30px;
-        border: 1px solid #e2e8f0;
+        margin-bottom: 18px;
     }
     .quote-party {
         margin-bottom: 20px;
         padding-bottom: 10px;
     }
     .quote-party h3 {
-        color: #1e293b;
-        font-size: 14pt;
+        color: #1f2733;
+        font-size: 11pt;
         margin-bottom: 10px;
     }
     .quote-body {
-        font-size: 11pt;
+        font-size: 9.5pt;
         line-height: 1.6;
-        color: #334155;
+        color: #1f2733;
     }
     .quote-amount {
         text-align: right;
-        font-size: 14pt;
-        margin-top: 15px;
-        font-weight: bold;
-        color: #2563eb;
+        font-size: 12pt;
+        margin-top: 12px;
+        padding-top: 6px;
+        border-top: 0.75pt solid #9aa4b2;
+        font-weight: 700;
+        color: #1f2733;
+        font-variant-numeric: tabular-nums;
     }
     .signatures {
         margin-top: 60px;
@@ -43,13 +42,13 @@
     }
     .signature-box {
         width: 45%;
-        border-top: 1px solid #94a3b8;
+        border-top: 0.75pt solid #9aa4b2;
         padding-top: 10px;
     }
     .signature-box p {
         margin: 5px 0;
         font-weight: 600;
-        color: #1e293b;
+        color: #1f2733;
     }
 </style>
 {% endblock %}
@@ -57,7 +56,7 @@
 {% block content %}
 <div class="quote-meta">
     <div class="info-grid">
-        <div class="info-box" style="border-left-color: #10b981;">
+        <div class="info-box">
             <h3>De : Fournisseur</h3>
             <div class="content">
                 <strong>{{ contract.supplier.name }}</strong>
@@ -83,7 +82,7 @@
     <p style="margin-top: 15px;">{{ contract.description|linebreaksbr }}</p>
 
     {% if contract.items.exists %}
-    <h2 style="font-size: 14pt; margin-top: 25px; margin-bottom: 15px; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px;">Produits / Prestations Estimés</h2>
+    <h2 class="section-title" style="margin-top: 18px;">Produits / Prestations Estimés</h2>
     <table>
         <thead>
             <tr>
@@ -99,7 +98,7 @@
                 <td>{{ item.product.name }}</td>
                 <td class="text-right">{{ item.min_quantity }}</td>
                 <td class="text-right">{{ item.contracted_price|money:contract.currency }}</td>
-                <td class="text-right">{% widthratio item.contracted_price 1 item.min_quantity %} {{ contract.currency }}</td>
+                <td class="text-right">{{ item.contracted_price|mul:item.min_quantity|money:contract.currency }}</td>
             </tr>
             {% endfor %}
         </tbody>
@@ -111,14 +110,14 @@
     </div>
 
     {% if generated_content %}
-    <div style="margin-top: 30px; padding: 15px; border: 1px dashed #cbd5e1; background: #fafafa;">
+    <div class="highlight-box" style="margin-top: 20px;">
         {{ generated_content|safe }}
     </div>
     {% endif %}
 
     {% if contract.payment_terms %}
     <div style="margin-top: 20px;">
-        <h3 style="font-size: 11pt;">Modalités de paiement :</h3>
+        <h3 style="font-size: 9.5pt; font-weight: 600;">Modalités de paiement :</h3>
         <p>{{ contract.payment_terms }}</p>
     </div>
     {% endif %}

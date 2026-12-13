@@ -182,5 +182,10 @@
       "title": "Bereit, wieder die Kontrolle zu übernehmen?",
       "trial": "30 Tage kostenlos testen — keine Kreditkarte erforderlich"
     }
+  },
+  "compactFooter": {
+    "support": "Support",
+    "privacy": "Datenschutz",
+    "terms": "AGB"
   }
 }

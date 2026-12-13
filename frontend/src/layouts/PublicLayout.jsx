@@ -29,6 +29,15 @@ export default function PublicLayout() {
   const headerBgActive = isDark ? 'rgba(9,9,11,0.95)' : 'rgba(248,250,252,0.95)';
   const isLanding = location.pathname === '/landing' || location.pathname === '/';
   const hasScrollStyle = !isLanding || scrollY > 50;
+  // Pied de page compact (une ligne) pour le centre d'aide et pour les
+  // utilisateurs connectés ; le pied de page marketing complet reste réservé
+  // aux visiteurs anonymes des autres pages publiques.
+  const isHelpRoute = location.pathname === '/help' || location.pathname.startsWith('/help/');
+  const compactFooter = isHelpRoute || (isAuthenticated && !isLanding);
+  const footerLinkSx = {
+    color: isDark ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.6)',
+    fontSize: '0.8rem', textDecoration: 'none', '&:hover': { color: '#2563eb' },
+  };
   // Au sommet (non scrollé) : pas de barre pleine, mais un léger dégradé pour
   // garantir la lisibilité du texte de la nav (sinon invisible sur certains
   // fonds, notamment les halos clairs du hero en mode sombre).
@@ -202,6 +211,22 @@ export default function PublicLayout() {
       </Box>
 
       <footer>
+      {compactFooter ? (
+      <Box sx={{ py: 1.5, borderTop: `1px solid ${isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'}`, bgcolor: isDark ? '#09090b' : '#f8fafc' }}>
+        <Container maxWidth="lg" sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 2, rowGap: 0.5 }}>
+          <Typography sx={{ color: isDark ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.4)', fontSize: '0.8rem' }}>
+            &copy; {new Date().getFullYear()} Procura
+          </Typography>
+          <Box component="nav" sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 1.5, rowGap: 0.25 }}>
+            <Typography component="a" href="/help/faq" sx={footerLinkSx}>{t('landing:footer.faq')}</Typography>
+            <Typography component="a" href={lien('/support')} sx={footerLinkSx}>{t('public:compactFooter.support')}</Typography>
+            <Typography component="a" href="/blog" sx={footerLinkSx}>{t('landing:nav.blog')}</Typography>
+            <Typography component="a" href={lien('/privacy')} sx={footerLinkSx}>{t('public:compactFooter.privacy')}</Typography>
+            <Typography component="a" href={lien('/terms')} sx={footerLinkSx}>{t('public:compactFooter.terms')}</Typography>
+          </Box>
+        </Container>
+      </Box>
+      ) : (
       <Box sx={{ py: 6, borderTop: `1px solid ${isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'}`, position: 'relative', zIndex: 1, bgcolor: isDark ? '#09090b' : '#f8fafc' }}>
         <Container maxWidth="lg">
           <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, alignItems: { xs: 'flex-start', md: 'center' }, justifyContent: 'space-between', gap: 4 }}>
@@ -267,6 +292,7 @@ export default function PublicLayout() {
           </Box>
         </Container>
       </Box>
+      )}
       </footer>
     </Box>
   );

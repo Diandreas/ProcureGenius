@@ -115,14 +115,14 @@ const KeyboardShortcuts = () => {
   );
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 1.5, md: 3 }, px: { xs: 1.5, sm: 3 } }}>
+    <Container maxWidth="lg" sx={{ py: { xs: 1, md: 2 }, px: { xs: 1.5, sm: 3 } }}>
       {/* En-tête */}
-      <Box sx={{ mb: { xs: 1.5, md: 2 } }}>
+      <Box sx={{ mb: { xs: 1, md: 1.5 } }}>
         <Button
           startIcon={<ArrowBack />}
           onClick={() => navigate('/help')}
           size="small"
-          sx={{ mb: { xs: 0.5, md: 1 }, minHeight: 40, ml: -1 }}
+          sx={{ mb: { xs: 0.25, md: 0.5 }, minHeight: 36, ml: -1 }}
         >
           {t('help:shortcuts.backToHelp', 'Retour à l\'aide')}
         </Button>
@@ -176,7 +176,7 @@ const KeyboardShortcuts = () => {
       </Box>
 
       {/* Grille des raccourcis */}
-      <Grid container spacing={{ xs: 1.5, md: 2 }}>
+      <Grid container spacing={{ xs: 1, md: 1.5 }}>
         {shortcutsData.map((category, index) => {
           const IconComponent = category.icon;
           return (
@@ -194,13 +194,13 @@ const KeyboardShortcuts = () => {
                   },
                 }}
               >
-                <CardContent sx={{ p: { xs: 1.25, md: 1.5 }, '&:last-child': { pb: { xs: 1.25, md: 1.5 } } }}>
+                <CardContent sx={{ px: { xs: 1.25, md: 1.5 }, py: 1, '&:last-child': { pb: 1 } }}>
                   {/* En-tête de catégorie */}
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.75 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.25 }}>
                     <Box
                       sx={{
-                        width: 28,
-                        height: 28,
+                        width: 24,
+                        height: 24,
                         borderRadius: 1,
                         backgroundColor: alpha(category.color, 0.15),
                         display: 'flex',
@@ -225,7 +225,7 @@ const KeyboardShortcuts = () => {
                           justifyContent: 'space-between',
                           alignItems: 'center',
                           gap: 1,
-                          py: 0.6,
+                          py: 0.4,
                           borderBottom:
                             idx < category.shortcuts.length - 1
                               ? `1px solid ${theme.palette.divider}`
@@ -256,9 +256,9 @@ const KeyboardShortcuts = () => {
       {/* Conseil */}
       <Box
         sx={{
-          mt: { xs: 1.5, md: 2 },
+          mt: { xs: 1, md: 1.5 },
           px: { xs: 1.25, md: 1.5 },
-          py: 1,
+          py: 0.75,
           backgroundColor: alpha(theme.palette.primary.main, 0.05),
           borderRadius: 1.5,
           border: `1px solid ${alpha(theme.palette.primary.main, 0.2)}`,
@@ -276,11 +276,11 @@ const KeyboardShortcuts = () => {
       </Box>
 
       {/* Imprimer */}
-      <Box sx={{ mt: { xs: 1.5, md: 2 }, display: 'flex', gap: 1, justifyContent: 'center', flexWrap: 'wrap' }}>
+      <Box sx={{ mt: { xs: 1, md: 1.5 }, display: 'flex', gap: 1, justifyContent: 'center', flexWrap: 'wrap' }}>
         <Button
           variant="outlined"
           size="small"
-          sx={{ minHeight: 40 }}
+          sx={{ minHeight: 36 }}
           onClick={() => window.print()}
         >
           {t('help:shortcuts.print', 'Imprimer cette page')}
@@ -288,7 +288,7 @@ const KeyboardShortcuts = () => {
         <Button
           variant="contained"
           size="small"
-          sx={{ minHeight: 40 }}
+          sx={{ minHeight: 36 }}
           onClick={() => navigate('/help')}
         >
           {t('help:shortcuts.backToHelp', 'Retour à l\'aide')}
