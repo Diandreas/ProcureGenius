@@ -21,7 +21,7 @@ export default function DemoInvoiceCard({ invoice, onLocked }) {
   const gris = '#64748b';
 
   return (
-    <Box sx={{ width: '100%', borderRadius: 2, overflow: 'hidden', border: '1px solid #e2e8f0', bgcolor: '#fff', color: encre }}>
+    <Box sx={{ width: '100%', borderRadius: 1.5, overflow: 'hidden', border: '1px solid #e2e8f0', bgcolor: '#fff', color: encre }}>
       {/* Le document */}
       <Box sx={{ p: { xs: 1.5, sm: 2 }, position: 'relative' }}>
         <Typography aria-hidden sx={{
@@ -38,7 +38,7 @@ export default function DemoInvoiceCard({ invoice, onLocked }) {
             <Typography sx={{ fontSize: '0.68rem', color: gris }}>{invoice.company?.address}</Typography>
           </Box>
           <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
-            <Typography sx={{ fontWeight: 900, fontSize: '0.95rem', color: '#2563eb', letterSpacing: 1 }}>{t('liveDemo.invoice.title')}</Typography>
+            <Typography sx={{ fontWeight: 800, fontSize: '0.95rem', color: '#2563eb', letterSpacing: 1 }}>{t('liveDemo.invoice.title')}</Typography>
             <Typography sx={{ fontSize: '0.66rem', color: gris }}>{t('liveDemo.invoice.issued', { date: date(invoice.issue_date) })}</Typography>
             <Typography sx={{ fontSize: '0.66rem', color: gris }}>{t('liveDemo.invoice.due', { date: date(invoice.due_date) })}</Typography>
           </Box>
@@ -93,7 +93,7 @@ export default function DemoInvoiceCard({ invoice, onLocked }) {
               startIcon={a.icon} endIcon={<Lock sx={{ fontSize: '13px !important', opacity: 0.7 }} />}
               onClick={() => onLocked(a.key)}
               sx={{
-                textTransform: 'none', fontWeight: 700, fontSize: '0.72rem', borderRadius: 1.5, flex: { xs: '1 1 100%', sm: '1 1 auto' },
+                textTransform: 'none', fontWeight: 700, fontSize: '0.72rem', borderRadius: 1, flex: { xs: '1 1 100%', sm: '1 1 auto' },
                 ...(a.key === 'save'
                   ? { bgcolor: '#2563eb', '&:hover': { bgcolor: '#1d4ed8' } }
                   : { color: encre, borderColor: '#cbd5e1', bgcolor: '#fff' }),

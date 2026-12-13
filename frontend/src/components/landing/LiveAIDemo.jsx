@@ -84,8 +84,8 @@ export default function LiveAIDemo({ variant = 'section' }) {
   };
 
   const bulle = (role) => ({
-    p: 1.5,
-    borderRadius: role === 'user' ? '8px 8px 2px 8px' : '8px 8px 8px 2px',
+    px: 1.5, py: 1.25,
+    borderRadius: role === 'user' ? '6px 6px 2px 6px' : '6px 6px 6px 2px',
     bgcolor: role === 'user' ? '#2563eb' : (isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)'),
     border: role === 'user' ? 'none' : `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)'}`,
     color: role === 'user' ? '#fff' : (isDark ? '#fff' : '#0f172a'),
@@ -115,14 +115,14 @@ export default function LiveAIDemo({ variant = 'section' }) {
   return (
     <Box sx={{
       bgcolor: isDark ? '#16223b' : '#ffffff',
-      borderRadius: 2, p: { xs: enHaut ? 1.5 : 2, sm: 2.5 }, maxWidth: enHaut ? 760 : 520, mx: 'auto',
-      border: `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)'}`,
-      boxShadow: isDark ? '0 30px 60px rgba(0,0,0,0.6)' : '0 20px 40px rgba(0,0,0,0.08)',
+      borderRadius: 1.5, p: { xs: enHaut ? 1.5 : 2, sm: 2 }, maxWidth: enHaut ? 760 : 520, mx: 'auto',
+      border: `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : '#e2e8f0'}`,
+      boxShadow: isDark ? 'none' : '0 1px 3px rgba(15,23,42,0.06), 0 8px 24px -12px rgba(15,23,42,0.12)',
       display: 'flex', flexDirection: 'column',
     }}>
       {/* En-tête */}
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5, pb: 1.5, borderBottom: `1px solid ${isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'}` }}>
-        <Avatar sx={{ width: 28, height: 28, bgcolor: '#2563eb' }}>
+        <Avatar variant="rounded" sx={{ width: 28, height: 28, bgcolor: '#2563eb', borderRadius: 1 }}>
           <SmartToy sx={{ fontSize: 16 }} />
         </Avatar>
         <Box sx={{ minWidth: 0 }}>
@@ -133,15 +133,15 @@ export default function LiveAIDemo({ variant = 'section' }) {
             {t('liveDemo.company')}
           </Typography>
         </Box>
-        <Box sx={{ ml: 'auto', display: 'flex', gap: 0.5, alignItems: 'center' }}>
+        <Box sx={{ ml: 'auto', display: 'flex', gap: 0.5, alignItems: 'center', flexShrink: 0, whiteSpace: 'nowrap' }}>
           <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#10b981' }} />
           <Typography sx={{ color: '#10b981', fontSize: '0.65rem', fontWeight: 600 }}>{t('liveDemo.live')}</Typography>
         </Box>
       </Box>
 
       {/* Fil de la conversation */}
-      <Box ref={fil} sx={{ display: 'flex', flexDirection: 'column', gap: 1.25, minHeight: enHaut ? { xs: '38vh', md: 360 } : 220,
-        maxHeight: facture ? { xs: '78vh', md: 640 } : (enHaut ? { xs: '60vh', md: 500 } : 360), overflowY: 'auto', pr: 0.5 }}>
+      <Box ref={fil} sx={{ display: 'flex', flexDirection: 'column', gap: 1.25, minHeight: enHaut ? { xs: 72, md: 96 } : 160,
+        maxHeight: facture ? { xs: '78vh', md: 600 } : (enHaut ? { xs: '60vh', md: 440 } : 360), overflowY: 'auto', pr: 0.5 }}>
         <Box sx={{ alignSelf: 'flex-start', maxWidth: '90%' }}>
           <Box sx={bulle('assistant')}>{t('liveDemo.intro')}</Box>
         </Box>
@@ -160,7 +160,7 @@ export default function LiveAIDemo({ variant = 'section' }) {
                 )}
               </>
             ) : m.role === 'info' ? (
-              <Box sx={{ ...bulle('assistant'), borderLeft: '3px solid #f59e0b' }}>{m.text}</Box>
+              <Box sx={{ ...bulle('assistant'), borderLeft: '3px solid #94a3b8' }}>{m.text}</Box>
             ) : (
               <Box sx={bulle('user')}>{m.text}</Box>
             )}
@@ -190,7 +190,7 @@ export default function LiveAIDemo({ variant = 'section' }) {
               <Chip
                 key={s} label={s} size="small" clickable onClick={() => poser(s)}
                 sx={{
-                  fontSize: vedette ? '0.8rem' : '0.75rem', height: 'auto', py: vedette ? 0.75 : 0.5,
+                  fontSize: vedette ? '0.8rem' : '0.75rem', height: 'auto', py: vedette ? 0.75 : 0.5, borderRadius: 1,
                   fontWeight: vedette ? 700 : 400, width: vedette ? '100%' : 'auto',
                   '& .MuiChip-label': { whiteSpace: 'normal' },
                   ...(vedette
@@ -213,8 +213,8 @@ export default function LiveAIDemo({ variant = 'section' }) {
           fullWidth variant="contained" disableElevation endIcon={<ArrowForward />}
           onClick={() => (facture ? ouvrirPorte('cta') : navigate('/register'))}
           sx={{
-            mt: 1.5, textTransform: 'none', fontWeight: 700, borderRadius: 2,
-            bgcolor: '#f59e0b', color: '#0f172a', '&:hover': { bgcolor: '#d97706' },
+            mt: 1.5, textTransform: 'none', fontWeight: 600, borderRadius: 1,
+            bgcolor: '#2563eb', color: '#fff', '&:hover': { bgcolor: '#1d4ed8' },
           }}
         >
           {facture ? t('liveDemo.ctaInvoice') : t('liveDemo.cta')}
@@ -228,7 +228,8 @@ export default function LiveAIDemo({ variant = 'section' }) {
           onSubmit={(e) => { e.preventDefault(); poser(saisie); }}
           sx={{
             display: 'flex', alignItems: 'center', gap: 1, mt: 1.5, pl: 1.5, pr: 0.5, py: 0.25,
-            borderRadius: 1.5, border: `1px solid ${isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)'}`,
+            borderRadius: 1, border: `1px solid ${isDark ? 'rgba(255,255,255,0.12)' : '#cbd5e1'}`,
+            '&:focus-within': { borderColor: '#2563eb' },
           }}
         >
           <InputBase
@@ -253,12 +254,12 @@ export default function LiveAIDemo({ variant = 'section' }) {
 
       {/* Fenêtre « votre facture est prête » : créer son compte pour la récupérer */}
       <Dialog open={Boolean(porte)} onClose={() => setPorte(null)} maxWidth="xs" fullWidth
-        PaperProps={{ sx: { borderRadius: 2, m: 2 } }}>
+        PaperProps={{ sx: { borderRadius: 1.5, m: 2 } }}>
         <DialogContent sx={{ p: { xs: 2.5, sm: 3 }, position: 'relative' }}>
           <IconButton onClick={() => setPorte(null)} size="small" sx={{ position: 'absolute', top: 8, right: 8 }} aria-label={t('liveDemo.gate.close')}>
             <Close fontSize="small" />
           </IconButton>
-          <Typography sx={{ fontWeight: 900, fontSize: '1.25rem', pr: 3, mb: 0.5 }}>
+          <Typography sx={{ fontWeight: 800, fontSize: '1.15rem', letterSpacing: '-0.01em', pr: 3, mb: 0.5 }}>
             {t(`liveDemo.gate.title_${porte === 'whatsapp' ? 'whatsapp' : porte === 'pdf' ? 'pdf' : 'save'}`)}
           </Typography>
           <Typography sx={{ color: 'text.secondary', fontSize: '0.9rem', mb: 2 }}>
@@ -274,13 +275,13 @@ export default function LiveAIDemo({ variant = 'section' }) {
           </Stack>
           <Button fullWidth size="large" variant="contained" disableElevation endIcon={<ArrowForward />}
             onClick={() => versCompte('/register')}
-            sx={{ textTransform: 'none', fontWeight: 800, borderRadius: 1, py: 1.3, bgcolor: '#f59e0b', color: '#0f172a', '&:hover': { bgcolor: '#d97706' } }}>
+            sx={{ textTransform: 'none', fontWeight: 600, borderRadius: 1, py: 1.1, bgcolor: '#2563eb', color: '#fff', '&:hover': { bgcolor: '#1d4ed8' } }}>
             {t('liveDemo.gate.primary')}
           </Button>
           <Typography sx={{ textAlign: 'center', fontSize: '0.75rem', color: 'text.secondary', mt: 1 }}>
             {t('liveDemo.gate.reassure')}
           </Typography>
-          <Button fullWidth onClick={() => versCompte('/login')} sx={{ mt: 1, textTransform: 'none', fontWeight: 600 }}>
+          <Button fullWidth onClick={() => versCompte('/login')} sx={{ mt: 1, textTransform: 'none', fontWeight: 600, borderRadius: 1 }}>
             {t('liveDemo.gate.login')}
           </Button>
         </DialogContent>
