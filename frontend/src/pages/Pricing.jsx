@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import {
-  Container, Grid, Box, Typography, Button, Chip,
+  Container, Grid, Box, Typography, Button,
   Table, TableBody, TableCell, TableHead, TableRow,
   useTheme, useMediaQuery,
 } from '@mui/material';
+import { alpha } from '@mui/material/styles';
 import {
   Check, Close, WhatsApp, NorthEast,
 } from '@mui/icons-material';
@@ -15,19 +16,13 @@ import usePlansTarifs, { traduirePlan } from '../hooks/usePlansTarifs';
 import usePageMeta from '../hooks/usePageMeta';
 import { usePricingCurrency, memeMonnaie, formatPriceCurrency } from '../utils/visitorCurrency';
 
-// ── Direction artistique : éditorial premium, dans la charte Procura ──────────
-// Charte : bleu #2563eb (primaire) + doré #f59e0b (accent) + ardoise.
-// Titres en serif (Fraunces), corps en sans épuré (Inter Tight). Aucun emoji.
-// Carte « Pro » mise en avant en bleu marine profond, accents dorés sobres.
-const INK = '#0f172a';        // texte / fond marine profond (slate-900, charte)
-const NAVY = '#0b1f4d';       // marine premium dérivé du bleu primaire
-const BLUE = '#2563eb';       // bleu primaire de la charte
-const GOLD = '#f59e0b';       // doré accent de la charte (boucle mascotte)
-const IVORY = '#f8fafc';      // fond clair de la charte (subtle)
-const LINE = 'rgba(15,23,42,0.12)';
-
-const FONTS_HREF =
-  'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter+Tight:wght@400;500;600;700&display=swap';
+// ── Style sobre, aligné sur l'app et la landing ─────────────────────────────
+// Un seul bleu primaire, des gris, bordures 1px, pas de dégradé ni d'accent orange.
+// Titres en Inter (police de l'app), graisse 700-800. Aucun emoji.
+// Carte « Pro » mise en avant en marine profond, CTA bleu.
+const BLUE = '#2563eb';       // bleu primaire de l'app
+const BLUE_DARK = '#1d4ed8';
+const NAVY = '#0f172a';       // fond de la carte mise en avant (slate-900)
 
 // Lignes du comparatif : codes stables, libellés traduits au rendu
 // (subscription:pricing.comparison.rows / .values).
@@ -47,16 +42,13 @@ const COMPARISON = [
 ];
 const COMPARISON_VALUES = ['unlimited', 'aiPerMonth'];
 
-const CellValue = ({ value }) => {
+const CellValue = ({ value, pal }) => {
   const { t } = useTranslation(['subscription', 'common']);
-  if (value === true) return <Check sx={{ color: GOLD, fontSize: 18 }} />;
-  if (value === false) return <Close sx={{ color: 'rgba(20,17,14,0.22)', fontSize: 18 }} />;
+  if (value === true) return <Check sx={{ color: BLUE, fontSize: 17, verticalAlign: 'middle' }} />;
+  if (value === false) return <Close sx={{ color: pal.faint, opacity: 0.5, fontSize: 17, verticalAlign: 'middle' }} />;
   const text = COMPARISON_VALUES.includes(value) ? t(`subscription:pricing.comparison.values.${value}`) : value;
-  return <Typography sx={{ fontFamily: '"Inter Tight", sans-serif', fontSize: 14, fontWeight: 500 }}>{text}</Typography>;
+  return <Typography sx={{ fontSize: 13, fontWeight: 500, color: pal.title }}>{text}</Typography>;
 };
-
-const serif = { fontFamily: '"Fraunces", Georgia, serif' };
-const sans = { fontFamily: '"Inter Tight", system-ui, sans-serif' };
 
 const Pricing = () => {
   const navigate = useNavigate();
@@ -108,35 +100,57 @@ const Pricing = () => {
     }
   };
 
+  // Palette sobre qui suit le thème clair / sombre (comme la landing).
+  const isDark = theme.palette.mode === 'dark';
+  const pal = isDark ? {
+    bg: '#0f172a', bgSection: '#111b2e', card: '#16223b', title: '#f1f5f9',
+    body: 'rgba(241,245,249,0.68)', faint: 'rgba(241,245,249,0.5)', border: 'rgba(255,255,255,0.08)',
+    featured: '#0b1220', featuredBorder: alpha(BLUE, 0.6),
+  } : {
+    bg: '#ffffff', bgSection: '#f8fafc', card: '#ffffff', title: '#0f172a',
+    body: '#475569', faint: '#64748b', border: '#e2e8f0',
+    featured: NAVY, featuredBorder: NAVY,
+  };
+  const eyebrow = {
+    display: 'block', fontSize: '0.75rem', fontWeight: 700,
+    letterSpacing: '0.08em', textTransform: 'uppercase', color: BLUE, mb: 1,
+  };
+  const h2 = {
+    fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.2, color: pal.title,
+    fontSize: { xs: '1.4rem', md: '1.75rem' },
+  };
+  const btnBase = { textTransform: 'none', fontWeight: 600, borderRadius: 1, boxShadow: 'none' };
+  const btnPrimary = { ...btnBase, bgcolor: BLUE, color: '#fff', '&:hover': { bgcolor: BLUE_DARK, boxShadow: 'none' } };
+  const btnSecondary = {
+    ...btnBase, border: `1px solid ${isDark ? 'rgba(255,255,255,0.2)' : '#cbd5e1'}`, color: pal.title,
+    '&:hover': { borderColor: BLUE, bgcolor: alpha(BLUE, isDark ? 0.1 : 0.04) },
+  };
+
   return (
-    <Box sx={{ bgcolor: IVORY, minHeight: '100vh', color: INK, ...sans }}>
-      <link rel="stylesheet" href={FONTS_HREF} />
+    <Box sx={{ bgcolor: pal.bg, minHeight: '100vh', color: pal.title }}>
 
-      {/* ── En-tête éditorial ─────────────────────────────────────────────── */}
-      <Container maxWidth="lg" sx={{ pt: { xs: 7, md: 12 }, pb: { xs: 5, md: 8 } }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 4 }}>
-          <Box sx={{ width: 28, height: 1, bgcolor: GOLD }} />
-          <Typography sx={{ ...sans, fontSize: 12, letterSpacing: '0.22em', textTransform: 'uppercase', color: GOLD, fontWeight: 600 }}>
-            {t('subscription:pricing.eyebrow')}
-          </Typography>
-        </Box>
-
-        <Grid container spacing={4} alignItems="flex-end">
-          <Grid item xs={12} md={8}>
-            <Typography sx={{ ...serif, fontSize: { xs: 40, md: 68 }, lineHeight: 1.02, fontWeight: 400, letterSpacing: '-0.02em' }}>
+      {/* ── En-tête ───────────────────────────────────────────────────────── */}
+      <Container maxWidth="lg" sx={{ pt: { xs: 4, md: 7 }, pb: { xs: 3, md: 4 } }}>
+        <Grid container spacing={{ xs: 2, md: 4 }} alignItems="flex-end">
+          <Grid item xs={12} md={7}>
+            <Typography sx={eyebrow}>{t('subscription:pricing.eyebrow')}</Typography>
+            <Typography variant="h1" sx={{
+              fontWeight: 800, fontSize: { xs: '1.75rem', sm: '2.1rem', md: '2.5rem' },
+              lineHeight: 1.15, letterSpacing: '-0.025em', color: pal.title,
+            }}>
               <Trans
                 t={t}
                 i18nKey="subscription:pricing.heroTitle"
-                components={{ br: <br />, accent: <Box component="span" sx={{ fontStyle: 'italic', color: GOLD }} /> }}
+                components={{ br: <> </>, accent: <Box component="span" sx={{ color: BLUE }} /> }}
               />
             </Typography>
           </Grid>
-          <Grid item xs={12} md={4}>
-            <Typography sx={{ ...sans, fontSize: 17, lineHeight: 1.6, color: 'rgba(20,17,14,0.66)' }}>
+          <Grid item xs={12} md={5}>
+            <Typography sx={{ fontSize: { xs: '0.95rem', md: '1rem' }, lineHeight: 1.6, color: pal.body }}>
               {t('subscription:pricing.intro')}
             </Typography>
             {enDevise && (
-              <Typography sx={{ ...sans, fontSize: 13, mt: 1, color: 'rgba(20,17,14,0.5)' }}>
+              <Typography sx={{ fontSize: 12.5, mt: 0.75, color: pal.faint }}>
                 {t('subscription:pricing.indicativePrices', {
                   currency: currency === 'XAF' || currency === 'XOF' ? 'FCFA' : currency,
                   billingCurrency: t(`subscription:currencyNames.${deviseFacturation}`, { defaultValue: nomDevise(deviseFacturation) }),
@@ -146,19 +160,20 @@ const Pricing = () => {
 
             {/* Bascule mensuel / annuel (seulement si Stripe a des prix annuels) */}
             {annuelDisponible && (
-            <Box sx={{ display: 'inline-flex', mt: 3, p: '4px', border: `1px solid ${LINE}`, borderRadius: 1.5, bgcolor: 'rgba(255,255,255,0.5)' }}>
+            <Box sx={{ display: 'inline-flex', mt: 2, p: '3px', border: `1px solid ${pal.border}`, borderRadius: 1, bgcolor: pal.bgSection }}>
               {[['monthly', t('subscription:billing.monthly')], ['yearly', t('subscription:billing.yearly')]].map(([val, label]) => (
                 <Box
                   key={val}
                   onClick={() => setBilling(val)}
                   sx={{
-                    px: 2.5, py: 0.9, borderRadius: 1, cursor: 'pointer', ...sans, fontSize: 13.5, fontWeight: 600,
+                    px: 2, py: 0.6, borderRadius: 0.75, cursor: 'pointer', fontSize: 13, fontWeight: 600,
                     transition: 'all .2s',
-                    bgcolor: billing === val ? INK : 'transparent',
-                    color: billing === val ? IVORY : 'rgba(20,17,14,0.55)',
+                    bgcolor: billing === val ? pal.card : 'transparent',
+                    border: `1px solid ${billing === val ? pal.border : 'transparent'}`,
+                    color: billing === val ? pal.title : pal.faint,
                   }}
                 >
-                  {label}{val === 'yearly' && <Box component="span" sx={{ color: billing === val ? GOLD : GOLD, ml: 0.75, fontWeight: 600 }}>−20%</Box>}
+                  {label}{val === 'yearly' && <Box component="span" sx={{ color: BLUE, ml: 0.75, fontWeight: 700 }}>−20%</Box>}
                 </Box>
               ))}
             </Box>
@@ -168,70 +183,74 @@ const Pricing = () => {
       </Container>
 
       {/* ── Cartes des formules ───────────────────────────────────────────── */}
-      <Container maxWidth="lg" sx={{ pb: { xs: 6, md: 10 } }}>
+      <Container maxWidth="lg" sx={{ pb: { xs: 4, md: 6 } }}>
         <Box
           sx={{
             display: 'grid',
             gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' },
-            border: `1px solid ${LINE}`,
-            bgcolor: '#fff',
-            // lignes de séparation fines entre colonnes
-            '& > *': { borderRight: { lg: `1px solid ${LINE}` }, borderBottom: { xs: `1px solid ${LINE}`, lg: 'none' } },
-            '& > *:last-of-type': { borderRight: 'none' },
+            gap: { xs: 1.5, md: 2 },
+            alignItems: 'stretch',
           }}
         >
           {PLANS.map((plan) => {
             const price = getPrice(plan);
             const featured = plan.code === 'pro';
+            const muted = featured ? 'rgba(255,255,255,0.65)' : pal.faint;
             return (
               <Box
                 key={plan.code}
                 sx={{
-                  position: 'relative', p: { xs: 3, md: 3.5 }, display: 'flex', flexDirection: 'column',
-                  bgcolor: featured ? NAVY : 'transparent',
-                  color: featured ? '#fff' : INK,
+                  position: 'relative', p: { xs: 2.5, md: 2.5 }, display: 'flex', flexDirection: 'column',
+                  borderRadius: 1.5,
+                  border: `1px solid ${featured ? pal.featuredBorder : pal.border}`,
+                  bgcolor: featured ? pal.featured : pal.card,
+                  color: featured ? '#fff' : pal.title,
                 }}
               >
-                {plan.badge && (
-                  <Typography sx={{
-                    ...sans, fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', fontWeight: 600,
-                    color: GOLD, mb: 2,
-                  }}>
-                    {plan.badge}
-                  </Typography>
-                )}
-                {!plan.badge && <Box sx={{ height: 27, mb: 2 }} />}
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mb: 1, minHeight: 22 }}>
+                  <Typography sx={{ fontSize: '1.05rem', fontWeight: 700 }}>{plan.name}</Typography>
+                  {plan.badge && (
+                    <Typography sx={{
+                      fontSize: 10.5, letterSpacing: '0.06em', textTransform: 'uppercase', fontWeight: 700,
+                      px: 0.75, py: 0.25, borderRadius: 0.75, whiteSpace: 'nowrap',
+                      color: featured ? '#bfdbfe' : BLUE,
+                      bgcolor: featured ? alpha(BLUE, 0.3) : alpha(BLUE, isDark ? 0.18 : 0.08),
+                    }}>
+                      {plan.badge}
+                    </Typography>
+                  )}
+                </Box>
 
-                <Typography sx={{ ...serif, fontSize: 26, fontWeight: 500, mb: 0.5 }}>{plan.name}</Typography>
-
-                <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.5, mt: 1.5, mb: 1 }}>
+                <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.5, mb: 0.5, minHeight: 40 }}>
                   {price === null ? (
-                    <Typography sx={{ ...serif, fontSize: 34, fontWeight: 500 }}>{t('subscription:price.onQuote')}</Typography>
+                    <Typography sx={{ fontSize: '1.6rem', fontWeight: 800, letterSpacing: '-0.02em' }}>{t('subscription:price.onQuote')}</Typography>
                   ) : price === 0 ? (
-                    <Typography sx={{ ...serif, fontSize: 34, fontWeight: 500 }}>{t('subscription:price.free')}</Typography>
+                    <Typography sx={{ fontSize: '1.6rem', fontWeight: 800, letterSpacing: '-0.02em' }}>{t('subscription:price.free')}</Typography>
                   ) : (
                     <>
-                      <Typography sx={{ ...serif, fontSize: enDevise ? 30 : 46, fontWeight: 500, lineHeight: 1, whiteSpace: 'nowrap' }}>{prix(price, plan.currency)}</Typography>
-                      <Typography sx={{ ...sans, fontSize: 14, color: featured ? 'rgba(255,255,255,0.6)' : 'rgba(20,17,14,0.5)' }}>
+                      <Typography sx={{ fontSize: enDevise ? '1.5rem' : '1.9rem', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.1, whiteSpace: 'nowrap' }}>{prix(price, plan.currency)}</Typography>
+                      <Typography sx={{ fontSize: 13, color: muted }}>
                         {billing === 'monthly' ? t('subscription:price.perMonth') : t('subscription:price.perYear')}
                       </Typography>
                     </>
                   )}
                 </Box>
-                <Box sx={{ minHeight: 18, mb: 2 }}>
+                {(billing === 'yearly' || enDevise) && (
+                <Box sx={{ mb: 1 }}>
                   {billing === 'yearly' && price !== null && price > 0 && (
-                    <Typography sx={{ ...sans, fontSize: 12.5, color: GOLD, fontWeight: 600 }}>
+                    <Typography sx={{ fontSize: 12, color: featured ? '#93c5fd' : BLUE, fontWeight: 600 }}>
                       {t('subscription:pricing.yearlyEquivalent', { monthly: prix(price / 12, plan.currency), saved: prix(plan.priceMonthly * 12 - price, plan.currency) })}
                     </Typography>
                   )}
                   {enDevise && price !== null && price > 0 && (
-                    <Typography sx={{ ...sans, fontSize: 12, mt: 0.5, color: featured ? 'rgba(255,255,255,0.6)' : 'rgba(20,17,14,0.5)' }}>
+                    <Typography sx={{ fontSize: 12, mt: 0.25, color: muted }}>
                       {t(billing === 'monthly' ? 'subscription:price.billedMonthly' : 'subscription:price.billedYearly', { amount: facture(price, plan.currency) })}
                     </Typography>
                   )}
                 </Box>
+                )}
 
-                <Typography sx={{ ...sans, fontSize: 14, lineHeight: 1.55, color: featured ? 'rgba(255,255,255,0.72)' : 'rgba(20,17,14,0.6)', mb: 3, minHeight: 44 }}>
+                <Typography sx={{ fontSize: 13, lineHeight: 1.5, color: featured ? 'rgba(255,255,255,0.72)' : pal.body, mb: 2, minHeight: { lg: 39 } }}>
                   {plan.tagline}
                 </Typography>
 
@@ -242,27 +261,24 @@ const Pricing = () => {
                   onClick={() => handleCTA(plan)}
                   endIcon={plan.code === 'enterprise' ? <WhatsApp sx={{ fontSize: 16 }} /> : <NorthEast sx={{ fontSize: 15 }} />}
                   sx={{
-                    ...sans, textTransform: 'none', fontWeight: 600, fontSize: 14.5, py: 1.25, borderRadius: 0,
-                    mb: 3,
-                    ...(featured
-                      ? { bgcolor: GOLD, color: INK, '&:hover': { bgcolor: '#d97706' } }
-                      : { bgcolor: BLUE, color: '#fff', '&:hover': { bgcolor: '#1d4ed8' } }),
+                    fontSize: 13.5, py: 0.9, mb: 2,
+                    ...(featured || plan.code === 'business' ? btnPrimary : btnSecondary),
                   }}
                 >
                   {loading === plan.code ? t('subscription:redirecting') : plan.cta}
                 </Button>
 
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.1 }}>
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75, pt: 2, borderTop: `1px solid ${featured ? 'rgba(255,255,255,0.12)' : pal.border}` }}>
                   {plan.features.map((f, i) => (
-                    <Box key={i} sx={{ display: 'flex', gap: 1.25, alignItems: 'flex-start' }}>
-                      <Check sx={{ fontSize: 17, color: GOLD, mt: '1px', flexShrink: 0 }} />
-                      <Typography sx={{ ...sans, fontSize: 13.5, lineHeight: 1.4 }}>{avecPrixSiege(f, prix(plan.seatPrice, plan.currency))}</Typography>
+                    <Box key={i} sx={{ display: 'flex', gap: 1, alignItems: 'flex-start' }}>
+                      <Check sx={{ fontSize: 16, color: featured ? '#93c5fd' : BLUE, mt: '1px', flexShrink: 0 }} />
+                      <Typography sx={{ fontSize: 13, lineHeight: 1.4 }}>{avecPrixSiege(f, prix(plan.seatPrice, plan.currency))}</Typography>
                     </Box>
                   ))}
                   {plan.missing.map((f, i) => (
-                    <Box key={`m-${i}`} sx={{ display: 'flex', gap: 1.25, alignItems: 'flex-start', opacity: 0.42 }}>
-                      <Close sx={{ fontSize: 17, mt: '1px', flexShrink: 0 }} />
-                      <Typography sx={{ ...sans, fontSize: 13.5, lineHeight: 1.4, textDecoration: 'line-through' }}>{f}</Typography>
+                    <Box key={`m-${i}`} sx={{ display: 'flex', gap: 1, alignItems: 'flex-start', opacity: 0.45 }}>
+                      <Close sx={{ fontSize: 16, mt: '1px', flexShrink: 0 }} />
+                      <Typography sx={{ fontSize: 13, lineHeight: 1.4, textDecoration: 'line-through' }}>{f}</Typography>
                     </Box>
                   ))}
                 </Box>
@@ -273,17 +289,15 @@ const Pricing = () => {
       </Container>
 
       {/* ── Bandeau Afrique ───────────────────────────────────────────────── */}
-      <Box sx={{ bgcolor: INK, color: IVORY, py: { xs: 6, md: 8 } }}>
+      <Box sx={{ bgcolor: pal.bgSection, borderTop: `1px solid ${pal.border}`, borderBottom: `1px solid ${pal.border}`, py: { xs: 4, md: 5 } }}>
         <Container maxWidth="lg">
-          <Grid container spacing={4} alignItems="center">
+          <Grid container spacing={{ xs: 2, md: 4 }} alignItems="center">
             <Grid item xs={12} md={8}>
-              <Typography sx={{ ...sans, fontSize: 12, letterSpacing: '0.2em', textTransform: 'uppercase', color: GOLD, fontWeight: 600, mb: 1.5 }}>
-                {t('subscription:pricing.africa.eyebrow')}
-              </Typography>
-              <Typography sx={{ ...serif, fontSize: { xs: 24, md: 32 }, fontWeight: 400, lineHeight: 1.2, mb: 2 }}>
+              <Typography sx={eyebrow}>{t('subscription:pricing.africa.eyebrow')}</Typography>
+              <Typography sx={{ ...h2, fontSize: { xs: '1.2rem', md: '1.4rem' }, mb: 1 }}>
                 {t('subscription:pricing.africa.title')}
               </Typography>
-              <Typography sx={{ ...sans, fontSize: 15, lineHeight: 1.7, color: 'rgba(255,255,255,0.72)' }}>
+              <Typography sx={{ fontSize: 14, lineHeight: 1.6, color: pal.body }}>
                 {t('subscription:pricing.africa.body')}
               </Typography>
             </Grid>
@@ -292,7 +306,7 @@ const Pricing = () => {
                 disableElevation
                 startIcon={<WhatsApp />}
                 onClick={() => window.open('https://wa.me/237693427913', '_blank')}
-                sx={{ ...sans, textTransform: 'none', fontWeight: 600, fontSize: 15, px: 3, py: 1.4, borderRadius: 0, bgcolor: GOLD, color: INK, '&:hover': { bgcolor: '#c79c63' } }}
+                sx={{ ...btnPrimary, fontSize: 14, px: 2.5, py: 1 }}
               >
                 {t('subscription:pricing.africa.talkToAdvisor')}
               </Button>
@@ -303,20 +317,20 @@ const Pricing = () => {
 
       {/* ── Tableau comparatif ────────────────────────────────────────────── */}
       {!isMobile && (
-        <Container maxWidth="lg" sx={{ py: { xs: 6, md: 10 } }}>
-          <Typography sx={{ ...serif, fontSize: 34, fontWeight: 400, mb: 1 }}>{t('subscription:pricing.comparison.title')}</Typography>
-          <Typography sx={{ ...sans, fontSize: 15, color: 'rgba(20,17,14,0.55)', mb: 4 }}>
+        <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
+          <Typography sx={{ ...h2, mb: 0.5 }}>{t('subscription:pricing.comparison.title')}</Typography>
+          <Typography sx={{ fontSize: 14, color: pal.body, mb: 2.5 }}>
             {t('subscription:pricing.comparison.subtitle')}
           </Typography>
-          <Box sx={{ border: `1px solid ${LINE}`, bgcolor: '#fff' }}>
-            <Table>
+          <Box sx={{ border: `1px solid ${pal.border}`, borderRadius: 1.5, overflow: 'hidden', bgcolor: pal.card }}>
+            <Table size="small" sx={{ '& td, & th': { py: 1.1, borderColor: pal.border } }}>
               <TableHead>
-                <TableRow sx={{ '& th': { borderBottom: `1px solid ${LINE}` } }}>
-                  <TableCell sx={{ ...sans, fontWeight: 600, fontSize: 13, width: '34%', color: 'rgba(20,17,14,0.5)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                <TableRow sx={{ bgcolor: pal.bgSection }}>
+                  <TableCell sx={{ fontWeight: 700, fontSize: 12, width: '34%', color: pal.faint, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
                     {t('subscription:pricing.comparison.feature')}
                   </TableCell>
                   {PLANS.map((p) => (
-                    <TableCell key={p.code} align="center" sx={{ ...serif, fontWeight: 500, fontSize: 18 }}>
+                    <TableCell key={p.code} align="center" sx={{ fontWeight: 700, fontSize: 14, color: p.code === 'pro' ? BLUE : pal.title }}>
                       {p.name}
                     </TableCell>
                   ))}
@@ -324,12 +338,12 @@ const Pricing = () => {
               </TableHead>
               <TableBody>
                 {COMPARISON.map((row) => (
-                  <TableRow key={row.key} sx={{ '& td': { borderBottom: `1px solid ${LINE}` }, '&:last-child td': { borderBottom: 'none' } }}>
-                    <TableCell sx={{ ...sans, fontWeight: 500, fontSize: 14 }}>{t(`subscription:pricing.comparison.rows.${row.key}`)}</TableCell>
-                    <TableCell align="center"><CellValue value={row.free} /></TableCell>
-                    <TableCell align="center" sx={{ bgcolor: 'rgba(176,141,87,0.05)' }}><CellValue value={row.pro} /></TableCell>
-                    <TableCell align="center"><CellValue value={row.business} /></TableCell>
-                    <TableCell align="center"><CellValue value={row.enterprise} /></TableCell>
+                  <TableRow key={row.key} sx={{ '&:last-child td': { borderBottom: 'none' } }}>
+                    <TableCell sx={{ fontWeight: 500, fontSize: 13.5, color: pal.title }}>{t(`subscription:pricing.comparison.rows.${row.key}`)}</TableCell>
+                    <TableCell align="center"><CellValue value={row.free} pal={pal} /></TableCell>
+                    <TableCell align="center" sx={{ bgcolor: alpha(BLUE, isDark ? 0.08 : 0.03) }}><CellValue value={row.pro} pal={pal} /></TableCell>
+                    <TableCell align="center"><CellValue value={row.business} pal={pal} /></TableCell>
+                    <TableCell align="center"><CellValue value={row.enterprise} pal={pal} /></TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -339,31 +353,33 @@ const Pricing = () => {
       )}
 
       {/* ── Contact ───────────────────────────────────────────────────────── */}
-      <Container maxWidth="md" sx={{ py: { xs: 6, md: 9 }, textAlign: 'center' }}>
-        <Typography sx={{ ...serif, fontSize: { xs: 28, md: 38 }, fontWeight: 400, mb: 1.5 }}>
+      <Box sx={{ borderTop: { xs: 'none', md: `1px solid ${pal.border}` } }}>
+      <Container maxWidth="md" sx={{ py: { xs: 4, md: 6 }, textAlign: 'center' }}>
+        <Typography sx={{ ...h2, mb: 1 }}>
           {t('subscription:pricing.contact.title')}
         </Typography>
-        <Typography sx={{ ...sans, fontSize: 16, color: 'rgba(20,17,14,0.6)', mb: 4 }}>
+        <Typography sx={{ fontSize: 14.5, color: pal.body, mb: 2.5 }}>
           {t('subscription:pricing.contact.subtitle')}
         </Typography>
-        <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', flexWrap: 'wrap' }}>
+        <Box sx={{ display: 'flex', gap: 1.5, justifyContent: 'center', flexWrap: 'wrap' }}>
           <Button
             disableElevation
             startIcon={<WhatsApp />}
             onClick={() => window.open('https://wa.me/237693427913', '_blank')}
-            sx={{ ...sans, textTransform: 'none', fontWeight: 600, fontSize: 15, px: 3.5, py: 1.4, borderRadius: 0, bgcolor: INK, color: IVORY, '&:hover': { bgcolor: '#2a2520' } }}
+            sx={{ ...btnPrimary, fontSize: 14, px: 2.5, py: 1 }}
           >
             WhatsApp
           </Button>
           <Button
             disableElevation
             onClick={() => { window.location.href = 'mailto:report.makeitreal@gmail.com'; }}
-            sx={{ ...sans, textTransform: 'none', fontWeight: 600, fontSize: 15, px: 3.5, py: 1.4, borderRadius: 0, border: `1px solid ${INK}`, color: INK, '&:hover': { bgcolor: 'rgba(20,17,14,0.04)' } }}
+            sx={{ ...btnSecondary, fontSize: 14, px: 2.5, py: 1 }}
           >
             {t('subscription:pricing.contact.email')}
           </Button>
         </Box>
       </Container>
+      </Box>
     </Box>
   );
 };
