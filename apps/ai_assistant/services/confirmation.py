@@ -192,7 +192,8 @@ _T = {
         "field": "{field} : {value}",
         "latest": "le plus récent",
         "excl_tax": "HT",
-        "labels": {"email": "Email", "phone": "Téléphone", "city": "Ville", "price": "Prix",
+        "labels": {"contact_person": "Contact", "address": "Adresse",
+                   "email": "Email", "phone": "Téléphone", "city": "Ville", "price": "Prix",
                    "reference": "Référence"},
     },
     "en": {
@@ -230,7 +231,8 @@ _T = {
         "field": "{field}: {value}",
         "latest": "latest",
         "excl_tax": "excl. tax",
-        "labels": {"email": "Email", "phone": "Phone", "city": "City", "price": "Price",
+        "labels": {"contact_person": "Contact", "address": "Address",
+                   "email": "Email", "phone": "Phone", "city": "City", "price": "Price",
                    "reference": "Reference"},
     },
     "de": {
@@ -268,7 +270,8 @@ _T = {
         "field": "{field}: {value}",
         "latest": "das letzte",
         "excl_tax": "netto",
-        "labels": {"email": "E-Mail", "phone": "Telefon", "city": "Ort", "price": "Preis",
+        "labels": {"contact_person": "Ansprechpartner", "address": "Adresse",
+                   "email": "E-Mail", "phone": "Telefon", "city": "Ort", "price": "Preis",
                    "reference": "Referenz"},
     },
 }
@@ -493,7 +496,8 @@ def build_creation_confirmation(action: str, params: Dict[str, Any], entity_type
         else:
             name = params.get("name") or params.get("product_name") or draft.get("name") or ""
             summary = t["create_entity"].format(entity=t["entity"].get(entity_type, noun), name=name).replace("  ", " ")
-            for key in ("email", "phone", "city", "price", "reference"):
+            summary = summary[:1].upper() + summary[1:]
+            for key in ("contact_person", "email", "phone", "address", "city", "price", "reference"):
                 if params.get(key):
                     details.append(t["field"].format(field=t["labels"][key], value=params[key]))
         options = [
