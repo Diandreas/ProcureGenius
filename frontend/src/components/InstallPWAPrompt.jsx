@@ -149,7 +149,7 @@ const InstallPWAPrompt = () => {
             <Box
               component="img"
               src="/icon-192.png"
-              alt="ProcureGenius"
+              alt="Procura"
               sx={{
                 width: 48,
                 height: 48,
@@ -167,7 +167,7 @@ const InstallPWAPrompt = () => {
               fontSize: '1.1rem',
             }}
           >
-            {t('pwa.install.title', 'Installer ProcureGenius')}
+            {t('pwa.install.title', 'Installer Procura')}
           </Typography>
 
           {/* Description */}

@@ -199,7 +199,7 @@
       "error": "Erreur lors de la configuration"
     },
     "welcome": {
-      "title": "Bienvenue sur ProcureGenius!",
+      "title": "Bienvenue sur Procura!",
       "text": "Je suis ravi de vous accompagner dans la configuration de votre espace. En quelques étapes, nous allons personnaliser l'application selon vos besoins."
     },
     "company": {
@@ -257,7 +257,7 @@
     "done": {
       "title": "Configuration terminée!",
       "text": "Votre espace est prêt. Vous pouvez toujours modifier ces paramètres dans les réglages.",
-      "start": "Commencer à utiliser ProcureGenius"
+      "start": "Commencer à utiliser Procura"
     }
   },
   "checklist": {
@@ -339,7 +339,7 @@
     },
     "provider": {
       "welcome": {
-        "title": "Bienvenue sur ProcureGenius !",
+        "title": "Bienvenue sur Procura !",
         "description": "Je suis Procury, votre assistant. Je vais vous faire découvrir les principales fonctionnalités de la plateforme."
       },
       "dashboard": {
@@ -380,7 +380,7 @@
       },
       "complete": {
         "title": "Vous êtes prêt !",
-        "description": "Vous connaissez maintenant les bases de ProcureGenius. N'hésitez pas à explorer et à relancer ce tutoriel depuis le menu d'aide si besoin."
+        "description": "Vous connaissez maintenant les bases de Procura. N'hésitez pas à explorer et à relancer ce tutoriel depuis le menu d'aide si besoin."
       }
     },
     "button": {

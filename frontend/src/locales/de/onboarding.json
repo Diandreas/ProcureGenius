@@ -199,7 +199,7 @@
       "error": "Fehler bei der Einrichtung"
     },
     "welcome": {
-      "title": "Willkommen bei ProcureGenius!",
+      "title": "Willkommen bei Procura!",
       "text": "Ich helfe Ihnen gern, Ihren Arbeitsbereich einzurichten. In wenigen Schritten passen wir die App an Ihre Bedürfnisse an."
     },
     "company": {
@@ -257,7 +257,7 @@
     "done": {
       "title": "Einrichtung abgeschlossen!",
       "text": "Ihr Arbeitsbereich ist bereit. Sie können diese Einstellungen jederzeit später ändern.",
-      "start": "ProcureGenius jetzt nutzen"
+      "start": "Procura jetzt nutzen"
     }
   },
   "checklist": {
@@ -339,7 +339,7 @@
     },
     "provider": {
       "welcome": {
-        "title": "Willkommen bei ProcureGenius!",
+        "title": "Willkommen bei Procura!",
         "description": "Ich bin Procury, Ihr Assistent. Ich führe Sie durch die wichtigsten Funktionen der Plattform."
       },
       "dashboard": {
@@ -380,7 +380,7 @@
       },
       "complete": {
         "title": "Sie sind startklar!",
-        "description": "Sie kennen jetzt die Grundlagen von ProcureGenius. Erkunden Sie die App nach Belieben und starten Sie dieses Tutorial bei Bedarf über das Hilfemenü neu."
+        "description": "Sie kennen jetzt die Grundlagen von Procura. Erkunden Sie die App nach Belieben und starten Sie dieses Tutorial bei Bedarf über das Hilfemenü neu."
       }
     },
     "button": {

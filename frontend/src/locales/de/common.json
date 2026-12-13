@@ -155,7 +155,7 @@
   },
   "pwa": {
     "install": {
-      "title": "ProcureGenius installieren",
+      "title": "Procura installieren",
       "description": "Installieren Sie die App für schnellen Zugriff und ein besseres Erlebnis, auch offline.",
       "descriptionIOS": "Um die App auf Ihrem iPhone zu installieren, tippen Sie auf die Teilen-Schaltfläche und dann auf \"Zum Home-Bildschirm\"",
       "button": "Installieren",
