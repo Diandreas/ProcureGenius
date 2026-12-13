@@ -200,18 +200,12 @@ msgstr "Analyse IA"
 msgid "Confidence Score"
 msgstr "Score de confiance"
 
-msgid "AI Assistant"
-msgstr "Assistant IA"
-
 msgid "How can I help you today?"
 msgstr "Comment puis-je vous aider aujourd'hui ?"
 
 # Fournisseurs
 msgid "Supplier"
 msgstr "Fournisseur"
-
-msgid "Suppliers"
-msgstr "Fournisseurs"
 
 msgid "New Supplier"
 msgstr "Nouveau fournisseur"
@@ -237,9 +231,6 @@ msgstr "Score de performance"
 # Bons de commande
 msgid "Purchase Order"
 msgstr "Bon de commande"
-
-msgid "Purchase Orders"
-msgstr "Bons de commande"
 
 msgid "New Purchase Order"
 msgstr "Nouveau bon de commande"
@@ -331,9 +322,6 @@ msgid "Payment cancelled"
 msgstr "Paiement annulé"
 
 # Analytics
-msgid "Analytics"
-msgstr "Analytics"
-
 msgid "Reports"
 msgstr "Rapports"
 
@@ -499,3 +487,432 @@ msgstr "Ce devis est valable jusqu’à la date indiquée ci-dessus."
 
 msgid "INVOICE"
 msgstr "FACTURE"
+
+# --- PDF documents (invoices, quotes, purchase orders) and invoice e-mails ---
+#: templates/invoicing/pdf_templates/invoice_classic.html:418
+#: templates/invoicing/pdf_templates/invoice_minimal.html:473
+#: templates/invoicing/pdf_templates/invoice_modern.html:464
+#: templates/invoicing/pdf_templates/invoice_professional.html:310
+msgid "Account"
+msgstr "Compte"
+
+#: templates/invoicing/pdf_templates/invoice_classic.html:418
+#: templates/invoicing/pdf_templates/invoice_minimal.html:473
+#: templates/invoicing/pdf_templates/invoice_modern.html:464
+#: templates/invoicing/pdf_templates/invoice_professional.html:309
+msgid "Bank"
+msgstr "Banque"
+
+#: apps/api/services/email_service.py:284
+#: apps/api/services/email_service.py:140
+#: apps/api/services/email_service.py:533
+#: apps/api/services/email_service.py:667
+msgid "Best regards"
+msgstr "Cordialement"
+
+#: templates/invoicing/pdf_templates/invoice_minimal.html:373
+msgid "Billed To"
+msgstr "Facturé à"
+
+#: templates/invoicing/pdf_templates/invoice_modern.html:364
+msgid "Client Information"
+msgstr "Informations client"
+
+#: templates/purchase_orders/pdf_templates/po_modern.html:346
+msgid "Creation Date"
+msgstr "Date de création"
+
+#: apps/api/services/email_service.py:662
+#: apps/api/services/email_service.py:626
+msgid "Creation date"
+msgstr "Date de création"
+
+#: templates/purchase_orders/pdf_templates/po_minimal.html:279
+#: templates/purchase_orders/pdf_templates/po_modern.html:355
+msgid "Delivery"
+msgstr "Livraison"
+
+#: templates/invoicing/pdf_templates/invoice_minimal.html:354
+#: templates/purchase_orders/pdf_templates/po_minimal.html:275
+msgid "Details"
+msgstr "Détails"
+
+#: templates/invoicing/pdf_templates/invoice_minimal.html:477
+#: templates/invoicing/pdf_templates/invoice_modern.html:468
+#: templates/invoicing/pdf_templates/invoice_professional.html:330
+msgid "Document generated on"
+msgstr "Document généré le"
+
+#: templates/invoicing/pdf_templates/invoice_minimal.html:365
+#: templates/invoicing/pdf_templates/invoice_modern.html:340
+msgid "DRAFT"
+msgstr "BROUILLON"
+
+#: apps/api/services/email_service.py:280
+#: apps/api/services/email_service.py:246
+msgid "Due date"
+msgstr "Date d'échéance"
+
+#: apps/api/services/email_service.py:385
+#: apps/api/services/email_service.py:742
+msgid "Error sending email"
+msgstr "Erreur lors de l'envoi de l'e-mail"
+
+#: templates/invoicing/pdf_templates/invoice_classic.html:422
+msgid "Generated on"
+msgstr "Généré le"
+
+#: templates/purchase_orders/pdf_templates/po_classic.html:351
+#: templates/purchase_orders/pdf_templates/po_minimal.html:328
+#: templates/purchase_orders/pdf_templates/po_modern.html:409
+msgid "GST/HST"
+msgstr "TPS/TVH"
+
+#: apps/api/services/email_service.py:275
+#: apps/api/services/email_service.py:138
+#: apps/api/services/email_service.py:531
+#: apps/api/services/email_service.py:658
+msgid "Hello"
+msgstr "Bonjour"
+
+#: apps/api/services/email_service.py:283
+#: apps/api/services/email_service.py:666
+#: apps/api/services/email_service.py:259
+#: apps/api/services/email_service.py:643
+msgid "If you have any questions, please do not hesitate to contact us."
+msgstr "Pour toute question, n'hésitez pas à nous contacter."
+
+#: templates/invoicing/pdf_templates/invoice_classic.html:307
+#: templates/invoicing/pdf_templates/invoice_modern.html:353
+msgid "Invoice Details"
+msgstr "Détails de la facture"
+
+#: apps/api/services/email_service.py:277
+msgid "Invoice details"
+msgstr "Détails de la facture"
+
+#: apps/api/services/email_service.py:278
+#: apps/api/services/email_service.py:238
+msgid "Invoice number"
+msgstr "Numéro de facture"
+
+#: apps/api/services/email_service.py:368
+msgid "Invoice sent successfully to"
+msgstr "Facture envoyée avec succès à"
+
+#: templates/invoicing/pdf_templates/invoice_classic.html:311
+#: templates/invoicing/pdf_templates/invoice_minimal.html:358
+#: templates/invoicing/pdf_templates/invoice_modern.html:357
+#: templates/invoicing/pdf_templates/invoice_professional.html:221
+msgid "Issue Date"
+msgstr "Date d'émission"
+
+#: apps/api/services/email_service.py:279
+#: apps/api/services/email_service.py:242
+msgid "Issue date"
+msgstr "Date d'émission"
+
+#: templates/invoicing/pdf_templates/invoice_modern.html:377
+msgid "Items and Services"
+msgstr "Articles et services"
+
+#: templates/invoicing/pdf_templates/invoice_classic.html:350
+#: templates/invoicing/pdf_templates/invoice_minimal.html:407
+#: templates/invoicing/pdf_templates/invoice_modern.html:399
+#: templates/invoicing/pdf_templates/invoice_professional.html:255
+msgid "No items"
+msgstr "Aucun article"
+
+#: templates/purchase_orders/pdf_templates/po_classic.html:291
+#: templates/purchase_orders/pdf_templates/po_modern.html:337
+#: templates/purchase_orders/pdf_templates/po_professional.html:358
+msgid "No supplier specified"
+msgstr "Aucun fournisseur spécifié"
+
+#: templates/purchase_orders/pdf_templates/po_minimal.html:270
+msgid "Not specified"
+msgstr "Non spécifié"
+
+#: templates/purchase_orders/pdf_templates/po_classic.html:297
+msgid "Order Details"
+msgstr "Détails de la commande"
+
+#: templates/purchase_orders/pdf_templates/po_modern.html:343
+msgid "Order Information"
+msgstr "Informations sur la commande"
+
+#: templates/invoicing/pdf_templates/invoice_minimal.html:367
+#: templates/invoicing/pdf_templates/invoice_modern.html:342
+msgid "OVERDUE"
+msgstr "EN RETARD"
+
+#: templates/invoicing/pdf_templates/invoice_minimal.html:361
+#: templates/invoicing/pdf_templates/invoice_modern.html:336
+msgid "PAID"
+msgstr "PAYÉE"
+
+#: apps/api/services/email_service.py:276
+msgid "Please find attached your invoice"
+msgstr "Veuillez trouver ci-joint votre facture"
+
+#: apps/api/services/email_service.py:659
+#: apps/api/services/email_service.py:618
+msgid "Please find attached your purchase order"
+msgstr "Veuillez trouver ci-joint votre bon de commande"
+
+#: apps/api/services/email_service.py:131
+#: apps/api/services/email_service.py:263
+#: apps/api/services/email_service.py:524
+#: apps/api/services/email_service.py:647
+msgid "Procurement and invoice management system"
+msgstr "Système de gestion des achats et de la facturation"
+
+#: templates/purchase_orders/pdf_templates/po_classic.html:313
+#: templates/purchase_orders/pdf_templates/po_minimal.html:290
+#: templates/purchase_orders/pdf_templates/po_modern.html:371
+#: templates/purchase_orders/pdf_templates/po_professional.html:367
+msgid "Product"
+msgstr "Produit"
+
+#: templates/purchase_orders/pdf_templates/po_classic.html:273
+#: templates/purchase_orders/pdf_templates/po_modern.html:319
+#: templates/purchase_orders/pdf_templates/po_professional.html:320
+msgid "PURCHASE ORDER"
+msgstr "BON DE COMMANDE"
+
+#: apps/api/services/email_service.py:660
+msgid "Purchase order details"
+msgstr "Détails du bon de commande"
+
+#: templates/purchase_orders/pdf_templates/po_classic.html:357
+#: templates/purchase_orders/pdf_templates/po_minimal.html:334
+#: templates/purchase_orders/pdf_templates/po_modern.html:415
+msgid "QST"
+msgstr "TVQ"
+
+#: templates/invoicing/pdf_templates/invoice_classic.html:334
+#: templates/invoicing/pdf_templates/invoice_minimal.html:391
+#: templates/invoicing/pdf_templates/invoice_professional.html:240
+#: templates/purchase_orders/pdf_templates/po_minimal.html:291
+msgid "Qty"
+msgstr "Qté"
+
+#: templates/invoicing/pdf_templates/invoice_modern.html:383
+#: templates/purchase_orders/pdf_templates/po_classic.html:314
+#: templates/purchase_orders/pdf_templates/po_modern.html:372
+#: templates/purchase_orders/pdf_templates/po_professional.html:368
+msgid "Quantity"
+msgstr "Quantité"
+
+#: templates/purchase_orders/pdf_templates/po_classic.html:325
+#: templates/purchase_orders/pdf_templates/po_modern.html:383
+#: templates/purchase_orders/pdf_templates/po_professional.html:379
+msgid "Ref"
+msgstr "Réf."
+
+#: templates/invoicing/pdf_templates/invoice_classic.html:332
+#: templates/invoicing/pdf_templates/invoice_minimal.html:389
+#: templates/invoicing/pdf_templates/invoice_modern.html:381
+#: templates/invoicing/pdf_templates/invoice_professional.html:238
+msgid "Reference"
+msgstr "Référence"
+
+#: templates/purchase_orders/pdf_templates/po_classic.html:300
+#: templates/purchase_orders/pdf_templates/po_minimal.html:277
+#: templates/purchase_orders/pdf_templates/po_modern.html:350
+msgid "Required Date"
+msgstr "Date requise"
+
+#: apps/api/services/email_service.py:663
+#: apps/api/services/email_service.py:630
+msgid "Required date"
+msgstr "Date requise"
+
+#: templates/purchase_orders/pdf_templates/po_classic.html:386
+#: templates/purchase_orders/pdf_templates/po_modern.html:448
+msgid "Scan to verify"
+msgstr "Scanner pour vérifier"
+
+#: templates/invoicing/pdf_templates/invoice_minimal.html:363
+#: templates/invoicing/pdf_templates/invoice_modern.html:338
+msgid "SENT"
+msgstr "ENVOYÉE"
+
+#: templates/invoicing/pdf_templates/invoice_professional.html:182
+msgid "Sent"
+msgstr "Envoyée"
+
+#: templates/purchase_orders/pdf_templates/po_minimal.html:322
+msgid "Shipping"
+msgstr "Livraison"
+
+#: templates/purchase_orders/pdf_templates/po_classic.html:345
+#: templates/purchase_orders/pdf_templates/po_modern.html:403
+msgid "Shipping Cost"
+msgstr "Frais de port"
+
+#: templates/purchase_orders/pdf_templates/po_classic.html:377
+#: templates/purchase_orders/pdf_templates/po_minimal.html:356
+#: templates/purchase_orders/pdf_templates/po_modern.html:438
+#: templates/purchase_orders/pdf_templates/po_professional.html:432
+msgid "Special Conditions"
+msgstr "Conditions particulières"
+
+#: templates/invoicing/pdf_templates/invoice_modern.html:308
+#: templates/invoicing/pdf_templates/invoice_modern.html:460
+#: templates/invoicing/pdf_templates/invoice_professional.html:161
+#: templates/purchase_orders/pdf_templates/po_classic.html:254
+msgid "Tel"
+msgstr "Tél."
+
+#: templates/invoicing/pdf_templates/invoice_professional.html:229
+msgid "Terms"
+msgstr "Conditions"
+
+#: templates/purchase_orders/pdf_templates/po_thermal.html:259
+msgid "Thank you for your service!"
+msgstr "Merci pour votre service !"
+
+#: templates/invoicing/pdf_templates/invoice_thermal.html:277
+msgid "Thank you for your visit!"
+msgstr "Merci de votre visite !"
+
+#: apps/api/services/email_service.py:139
+#: apps/api/services/email_service.py:128
+#: apps/api/services/email_service.py:257
+msgid "The PDF of your invoice is attached to this email."
+msgstr "Le PDF de votre facture est joint à cet e-mail."
+
+#: apps/api/services/email_service.py:532
+#: apps/api/services/email_service.py:521
+#: apps/api/services/email_service.py:641
+msgid "The PDF of your purchase order is attached to this email."
+msgstr "Le PDF de votre bon de commande est joint à cet e-mail."
+
+#: apps/api/services/email_service.py:265
+#: apps/api/services/email_service.py:649
+msgid "This is an automatic email, please do not reply directly."
+msgstr "Ceci est un e-mail automatique, merci de ne pas y répondre directement."
+
+#: apps/api/services/email_service.py:281
+#: apps/api/services/email_service.py:664
+#: apps/api/services/email_service.py:250
+#: apps/api/services/email_service.py:634
+msgid "Total amount"
+msgstr "Montant total"
+
+#: templates/invoicing/pdf_templates/invoice_classic.html:335
+#: templates/invoicing/pdf_templates/invoice_minimal.html:392
+#: templates/invoicing/pdf_templates/invoice_modern.html:384
+#: templates/invoicing/pdf_templates/invoice_professional.html:241
+msgid "Unit Price"
+msgstr "Prix unitaire"
+
+#: templates/purchase_orders/pdf_templates/po_classic.html:328
+#: templates/purchase_orders/pdf_templates/po_modern.html:386
+msgid "unit(s)"
+msgstr "unité(s)"
+
+#: templates/invoicing/pdf_templates/invoice_classic.html:309
+#: templates/invoicing/pdf_templates/invoice_minimal.html:356
+#: templates/invoicing/pdf_templates/invoice_modern.html:355
+msgid "Untitled"
+msgstr "Sans titre"
+
+#: templates/purchase_orders/pdf_templates/po_classic.html:261
+#: templates/purchase_orders/pdf_templates/po_minimal.html:242
+#: templates/purchase_orders/pdf_templates/po_modern.html:307
+#: templates/purchase_orders/pdf_templates/po_professional.html:337
+msgid "VAT"
+msgstr "TVA"
+
+#: templates/invoicing/pdf_templates/invoice_classic.html:401
+#: templates/invoicing/pdf_templates/invoice_minimal.html:462
+#: templates/invoicing/pdf_templates/invoice_modern.html:453
+msgid "Verification"
+msgstr "Vérification"
+
+#: templates/invoicing/pdf_templates/invoice_professional.html:321
+msgid "Verification code"
+msgstr "Code de vérification"
+
+#: templates/purchase_orders/pdf_templates/po_classic.html:251
+#: templates/purchase_orders/pdf_templates/po_minimal.html:232
+#: templates/purchase_orders/pdf_templates/po_modern.html:298
+#: templates/purchase_orders/pdf_templates/po_professional.html:327
+msgid "Your Company"
+msgstr "Votre entreprise"
+
+
+# --- Model choice labels (French source strings) shown in PDF documents ---
+#: apps/invoicing/models.py:455
+msgid "Devis"
+msgstr "Devis"
+
+#: apps/invoicing/models.py:455
+msgid "Brouillon"
+msgstr "Brouillon"
+
+#: apps/invoicing/models.py:455
+msgid "Envoyée"
+msgstr "Envoyée"
+
+#: apps/invoicing/models.py:455
+msgid "En attente"
+msgstr "En attente"
+
+#: apps/invoicing/models.py:455
+msgid "Payée"
+msgstr "Payée"
+
+#: apps/invoicing/models.py:455
+msgid "En retard"
+msgstr "En retard"
+
+#: apps/invoicing/models.py:455
+msgid "Annulée"
+msgstr "Annulée"
+
+#: apps/invoicing/models.py:470
+msgid "Statut"
+msgstr "Statut"
+
+#: apps/purchase_orders/models.py:16
+msgid "Approuvé"
+msgstr "Approuvé"
+
+#: apps/purchase_orders/models.py:16
+msgid "Envoyé"
+msgstr "Envoyé"
+
+#: apps/purchase_orders/models.py:16
+msgid "Reçu"
+msgstr "Reçu"
+
+#: apps/purchase_orders/models.py:16
+msgid "Facturé"
+msgstr "Facturé"
+
+#: apps/purchase_orders/models.py:16
+msgid "Annulé"
+msgstr "Annulé"
+
+#: apps/purchase_orders/models.py:16
+msgid "Faible"
+msgstr "Faible"
+
+#: apps/purchase_orders/models.py:16
+msgid "Normal"
+msgstr "Normal"
+
+#: apps/purchase_orders/models.py:16
+msgid "Élevé"
+msgstr "Élevé"
+
+#: apps/purchase_orders/models.py:16
+msgid "Urgent"
+msgstr "Urgent"
+
+#: apps/purchase_orders/models.py:36
+msgid "Priorité"
+msgstr "Priorité"
