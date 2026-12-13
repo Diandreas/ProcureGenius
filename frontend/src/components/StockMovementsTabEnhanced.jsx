@@ -57,6 +57,7 @@ function StockMovementsTab({ productId, productType }) {
   const [lossDescription, setLossDescription] = useState('');
   const [lossNotes, setLossNotes] = useState('');
   const { enqueueSnackbar } = useSnackbar();
+  const { format: formatCurrency } = useCurrency();
 
   useEffect(() => {
     if (productType === 'physical') {

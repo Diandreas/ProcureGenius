@@ -1230,9 +1230,8 @@ function Settings() {
               <Card
                 sx={{
                   cursor: 'pointer',
-                  '&:hover': { boxShadow: 4 },
-                  border: '2px solid transparent',
-                  '&:hover': { borderColor: 'success.main' }
+                  '&:hover': { boxShadow: 4, borderColor: 'success.main' },
+                  border: '2px solid transparent'
                 }}
                 onClick={() => {
                   setImportType('products');
@@ -1262,9 +1261,8 @@ function Settings() {
               <Card
                 sx={{
                   cursor: 'pointer',
-                  '&:hover': { boxShadow: 4 },
-                  border: '2px solid transparent',
-                  '&:hover': { borderColor: 'info.main' }
+                  '&:hover': { boxShadow: 4, borderColor: 'info.main' },
+                  border: '2px solid transparent'
                 }}
                 onClick={() => {
                   setImportType('contacts');

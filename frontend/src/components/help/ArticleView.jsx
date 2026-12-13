@@ -43,6 +43,12 @@ const ArticleView = ({ articleId }) => {
   const [helpful, setHelpful] = useState(null);
   const [bookmarked, setBookmarked] = useState(false);
 
+  // Charger les bookmarks au montage (avant tout retour anticipé : règle des hooks)
+  React.useEffect(() => {
+    const bookmarks = JSON.parse(localStorage.getItem('help_bookmarks') || '[]');
+    setBookmarked(bookmarks.includes(articleId));
+  }, [articleId]);
+
   // Trouver l'article
   const article = documentationArticles().find((a) => a.id === articleId);
 
@@ -116,12 +122,6 @@ const ArticleView = ({ articleId }) => {
     }
     localStorage.setItem('help_bookmarks', JSON.stringify(bookmarks));
   };
-
-  // Charger les bookmarks au montage
-  React.useEffect(() => {
-    const bookmarks = JSON.parse(localStorage.getItem('help_bookmarks') || '[]');
-    setBookmarked(bookmarks.includes(articleId));
-  }, [articleId]);
 
   return (
     <Box>

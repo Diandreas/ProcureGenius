@@ -161,7 +161,7 @@ function MainLayout() {
   );
   const toggleCollapsed = () => setCollapsed((p) => {
     const next = !p;
-    try { localStorage.setItem('sidebarCollapsed', next ? '1' : '0'); } catch {}
+    try { localStorage.setItem('sidebarCollapsed', next ? '1' : '0'); } catch { /* ignoré : localStorage indisponible */ }
     return next;
   });
   const [anchorEl, setAnchorEl] = useState(null);

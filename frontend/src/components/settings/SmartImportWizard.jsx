@@ -743,7 +743,7 @@ const SmartImportWizard = ({ open, onClose }) => {
                     </Box>
                 );
 
-            case 2:
+            case 2: {
                 const config = ENTITY_CONFIGS[selectedEntity];
                 const allDestFields = [...config.fields.required, ...config.fields.optional];
 
@@ -825,6 +825,7 @@ const SmartImportWizard = ({ open, onClose }) => {
                         </TableContainer>
                     </Box>
                 );
+            }
 
             case 3:
                 return (
