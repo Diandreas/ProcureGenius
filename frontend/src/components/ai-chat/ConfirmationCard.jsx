@@ -162,7 +162,11 @@ const ConfirmationCard = ({ confirmation, draft, active, busy, onChoose, onLegac
           />
         )}
         {isCreation && data.email && <Row label={t('aiChat:confirmationModal.fields.email')} value={data.email} />}
-        {isCreation && !isDocument && data.city && <Row label={t('aiChat:chat.confirm.city')} value={data.city} />}
+        {isCreation && !isDocument && data.phone && <Row label={t('aiChat:chat.confirm.phone')} value={data.phone} />}
+        {isCreation && !isDocument && data.address && <Row label={t('aiChat:chat.confirm.address')} value={data.address} />}
+        {isCreation && !isDocument && data.city && (
+          <Row label={t('aiChat:chat.confirm.city')} value={[data.postal_code, data.city].filter(Boolean).join(' ')} />
+        )}
         {isCreation && data.due_date && <Row label={t('aiChat:confirmationModal.fields.dueDate')} value={formatDateShort(data.due_date, lng)} />}
         {isCreation && data.expected_delivery_date && <Row label={t('aiChat:confirmationModal.fields.expectedDeliveryDate')} value={formatDateShort(data.expected_delivery_date, lng)} />}
         {data.reference && entityType === 'product' && <Row label={t('aiChat:confirmationModal.fields.reference')} value={data.reference} />}
@@ -209,6 +213,11 @@ const ConfirmationCard = ({ confirmation, draft, active, busy, onChoose, onLegac
               )}
               {hasTax && <Total label={t('aiChat:chat.confirm.total')} value={format(num(ttc))} strong />}
             </Box>
+            {Array.isArray(recap?.notes) && recap.notes.filter((n) => typeof n === 'string' && n.trim()).map((n) => (
+              <Typography key={n} variant="caption" sx={{ display: 'block', mt: 0.75, color: 'text.secondary' }}>
+                {n}
+              </Typography>
+            ))}
             {canAct && missingPrice && (
               <Typography variant="caption" sx={{ display: 'block', mt: 0.75, color: 'warning.dark' }}>
                 {t('aiChat:chat.confirm.missingPrice')}

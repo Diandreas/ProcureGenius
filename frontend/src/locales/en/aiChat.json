@@ -767,6 +767,8 @@
       "newClient": "new client",
       "newSupplier": "new supplier",
       "city": "City",
+      "phone": "Phone",
+      "address": "Address",
       "linesLabel": "Document lines"
     },
     "entity": {

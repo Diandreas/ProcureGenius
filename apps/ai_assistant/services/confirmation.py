@@ -114,6 +114,9 @@ class PendingAction:
         recap = self.computed_recap()
         if recap and recap.get("totals_line"):
             details.append(recap.pop("totals_line"))
+        for note in (recap or {}).get("notes") or []:
+            if note not in details:
+                details.append(note)
         data = {
             "token": token,
             "action": self.action,
@@ -200,6 +203,48 @@ def resolve_token(token: str, choice: str, max_age: int = DEFAULT_MAX_AGE,
 
 
 
+
+# ------------------------------------------------------------- adresse (client)
+import re as _re
+
+_STREET_WORDS_RE = _re.compile(
+    r"\b(rue|avenue|av\.?|bd|boulevard|chemin|place|all[ée]e|impasse|route|quai|cours|lieu-dit|"
+    r"zone|z\.?i\.?|z\.?a\.?|bp|parc|r[ée]sidence|lotissement|"
+    r"street|st\.|road|rd\.?|lane|stra(ss|ß)e|weg|platz|gasse)\b", _re.IGNORECASE)
+_POSTAL_CITY_RE = _re.compile(r"(?:^|[,\n]\s*)(\d{4,5})\s+([^\d,\n][^,\n]*?)\s*$")
+
+
+def split_address_fields(params: Dict[str, Any]) -> Dict[str, str]:
+    """Sépare l'adresse saisie en rue / code postal / ville.
+
+    Le modèle envoyait souvent la seule ville dans `address` (« Lyon »), affichée
+    « Adresse : Lyon ». Règles :
+      - `city` / `postal_code` explicites : conservés ;
+      - « 12 rue X, 69002 Lyon » -> rue « 12 rue X », code postal, ville ;
+      - adresse sans chiffre ni virgule, de 4 mots au plus (« Lyon »,
+        « Saint-Étienne ») -> c'est une ville.
+    """
+    params = params if isinstance(params, dict) else {}
+    street = str(params.get("address") or "").strip()
+    postal = str(params.get("postal_code") or params.get("zip_code") or "").strip()
+    city = str(params.get("city") or "").strip()
+    if street and not city:
+        m = _POSTAL_CITY_RE.search(street)
+        if m:
+            postal = postal or m.group(1)
+            city = m.group(2).strip()
+            street = street[:m.start()].strip(" ,\n")
+        elif (not any(ch.isdigit() for ch in street) and "," not in street and len(street.split()) <= 4
+              and not _STREET_WORDS_RE.search(street)):
+            city, street = street, ""
+    return {"address": street, "postal_code": postal, "city": city}
+
+
+def compose_address(fields: Dict[str, str]) -> str:
+    """Adresse unique (champ `address` du client) : « rue\ncode postal ville »."""
+    locality = " ".join(p for p in (fields.get("postal_code"), fields.get("city")) if p)
+    return "\n".join(p for p in (fields.get("address"), locality) if p)
+
 # ------------------------------------------------------------- totaux (recap)
 def _dec(value: Any):
     from decimal import Decimal, InvalidOperation
@@ -279,6 +324,73 @@ def _build_doc_recap(action: str, params: Dict[str, Any], draft: Dict[str, Any],
     }
 
 
+
+# ------------------------------------------------------- conditionnement (lots)
+# « lot / pack / paquet » : nombre direct accepté (« Pack 12 surligneurs ») ;
+# autres contenants : connecteur obligatoire (« boîte de 50 »), sinon « Box 2 To »
+# (disque dur) passerait pour un lot de 2.
+_PACK_N_RE = _re.compile(
+    r"\b(?:lot|pack|paquet|packung)s?\s*(?:de|d'|of|mit|à|a|x)?\s*(\d+)\b"
+    r"|\b(?:bo[iî]te|carton|sachet|coffret|set|box|karton|schachtel)s?\s*(?:de|d'|of|mit|à|x)\s*(\d+)\b"
+    r"|\b(\d+)\s*(?:er)?[- ]?(?:pack|set)\b",
+    _re.IGNORECASE)
+# Mot seul (sans nombre) : « lot », « paquet » ; « pack » seul désigne souvent une
+# offre groupée (« Pack Office ») et non un conditionnement.
+_PACK_WORD_RE = _re.compile(r"\b(?:lot|paquet|packung)s?\b", _re.IGNORECASE)
+
+
+def pack_size(designation: Any):
+    """Conditionnement d'un produit d'après son nom : (True, 10) pour « … (lot de 10) »,
+    (True, None) pour un lot sans nombre, (False, None) sinon."""
+    text = str(designation or "")
+    m = _PACK_N_RE.search(text)
+    if m:
+        try:
+            n = int(m.group(1) or m.group(2) or m.group(3))
+        except (TypeError, ValueError):
+            n = None
+        if n and n > 1:
+            return True, n
+    if _PACK_WORD_RE.search(text):
+        return True, None
+    return False, None
+
+
+def _fmt_qty(value: Any) -> str:
+    try:
+        f = float(value)
+    except (TypeError, ValueError):
+        return str(value)
+    return str(int(f)) if f.is_integer() else f"{f:g}"
+
+
+def pack_texts(lines: List[Dict[str, Any]], lang: str) -> Dict[str, List[str]]:
+    """Mentions à afficher quand une ligne porte sur un produit vendu par lots :
+    `summary` (réponse de l'assistant) et `notes` (carte), dédoublonnées."""
+    t = _t(lang)
+    summary, notes = [], []
+    for line in lines or []:
+        is_pack, n = pack_size(line.get("designation"))
+        if not is_pack:
+            continue
+        q = _fmt_qty(line.get("quantity", 1))
+        name = line.get("designation") or ""
+        if n:
+            label = t["pack_qty"].format(q=q, n=n)
+            try:
+                units = _fmt_qty(float(line.get("quantity", 1)) * n)
+            except (TypeError, ValueError):
+                units = None
+            summary.append(t["pack_summary"].format(name=name, label=label, units=units) if units
+                           else f"{name} : {label}.")
+            note = t["pack_note"].format(n=n)
+        else:
+            summary.append(t["pack_summary_generic"].format(name=name, q=q))
+            note = t["pack_note_generic"]
+        if note not in notes:
+            notes.append(note)
+    return {"summary": summary, "notes": notes}
+
 def compute_recap(raw: Dict[str, Any], org_defaults: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Montants d'un récapitulatif : quantité × PU HT par ligne, total HT, TVA, TTC.
 
@@ -320,13 +432,20 @@ def compute_recap(raw: Dict[str, Any], org_defaults: Optional[Dict[str, Any]] = 
         rate = rate if (rate is not None or is_po) else fallback
         subtotal += total
         vat_items.append({"total_price": total, "tax_rate": rate or Decimal("0")})
-        lines_out.append({
+        line_out = {
             "designation": line.get("designation") or "",
             "quantity": _num(qty),
             "unit_price": _num(price),
             "line_total": _num(total),
             "tax_rate": _num(rate) if rate is not None else None,
-        })
+        }
+        is_pack, n = pack_size(line_out["designation"])
+        if is_pack:
+            # Produit vendu par lots : la quantité est un nombre de lots.
+            line_out["pack_size"] = n
+            if n:
+                line_out["quantity_label"] = t["pack_qty"].format(q=_fmt_qty(qty), n=n)
+        lines_out.append(line_out)
 
     doc_disc = _dec(raw.get("discount_percent")) or Decimal("0")
     discount = round_amount(subtotal * doc_disc / Decimal("100")) if doc_disc > 0 else Decimal("0")
@@ -350,6 +469,9 @@ def compute_recap(raw: Dict[str, Any], org_defaults: Optional[Dict[str, Any]] = 
         "vat_exempt": exempt,
         "missing_prices": missing,
     }
+    notes = pack_texts(lines_out, lang)["notes"]
+    if notes:
+        out["notes"] = notes
     if lines_out and currency:
         from apps.ai_assistant.language import format_money
         fm = lambda v: format_money(v, currency, lang)  # noqa: E731
@@ -403,6 +525,12 @@ _T = {
         "excl_tax": "HT",
         "totals_ht": "Total HT : {amount}", "totals_vat_rate": "TVA {rate} % :", "totals_vat": "TVA :",
         "totals_ttc": "Total TTC : {amount}",
+        "pack_qty": "{q} × lot de {n}",
+        "pack_summary": "{name} : {label}, soit {units} unités.",
+        "pack_summary_generic": "{name} : {q} lot(s).",
+        "pack_note": "Quantité exprimée en lots de {n} — modifiez si besoin.",
+        "pack_note_generic": "Quantité exprimée en lots (conditionnement du produit) — modifiez si besoin.",
+        "pack_edit": "Modifiez la quantité si vous vouliez des unités.",
         "labels": {"contact_person": "Contact", "address": "Adresse",
                    "email": "Email", "phone": "Téléphone", "city": "Ville", "price": "Prix",
                    "reference": "Référence"},
@@ -444,6 +572,12 @@ _T = {
         "excl_tax": "excl. tax",
         "totals_ht": "Total excl. tax: {amount}", "totals_vat_rate": "VAT {rate}%:", "totals_vat": "VAT:",
         "totals_ttc": "Total incl. tax: {amount}",
+        "pack_qty": "{q} × pack of {n}",
+        "pack_summary": "{name}: {label}, i.e. {units} units.",
+        "pack_summary_generic": "{name}: {q} pack(s).",
+        "pack_note": "Quantity expressed in packs of {n} — edit if needed.",
+        "pack_note_generic": "Quantity expressed in packs (product packaging) — edit if needed.",
+        "pack_edit": "Change the quantity if you meant single units.",
         "labels": {"contact_person": "Contact", "address": "Address",
                    "email": "Email", "phone": "Phone", "city": "City", "price": "Price",
                    "reference": "Reference"},
@@ -485,6 +619,12 @@ _T = {
         "excl_tax": "netto",
         "totals_ht": "Gesamt netto: {amount}", "totals_vat_rate": "MwSt. {rate} %:", "totals_vat": "MwSt.:",
         "totals_ttc": "Gesamt brutto: {amount}",
+        "pack_qty": "{q} × Packung à {n}",
+        "pack_summary": "{name}: {label}, also {units} Stück.",
+        "pack_summary_generic": "{name}: {q} Packung(en).",
+        "pack_note": "Menge in Packungen à {n} angegeben — bei Bedarf ändern.",
+        "pack_note_generic": "Menge in Packungen angegeben (Verpackungseinheit) — bei Bedarf ändern.",
+        "pack_edit": "Ändern Sie die Menge, falls Sie Einzelstücke meinten.",
         "labels": {"contact_person": "Ansprechpartner", "address": "Adresse",
                    "email": "E-Mail", "phone": "Telefon", "city": "Ort", "price": "Preis",
                    "reference": "Referenz"},
@@ -709,6 +849,11 @@ def build_creation_confirmation(action: str, params: Dict[str, Any], entity_type
             recap = _build_doc_recap(
                 action, params, draft,
                 {"role": "supplier" if is_po else "client", "name": party, "is_new": is_new}, lang)
+            # Produit vendu par lots (« Classeurs A4 (lot de 10) ») : la réponse
+            # précise « 3 × lot de 10 » pour lever l'ambiguïté (sans bloquer).
+            packs = pack_texts(recap.get("lines") or [], lang)
+            if packs["summary"]:
+                summary += "\n\n" + " ".join(packs["summary"]) + " " + t["pack_edit"]
             details.extend(_item_lines(draft.get("items") or params.get("items"),
                                        draft.get("currency"), lang))
             if draft.get("due_date"):
@@ -717,9 +862,17 @@ def build_creation_confirmation(action: str, params: Dict[str, Any], entity_type
             name = params.get("name") or params.get("product_name") or draft.get("name") or ""
             summary = t["create_entity"].format(entity=t["entity"].get(entity_type, noun), name=name).replace("  ", " ")
             summary = summary[:1].upper() + summary[1:]
+            if action in ("create_client", "create_supplier"):
+                # Ville / code postal sur leur propre ligne (et non « Adresse : Lyon »).
+                addr = split_address_fields(params)
+                params = {k: v for k, v in params.items() if k not in ("address", "city", "postal_code")}
+                params.update({k: v for k, v in addr.items() if v})
             for key in ("contact_person", "email", "phone", "address", "city", "price", "reference"):
                 if params.get(key):
-                    details.append(t["field"].format(field=t["labels"][key], value=params[key]))
+                    value = params[key]
+                    if key == "city" and params.get("postal_code"):
+                        value = f"{params['postal_code']} {value}"
+                    details.append(t["field"].format(field=t["labels"][key], value=value))
         options = [
             ConfirmationOption(t["create"], "force_create", "primary"),
             ConfirmationOption(t["cancel"], "cancel", "danger"),

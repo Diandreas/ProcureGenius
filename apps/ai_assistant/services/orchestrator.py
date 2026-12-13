@@ -55,6 +55,7 @@ chaînage : « cherche les stats -> génère le graphique -> commente-le ».
 from __future__ import annotations
 
 import logging
+import re
 import time
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
@@ -134,6 +135,7 @@ _FOLLOWUP_SUGGESTIONS = {
     "add_invoice_items": ["Envoyer la facture au client ?"],
     "convert_quote_to_invoice": ["Envoyer la facture au client ?"],
     "smart_reminder": ["Voir l'historique des relances de ce client ?"],
+    "get_reminder_history": ["Préparer une relance pour ces factures ?"],
 
     # Fournisseurs
     "create_supplier": ["Créer un bon de commande pour ce fournisseur ?"],
@@ -297,6 +299,80 @@ def _with_draft_label(reply: str, tool_results: List[Dict[str, Any]], lang: Opti
         return reply
     label = f"**{DRAFT_LABELS.get(lang or 'fr', DRAFT_LABELS['fr'])}**"
     return f"{reply}\n\n{label}" if at_end else f"{label}\n\n{reply}"
+
+
+# Réserves obligatoires ajoutées en fin de réponse quand le modèle les omet.
+CASHFLOW_CAVEATS = {
+    "fr": "Solde bancaire non connu de Procura : cette projection ne couvre que les créances et dettes "
+          "enregistrées dans Procura.",
+    "en": "Bank balance not known to Procura: this projection only covers the receivables and payables "
+          "recorded in Procura.",
+    "de": "Kontostand in Procura nicht bekannt: Diese Prognose umfasst nur die in Procura erfassten "
+          "Forderungen und Verbindlichkeiten.",
+}
+_CASHFLOW_MARKERS = ("solde bancaire", "solde de trésorerie actuel", "bank balance", "kontostand",
+                     "banksaldo", "bankguthaben")
+VAT_NOTES = {
+    "fr": "La TVA réellement due dépend de votre régime (débits ou encaissements) : à valider avec votre "
+          "expert-comptable.",
+    "en": "The VAT actually due depends on your scheme (invoice/accrual basis or cash basis): please check "
+          "with your accountant.",
+    "de": "Die tatsächlich geschuldete Umsatzsteuer hängt von Ihrer Besteuerungsart ab (Soll- oder "
+          "Istversteuerung): bitte mit Ihrem Steuerberater abstimmen.",
+}
+_VAT_WORDS_RE = re.compile(r"\b(tva|vat|mwst|umsatzsteuer|ust)\b", re.IGNORECASE)
+_VAT_REGIME_MARKERS = ("encaissement", "débits", "debits", "cash basis", "accrual", "invoice basis",
+                       "istversteuerung", "sollversteuerung", "ist-", "soll-")
+
+
+def _has_tool(tool_results: List[Dict[str, Any]], name: str) -> bool:
+    return any(tr.get("function") == name and isinstance(tr.get("result"), dict)
+               and tr["result"].get("success") for tr in tool_results or [])
+
+
+_NUMBER_RE = re.compile(r"\d[\d\s\u00a0\u202f.,']*\d|\d")
+
+
+def _mentions_vat_amount(reply: str, tool_results: List[Dict[str, Any]]) -> bool:
+    """Vrai si la réponse cite un montant de TVA facturée renvoyé par get_statistics
+    (« TTC » ou « VAT included » seuls ne déclenchent pas la réserve sur le régime)."""
+    amounts = set()
+    for tr in tool_results or []:
+        if tr.get("function") != "get_statistics" or not isinstance(tr.get("result"), dict):
+            continue
+        data = tr["result"].get("data") or {}
+        rev = ((data.get("stats") or {}).get("revenue") or {}) if isinstance(data, dict) else {}
+        vat = rev.get("vat_invoiced") if isinstance(rev, dict) else None
+        if vat:
+            amounts.add(str(int(round(float(vat) * 100))))
+            amounts.add(str(int(round(float(vat)))))
+    if not amounts:
+        return False
+    found = {re.sub(r"\D", "", m.group(0)).lstrip("0") for m in _NUMBER_RE.finditer(reply or "")}
+    return bool(amounts & found)
+
+
+def _with_required_notes(reply: str, tool_results: List[Dict[str, Any]], lang: Optional[str],
+                         at_end: bool = False) -> str:
+    """Mention « brouillon » des relances, puis réserves obligatoires :
+    - prévision de trésorerie : solde bancaire inconnu ;
+    - TVA tirée des statistiques : TVA facturée, la TVA due dépend du régime."""
+    reply = _with_draft_label(reply, tool_results, lang, at_end=at_end)
+    if not reply:
+        return reply
+    lang = lang if lang in CASHFLOW_CAVEATS else "fr"
+    low = reply.lower()
+    notes = []
+    if _has_tool(tool_results, "predict_cashflow") and not any(m in low for m in _CASHFLOW_MARKERS):
+        notes.append(CASHFLOW_CAVEATS[lang])
+    if (_has_tool(tool_results, "get_statistics") and _VAT_WORDS_RE.search(low)
+            and _mentions_vat_amount(reply, tool_results)
+            and not any(m in low for m in _VAT_REGIME_MARKERS)):
+        notes.append(VAT_NOTES[lang])
+    if notes:
+        # Ajout en FIN (sans retoucher le texte : en streaming il est déjà affiché).
+        reply = reply + "\n\n" + " ".join(f"_{n}_" for n in notes)
+    return reply
 
 
 def _translate_followup(text: str, lang: str) -> Optional[str]:
@@ -506,6 +582,7 @@ _TOOL_LABELS = {
         "create_expense": "Enregistrement de la dépense",
         "three_way_match": "Rapprochement facture / commande / réception",
         "smart_reminder": "Relances clients",
+        "get_reminder_history": "Historique des relances",
         "get_stock_alerts": "Alertes de stock",
         "get_client_stats": "Statistiques clients",
         "verify_price": "Vérification du prix",
@@ -523,6 +600,7 @@ _TOOL_LABELS = {
         "create_expense": "Recording the expense",
         "three_way_match": "Invoice / order / receipt matching",
         "smart_reminder": "Customer reminders",
+        "get_reminder_history": "Reminder history",
         "get_stock_alerts": "Stock alerts",
         "get_client_stats": "Customer statistics",
         "verify_price": "Price check",
@@ -540,6 +618,7 @@ _TOOL_LABELS = {
         "create_expense": "Ausgabe erfassen",
         "three_way_match": "Abgleich Rechnung / Bestellung / Wareneingang",
         "smart_reminder": "Kundenmahnungen",
+        "get_reminder_history": "Mahnverlauf",
         "get_stock_alerts": "Bestandswarnungen",
         "get_client_stats": "Kundenstatistiken",
         "verify_price": "Preisprüfung",
@@ -779,7 +858,7 @@ class Orchestrator:
                 if not content or _looks_like_raw_json(content):
                     content = (_deterministic_summary(tool_results, lang) if tool_results
                                else _no_answer(lang))
-                content = _with_draft_label(content, tool_results, lang)
+                content = _with_required_notes(content, tool_results, lang)
                 return OrchestratorResult(
                     reply=content, tool_results=tool_results, charts=charts, tokens=total_tokens,
                     success=True, used_tool_calls=used_tool_calls,
@@ -932,7 +1011,7 @@ class Orchestrator:
                     yield {"type": "text_delta", "content": reply}
                 # Texte déjà streamé : la mention « brouillon » manquante est
                 # ajoutée à la fin (le début est déjà affiché).
-                labelled = _with_draft_label(reply, all_tool_results, lang, at_end=True)
+                labelled = _with_required_notes(reply, all_tool_results, lang, at_end=True)
                 if labelled != reply:
                     yield {"type": "text_delta", "content": labelled[len(reply):]}
                     reply = labelled

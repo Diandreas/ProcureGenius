@@ -22,6 +22,11 @@ logger = logging.getLogger(__name__)
 _SMALL_REMINDER_AMOUNTS = {'default': 150, 'XOF': 100000, 'XAF': 100000, 'GNF': 1500000}
 
 
+# Prévision de trésorerie : au-delà de ce retard, une créance est incertaine
+# (présentée à part, non comptée comme une entrée certaine).
+UNCERTAIN_OVERDUE_DAYS = 60
+
+
 class AdvancedAIActions:
     """Actions IA avancées — déléguées depuis ActionExecutor"""
 
@@ -155,40 +160,33 @@ class AdvancedAIActions:
                     it['_product'] = product
                     if product is not None and not it.get('unit_price') and product.price:
                         it['unit_price'] = float(product.price)
-                # TVA par défaut : taux du pays de l'organisation (20 % en
-                # dur appliquait la TVA française à toutes les organisations).
-                if params.get('tax_rate') not in (None, ''):
-                    tax_rate = Decimal(str(params.get('tax_rate')))
-                else:
+                # TVA PAR LIGNE, même règle que la carte de confirmation
+                # (services/confirmation.compute_recap) et que create_invoice :
+                # taux de la ligne, sinon taux du document, sinon 0 en franchise,
+                # sinon taux par défaut de l'organisation.
+                def _rate(value):
+                    try:
+                        return Decimal(str(value)) if value not in (None, '') else None
+                    except Exception:
+                        return None
+
+                doc_rate = _rate(params.get('tax_rate'))
+                if doc_rate is None:
                     try:
                         from apps.core.countries import org_tax_rate
                         if getattr(organization.settings, 'vat_exempt_small_business', False):
                             # Franchise en base : pas de TVA (comme la carte de confirmation).
-                            tax_rate = Decimal('0')
+                            doc_rate = Decimal('0')
                         else:
-                            tax_rate = Decimal(str(org_tax_rate(organization, fallback=0) or 0))
+                            doc_rate = Decimal(str(org_tax_rate(organization, fallback=0) or 0))
                     except Exception:
-                        tax_rate = Decimal('0')
-                subtotal = Decimal('0')
+                        doc_rate = Decimal('0')
+                tax_rate = doc_rate  # taux du document (devis sans ligne, montant global)
 
-                for item in items_data:
-                    qty = Decimal(str(item.get('quantity', 1)))
-                    price = Decimal(str(item.get('unit_price', 0)))
-                    subtotal += qty * price
+                def _line_discount(item):
+                    return _rate(item.get('discount_percent')) or Decimal('0')
 
-                if subtotal == 0 and params.get('amount'):
-                    subtotal = Decimal(str(params['amount']))
-
-                tax_amount = (subtotal * tax_rate / 100).quantize(Decimal('0.01'))
-                total = subtotal + tax_amount
-
-                # ── Remise ──
-                discount = Decimal(str(params.get('discount_percent', 0)))
-                if discount > 0:
-                    discount_amount = (subtotal * discount / 100).quantize(Decimal('0.01'))
-                    subtotal -= discount_amount
-                    tax_amount = (subtotal * tax_rate / 100).quantize(Decimal('0.01'))
-                    total = subtotal + tax_amount
+                discount = _rate(params.get('discount_percent')) or Decimal('0')
 
                 # ── Créer le devis ──
                 from django.contrib.auth import get_user_model
@@ -200,9 +198,9 @@ class AdvancedAIActions:
                     title=params.get('title', f"Devis pour {client_name}"),
                     description=params.get('description', ''),
                     due_date=due_date,
-                    subtotal=subtotal,
-                    tax_amount=tax_amount,
-                    total_amount=total,
+                    subtotal=Decimal('0'),
+                    tax_amount=Decimal('0'),
+                    total_amount=Decimal('0'),
                     created_by=user,
                     client=client,
                     payment_terms=params.get('payment_terms', 'Net 30'),
@@ -210,15 +208,21 @@ class AdvancedAIActions:
                     valid_until=valid_until,
                     quote_terms=params.get('quote_terms', ''),
                     quote_discount_percent=discount,
+                    # Remise globale portée par le document : recalculate_totals
+                    # la répartit au prorata pour la TVA (comme la carte).
+                    discount_type='percent',
+                    discount_value=discount,
                 )
                 quote.save()
 
-                # ── Ajouter les items ──
+                # ── Ajouter les items (chacun avec son taux de TVA) ──
                 created_items = []
                 for item_data in items_data:
                     desc = item_data.get('description', 'Article')
                     qty = Decimal(str(item_data.get('quantity', 1)))
                     price = Decimal(str(item_data.get('unit_price', 0)))
+                    line_rate = _rate(item_data.get('tax_rate'))
+                    line_rate = line_rate if line_rate is not None else doc_rate
 
                     product = item_data.get('_product')
                     if product is not None and not item_data.get('description'):
@@ -230,21 +234,40 @@ class AdvancedAIActions:
                         description=desc,
                         quantity=qty,
                         unit_price=price,
-                        total_price=qty * price,
+                        tax_rate=line_rate,
+                        discount_percent=_line_discount(item_data),
                     )
                     created_items.append({
                         'description': desc,
                         'quantity': float(qty),
                         'unit_price': float(price),
-                        'total': float(qty * price),
+                        'tax_rate': float(line_rate),
+                        'total': float(inv_item.total_price),
                     })
+
+                if created_items:
+                    # Totaux depuis les lignes : TVA = somme des TVA par ligne
+                    # (apps/invoicing/vat.py), remise globale incluse.
+                    quote.refresh_from_db()
+                    quote.recalculate_totals()
+                elif params.get('amount'):
+                    # Devis sans ligne (montant global) : taux du document.
+                    base = Decimal(str(params['amount']))
+                    quote.subtotal = base
+                    net = base - quote.discount_amount
+                    quote.tax_amount = (net * tax_rate / 100).quantize(Decimal('0.01'))
+                    quote.total_amount = net + quote.tax_amount
+                    quote.save(update_fields=['subtotal', 'tax_amount', 'total_amount'])
+                total = quote.total_amount
+                subtotal = quote.subtotal
+                tax_amount = quote.tax_amount
 
                 return {
                     'success': True,
                     'message': (
                         f"Devis **{quote.invoice_number}** créé pour **{client.name if client else client_name}** : "
                         f"**{format_money(quote.total_amount, quote.currency or currency)} TTC** "
-                        f"(HT {format_money(quote.subtotal, quote.currency or currency)}, "
+                        f"(HT {format_money(quote.subtotal - quote.discount_amount, quote.currency or currency)}, "
                         f"TVA {format_money(quote.tax_amount, quote.currency or currency)}), "
                         f"{len(created_items)} article(s), valable jusqu'au {valid_until.strftime('%d/%m/%Y')}. "
                         f"Vous pouvez le modifier depuis la page Devis ; une fois accepté, il se convertit en facture."
@@ -560,45 +583,71 @@ class AdvancedAIActions:
                 today = dj_tz.localdate()
                 horizon_date = today + timedelta(days=horizon_days)
 
+                # Réserve affichée en tête et dans les données : Procura ne
+                # connaît pas le solde bancaire.
+                caveat = ("Solde bancaire non connu de Procura : cette projection ne couvre que les "
+                          "créances et dettes enregistrées dans Procura.")
+
                 # ── Entrées prévues : factures clients non soldées ──
+                # - échéance dans l'horizon (ou déjà passée) ;
+                # - les retards de plus de UNCERTAIN_OVERDUE_DAYS jours sont des
+                #   créances INCERTAINES : présentées à part, pas comptées comme
+                #   des entrées certaines.
                 unpaid_invoices = Invoice.objects.filter(
                     organization=organization,
                     status__in=OPEN_INVOICE_STATUSES,
                 ).select_related('client')
 
                 expected_income = []
+                uncertain_income = []
                 total_income = Decimal('0')
+                uncertain_total = Decimal('0')
                 overdue_total = Decimal('0')
                 overdue_invoices = []
+                beyond_horizon_total = Decimal('0')
 
                 for inv in unpaid_invoices:
                     balance = inv.get_balance_due()
-                    if balance > 0:
-                        entry = {
-                            'invoice': inv.invoice_number,
-                            'client': inv.client.name if inv.client else 'N/A',
-                            'amount': float(balance),
-                            'due_date': inv.due_date.strftime('%d/%m/%Y') if inv.due_date else 'N/A',
-                            'days_overdue': (today - inv.due_date).days if inv.due_date and inv.due_date < today else 0,
-                            'status': inv.status,
-                        }
-                        total_income += balance
-                        expected_income.append(entry)
-
-                        if inv.due_date and inv.due_date < today:
-                            overdue_total += balance
-                            overdue_invoices.append(entry)
+                    if balance <= 0:
+                        continue
+                    days_overdue = (today - inv.due_date).days if inv.due_date and inv.due_date < today else 0
+                    entry = {
+                        'invoice': inv.invoice_number,
+                        'client': inv.client.name if inv.client else 'N/A',
+                        'amount': float(balance),
+                        'due_date': inv.due_date.strftime('%d/%m/%Y') if inv.due_date else 'N/A',
+                        'days_overdue': days_overdue,
+                        'status': inv.status,
+                    }
+                    if days_overdue > UNCERTAIN_OVERDUE_DAYS:
+                        uncertain_total += balance
+                        uncertain_income.append(entry)
+                        continue
+                    if inv.due_date and inv.due_date > horizon_date:
+                        beyond_horizon_total += balance
+                        continue
+                    total_income += balance
+                    expected_income.append(entry)
+                    if days_overdue > 0:
+                        overdue_total += balance
+                        overdue_invoices.append(entry)
 
                 # ── Sorties engagées : PO non reçus/payés ──
+                # Uniquement si le module bons de commande est activé (mêmes
+                # règles que les autres outils : pas de données d'un module coupé).
+                modules = user_context.get('modules') if isinstance(user_context, dict) else None
+                po_enabled = not isinstance(modules, (list, tuple, set)) or 'purchase-orders' in modules
                 pending_pos = PurchaseOrder.objects.filter(
                     created_by__organization=organization,
                     status__in=['draft', 'pending', 'approved', 'sent'],
-                ).select_related('supplier')
+                ).select_related('supplier') if po_enabled else PurchaseOrder.objects.none()
 
                 expected_expenses = []
                 total_expenses = Decimal('0')
 
                 for po in pending_pos:
+                    if po.required_date and po.required_date > horizon_date:
+                        continue
                     entry = {
                         'po_number': po.po_number,
                         'supplier': po.supplier.name if po.supplier else 'N/A',
@@ -612,7 +661,7 @@ class AdvancedAIActions:
                 # ── CA moyen mensuel (tendance) ──
                 three_months_ago = today - timedelta(days=90)
                 paid_last_3m = Invoice.objects.filter(
-                    created_by__organization=organization,
+                    organization=organization,
                     status='paid',
                     created_at__gte=three_months_ago,
                 ).aggregate(total=Sum('total_amount'))['total'] or Decimal('0')
@@ -620,51 +669,48 @@ class AdvancedAIActions:
 
                 # ── Projection semaine par semaine ──
                 weeks = []
-                running_balance = float(total_income - total_expenses)
+
+                def _due(e):
+                    return datetime.strptime(e['due_date'], '%d/%m/%Y').date()
 
                 for week_num in range(horizon_days // 7 + 1):
                     week_start = today + timedelta(weeks=week_num)
                     week_end = week_start + timedelta(days=6)
 
-                    # Les factures déjà en retard sont comptées dans la 1re semaine
-                    # (à encaisser au plus vite) : sinon la projection ignorait la
-                    # majeure partie des entrées attendues.
+                    # Les retards récents (<= 60 jours) sont comptés dans la 1re
+                    # semaine (à encaisser au plus vite).
                     week_income = sum(
                         e['amount'] for e in expected_income
                         if e.get('due_date') != 'N/A' and (
-                            week_start <= datetime.strptime(e['due_date'], '%d/%m/%Y').date() <= week_end
-                            or (week_num == 0 and datetime.strptime(e['due_date'], '%d/%m/%Y').date() < today))
+                            week_start <= _due(e) <= week_end
+                            or (week_num == 0 and _due(e) < today))
                     )
                     week_expenses = sum(
                         e['amount'] for e in expected_expenses
-                        if e.get('due_date') != 'N/A' and
-                        week_start <= datetime.strptime(e['due_date'], '%d/%m/%Y').date() <= week_end
+                        if e.get('due_date') != 'N/A' and week_start <= _due(e) <= week_end
                     )
 
                     net = week_income - week_expenses
-                    status_icon = ""
                     weeks.append({
                         'period': f"Sem. {week_start.strftime('%d/%m')} — {week_end.strftime('%d/%m')}",
                         'income': round(week_income, 2),
                         'expenses': round(week_expenses, 2),
                         'net': round(net, 2),
-                        'status': status_icon,
+                        'status': "",
                     })
 
                 # ── Actions recommandées ──
                 actions = []
-                if overdue_invoices:
-                    top_overdue = sorted(overdue_invoices, key=lambda x: x['amount'], reverse=True)[:3]
-                    for inv in top_overdue:
-                        actions.append({
-                            'type': 'reminder',
-                            'priority': 'high',
-                            'message': f"Relancer {inv['client']} : {_money(inv['amount'], user_context)} en retard de {inv['days_overdue']} jours",
-                            'invoice': inv['invoice'],
-                        })
+                to_chase = sorted(overdue_invoices + uncertain_income, key=lambda x: x['amount'], reverse=True)[:3]
+                for inv in to_chase:
+                    actions.append({
+                        'type': 'reminder',
+                        'priority': 'high',
+                        'message': f"Relancer {inv['client']} : {_money(inv['amount'], user_context)} en retard de {inv['days_overdue']} jours",
+                        'invoice': inv['invoice'],
+                    })
 
                 if float(total_expenses) > float(total_income):
-                    # Trouver des PO à décaler
                     deferrable_pos = sorted(expected_expenses, key=lambda x: x['amount'], reverse=True)[:2]
                     for po in deferrable_pos:
                         actions.append({
@@ -678,26 +724,39 @@ class AdvancedAIActions:
                 m = lambda v: _money(v, user_context)
                 net_total = float(total_income - total_expenses)
                 lines = [
-                    f"**Prévision de trésorerie sur {horizon_days} jours** (hors solde bancaire actuel, non connu)\n",
+                    f"**Prévision de trésorerie sur {horizon_days} jours**",
+                    f"{caveat} (À MENTIONNER OBLIGATOIREMENT dans la réponse.)\n",
                     "| Indicateur | Montant |",
                     "|---|---|",
-                    f"| Entrées attendues (factures clients non soldées, dont en retard) | +{m(total_income)} |",
-                    f"| dont factures déjà en retard | {m(overdue_total)} ({len(overdue_invoices)} factures) |",
-                    f"| Sorties engagées (bons de commande non reçus) | -{m(total_expenses)} |",
-                    f"| Solde net projeté | {m(net_total)} |",
+                    f"| Entrées attendues (factures à échéance dans les {horizon_days} jours, dont retards de 60 jours au plus) | +{m(total_income)} |",
+                    f"| dont factures déjà en retard (60 jours au plus) | {m(overdue_total)} ({len(overdue_invoices)} factures) |",
+                ]
+                if po_enabled:
+                    lines.append(f"| Sorties engagées (bons de commande non reçus) | -{m(total_expenses)} |")
+                lines += [
+                    f"| Solde net projeté (hors créances incertaines) | {m(net_total)} |",
+                    f"| Créances incertaines (retard de plus de {UNCERTAIN_OVERDUE_DAYS} jours, NON comptées) | {m(uncertain_total)} ({len(uncertain_income)} factures) |",
                     f"| CA encaissé moyen par mois (3 derniers mois) | {m(monthly_avg_revenue)} |",
                     "",
                 ]
+                if not po_enabled:
+                    lines.append("Sorties : module bons de commande non activé, aucune dépense engagée n'est connue de Procura.")
 
                 if weeks:
-                    lines.append("**Projection hebdomadaire** (les retards sont comptés en 1re semaine)")
+                    lines.append("**Projection hebdomadaire** (les retards de 60 jours au plus sont comptés en 1re semaine)")
                     lines.append("| Période | Entrées | Sorties | Net |")
                     lines.append("|---|---|---|---|")
                     for w in weeks[:8]:
                         lines.append(f"| {w['period']} | +{m(w['income'])} | -{m(w['expenses'])} | {m(w['net'])} |")
 
+                if uncertain_income:
+                    lines.append(f"\n**Créances incertaines, présentées à part ({len(uncertain_income)})** : "
+                                 f"retard de plus de {UNCERTAIN_OVERDUE_DAYS} jours, encaissement non garanti")
+                    for inv in sorted(uncertain_income, key=lambda x: x['days_overdue'], reverse=True)[:5]:
+                        lines.append(f"- {inv['client']} : {m(inv['amount'])}, retard de {inv['days_overdue']} jours ({inv['invoice']})")
+
                 if overdue_invoices:
-                    lines.append(f"\n**Factures en retard ({len(overdue_invoices)})**")
+                    lines.append(f"\n**Factures en retard de 60 jours au plus ({len(overdue_invoices)})**")
                     for inv in sorted(overdue_invoices, key=lambda x: x['days_overdue'], reverse=True)[:5]:
                         lines.append(f"- {inv['client']} : {m(inv['amount'])}, retard de {inv['days_overdue']} jours ({inv['invoice']})")
 
@@ -711,11 +770,20 @@ class AdvancedAIActions:
                     'message': '\n'.join(lines),
                     'data': {
                         'entity_type': 'cashflow_prediction',
+                        'horizon_days': horizon_days,
+                        'bank_balance_known': False,
+                        'caveat': caveat,
                         'total_income': float(total_income),
                         'total_expenses': float(total_expenses),
-                        'balance': float(total_income - total_expenses),
+                        'purchase_orders_included': po_enabled,
+                        'balance': net_total,
                         'overdue_total': float(overdue_total),
                         'overdue_count': len(overdue_invoices),
+                        'uncertain_total': float(uncertain_total),
+                        'uncertain_count': len(uncertain_income),
+                        'uncertain_threshold_days': UNCERTAIN_OVERDUE_DAYS,
+                        'uncertain_income': uncertain_income[:10],
+                        'beyond_horizon_total': float(beyond_horizon_total),
                         'monthly_avg_revenue': float(monthly_avg_revenue),
                         'weeks': weeks,
                         'actions': actions,

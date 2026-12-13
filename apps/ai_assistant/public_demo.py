@@ -36,6 +36,9 @@ OUTILS_AUTORISES = frozenset({
     'get_invoice_stats', 'get_product_stats', 'get_statistics', 'get_stats',
     'get_stock_alerts', 'get_stock_stats', 'get_supplier_stats', 'predict_cashflow',
     'verify_price',
+    # Synthèse en lecture seule, limitée à l'organisation du contexte (ici
+    # l'organisation de démonstration, cf. AsyncSafeUserContext.from_user(demo)).
+    'business_overview',
 })
 
 MAX_CARACTERES = 300

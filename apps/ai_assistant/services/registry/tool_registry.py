@@ -68,6 +68,8 @@ class ToolSpec:
 # déclaré dans `_define_tools()`. Sans cela, l'IA ne sait pas comment les appeler
 # (elle ne voyait même pas qu'ils existaient). On les décrit ici plutôt que dans le
 # monolithe `_define_tools()` pour garder l'ajout local au registre.
+from apps.ai_assistant.reminder_history import SCHEMA as _REMINDER_HISTORY_SCHEMA  # noqa: E402
+
 SUPPLEMENTAL_SCHEMAS: Dict[str, Dict[str, Any]] = {
     "search_invoice": {
         "description": "Recherche des factures (numéro, client, statut) et renvoie les totaux "
@@ -95,6 +97,7 @@ SUPPLEMENTAL_SCHEMAS: Dict[str, Dict[str, Any]] = {
                        "« comprendre ma situation », « résumé de mon activité », « comment va mon entreprise »).",
         "parameters": {"type": "object", "properties": {}, "required": []},
     },
+    "get_reminder_history": _REMINDER_HISTORY_SCHEMA,
     "search_purchase_order": {
         "description": "Recherche des bons de commande par numéro, titre ou fournisseur.",
         "parameters": {
@@ -181,7 +184,7 @@ def required_module_for(name: str) -> Optional[str]:
         return "purchase-orders"
     if "supplier" in n:
         return "suppliers"
-    if "invoice" in n or "quote" in n or n == "smart_reminder":
+    if "invoice" in n or "quote" in n or n in ("smart_reminder", "get_reminder_history"):
         return "invoices"
     if "client" in n and n != "get_client_stats":
         return "clients"

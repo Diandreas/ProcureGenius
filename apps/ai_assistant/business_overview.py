@@ -155,7 +155,7 @@ def _summary_message(data: Dict[str, Any], user_context: Dict[str, Any]) -> str:
 
     lines = [
         f"Synthèse au {data['as_of']}. FORMAT OBLIGATOIRE DE LA RÉPONSE : 4 à 6 puces courtes reprenant "
-        "les points ci-dessous (une question précise de l'utilisateur se traite dans la première puce, "
+        "TOUS les points ci-dessous, sans en omettre aucun, meilleurs clients compris (une question précise de l'utilisateur se traite dans la première puce, "
         "les autres puces restent obligatoires), en signalant que le mois en cours est partiel, puis "
         "une dernière phrase avec UNE suggestion d'action concrète :"
     ]
