@@ -400,7 +400,7 @@ function Invoices() {
                   onClick={() => navigate(`/invoices/${invoice.id}`)}
                   actions={(
                     <>
-                      <IconButton size="small" aria-label="PDF" onClick={async (e) => { e.stopPropagation(); try { const blob = await generateInvoicePDF(invoice); openSinglePDF(blob); } catch {} }}
+                      <IconButton size="small" aria-label="PDF" onClick={async (e) => { e.stopPropagation(); try { const blob = await generateInvoicePDF(invoice); openSinglePDF(blob); } catch { /* PDF indisponible : l'erreur est déjà signalée par le service */ } }}
                         sx={{ width: 30, height: 30, borderRadius: 1, color: 'text.disabled', '&:hover': { color: 'success.main', bgcolor: alpha('#10b981', 0.1) } }}>
                         <PictureAsPdf sx={{ fontSize: 16 }} />
                       </IconButton>
