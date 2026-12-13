@@ -86,7 +86,7 @@ const MessageContent = ({ content, streaming = false, actionResults, actionButto
             sx={{
               mt: 2,
               mb: 1,
-              borderRadius: 3,
+              borderRadius: 1.5,
               overflow: 'hidden',
               border: 'none',
               bgcolor: 'background.paper',
@@ -557,7 +557,7 @@ const MessageContent = ({ content, streaming = false, actionResults, actionButto
                             sx={{
                               textTransform: 'none',
                               fontSize: '0.875rem',
-                              borderRadius: 2,
+                              borderRadius: 1,
                               background: (theme) => theme.palette.primary.main,
                               boxShadow: (theme) => `0 4px 12px ${alpha(theme.palette.primary.main, 0.3)}`,
                               '&:hover': {
@@ -1063,7 +1063,7 @@ const MessageContent = ({ content, streaming = false, actionResults, actionButto
             sx={{
               flexGrow: 1,
               bgcolor: 'white',
-              borderRadius: { xs: 2, sm: 3 },
+              borderRadius: 2,
               p: { xs: 1.5, sm: 4 },
               overflow: 'auto',
               cursor: 'default',

@@ -80,7 +80,7 @@ export default function TrialBalance() {
             /* ── Vue mobile : cartes ── */
             <Stack spacing={1.5}>
               {data.rows.map((row) => (
-                <Card key={row.account_id} elevation={0} sx={{ border: 'none', borderRadius: 2.5, bgcolor: 'background.paper', boxShadow: neu }}>
+                <Card key={row.account_id} elevation={0} sx={{ border: 'none', borderRadius: 1.5, bgcolor: 'background.paper', boxShadow: neu }}>
                   <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
                     <Box display="flex" justifyContent="space-between" alignItems="flex-start" mb={1}>
                       <Box>
@@ -129,7 +129,7 @@ export default function TrialBalance() {
                 </Card>
               ))}
               {/* Total */}
-              <Card elevation={0} sx={{ border: 'none', borderRadius: 2.5, boxShadow: neu, borderTop: 3, borderTopColor: 'primary.main', bgcolor: 'action.hover' }}>
+              <Card elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, borderTop: 3, borderTopColor: 'primary.main', bgcolor: 'action.hover' }}>
                 <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
                   <Typography variant="body2" fontWeight={700} mb={1}>{t('accounting:trialBalance.total')}</Typography>
                   <Box display="grid" gridTemplateColumns="1fr 1fr" gap={1}>
@@ -150,7 +150,7 @@ export default function TrialBalance() {
             <TableContainer
               component={Paper}
               elevation={0}
-              sx={{ border: 'none', borderRadius: 3, boxShadow: neu, overflowX: 'auto' }}
+              sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, overflowX: 'auto' }}
             >
               <Table size="small" sx={{ minWidth: 650 }}>
                 <TableHead>

@@ -96,7 +96,7 @@ function MobileBottomNav({ enabledModules = ['dashboard'], isAiLocked = false, o
       sx={{
         width: 40,
         height: 26,
-        borderRadius: '13px',
+        borderRadius: '6px',
         // Onglet actif : pastille teintée (style Material 3), sinon transparent
         backgroundColor: isSelected ? alpha(theme.palette.primary.main, isDark ? 0.22 : 0.12) : 'transparent',
         boxShadow: 'none',
@@ -143,7 +143,7 @@ function MobileBottomNav({ enabledModules = ['dashboard'], isAiLocked = false, o
         maxWidth: 460,
         display: { xs: 'block', md: 'none' },
         zIndex: 1000,
-        borderRadius: 999,
+        borderRadius: '10px',
         overflow: 'hidden',
         bgcolor: isDark ? alpha(theme.palette.background.paper, 0.98) : theme.palette.background.paper,
         backdropFilter: 'blur(20px)',
@@ -245,7 +245,7 @@ function MobileBottomNav({ enabledModules = ['dashboard'], isAiLocked = false, o
                 position: 'relative',
                 width: 44,
                 height: 44,
-                borderRadius: '14px',
+                borderRadius: '8px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -394,7 +394,7 @@ function MobileBottomNav({ enabledModules = ['dashboard'], isAiLocked = false, o
             <ListItem key={item.value} disablePadding>
               <ListItemButton
                 onClick={() => { navigate(item.value); setMoreMenuOpen(false); }}
-                sx={{ borderRadius: 2, py: 1.2 }}
+                sx={{ borderRadius: 1, py: 1.2 }}
               >
                 <ListItemIcon sx={{ minWidth: 40 }}>
                   <Box component="img" src={item.icon} alt={item.label} sx={{ width: 24, height: 24, objectFit: 'contain' }} />
@@ -407,7 +407,7 @@ function MobileBottomNav({ enabledModules = ['dashboard'], isAiLocked = false, o
           {/* Items standards toujours présents */}
           <MuiDivider sx={{ my: 1 }} />
           <ListItem disablePadding>
-            <ListItemButton onClick={() => { navigate('/settings'); setMoreMenuOpen(false); }} sx={{ borderRadius: 2, py: 1.2 }}>
+            <ListItemButton onClick={() => { navigate('/settings'); setMoreMenuOpen(false); }} sx={{ borderRadius: 1, py: 1.2 }}>
               <ListItemIcon sx={{ minWidth: 40 }}>
                 <Settings size={22} color={theme.palette.text.secondary} />
               </ListItemIcon>

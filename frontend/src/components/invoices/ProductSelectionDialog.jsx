@@ -229,7 +229,7 @@ function ProductSelectionDialog({
                       <TextField
                         {...params}
                         label={t('invoices:labels.searchProduct')}
-                        sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                        sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
                         InputProps={{
                           ...params.InputProps,
                           startAdornment: (
@@ -287,7 +287,7 @@ function ProductSelectionDialog({
                         {...params}
                         label={t('invoices:labels.selectBatchRequired')}
                         required={true}
-                        sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                        sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
                         helperText={!newItem.batch ? t('invoices:messages.batchRequired') : ''}
                         error={!newItem.batch}
                       />
@@ -304,7 +304,7 @@ function ProductSelectionDialog({
                   onChange={(e) =>
                     setNewItem({ ...newItem, product_reference: e.target.value })
                   }
-                  sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                  sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
                 />
               </Grid>
               <Grid item xs={12} sm={6}>
@@ -333,7 +333,7 @@ function ProductSelectionDialog({
                   onChange={(e) =>
                     setNewItem({ ...newItem, description: e.target.value })
                   }
-                  sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                  sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
                 />
               </Grid>
               <Grid item xs={12} sm={6}>
@@ -394,7 +394,7 @@ function ProductSelectionDialog({
                       <TextField
                         {...params}
                         label={t('invoices:labels.searchService')}
-                        sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                        sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
                         InputProps={{
                           ...params.InputProps,
                           startAdornment: (
@@ -427,7 +427,7 @@ function ProductSelectionDialog({
                   onChange={(e) =>
                     setNewItem({ ...newItem, product_reference: e.target.value })
                   }
-                  sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                  sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
                 />
               </Grid>
               <Grid item xs={12} sm={6}>
@@ -456,7 +456,7 @@ function ProductSelectionDialog({
                   onChange={(e) =>
                     setNewItem({ ...newItem, description: e.target.value })
                   }
-                  sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                  sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
                 />
               </Grid>
               <Grid item xs={12} sm={6}>
@@ -494,7 +494,7 @@ function ProductSelectionDialog({
         {showVat && (
           <Box sx={{ mt: 2 }}>
             {vatExempt ? (
-              <Alert severity="info" sx={{ borderRadius: 2 }}>{t('invoices:vat.exemptInfo')}</Alert>
+              <Alert severity="info" sx={{ borderRadius: 1.5 }}>{t('invoices:vat.exemptInfo')}</Alert>
             ) : (
               <Grid container spacing={2}>
                 <Grid item xs={12} sm={6}>
@@ -512,14 +512,14 @@ function ProductSelectionDialog({
         )}
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose} sx={{ borderRadius: 2, textTransform: 'none' }}>
+        <Button onClick={onClose} sx={{ borderRadius: 1, textTransform: 'none' }}>
           {t('common:buttons.cancel')}
         </Button>
         <Button
           onClick={handleSubmit}
           variant="contained"
           disabled={!isFormValid}
-          sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
+          sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600 }}
         >
           {editingItemIndex >= 0 ? t('common:buttons.edit') : t('common:buttons.add')}
         </Button>

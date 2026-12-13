@@ -242,7 +242,7 @@ export default function JournalEntries() {
                     <FilterList fontSize="small" />
                   </Badge>
                 )}
-                sx={{ flexShrink: 0, height: 40, textTransform: 'none', borderRadius: '10px' }}
+                sx={{ flexShrink: 0, height: 40, textTransform: 'none', borderRadius: '4px' }}
               >
                 {t('accounting:common.filters')}
               </Button>
@@ -267,7 +267,7 @@ export default function JournalEntries() {
               {t('accounting:entries.noEntries')}
             </Typography>
           ) : (
-            <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '12px', boxShadow: 'none', bgcolor: 'background.paper' }}>
+            <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '6px', boxShadow: 'none', bgcolor: 'background.paper' }}>
               {entries.map((e, i) => (
                 <Box
                   key={e.id}
@@ -325,7 +325,7 @@ export default function JournalEntries() {
           )
         ) : (
           /* ── Vue desktop : tableau ── */
-          <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '12px', boxShadow: 'none', overflowX: 'auto' }}>
+          <TableContainer component={Paper} elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '6px', boxShadow: 'none', overflowX: 'auto' }}>
             <Table size="small" sx={{ minWidth: 700, '& .MuiTableBody-root .MuiTableCell-root': { py: 0.5 } }}>
               <TableHead>
                 <TableRow sx={{ bgcolor: 'action.hover' }}>

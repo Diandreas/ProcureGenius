@@ -542,6 +542,9 @@
       "quarter": "Trimestre",
       "year": "Année"
     },
+    "period": "Période",
+    "deadlineShort": "Échéance",
+    "toggleDetails": "Afficher ou masquer le détail",
     "periodOf": "Période : {{period}}",
     "deadline": "Date limite de déclaration",
     "noSales": "Aucune vente sur la période",
@@ -626,7 +629,8 @@
       "l25": "Crédit de TVA",
       "taxFree": "Opérations à 0 % : {{amount}}. Selon leur nature (export, livraison intracommunautaire, opération exonérée), elles vont dans une ligne du cadre A (E1, E2, F2…) : faites-les vérifier par votre comptable.",
       "window": "entre le {{from}} et le {{to}}, selon la date fixée pour votre entreprise",
-      "rounding": "Sur la CA3, les montants sont arrondis à l'euro le plus proche : un écart de quelques centimes avec le total ci-dessus est normal."
+      "rounding": "Sur la CA3, les montants sont arrondis à l'euro le plus proche : un écart de quelques centimes avec le total ci-dessus est normal.",
+      "rounded": "arrondi"
     }
   },
   "chartStandard": {

@@ -183,7 +183,7 @@ const PreviewCard = ({
       <Paper
         elevation={0}
         sx={{
-          borderRadius: 3,
+          borderRadius: 1.5,
           overflow: 'hidden',
           mb: 2,
           border: `2px solid ${config.color}`,

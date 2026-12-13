@@ -324,7 +324,7 @@ const Help = () => {
           background: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(37,99,235,0.02)',
           border: 1,
           borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(37,99,235,0.1)',
-          borderRadius: 3,
+          borderRadius: 2,
         }}
       >
         <Typography variant="h5" fontWeight={600} gutterBottom>

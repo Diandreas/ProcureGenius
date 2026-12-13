@@ -117,7 +117,7 @@ export default function InternalPricing() {
       {/* Mon abonnement (plan courant + annulation in-app) */}
       {isPaidPlan && sub && (
         <Box sx={{
-          mb: 4, p: { xs: 2, sm: 2.5 }, borderRadius: 3, bgcolor: 'background.paper',
+          mb: 4, p: { xs: 2, sm: 2.5 }, borderRadius: 1.5, bgcolor: 'background.paper',
           boxShadow: 'var(--shadow-md)',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2,
         }}>
@@ -153,10 +153,10 @@ export default function InternalPricing() {
         {annuelDisponible && (
         <ToggleButtonGroup
           exclusive value={billing} onChange={(_, v) => v && setBilling(v)} size="small"
-          sx={{ bgcolor: 'background.paper', borderRadius: 999, p: 0.5, boxShadow: 'var(--shadow-sm)' }}
+          sx={{ bgcolor: 'background.paper', borderRadius: 1.5, p: 0.5, boxShadow: 'var(--shadow-sm)' }}
         >
-          <ToggleButton value="monthly" sx={{ border: 0, borderRadius: '999px !important', px: 3, textTransform: 'none', fontWeight: 700 }}>{t('subscription:billing.monthly')}</ToggleButton>
-          <ToggleButton value="yearly" sx={{ border: 0, borderRadius: '999px !important', px: 3, textTransform: 'none', fontWeight: 700 }}>
+          <ToggleButton value="monthly" sx={{ border: 0, borderRadius: '4px !important', px: 3, textTransform: 'none', fontWeight: 700 }}>{t('subscription:billing.monthly')}</ToggleButton>
+          <ToggleButton value="yearly" sx={{ border: 0, borderRadius: '4px !important', px: 3, textTransform: 'none', fontWeight: 700 }}>
             {t('subscription:billing.yearly')} <Chip label="−20%" size="small" color="success" sx={{ ml: 1, height: 18, fontSize: '0.65rem', fontWeight: 700 }} />
           </ToggleButton>
         </ToggleButtonGroup>
@@ -171,7 +171,7 @@ export default function InternalPricing() {
           return (
             <Grid item xs={12} sm={6} md={3} key={plan.code}>
               <Box sx={{
-                height: '100%', display: 'flex', flexDirection: 'column', p: 3, borderRadius: 4,
+                height: '100%', display: 'flex', flexDirection: 'column', p: 3, borderRadius: 1.5,
                 position: 'relative', overflow: 'visible',
                 bgcolor: featured ? NAVY : 'background.paper',
                 color: featured ? '#fff' : 'text.primary',
@@ -219,7 +219,7 @@ export default function InternalPricing() {
                   onClick={() => handleCTA(plan)}
                   endIcon={busy === plan.code ? <CircularProgress size={16} color="inherit" /> : (plan.code === 'enterprise' ? <OpenInNew sx={{ fontSize: 16 }} /> : <ArrowForward sx={{ fontSize: 16 }} />)}
                   sx={{
-                    py: 1.25, mb: 2.5, borderRadius: 2, textTransform: 'none', fontWeight: 700, fontSize: 14.5,
+                    py: 1.25, mb: 2.5, borderRadius: 1, textTransform: 'none', fontWeight: 700, fontSize: 14.5,
                     ...(featured
                       ? { bgcolor: GOLD, color: '#0f172a', '&:hover': { bgcolor: '#d97706' } }
                       : { bgcolor: BLUE, color: '#fff', '&:hover': { bgcolor: '#1d4ed8' } }),
@@ -249,7 +249,7 @@ export default function InternalPricing() {
         })}
       </Grid>
 
-      <Alert severity="info" sx={{ mt: 4, borderRadius: 2 }}>
+      <Alert severity="info" sx={{ mt: 4, borderRadius: 1.5 }}>
         {t('subscription:internalPricing.securePayment')}
       </Alert>
 
@@ -275,7 +275,7 @@ export default function InternalPricing() {
               </Typography>
             )}
           </Stack>
-          <Alert severity="warning" sx={{ mt: 2, borderRadius: 2 }}>
+          <Alert severity="warning" sx={{ mt: 2, borderRadius: 1.5 }}>
             {t('subscription:internalPricing.downgrade.dataKept')}
           </Alert>
         </DialogContent>
@@ -294,7 +294,7 @@ export default function InternalPricing() {
       <Dialog open={cancelOpen} onClose={cancelling ? undefined : () => setCancelOpen(false)} maxWidth="xs" fullWidth>
         <DialogTitle sx={{ fontWeight: 700 }}>{t('subscription:internalPricing.cancelDialog.title')}</DialogTitle>
         <DialogContent>
-          <Alert severity="warning" sx={{ borderRadius: 2, mb: 2 }}>
+          <Alert severity="warning" sx={{ borderRadius: 1.5, mb: 2 }}>
             <Trans t={t} i18nKey="subscription:internalPricing.cancelDialog.warning" values={{ date: fmtDate(sub?.current_period_end) }} components={{ strong: <strong /> }} />
           </Alert>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>

@@ -346,14 +346,14 @@ function OnboardingSetup() {
           </Box>
           <LinearProgress variant="determinate" value={progressPercent}
             sx={{
-              borderRadius: 4, height: 8,
+              borderRadius: 0.5, height: 8,
               bgcolor: 'rgba(37,99,235,0.10)',
-              '& .MuiLinearProgress-bar': { borderRadius: 4, background: '#2563eb' },
+              '& .MuiLinearProgress-bar': { borderRadius: 0.5, background: '#2563eb' },
             }} />
         </Box>
 
         <Card sx={{
-          borderRadius: 4, border: 'none',
+          borderRadius: 1.5, border: 'none',
           boxShadow: '0 18px 50px -20px rgba(15,23,42,0.25)',
           overflow: 'hidden',
         }}>
@@ -372,7 +372,7 @@ function OnboardingSetup() {
                     <label htmlFor="logo-upload" style={{ display: 'block', width: 'fit-content' }}>
                       <Box sx={{
                         width: 160, height: 110, border: '2px dashed',
-                        borderColor: logoPreview ? 'primary.main' : 'divider', borderRadius: 2,
+                        borderColor: logoPreview ? 'primary.main' : 'divider', borderRadius: 1.5,
                         display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
                         cursor: 'pointer', overflow: 'hidden', bgcolor: logoPreview ? 'transparent' : 'action.hover',
                       }}>
@@ -460,7 +460,7 @@ function OnboardingSetup() {
                   elevation={0}
                   sx={{
                     mt: 2.5, border: '1px solid', borderColor: 'divider',
-                    borderRadius: 2, '&:before': { display: 'none' },
+                    borderRadius: 1.5, '&:before': { display: 'none' },
                     bgcolor: 'transparent',
                   }}
                 >
@@ -527,7 +527,7 @@ function OnboardingSetup() {
                           onClick={() => toggleUseCase(u.id)}
                           variant="outlined"
                           sx={{
-                            p: 2, borderRadius: 3, cursor: 'pointer', height: '100%',
+                            p: 2, borderRadius: 1.5, cursor: 'pointer', height: '100%',
                             display: 'flex', alignItems: 'flex-start', gap: 1.5,
                             transition: 'all 0.18s',
                             borderColor: sel ? u.color : 'divider', borderWidth: sel ? 2 : 1,
@@ -537,7 +537,7 @@ function OnboardingSetup() {
                           }}
                         >
                           <Box sx={{
-                            width: 44, height: 44, borderRadius: 2, flexShrink: 0,
+                            width: 44, height: 44, borderRadius: 1.5, flexShrink: 0,
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
                             color: sel ? '#fff' : u.color,
                             bgcolor: sel ? u.color : `${u.color}14`,
@@ -564,7 +564,7 @@ function OnboardingSetup() {
             {activeStep === 2 && (
               <Box>
                 <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>{t('onboarding:setup.plan.title')}</Typography>
-                <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, p: 1.5, mb: 3, borderRadius: 2, bgcolor: 'success.50', border: '1px solid', borderColor: 'success.200' }}>
+                <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, p: 1.5, mb: 3, borderRadius: 1.5, bgcolor: 'success.50', border: '1px solid', borderColor: 'success.200' }}>
                   <CheckCircle sx={{ color: 'success.main', fontSize: 20, mt: 0.2 }} />
                   <Typography variant="body2" color="text.secondary">
                     <Trans t={t} i18nKey="onboarding:setup.plan.trialNotice" components={{ strong: <strong /> }} />
@@ -580,7 +580,7 @@ function OnboardingSetup() {
                           onClick={() => setSelectedPlan(p.code)}
                           variant="outlined"
                           sx={{
-                            p: 2, borderRadius: 3, cursor: 'pointer', height: '100%', position: 'relative',
+                            p: 2, borderRadius: 1.5, cursor: 'pointer', height: '100%', position: 'relative',
                             transition: 'all 0.2s',
                             borderColor: sel ? 'primary.main' : 'divider', borderWidth: sel ? 2 : 1,
                             boxShadow: sel ? '0 12px 30px -10px rgba(37,99,235,0.35)' : 'none',

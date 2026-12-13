@@ -83,7 +83,7 @@ const styles = {
   },
   card: {
     maxWidth: 440, width: '100%', textAlign: 'center', background: '#141a2a',
-    borderRadius: 16, padding: '40px 32px', boxShadow: '0 10px 40px rgba(0,0,0,0.4)',
+    borderRadius: 8, padding: '40px 32px', boxShadow: '0 10px 40px rgba(0,0,0,0.4)',
     border: '1px solid rgba(255,255,255,0.06)',
   },
   emoji: { fontSize: 48, marginBottom: 16 },
@@ -91,12 +91,12 @@ const styles = {
   text: { fontSize: 14, lineHeight: 1.6, color: '#94a3b8', margin: '0 0 28px' },
   actions: { display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' },
   primaryBtn: {
-    background: '#6366f1', color: '#fff', border: 'none', borderRadius: 10,
+    background: '#6366f1', color: '#fff', border: 'none', borderRadius: 4,
     padding: '12px 24px', fontSize: 14, fontWeight: 600, cursor: 'pointer',
   },
   secondaryBtn: {
     background: 'transparent', color: '#94a3b8', border: '1px solid rgba(255,255,255,0.12)',
-    borderRadius: 10, padding: '12px 24px', fontSize: 14, fontWeight: 600, cursor: 'pointer',
+    borderRadius: 4, padding: '12px 24px', fontSize: 14, fontWeight: 600, cursor: 'pointer',
   },
 };
 

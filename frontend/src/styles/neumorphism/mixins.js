@@ -55,7 +55,7 @@ export const getNeumorphicFocus = (mode, color = '#2563eb') => {
 export const getNeumorphicBase = (mode) => ({
   background: mode === 'light' ? '#eef1f6' : '#1e2530',
   boxShadow: getNeumorphicShadow(mode, 'medium'),
-  borderRadius: '20px',
+  borderRadius: '6px',
   border: 'none',
   transition: 'box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)',
 });
@@ -63,7 +63,7 @@ export const getNeumorphicBase = (mode) => ({
 // Styles pour boutons neumorphiques
 export const getNeumorphicButton = (mode) => ({
   ...getNeumorphicBase(mode),
-  borderRadius: '12px',
+  borderRadius: '4px',
   boxShadow: getNeumorphicShadow(mode, 'soft'),
   '&:hover': getNeumorphicHover(mode),
   '&:active': getNeumorphicActive(mode),
@@ -73,7 +73,7 @@ export const getNeumorphicButton = (mode) => ({
 export const getNeumorphicInput = (mode) => ({
   background: mode === 'light' ? '#eef1f6' : '#1e2530',
   boxShadow: getNeumorphicShadow(mode, 'inset'),
-  borderRadius: '12px',
+  borderRadius: '4px',
   border: 'none',
   transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
 });

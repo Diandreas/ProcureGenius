@@ -242,7 +242,7 @@ function DocumentImport() {
       </Box>
 
       {/* Type de document - Compact horizontal */}
-      <Paper sx={{ p: 2, mb: 2, borderRadius: 2 }}>
+      <Paper sx={{ p: 2, mb: 2, borderRadius: 1.5 }}>
         <Typography variant="subtitle2" fontWeight={600} sx={{ mb: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
           <Description sx={{ fontSize: 18 }} />
           {t('aiChat:documentImport.documentType')}
@@ -272,7 +272,7 @@ function DocumentImport() {
       </Paper>
 
       {/* Upload zone - Drag & Drop */}
-      <Paper sx={{ p: 2, mb: 2, borderRadius: 2 }}>
+      <Paper sx={{ p: 2, mb: 2, borderRadius: 1.5 }}>
         <Typography variant="subtitle2" fontWeight={600} sx={{ mb: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
           <CloudUpload sx={{ fontSize: 18 }} />
           {t('aiChat:documentImport.fileToAnalyze')}
@@ -289,7 +289,7 @@ function DocumentImport() {
                 py: 1,
                 border: 1,
                 borderColor: 'success.main',
-                borderRadius: 2,
+                borderRadius: 1.5,
                 bgcolor: alpha(theme.palette.success.main, 0.05)
               }}
             >
@@ -323,7 +323,7 @@ function DocumentImport() {
               border: 2,
               borderStyle: 'dashed',
               borderColor: dragOver ? 'primary.main' : 'divider',
-              borderRadius: 2,
+              borderRadius: 1.5,
               p: 2,
               textAlign: 'center',
               cursor: 'pointer',
@@ -354,7 +354,7 @@ function DocumentImport() {
       </Paper>
 
       {/* Analyse - Compact */}
-      <Paper sx={{ p: 2, mb: 2, borderRadius: 2 }}>
+      <Paper sx={{ p: 2, mb: 2, borderRadius: 1.5 }}>
         {(uploading || analyzing) && (
           <Box sx={{ mb: 2 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
@@ -363,7 +363,7 @@ function DocumentImport() {
                 {analyzing ? t('aiChat:documentImport.analyzingAI') : t('aiChat:documentImport.uploading')}
               </Typography>
             </Box>
-            <LinearProgress variant="determinate" value={uploadProgress} sx={{ height: 4, borderRadius: 2 }} />
+            <LinearProgress variant="determinate" value={uploadProgress} sx={{ height: 4, borderRadius: 0.5 }} />
           </Box>
         )}
 
@@ -413,7 +413,7 @@ function DocumentImport() {
             zIndex: 9999,
           }}
         >
-          <Paper sx={{ p: 2.5, textAlign: 'center', minWidth: 300, borderRadius: 3 }}>
+          <Paper sx={{ p: 2.5, textAlign: 'center', minWidth: 300, borderRadius: 1.5 }}>
             <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
               <Mascot
                 pose={analyzing ? 'thinking' : 'happy'}
@@ -431,7 +431,7 @@ function DocumentImport() {
             </Typography>
             {uploading && (
               <Box sx={{ mt: 2, width: '100%' }}>
-                <LinearProgress variant="determinate" value={uploadProgress} sx={{ height: 6, borderRadius: 3 }} />
+                <LinearProgress variant="determinate" value={uploadProgress} sx={{ height: 6, borderRadius: 0.5 }} />
               </Box>
             )}
           </Paper>

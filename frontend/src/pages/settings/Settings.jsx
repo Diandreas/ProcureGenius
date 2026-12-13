@@ -534,7 +534,7 @@ const Settings = () => {
               sx={{
                 border: '1px solid',
                 borderColor: 'divider',
-                borderRadius: 2,
+                borderRadius: 1.5,
                 overflow: 'hidden',
                 bgcolor: 'background.paper',
               }}
@@ -590,7 +590,7 @@ const Settings = () => {
             sx={{
               border: '1px solid',
               borderColor: 'divider',
-              borderRadius: 2,
+              borderRadius: 1.5,
               overflow: 'hidden',
               bgcolor: 'background.paper',
             }}
@@ -825,7 +825,7 @@ const GeneralSection = ({ settings, onUpdate, onFileSelect, logoFormat, setLogoF
               sx={{
                 width: logoFormat === 'landscape' ? 112 : logoFormat === 'portrait' ? 48 : 64,
                 height: logoFormat === 'landscape' ? 28 : 64,
-                borderRadius: '12px',
+                borderRadius: '6px',
                 border: '1px dashed',
                 borderColor: settings.companyLogo ? 'transparent' : 'divider',
                 overflow: 'hidden',
@@ -862,7 +862,7 @@ const GeneralSection = ({ settings, onUpdate, onFileSelect, logoFormat, setLogoF
                     sx={{
                       px: 1,
                       py: 0.25,
-                      borderRadius: '12px',
+                      borderRadius: '6px',
                       border: '1px solid',
                       borderColor: logoFormat === fmt.value ? 'primary.main' : 'divider',
                       bgcolor: logoFormat === fmt.value ? 'primary.50' : 'transparent',
@@ -1678,7 +1678,7 @@ const DataSection = ({ settings, showSnackbar }) => {
                 alignItems: 'center',
                 gap: 1.5,
                 cursor: 'pointer',
-                borderRadius: 2,
+                borderRadius: 1.5,
                 transition: 'all 0.2s ease',
                 '&:hover': {
                   borderColor: type.color,

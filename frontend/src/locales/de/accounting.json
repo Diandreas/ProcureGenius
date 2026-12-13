@@ -542,6 +542,9 @@
       "quarter": "Quartal",
       "year": "Jahr"
     },
+    "period": "Zeitraum",
+    "deadlineShort": "Frist",
+    "toggleDetails": "Details ein- oder ausblenden",
     "periodOf": "Voranmeldungszeitraum: {{period}}",
     "deadline": "Abgabefrist",
     "noSales": "Keine Umsätze in diesem Zeitraum",
@@ -626,7 +629,8 @@
       "l25": "Vorsteuerüberhang",
       "taxFree": "Umsätze zu 0 %: {{amount}}. Je nach Art (Ausfuhr, innergemeinschaftliche Lieferung, steuerfrei) gehören sie in eine Zeile von Teil A (E1, E2, F2…): lassen Sie sie von Ihrem Steuerberater prüfen.",
       "window": "zwischen dem {{from}} und dem {{to}}, je nach dem für Ihr Unternehmen festgelegten Datum",
-      "rounding": "In der CA3 werden Beträge auf volle Euro gerundet: eine Abweichung von wenigen Cent zur Summe oben ist normal."
+      "rounding": "In der CA3 werden Beträge auf volle Euro gerundet: eine Abweichung von wenigen Cent zur Summe oben ist normal.",
+      "rounded": "gerundet"
     }
   },
   "chartStandard": {

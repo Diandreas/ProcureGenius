@@ -79,7 +79,7 @@ export default function GeneralLedger() {
             flexDirection: isMobile ? 'column' : 'row',
             p: isMobile ? 2 : 0,
             bgcolor: isMobile ? 'background.paper' : 'transparent',
-            borderRadius: isMobile ? 3 : 0,
+            borderRadius: isMobile ? 1.5 : 0,
             boxShadow: isMobile ? neu : 0
           }}
         >
@@ -115,7 +115,7 @@ export default function GeneralLedger() {
             boxShadow: neu,
             bgcolor: 'background.paper',
             mb: 1.5,
-            borderRadius: '14px !important',
+            borderRadius: '6px !important',
             overflow: 'hidden',
             '&:before': { display: 'none' }
           }}
@@ -173,7 +173,7 @@ export default function GeneralLedger() {
                     sx={{ 
                       p: 1.5, 
                       mb: 1, 
-                      borderRadius: 2, 
+                      borderRadius: 1.5, 
                       bgcolor: i % 2 === 0 ? alpha(theme.palette.action.hover, 0.5) : 'transparent',
                       border: `1px solid ${theme.palette.divider}`
                     }}

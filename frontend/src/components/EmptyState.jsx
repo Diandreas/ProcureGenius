@@ -31,7 +31,7 @@ function EmptyState({
         p: 6,
         textAlign: 'center',
         backgroundColor: 'background.default',
-        borderRadius: 3,
+        borderRadius: 1.5,
         border: '2px dashed',
         borderColor: 'divider',
       }}

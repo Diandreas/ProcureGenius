@@ -61,7 +61,7 @@ const StockAlertsWidget = ({ period = 'last_30_days' }) => {
               alignItems: 'center',
               gap: 4,
               padding: '4px 10px',
-              borderRadius: 6,
+              borderRadius: 4,
               border: 'none',
               cursor: 'pointer',
               fontSize: '0.72rem',
@@ -79,7 +79,7 @@ const StockAlertsWidget = ({ period = 'last_30_days' }) => {
             {tab.label}
             <span style={{
               background: activeTab === tab.key ? 'rgba(0,0,0,0.1)' : 'rgba(0,0,0,0.06)',
-              borderRadius: 10,
+              borderRadius: 4,
               padding: '0 5px',
               fontSize: '0.65rem',
             }}>

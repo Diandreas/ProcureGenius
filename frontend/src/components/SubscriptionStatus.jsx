@@ -224,7 +224,7 @@ const SubscriptionStatus = ({ compact = false }) => {
                       variant="determinate"
                       value={Math.min(status.percentage, 100)}
                       color={status.color}
-                      sx={{ mt: 0.5, height: 6, borderRadius: 3 }}
+                      sx={{ mt: 0.5, height: 6, borderRadius: 0.5 }}
                     />
                   )}
                 </Box>
@@ -268,7 +268,7 @@ const SubscriptionStatus = ({ compact = false }) => {
                             variant="determinate"
                             value={Math.min(status.percentage, 100)}
                             color={status.color}
-                            sx={{ mt: 0.5, height: 6, borderRadius: 3 }}
+                            sx={{ mt: 0.5, height: 6, borderRadius: 0.5 }}
                           />
                         )}
                       </Box>

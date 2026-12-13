@@ -66,7 +66,7 @@ export default function PastDueBanner() {
         color="error"
         disabled={opening}
         onClick={handleManage}
-        sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, whiteSpace: 'nowrap' }}
+        sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 1, whiteSpace: 'nowrap' }}
       >
         {opening ? t('subscription:pastDue.opening') : t('subscription:pastDue.updatePayment')}
       </Button>

@@ -249,7 +249,7 @@ const ConfirmationModal = ({ open, onClose, entityType, draftData, onConfirm }) 
       PaperProps={{
         elevation: 0,
         sx: {
-          borderRadius: 4,
+          borderRadius: 2,
           maxHeight: '90vh',
           boxShadow: '0 24px 80px rgba(0,0,0,0.2), 0 0 0 1px rgba(0,0,0,0.05)',
           overflow: 'hidden',
@@ -322,7 +322,7 @@ const ConfirmationModal = ({ open, onClose, entityType, draftData, onConfirm }) 
         p: 4, 
         bgcolor: isDark ? '#0f172a' : '#f8fafc',
         '&::-webkit-scrollbar': { width: 8 },
-        '&::-webkit-scrollbar-thumb': { bgcolor: alpha(entityColor, 0.2), borderRadius: 4 },
+        '&::-webkit-scrollbar-thumb': { bgcolor: alpha(entityColor, 0.2), borderRadius: 1 },
       }}>
         <motion.div variants={fadeInUp} initial="hidden" animate="visible">
           <Grid container spacing={3}>
@@ -367,7 +367,7 @@ const ConfirmationModal = ({ open, onClose, entityType, draftData, onConfirm }) 
                     ),
                     sx: {
                       bgcolor: theme.palette.background.paper,
-                      borderRadius: 2.5,
+                      borderRadius: 1,
                       transition: 'all 0.2s',
                       '&:hover': { bgcolor: isDark ? alpha('#fff', 0.02) : '#fff' },
                       '&.Mui-focused': { bgcolor: '#fff', boxShadow: `0 4px 12px ${alpha(entityColor, 0.1)}` }
@@ -399,7 +399,7 @@ const ConfirmationModal = ({ open, onClose, entityType, draftData, onConfirm }) 
                       sx={{ 
                         mb: 3, 
                         border: `1px solid ${theme.palette.divider}`, 
-                        borderRadius: 3, 
+                        borderRadius: 1.5, 
                         overflow: 'hidden',
                         boxShadow: isDark ? 'none' : '0 4px 12px rgba(0,0,0,0.03)'
                       }}
@@ -453,7 +453,7 @@ const ConfirmationModal = ({ open, onClose, entityType, draftData, onConfirm }) 
                     sx={{ 
                       p: 2.5, 
                       bgcolor: isDark ? alpha('#fff', 0.03) : alpha(theme.palette.action.hover, 0.03), 
-                      borderRadius: 3, 
+                      borderRadius: 1.5, 
                       border: '1px dashed',
                       borderColor: alpha(entityColor, 0.3)
                     }}
@@ -488,7 +488,7 @@ const ConfirmationModal = ({ open, onClose, entityType, draftData, onConfirm }) 
                               variant="outlined"
                               sx={{
                                 bgcolor: theme.palette.background.paper,
-                                '& .MuiOutlinedInput-root': { borderRadius: 2 }
+                                '& .MuiOutlinedInput-root': { borderRadius: 1 }
                               }}
                             />
                           )}
@@ -511,7 +511,7 @@ const ConfirmationModal = ({ open, onClose, entityType, draftData, onConfirm }) 
                           value={newItem.quantity}
                           onChange={(e) => setNewItem({ ...newItem, quantity: parseFloat(e.target.value) || 0 })}
                           inputProps={{ min: 0 }}
-                          sx={{ bgcolor: theme.palette.background.paper, '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                          sx={{ bgcolor: theme.palette.background.paper, '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
                         />
                       </Grid>
                       <Grid item xs={6} sm={3}>
@@ -523,7 +523,7 @@ const ConfirmationModal = ({ open, onClose, entityType, draftData, onConfirm }) 
                           value={newItem.unit_price}
                           onChange={(e) => setNewItem({ ...newItem, unit_price: parseFloat(e.target.value) || 0 })}
                           inputProps={{ min: 0, step: 0.01 }}
-                          sx={{ bgcolor: theme.palette.background.paper, '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                          sx={{ bgcolor: theme.palette.background.paper, '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
                         />
                       </Grid>
                       <Grid item xs={12} sm={2}>
@@ -571,7 +571,7 @@ const ConfirmationModal = ({ open, onClose, entityType, draftData, onConfirm }) 
             sx={{ 
               color: 'text.secondary', 
               fontWeight: 700, 
-              borderRadius: 2.5, 
+              borderRadius: 1, 
               px: 3,
               textTransform: 'none'
             }}
@@ -585,7 +585,7 @@ const ConfirmationModal = ({ open, onClose, entityType, draftData, onConfirm }) 
               py: 1.2, 
               px: 4,
               bgcolor: entityColor,
-              borderRadius: 2.5,
+              borderRadius: 1,
               boxShadow: `0 8px 20px ${alpha(entityColor, 0.3)}`,
               fontWeight: 800,
               textTransform: 'none',

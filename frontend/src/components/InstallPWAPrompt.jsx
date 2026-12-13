@@ -108,7 +108,7 @@ const InstallPWAPrompt = () => {
           right: { xs: 16, md: 'auto' },
           maxWidth: { xs: '100%', md: 400 },
           p: 3,
-          borderRadius: 3,
+          borderRadius: 1.5,
           zIndex: 1400,
           background: alpha(theme.palette.background.paper, 0.95),
           backdropFilter: 'blur(20px)',
@@ -211,7 +211,7 @@ const InstallPWAPrompt = () => {
                 onClick={handleDismiss}
                 fullWidth
                 sx={{
-                  borderRadius: 2,
+                  borderRadius: 1,
                   py: 1.2,
                   fontWeight: 600,
                   textTransform: 'none',
@@ -225,7 +225,7 @@ const InstallPWAPrompt = () => {
                 variant="text"
                 onClick={handleDismiss}
                 sx={{
-                  borderRadius: 2,
+                  borderRadius: 1,
                   py: 1.2,
                   px: 2,
                   fontWeight: 600,

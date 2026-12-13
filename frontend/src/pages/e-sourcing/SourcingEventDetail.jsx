@@ -184,7 +184,7 @@ function SourcingEventDetail() {
               color: 'grey.main',
               width: 36,
               height: 36,
-              borderRadius: 2,
+              borderRadius: 1,
               '&:hover': {
                 bgcolor: 'grey.main',
                 color: 'white',
@@ -221,7 +221,7 @@ function SourcingEventDetail() {
                 color: 'primary.main',
                 width: 36,
                 height: 36,
-                borderRadius: 2,
+                borderRadius: 1,
                 '&:hover': {
                   bgcolor: 'primary.main',
                   color: 'white',
@@ -244,7 +244,7 @@ function SourcingEventDetail() {
                   color: 'success.main',
                   width: 36,
                   height: 36,
-                  borderRadius: 2,
+                  borderRadius: 1,
                   '&:hover': {
                     bgcolor: 'success.main',
                     color: 'white',
@@ -266,7 +266,7 @@ function SourcingEventDetail() {
           {/* En-tête - Style mobile app */}
           <Grid item xs={12}>
             <Card sx={{
-              borderRadius: isMobile ? 2.5 : 2,
+              borderRadius: 1.5,
               boxShadow: isMobile ? '0 2px 12px rgba(0,0,0,0.08)' : '0 2px 8px rgba(0,0,0,0.1)',
               backdropFilter: isMobile ? 'blur(10px)' : 'none',
               border: isMobile ? '1px solid rgba(0,0,0,0.05)' : 'none',

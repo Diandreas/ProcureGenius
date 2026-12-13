@@ -147,7 +147,7 @@ function Support() {
         <Grid container spacing={2} sx={{ mb: 2.5 }}>
           {/* WhatsApp */}
           <Grid item xs={12} md={6}>
-            <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2.5, height: '100%' }}>
+            <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, height: '100%' }}>
               <CardContent sx={{ p: { xs: 2, md: 3 } }}>
                 <Stack direction="row" spacing={2} alignItems="flex-start">
                   <Box sx={{ width: 52, height: 52, borderRadius: 2, bgcolor: alpha('#25D366', 0.12), display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -173,7 +173,7 @@ function Support() {
                       variant="contained"
                       startIcon={<WhatsApp />}
                       onClick={() => window.open(`https://wa.me/${WHATSAPP_NUMBER.replace(/[^0-9]/g, '')}`, '_blank')}
-                      sx={{ bgcolor: '#25D366', '&:hover': { bgcolor: '#20BA5A' }, borderRadius: 2, fontWeight: 600 }}
+                      sx={{ bgcolor: '#25D366', '&:hover': { bgcolor: '#20BA5A' }, borderRadius: 1, fontWeight: 600 }}
                     >
                       Ouvrir WhatsApp
                     </Button>
@@ -185,7 +185,7 @@ function Support() {
 
           {/* Email */}
           <Grid item xs={12} md={6}>
-            <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2.5, height: '100%' }}>
+            <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, height: '100%' }}>
               <CardContent sx={{ p: { xs: 2, md: 3 } }}>
                 <Stack direction="row" spacing={2} alignItems="flex-start">
                   <Box sx={{ width: 52, height: 52, borderRadius: 2, bgcolor: alpha('#2563eb', 0.1), display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -208,7 +208,7 @@ function Support() {
                       variant="outlined"
                       startIcon={<Email />}
                       onClick={() => window.open(`mailto:${SUPPORT_EMAIL}`, '_blank')}
-                      sx={{ borderRadius: 2, fontWeight: 600, borderColor: '#2563eb', color: '#2563eb', '&:hover': { borderColor: '#1d4ed8', bgcolor: alpha('#2563eb', 0.04) } }}
+                      sx={{ borderRadius: 1, fontWeight: 600, borderColor: '#2563eb', color: '#2563eb', '&:hover': { borderColor: '#1d4ed8', bgcolor: alpha('#2563eb', 0.04) } }}
                     >
                       Envoyer un email
                     </Button>
@@ -268,7 +268,7 @@ function Support() {
         <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1.5, textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: '0.08em', color: 'text.disabled' }}>
           Ressources utiles
         </Typography>
-        <Paper elevation={0} sx={{ borderRadius: 2.5, border: '1px solid', borderColor: 'divider' }}>
+        <Paper elevation={0} sx={{ borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
           <List disablePadding>
             {quickActions.map((action, index) => (
               <React.Fragment key={action.title}>

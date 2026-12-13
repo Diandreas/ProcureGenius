@@ -24,7 +24,7 @@ export default function MobileActionBar({ children, sx = {} }) {
         mt: 1.5,
         gap: 1,
         p: 1,
-        borderRadius: 2.5,
+        borderRadius: 2,
         bgcolor: 'background.paper',
         boxShadow: (th) => (th.palette.mode === 'light'
           ? '0 6px 24px rgba(15,23,42,0.12), 0 0 0 1px rgba(15,23,42,0.07)'

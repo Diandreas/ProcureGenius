@@ -42,7 +42,7 @@ const PremiumModal = ({
       fullScreen={fullScreen}
       PaperProps={{
         sx: {
-          borderRadius: fullScreen ? 0 : { xs: '20px', sm: '28px' },
+          borderRadius: fullScreen ? 0 : '8px',
           bgcolor: 'background.paper',
           backgroundImage: 'none',
           boxShadow: isDark
@@ -128,7 +128,7 @@ const PremiumModal = ({
             '&::-webkit-scrollbar-track': { background: 'transparent' },
             '&::-webkit-scrollbar-thumb': {
               background: alpha(theme.palette.divider, 0.1),
-              borderRadius: '10px',
+              borderRadius: '4px',
               '&:hover': { background: alpha(theme.palette.divider, 0.2) },
             },
           }}

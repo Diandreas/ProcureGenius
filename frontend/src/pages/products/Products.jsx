@@ -134,7 +134,7 @@ function ProductsHeaderActions() {
         <IconButton
           color="primary"
           onClick={(e) => setAnchorEl(e.currentTarget)}
-          sx={{ border: `1px solid ${alpha(theme.palette.primary.main, 0.25)}`, borderRadius: 2 }}
+          sx={{ border: `1px solid ${alpha(theme.palette.primary.main, 0.25)}`, borderRadius: 1 }}
           aria-label={t('products:actions.more', 'Plus')}
         >
           <MoreVert />
@@ -159,7 +159,7 @@ function ProductsHeaderActions() {
           color="primary"
           onClick={() => navigate('/products/new')}
           sx={{
-            bgcolor: 'primary.main', color: '#fff', borderRadius: 2,
+            bgcolor: 'primary.main', color: '#fff', borderRadius: 1,
             boxShadow: `0 6px 14px ${alpha(theme.palette.primary.main, 0.3)}`,
             '&:hover': { bgcolor: 'primary.dark' },
           }}
@@ -176,7 +176,7 @@ function ProductsHeaderActions() {
       <Button
         variant="outlined" color="primary" startIcon={<QrCodeScanner />}
         onClick={(e) => setStockEl(e.currentTarget)}
-        sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 600, px: 2.5 }}
+        sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600, px: 2.5 }}
       >
         {t('products:stockTools.button', 'Stock')}
       </Button>
@@ -191,21 +191,21 @@ function ProductsHeaderActions() {
       <Button
         variant="outlined" color="primary" startIcon={<TrendingUp />}
         onClick={() => navigate('/products/margins')}
-        sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 600, px: 2.5 }}
+        sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600, px: 2.5 }}
       >
         {t('products:margins', 'Marges & bénéfices')}
       </Button>
       <Button
         variant="outlined" color="primary" startIcon={<LocalShipping />}
         onClick={() => navigate('/products/restock')}
-        sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 600, px: 2.5 }}
+        sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600, px: 2.5 }}
       >
         {t('products:restock.cta', 'Restockage')}
       </Button>
       <Button
         variant="contained" color="primary" startIcon={<Inventory />}
         onClick={() => navigate('/products/new')}
-        sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 600, px: 3, boxShadow: `0 8px 16px ${alpha(theme.palette.primary.main, 0.3)}` }}
+        sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600, px: 3, boxShadow: `0 8px 16px ${alpha(theme.palette.primary.main, 0.3)}` }}
       >
         {t('products:newProduct', 'Nouveau produit')}
       </Button>
@@ -419,7 +419,7 @@ function Products() {
         actions={(
           <>
             <IconButton size="small" onClick={(e) => { e.stopPropagation(); navigate(`/products/${product.id}/edit`); }}
-              sx={{ width: 30, height: 30, borderRadius: 2, color: 'text.disabled', '&:hover': { color: 'primary.main', bgcolor: alpha(theme.palette.primary.main, 0.1) } }}>
+              sx={{ width: 30, height: 30, borderRadius: 1, color: 'text.disabled', '&:hover': { color: 'primary.main', bgcolor: alpha(theme.palette.primary.main, 0.1) } }}>
               <Edit sx={{ fontSize: 16 }} />
             </IconButton>
           </>
@@ -499,7 +499,7 @@ function Products() {
                 value={categoryFilter}
                 label={t('products:filters.categoryShort', 'Categorie')}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                sx={{ borderRadius: 999, '& fieldset': { border: 'none' }, bgcolor: 'background.paper', boxShadow: theme => theme.palette.mode === 'light' ? 'inset 0 0 0 1px rgba(15,23,42,0.08)' : 'inset 0 0 0 1px rgba(255,255,255,0.08)' }}
+                sx={{ borderRadius: 1, '& fieldset': { border: 'none' }, bgcolor: 'background.paper', boxShadow: theme => theme.palette.mode === 'light' ? 'inset 0 0 0 1px rgba(15,23,42,0.08)' : 'inset 0 0 0 1px rgba(255,255,255,0.08)' }}
               >
                 <MenuItem value="">{t('products:filters.allCategories', 'Toutes')}</MenuItem>
                 {productCategories.map((c) => (

@@ -85,7 +85,7 @@ function Settings() {
     size: isMobile ? 'small' : 'medium',
     sx: {
       '& .MuiOutlinedInput-root': {
-        borderRadius: 2,
+        borderRadius: 1,
         transition: 'all 0.2s ease-in-out',
         '&:hover': {
           '& .MuiOutlinedInput-notchedOutline': {
@@ -107,7 +107,7 @@ function Settings() {
   const getFormControlProps = () => ({
     size: isMobile ? 'small' : 'medium',
     sx: {
-      borderRadius: 2,
+      borderRadius: 1.5,
       '& .MuiOutlinedInput-notchedOutline': {
         transition: 'all 0.2s ease-in-out',
       },
@@ -283,7 +283,7 @@ function Settings() {
       </Box>
 
       <Card sx={{
-        borderRadius: 3,
+        borderRadius: 1.5,
         background: 'rgba(255, 255, 255, 0.9)',
         backdropFilter: 'blur(12px)',
         border: '1px solid rgba(255, 255, 255, 0.3)',
@@ -679,7 +679,7 @@ function Settings() {
                       type="color"
                       value={settings.headerBackground}
                       onChange={(e) => handleSettingChange('headerBackground', e.target.value)}
-                      style={{ width: 50, height: 30, border: 'none', borderRadius: 4 }}
+                      style={{ width: 50, height: 30, border: 'none', borderRadius: 1.5 }}
                     />
                     <Typography variant="caption">{settings.headerBackground}</Typography>
                   </Box>
@@ -691,7 +691,7 @@ function Settings() {
                       type="color"
                       value={settings.headerTextColor}
                       onChange={(e) => handleSettingChange('headerTextColor', e.target.value)}
-                      style={{ width: 50, height: 30, border: 'none', borderRadius: 4 }}
+                      style={{ width: 50, height: 30, border: 'none', borderRadius: 1.5 }}
                     />
                     <Typography variant="caption">{settings.headerTextColor}</Typography>
                   </Box>
@@ -1190,7 +1190,7 @@ function Settings() {
               <Card
                 sx={{
                   cursor: 'pointer',
-                  borderRadius: 3,
+                  borderRadius: 1.5,
                   background: 'rgba(255, 255, 255, 0.9)',
                   backdropFilter: 'blur(12px)',
                   border: '1px solid rgba(255, 255, 255, 0.3)',

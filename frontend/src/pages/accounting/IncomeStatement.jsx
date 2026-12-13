@@ -54,7 +54,7 @@ export default function IncomeStatement() {
       {data && (
         <>
           {/* Produits */}
-          <Paper elevation={0} sx={{ border: 'none', borderRadius: 3, boxShadow: neu, overflow: 'hidden', mb: 2 }}>
+          <Paper elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, overflow: 'hidden', mb: 2 }}>
             <Box sx={{ bgcolor: 'success.main', color: 'white', px: 2, py: 1 }}>
               <Typography variant="subtitle1" fontWeight={700}>{t('accounting:incomeStatement.revenueSection')}</Typography>
             </Box>
@@ -95,7 +95,7 @@ export default function IncomeStatement() {
           </Paper>
 
           {/* Charges */}
-          <Paper elevation={0} sx={{ border: 'none', borderRadius: 3, boxShadow: neu, overflow: 'hidden', mb: 2 }}>
+          <Paper elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, overflow: 'hidden', mb: 2 }}>
             <Box sx={{ bgcolor: 'error.main', color: 'white', px: 2, py: 1 }}>
               <Typography variant="subtitle1" fontWeight={700}>{t('accounting:incomeStatement.expensesSection')}</Typography>
             </Box>
@@ -136,7 +136,7 @@ export default function IncomeStatement() {
           </Paper>
 
           {/* Résultat net */}
-          <Card elevation={0} sx={{ border: 'none', borderRadius: 3, boxShadow: neu, borderTop: 4, borderTopColor: isProfit ? 'success.main' : 'error.main' }}>
+          <Card elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, borderTop: 4, borderTopColor: isProfit ? 'success.main' : 'error.main' }}>
             <CardContent>
               <Box display="flex" justifyContent="space-between" alignItems="center" gap={1} flexWrap="wrap">
                 <Box minWidth={0}>

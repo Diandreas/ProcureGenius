@@ -150,7 +150,7 @@ function ClientForm() {
                 {({ values, errors, touched, handleChange, handleBlur, isSubmitting }) => (
                     <Form>
                         {/* Identité */}
-                        <Card sx={{ mb: 2, borderRadius: 2 }}>
+                        <Card sx={{ mb: 2, borderRadius: 1.5 }}>
                             <CardContent sx={{ p: { xs: 2, md: 3 } }}>
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2.5 }}>
                                     <Business sx={{ color: 'primary.main', fontSize: 20 }} />
@@ -227,7 +227,7 @@ function ClientForm() {
                         </Card>
 
                         {/* Détails optionnels */}
-                        <Card sx={{ mb: 2, borderRadius: 2 }}>
+                        <Card sx={{ mb: 2, borderRadius: 1.5 }}>
                             <Box
                                 sx={{
                                     display: 'flex',
@@ -238,7 +238,7 @@ function ClientForm() {
                                     cursor: 'pointer',
                                     userSelect: 'none',
                                     '&:hover': { bgcolor: 'action.hover' },
-                                    borderRadius: showDetails ? '8px 8px 0 0' : 2,
+                                    borderRadius: showDetails ? '6px 6px 0 0' : 1.5,
                                     transition: 'border-radius 0.2s',
                                 }}
                                 onClick={() => setShowDetails(v => !v)}

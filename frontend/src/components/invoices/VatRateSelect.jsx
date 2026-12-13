@@ -40,7 +40,7 @@ function VatRateSelect({ value, onChange, rates = [], label, size = 'small', ful
           value={custom ? CUSTOM : String(num)}
           label={fieldLabel}
           onChange={handleSelect}
-          sx={{ borderRadius: 2 }}
+          sx={{ borderRadius: 1 }}
         >
           {rates.map((r) => (
             <MenuItem key={String(r)} value={String(toNumber(r))}>

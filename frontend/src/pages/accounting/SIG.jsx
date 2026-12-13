@@ -173,7 +173,7 @@ export default function SIG() {
           <Alert severity="info" sx={{ mb: 2 }}>
             {t('accounting:sig.info')}
           </Alert>
-          <Paper elevation={0} sx={{ border: 'none', borderRadius: 3, boxShadow: neu, overflow: 'hidden' }}>
+          <Paper elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, overflow: 'hidden' }}>
             {data.soldes.map((solde, i) => (
               <SoldeRow key={i} solde={solde} format={format} />
             ))}

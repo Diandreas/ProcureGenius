@@ -168,7 +168,7 @@ const SearchBar = ({ autoFocus = false, onResultClick }) => {
             </InputAdornment>
           ),
           sx: {
-            borderRadius: 3,
+            borderRadius: 1,
             backgroundColor: (theme) =>
               theme.palette.mode === 'light'
                 ? alpha(theme.palette.grey[100], 0.8)

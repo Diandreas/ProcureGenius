@@ -30,7 +30,7 @@ function ErrorState({
         p: 6,
         textAlign: 'center',
         backgroundColor: 'error.lighter',
-        borderRadius: 3,
+        borderRadius: 1.5,
         border: '2px solid',
         borderColor: 'error.light',
       }}

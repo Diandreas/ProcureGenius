@@ -243,7 +243,7 @@ code, pre {
 pre {
   background: var(--color-bg-subtle);
   padding: 1rem;
-  border-radius: 8px;
+  border-radius: 6px;
   overflow-x: auto;
 }
 
@@ -287,7 +287,7 @@ pre {
 
 .card {
   background: var(--color-bg-card);
-  border-radius: 12px;
+  border-radius: 6px;
   border: none;
   box-shadow: var(--shadow-md);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -355,7 +355,7 @@ pre {
 .MuiCard-root {
   background-color: var(--color-bg-card);
   box-shadow: var(--shadow-sm);
-  border-radius: 12px;
+  border-radius: 6px;
   border: none;
 }
 

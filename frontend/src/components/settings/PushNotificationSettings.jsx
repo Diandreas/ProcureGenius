@@ -114,7 +114,7 @@ export default function PushNotificationSettings() {
         sx={{
           border: '1px solid',
           borderColor: isSubscribed ? 'success.main' : 'divider',
-          borderRadius: 3,
+          borderRadius: 1.5,
           mb: 2,
           bgcolor: isSubscribed ? 'success.50' : 'background.default',
         }}

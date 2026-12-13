@@ -62,7 +62,7 @@ export default function PublicSupport() {
 
   const inputSx = {
     '& .MuiOutlinedInput-root': {
-      borderRadius: 2,
+      borderRadius: 1,
       bgcolor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)',
       '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: '#2563eb' },
       '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: '#2563eb' },
@@ -77,7 +77,7 @@ export default function PublicSupport() {
         {/* Header */}
         <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
           <Box sx={{ textAlign: 'center', mb: 8, maxWidth: 800, mx: 'auto' }}>
-            <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, px: 2, py: 1, borderRadius: 'full', bgcolor: alpha('#2563eb', 0.1), color: '#2563eb', mb: 3 }}>
+            <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, px: 2, py: 1, borderRadius: 2, bgcolor: alpha('#2563eb', 0.1), color: '#2563eb', mb: 3 }}>
               <SupportAgent fontSize="small" />
               <Typography variant="body2" fontWeight="bold">{t('public:support.badge')}</Typography>
             </Box>
@@ -94,8 +94,8 @@ export default function PublicSupport() {
           {/* Email */}
           <Grid item xs={12} md={6}>
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.1 }}>
-              <Paper sx={{ p: { xs: 4, md: 5 }, height: '100%', borderRadius: 4, bgcolor: isDark ? 'rgba(255,255,255,0.03)' : '#ffffff', border: `1px solid ${isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'}`, boxShadow: isDark ? 'none' : '0 20px 40px rgba(0,0,0,0.04)', '&:hover': { borderColor: '#2563eb', transform: 'translateY(-4px)' }, transition: 'all 0.3s ease' }}>
-                <Box sx={{ width: 64, height: 64, borderRadius: 3, bgcolor: alpha('#2563eb', 0.1), display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 3 }}>
+              <Paper sx={{ p: { xs: 4, md: 5 }, height: '100%', borderRadius: 2, bgcolor: isDark ? 'rgba(255,255,255,0.03)' : '#ffffff', border: `1px solid ${isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'}`, boxShadow: isDark ? 'none' : '0 20px 40px rgba(0,0,0,0.04)', '&:hover': { borderColor: '#2563eb', transform: 'translateY(-4px)' }, transition: 'all 0.3s ease' }}>
+                <Box sx={{ width: 64, height: 64, borderRadius: 2, bgcolor: alpha('#2563eb', 0.1), display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 3 }}>
                   <Email sx={{ fontSize: 32, color: '#2563eb' }} />
                 </Box>
                 <Typography variant="h5" fontWeight="bold" gutterBottom>{t('public:support.email.title')}</Typography>
@@ -103,7 +103,7 @@ export default function PublicSupport() {
                   {t('public:support.email.desc')}
                 </Typography>
                 <Button href="mailto:report.makeitreal@gmail.com" variant="outlined" fullWidth size="large"
-                  sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600, borderColor: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.1)', color: isDark ? '#fff' : 'text.primary', '&:hover': { borderColor: '#2563eb', bgcolor: alpha('#2563eb', 0.05) } }}>
+                  sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600, borderColor: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.1)', color: isDark ? '#fff' : 'text.primary', '&:hover': { borderColor: '#2563eb', bgcolor: alpha('#2563eb', 0.05) } }}>
                   report.makeitreal@gmail.com
                 </Button>
               </Paper>
@@ -113,8 +113,8 @@ export default function PublicSupport() {
           {/* WhatsApp */}
           <Grid item xs={12} md={6}>
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.2 }}>
-              <Paper sx={{ p: { xs: 4, md: 5 }, height: '100%', borderRadius: 4, bgcolor: isDark ? 'rgba(255,255,255,0.03)' : '#ffffff', border: `1px solid ${isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'}`, boxShadow: isDark ? 'none' : '0 20px 40px rgba(0,0,0,0.04)', '&:hover': { borderColor: '#10b981', transform: 'translateY(-4px)' }, transition: 'all 0.3s ease' }}>
-                <Box sx={{ width: 64, height: 64, borderRadius: 3, bgcolor: alpha('#10b981', 0.1), display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 3 }}>
+              <Paper sx={{ p: { xs: 4, md: 5 }, height: '100%', borderRadius: 2, bgcolor: isDark ? 'rgba(255,255,255,0.03)' : '#ffffff', border: `1px solid ${isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'}`, boxShadow: isDark ? 'none' : '0 20px 40px rgba(0,0,0,0.04)', '&:hover': { borderColor: '#10b981', transform: 'translateY(-4px)' }, transition: 'all 0.3s ease' }}>
+                <Box sx={{ width: 64, height: 64, borderRadius: 2, bgcolor: alpha('#10b981', 0.1), display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 3 }}>
                   <WhatsApp sx={{ fontSize: 32, color: '#10b981' }} />
                 </Box>
                 <Typography variant="h5" fontWeight="bold" gutterBottom>{t('public:support.whatsapp.title')}</Typography>
@@ -123,11 +123,11 @@ export default function PublicSupport() {
                 </Typography>
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
                   <Button href="https://wa.me/237693427913" target="_blank" rel="noopener" variant="contained" fullWidth size="large"
-                    sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600, bgcolor: '#10b981', color: '#fff', '&:hover': { bgcolor: '#059669' }, boxShadow: '0 8px 16px rgba(16,185,129,0.2)' }}>
+                    sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600, bgcolor: '#10b981', color: '#fff', '&:hover': { bgcolor: '#059669' }, boxShadow: '0 8px 16px rgba(16,185,129,0.2)' }}>
                     🇨🇲 +237 693 42 79 13
                   </Button>
                   <Button href="https://wa.me/447575894429" target="_blank" rel="noopener" variant="outlined" fullWidth size="large"
-                    sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600, borderColor: '#10b981', color: '#10b981', '&:hover': { borderColor: '#059669', bgcolor: alpha('#10b981', 0.05) } }}>
+                    sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600, borderColor: '#10b981', color: '#10b981', '&:hover': { borderColor: '#059669', bgcolor: alpha('#10b981', 0.05) } }}>
                     🇬🇧 +44 7575 894429
                   </Button>
                 </Box>
@@ -138,7 +138,7 @@ export default function PublicSupport() {
           {/* Contact Form */}
           <Grid item xs={12}>
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.3 }}>
-              <Paper sx={{ p: { xs: 4, md: 6 }, borderRadius: 4, bgcolor: isDark ? 'rgba(255,255,255,0.03)' : '#ffffff', border: `1px solid ${isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'}`, boxShadow: isDark ? 'none' : '0 20px 40px rgba(0,0,0,0.04)' }}>
+              <Paper sx={{ p: { xs: 4, md: 6 }, borderRadius: 2, bgcolor: isDark ? 'rgba(255,255,255,0.03)' : '#ffffff', border: `1px solid ${isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'}`, boxShadow: isDark ? 'none' : '0 20px 40px rgba(0,0,0,0.04)' }}>
                 <Box sx={{ mb: 4 }}>
                   <Typography variant="h5" fontWeight="bold" gutterBottom>{t('public:support.form.title')}</Typography>
                   <Typography color="text.secondary">{t('public:support.form.subtitle')}</Typography>
@@ -149,7 +149,7 @@ export default function PublicSupport() {
                     <CheckCircle sx={{ fontSize: 64, color: '#10b981', mb: 2 }} />
                     <Typography variant="h5" fontWeight="bold" gutterBottom>{t('public:support.form.successTitle')}</Typography>
                     <Typography color="text.secondary" sx={{ mb: 4 }}>{t('public:support.form.successDesc')}</Typography>
-                    <Button variant="outlined" onClick={() => setSuccess(false)} sx={{ borderRadius: 2, textTransform: 'none' }}>
+                    <Button variant="outlined" onClick={() => setSuccess(false)} sx={{ borderRadius: 1, textTransform: 'none' }}>
                       {t('public:support.form.sendAnother')}
                     </Button>
                   </Box>
@@ -229,7 +229,7 @@ export default function PublicSupport() {
                           size="large"
                           disabled={sending}
                           startIcon={sending ? <CircularProgress size={18} color="inherit" /> : <Send />}
-                          sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600, bgcolor: '#2563eb', '&:hover': { bgcolor: '#1d4ed8' }, boxShadow: '0 8px 16px rgba(37,99,235,0.25)', px: 4 }}
+                          sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600, bgcolor: '#2563eb', '&:hover': { bgcolor: '#1d4ed8' }, boxShadow: '0 8px 16px rgba(37,99,235,0.25)', px: 4 }}
                         >
                           {sending ? t('public:support.form.sending') : t('public:support.form.submit')}
                         </Button>
@@ -244,7 +244,7 @@ export default function PublicSupport() {
           {/* YouTube */}
           <Grid item xs={12}>
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.4 }}>
-              <Paper sx={{ p: { xs: 4, md: 5 }, borderRadius: 4, display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, alignItems: 'center', gap: 4, bgcolor: isDark ? 'rgba(255,255,255,0.01)' : 'rgba(0,0,0,0.02)', border: `1px dashed ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)'}` }}>
+              <Paper sx={{ p: { xs: 4, md: 5 }, borderRadius: 2, display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, alignItems: 'center', gap: 4, bgcolor: isDark ? 'rgba(255,255,255,0.01)' : 'rgba(0,0,0,0.02)', border: `1px dashed ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)'}` }}>
                 <Box sx={{ width: 80, height: 80, borderRadius: '50%', bgcolor: alpha('#ef4444', 0.1), display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <YouTube sx={{ fontSize: 40, color: '#ef4444' }} />
                 </Box>

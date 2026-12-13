@@ -114,7 +114,7 @@ function SourcingEvents() {
           startIcon={<Add />}
           onClick={() => navigate('/e-sourcing/events/new')}
           sx={{
-            borderRadius: 2.5,
+            borderRadius: 1,
             textTransform: 'none',
             fontWeight: 600,
             px: { xs: 2, sm: 3 },
@@ -251,7 +251,7 @@ function SourcingEvents() {
             <Card
               onClick={() => handleQuickFilterClick('draft')}
               sx={{
-                borderRadius: 2,
+                borderRadius: 1.5,
                 bgcolor: 'grey.50',
                 cursor: 'pointer',
                 border: '2px solid',
@@ -285,7 +285,7 @@ function SourcingEvents() {
             <Card
               onClick={() => handleQuickFilterClick('published')}
               sx={{
-                borderRadius: 2,
+                borderRadius: 1.5,
                 bgcolor: 'info.50',
                 cursor: 'pointer',
                 border: '2px solid',
@@ -319,7 +319,7 @@ function SourcingEvents() {
             <Card
               onClick={() => handleQuickFilterClick('in_progress')}
               sx={{
-                borderRadius: 2,
+                borderRadius: 1.5,
                 bgcolor: 'success.50',
                 cursor: 'pointer',
                 border: '2px solid',
@@ -353,7 +353,7 @@ function SourcingEvents() {
             <Card
               onClick={() => handleQuickFilterClick('closed')}
               sx={{
-                borderRadius: 2,
+                borderRadius: 1.5,
                 bgcolor: 'grey.50',
                 cursor: 'pointer',
                 border: '2px solid',
@@ -387,7 +387,7 @@ function SourcingEvents() {
             <Card
               onClick={() => handleQuickFilterClick('')}
               sx={{
-                borderRadius: 2,
+                borderRadius: 1.5,
                 bgcolor: 'primary.50',
                 cursor: 'pointer',
                 border: '2px solid',

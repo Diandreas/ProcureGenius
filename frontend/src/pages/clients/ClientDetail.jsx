@@ -354,7 +354,7 @@ function ClientDetail() {
             display: 'flex',
             gap: 0.5,
             p: 0.5,
-            borderRadius: 2,
+            borderRadius: 1.5,
             boxShadow: th => neuShadows.shadowInset(th),
             bgcolor: 'background.default',
             overflowX: 'auto',
@@ -433,7 +433,7 @@ function ClientDetail() {
                     width: { xs: 48, sm: 64 },
                     height: { xs: 48, sm: 64 },
                     bgcolor: 'primary.main',
-                    borderRadius: 2,
+                    borderRadius: 1.5,
                     fontSize: { xs: '1.3rem', sm: '1.8rem' },
                     fontWeight: 800,
                     flexShrink: 0,
@@ -528,7 +528,7 @@ function ClientDetail() {
                     { label: t('clients:labels.uniqueProducts', 'Produits'), value: statistics.sales_summary.unique_products || 0, color: 'secondary.main' },
                   ].map((s, i) => (
                     <Grid item xs={6} sm={3} key={i}>
-                      <Box sx={{ px: 1, py: 1, borderRadius: 2, textAlign: 'center', boxShadow: th => neuShadows.shadowInset(th) }}>
+                      <Box sx={{ px: 1, py: 1, borderRadius: 1.5, textAlign: 'center', boxShadow: th => neuShadows.shadowInset(th) }}>
                         <Typography sx={{ fontWeight: 800, fontSize: { xs: '1rem', sm: '1.15rem' }, color: s.color, lineHeight: 1.1 }}>{s.value}</Typography>
                         <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.65rem' }}>{s.label}</Typography>
                       </Box>

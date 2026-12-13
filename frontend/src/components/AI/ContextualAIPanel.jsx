@@ -286,7 +286,7 @@ export default function ContextualAIPanel() {
                 sx={{
                   maxWidth: '82%',
                   px: 1.5, py: 1,
-                  borderRadius: msg.role === 'user' ? '12px 12px 2px 12px' : '12px 12px 12px 2px',
+                  borderRadius: msg.role === 'user' ? '8px 8px 2px 8px' : '8px 8px 8px 2px',
                   bgcolor: msg.role === 'user' ? ctx.color : alpha(theme.palette.text.primary, theme.palette.mode === 'dark' ? 0.08 : 0.05),
                   color: msg.role === 'user' ? 'white' : 'text.primary',
                 }}
@@ -345,7 +345,7 @@ export default function ContextualAIPanel() {
                     key={qi}
                     onClick={() => sendMessage(question)}
                     sx={{
-                      px: 1.25, py: 0.5, borderRadius: 4, cursor: 'pointer',
+                      px: 1.25, py: 0.5, borderRadius: 1, cursor: 'pointer',
                       fontSize: '0.75rem', fontWeight: 500,
                       border: '1px solid', borderColor: 'divider', color: 'text.secondary',
                       '&:hover': { borderColor: ctx.color, color: ctx.color, bgcolor: alpha(ctx.color, 0.04) },
@@ -388,7 +388,7 @@ export default function ContextualAIPanel() {
               <Avatar sx={{ width: 28, height: 28, bgcolor: ctx.color }}>
                 <SmartToy sx={{ fontSize: 16 }} />
               </Avatar>
-              <Box sx={{ px: 1.5, py: 1, borderRadius: '12px 12px 12px 2px', bgcolor: alpha(theme.palette.text.primary, 0.05) }}>
+              <Box sx={{ px: 1.5, py: 1, borderRadius: '8px 8px 8px 2px', bgcolor: alpha(theme.palette.text.primary, 0.05) }}>
                 <CircularProgress size={14} sx={{ color: ctx.color }} />
               </Box>
             </Box>
@@ -409,7 +409,7 @@ export default function ContextualAIPanel() {
               onChange={e => setInput(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }}
               sx={{
-                '& .MuiOutlinedInput-root': { borderRadius: 2, fontSize: '0.85rem' },
+                '& .MuiOutlinedInput-root': { borderRadius: 1, fontSize: '0.85rem' },
               }}
             />
             <IconButton

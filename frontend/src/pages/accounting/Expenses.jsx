@@ -145,7 +145,7 @@ export default function Expenses() {
     <Box p={{ xs: 1.5, sm: 2, md: 3 }}>
       <AccountingNav title={t('accounting:expenses.title')} subtitle={t('accounting:expenses.subtitle')} action={headerActions} />
 
-      <Card elevation={0} sx={{ mb: { xs: 1.5, md: 2 }, borderRadius: '12px', border: '1px solid', borderColor: 'divider', boxShadow: 'none' }}>
+      <Card elevation={0} sx={{ mb: { xs: 1.5, md: 2 }, borderRadius: '6px', border: '1px solid', borderColor: 'divider', boxShadow: 'none' }}>
         <CardContent sx={{ p: { xs: 1.5, md: 2 }, '&:last-child': { pb: { xs: 1.5, md: 2 } } }}>
           <Box display="flex" alignItems="baseline" justifyContent="space-between" gap={1}>
             <Typography variant="overline" color="text.secondary" sx={{ lineHeight: 1.6 }} noWrap>{t('accounting:expenses.thisMonth')}</Typography>
@@ -175,7 +175,7 @@ export default function Expenses() {
       {loading ? (
         <Box textAlign="center" py={6}><CircularProgress /></Box>
       ) : items.length === 0 ? (
-        <Card elevation={0} sx={{ borderRadius: '12px', border: '1px solid', borderColor: 'divider', boxShadow: 'none' }}>
+        <Card elevation={0} sx={{ borderRadius: '6px', border: '1px solid', borderColor: 'divider', boxShadow: 'none' }}>
           <CardContent sx={{ textAlign: 'center', py: { xs: 3, md: 5 } }}>
             <ReceiptLong sx={{ fontSize: { xs: 36, md: 48 }, color: 'text.disabled' }} />
             <Typography variant="h6" mt={1}>{t('accounting:expenses.emptyTitle')}</Typography>
@@ -187,7 +187,7 @@ export default function Expenses() {
         </Card>
       ) : isMobile ? (
         /* Téléphone : lignes denses (2 lignes), toucher pour modifier */
-        <Card elevation={0} sx={{ borderRadius: '12px', border: '1px solid', borderColor: 'divider', boxShadow: 'none' }}>
+        <Card elevation={0} sx={{ borderRadius: '6px', border: '1px solid', borderColor: 'divider', boxShadow: 'none' }}>
           {items.map((e, i) => (
             <Box
               key={e.id}
@@ -218,7 +218,7 @@ export default function Expenses() {
           ))}
         </Card>
       ) : (
-        <Card elevation={0} sx={{ borderRadius: '12px', border: '1px solid', borderColor: 'divider', boxShadow: 'none' }}>
+        <Card elevation={0} sx={{ borderRadius: '6px', border: '1px solid', borderColor: 'divider', boxShadow: 'none' }}>
           <Table size="small">
             <TableHead>
               <TableRow>

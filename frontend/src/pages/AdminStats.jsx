@@ -26,11 +26,11 @@ function KpiCard({ icon, label, value, sub, color }) {
   const theme = useTheme();
   const c = color || theme.palette.primary.main;
   return (
-    <Card sx={{ height: '100%', borderRadius: 3, border: `1px solid ${alpha(c, 0.18)}` }}>
+    <Card sx={{ height: '100%', borderRadius: 1.5, border: `1px solid ${alpha(c, 0.18)}` }}>
       <CardContent>
         <Stack direction="row" spacing={1.5} alignItems="center" mb={1}>
           <Box sx={{
-            width: 40, height: 40, borderRadius: 2, display: 'grid', placeItems: 'center',
+            width: 40, height: 40, borderRadius: 1.5, display: 'grid', placeItems: 'center',
             bgcolor: alpha(c, 0.12), color: c,
           }}>{icon}</Box>
           <Typography variant="body2" color="text.secondary" fontWeight={600}>
@@ -91,7 +91,7 @@ function ListPanel({ title, rows, labelKey, valueKey, total }) {
               <LinearProgress
                 variant="determinate"
                 value={Math.min(100, (val / sum) * 100)}
-                sx={{ height: 6, borderRadius: 3, bgcolor: alpha(theme.palette.primary.main, 0.08) }}
+                sx={{ height: 6, borderRadius: 0.5, bgcolor: alpha(theme.palette.primary.main, 0.08) }}
               />
             </Box>
           );
@@ -199,7 +199,7 @@ export default function AdminStats() {
           {/* Acquisition + inscriptions */}
           <Grid container spacing={2}>
             <Grid item xs={12} md={4}>
-              <Card sx={{ height: '100%', borderRadius: 3 }}>
+              <Card sx={{ height: '100%', borderRadius: 1.5 }}>
                 <CardContent>
                   <Stack direction="row" spacing={1} alignItems="center" mb={1}>
                     <Visibility fontSize="small" color="action" />
@@ -238,7 +238,7 @@ export default function AdminStats() {
             </Grid>
 
             <Grid item xs={12} md={4}>
-              <Card sx={{ height: '100%', borderRadius: 3 }}>
+              <Card sx={{ height: '100%', borderRadius: 1.5 }}>
                 <CardContent>
                   <Stack direction="row" spacing={1} alignItems="center" mb={1}>
                     <AutoGraph fontSize="small" color="action" />
@@ -259,7 +259,7 @@ export default function AdminStats() {
             </Grid>
 
             <Grid item xs={12} md={4}>
-              <Card sx={{ height: '100%', borderRadius: 3 }}>
+              <Card sx={{ height: '100%', borderRadius: 1.5 }}>
                 <CardContent>
                   <ListPanel title={t('dashboard:adminStats.featureUsage')}
                     rows={feat.by_feature} labelKey="entity_type" valueKey="c" />
@@ -271,7 +271,7 @@ export default function AdminStats() {
           {/* Volumes métier + abonnements */}
           <Grid container spacing={2}>
             <Grid item xs={12} md={6}>
-              <Card sx={{ borderRadius: 3 }}>
+              <Card sx={{ borderRadius: 1.5 }}>
                 <CardContent>
                   <Typography variant="subtitle2" fontWeight={700} mb={1.5}>
                     {t('dashboard:adminStats.volumes.title')}
@@ -301,7 +301,7 @@ export default function AdminStats() {
             </Grid>
 
             <Grid item xs={12} md={6}>
-              <Card sx={{ borderRadius: 3, height: '100%' }}>
+              <Card sx={{ borderRadius: 1.5, height: '100%' }}>
                 <CardContent>
                   <Typography variant="subtitle2" fontWeight={700} mb={1.5}>{t('dashboard:adminStats.subscriptions.title')}</Typography>
                   <Grid container spacing={2} mb={1}>
@@ -340,7 +340,7 @@ export default function AdminStats() {
           {fb.available && (
             <Grid container spacing={2}>
               <Grid item xs={12} md={4}>
-                <Card sx={{ height: '100%', borderRadius: 3 }}>
+                <Card sx={{ height: '100%', borderRadius: 1.5 }}>
                   <CardContent>
                     <Stack direction="row" spacing={1} alignItems="center" mb={1.5}>
                       <SmartToy fontSize="small" color="action" />
@@ -369,7 +369,7 @@ export default function AdminStats() {
               </Grid>
 
               <Grid item xs={12} md={8}>
-                <Card sx={{ height: '100%', borderRadius: 3 }}>
+                <Card sx={{ height: '100%', borderRadius: 1.5 }}>
                   <CardContent>
                     <Typography variant="subtitle2" fontWeight={700} mb={1.5}>
                       {t('dashboard:adminStats.aiFeedback.recentNegative')}
@@ -378,7 +378,7 @@ export default function AdminStats() {
                       <Stack spacing={1.5} sx={{ maxHeight: 320, overflowY: 'auto' }}>
                         {fb.recent_negative.map((r) => (
                           <Box key={r.id} sx={{
-                            p: 1.5, borderRadius: 2,
+                            p: 1.5, borderRadius: 1.5,
                             bgcolor: alpha(theme.palette.error.main, 0.05),
                             border: `1px solid ${alpha(theme.palette.error.main, 0.15)}`,
                           }}>

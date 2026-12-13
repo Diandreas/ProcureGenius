@@ -56,7 +56,7 @@ export default function SeatManagerDialog({ open, onClose, status, onUpdated }) 
 
   return (
     <Dialog open={open} onClose={saving ? undefined : onClose} maxWidth="xs" fullWidth
-      PaperProps={{ sx: { borderRadius: 3 } }}>
+      PaperProps={{ sx: { borderRadius: 2 } }}>
       <DialogTitle sx={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 1 }}>
         <Person color="primary" /> {t('subscription:seats.title')}
       </DialogTitle>
@@ -64,7 +64,7 @@ export default function SeatManagerDialog({ open, onClose, status, onUpdated }) 
       {!isPaid ? (
         <>
           <DialogContent>
-            <Alert severity="info" sx={{ borderRadius: 2 }}>
+            <Alert severity="info" sx={{ borderRadius: 1.5 }}>
               <Trans t={t} i18nKey="subscription:seats.paidPlanRequired" values={{ price: prixSiege(SEAT_PRICE) }} components={{ strong: <strong /> }} />
             </Alert>
           </DialogContent>

@@ -79,7 +79,7 @@ export default function StockReception() {
         <IconButton onClick={() => navigate('/products')}><ArrowBack /></IconButton>
         <Typography variant="h5" fontWeight={800}>{t('stock:reception.title')}</Typography>
       </Stack>
-      <Card sx={{ borderRadius: 3 }}>
+      <Card sx={{ borderRadius: 1.5 }}>
         <CardContent>
           <Stack direction="row" spacing={1} mb={2}>
             <Autocomplete sx={{ flex: 1 }} options={options} value={product}
@@ -121,7 +121,7 @@ export default function StockReception() {
         </CardContent>
       </Card>
       {done.length > 0 && (
-        <Card sx={{ mt: 2, borderRadius: 3 }}>
+        <Card sx={{ mt: 2, borderRadius: 1.5 }}>
           <CardContent>
             <Typography variant="overline" color="text.secondary">{t('stock:reception.sessionTitle')}</Typography>
             <List dense>

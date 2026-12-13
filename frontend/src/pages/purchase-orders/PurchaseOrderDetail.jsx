@@ -791,7 +791,7 @@ function PurchaseOrderDetail() {
             display: 'flex',
             gap: isMobile ? 0.5 : 1,
             p: isMobile ? 0.5 : 0.75,
-            borderRadius: 3,
+            borderRadius: 1.5,
             boxShadow: th => neuShadows.shadowInset(th),
             bgcolor: 'background.default',
             overflowX: 'auto',
@@ -821,7 +821,7 @@ function PurchaseOrderDetail() {
                     py: isMobile ? 1 : 1.1,
                     border: 'none',
                     cursor: 'pointer',
-                    borderRadius: 2.25,
+                    borderRadius: 1.5,
                     fontFamily: 'inherit',
                     fontSize: '0.82rem',
                     fontWeight: selected ? 700 : 500,
@@ -963,7 +963,7 @@ function PurchaseOrderDetail() {
                       startIcon={<Add />}
                       onClick={() => setAddItemDialogOpen(true)}
                       disabled={!online || purchaseOrder.status !== 'draft'}
-                      sx={{ borderRadius: 1.5, textTransform: 'none', fontWeight: 600 }}
+                      sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600 }}
                     >
                       {t('purchaseOrders:buttons.addItem')}
                     </Button>
@@ -1212,7 +1212,7 @@ function PurchaseOrderDetail() {
                   <Box sx={{
                     textAlign: 'center',
                     p: isMobile ? 2 : 3,
-                    borderRadius: 3,
+                    borderRadius: 1.5,
                     background: theme => alpha(theme.palette.primary.main, 0.08),
                     border: '1px solid',
                     borderColor: theme => alpha(theme.palette.primary.main, 0.2),
@@ -1257,7 +1257,7 @@ function PurchaseOrderDetail() {
                   <Box sx={{
                     textAlign: 'center',
                     p: isMobile ? 2 : 3,
-                    borderRadius: 3,
+                    borderRadius: 1.5,
                     background: theme => alpha(theme.palette.warning.main, 0.08),
                     border: '1px solid',
                     borderColor: theme => alpha(theme.palette.warning.main, 0.2),
@@ -1302,7 +1302,7 @@ function PurchaseOrderDetail() {
                   <Box sx={{
                     textAlign: 'center',
                     p: isMobile ? 2 : 3,
-                    borderRadius: 3,
+                    borderRadius: 1.5,
                     background: theme => alpha(theme.palette.success.main, 0.08),
                     border: '1px solid',
                     borderColor: theme => alpha(theme.palette.success.main, 0.2),
@@ -1383,7 +1383,7 @@ function PurchaseOrderDetail() {
             ].map(({ key, icon, title, subtitle, color, btnLabel }) => (
               <Grid item xs={12} key={key}>
                 <Card sx={{
-                  borderRadius: 2,
+                  borderRadius: 1.5,
                   border: '1px solid',
                   borderColor: theme => alpha(theme.palette[color].main, 0.2),
                   boxShadow: 'none',
@@ -1419,7 +1419,7 @@ function PurchaseOrderDetail() {
                         mt: 2,
                         p: 2,
                         bgcolor: theme => alpha(theme.palette[color].main, 0.05),
-                        borderRadius: 2,
+                        borderRadius: 1.5,
                         borderLeft: '3px solid',
                         borderLeftColor: `${color}.main`,
                       }}>
@@ -1445,7 +1445,7 @@ function PurchaseOrderDetail() {
                             onChange={(e) => setAiInputs(prev => ({ ...prev, [key]: e.target.value }))}
                             onKeyPress={(e) => handleAiInputKeyPress(e, key)}
                             disabled={aiLoading[key]}
-                            sx={{ '& .MuiOutlinedInput-root': { bgcolor: 'background.paper', borderRadius: 2 } }}
+                            sx={{ '& .MuiOutlinedInput-root': { bgcolor: 'background.paper', borderRadius: 1 } }}
                           />
                           <IconButton 
                             color="primary" 
@@ -1677,7 +1677,7 @@ function PurchaseOrderDetail() {
               setSendEmailDialogOpen(false);
               setEmailData({ recipient_email: '', custom_message: '' });
             }} 
-            sx={{ borderRadius: 2, textTransform: 'none' }}
+            sx={{ borderRadius: 1, textTransform: 'none' }}
           >
             {t('purchaseOrders:buttons.cancel')}
           </Button>
@@ -1687,7 +1687,7 @@ function PurchaseOrderDetail() {
             variant="contained"
             disabled={!online || !emailData.recipient_email || sendingEmail}
             startIcon={sendingEmail ? <CircularProgress size={20} /> : <Send />}
-            sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
+            sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600 }}
           >
             {sendingEmail ? t('purchaseOrders:labels.sending') : t('purchaseOrders:dialogs.sendEmail.send')}
           </Button>

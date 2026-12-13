@@ -65,7 +65,7 @@ const FeatureCard = ({ icon, title, description, color, delay = 0 }) => {
       <Card sx={{
         bgcolor: isDark ? '#16223b' : '#ffffff',
         border: `1px solid ${isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'}`,
-        borderRadius: 4,
+        borderRadius: 2,
         height: '100%',
         position: 'relative',
         overflow: 'hidden',
@@ -78,7 +78,7 @@ const FeatureCard = ({ icon, title, description, color, delay = 0 }) => {
         }
       }}>
         <CardContent sx={{ p: { xs: 3, md: 3.5 } }}>
-          <Avatar sx={{ width: 52, height: 52, bgcolor: alpha(color, 0.1), color, mb: 2.5, borderRadius: 3 }}>
+          <Avatar sx={{ width: 52, height: 52, bgcolor: alpha(color, 0.1), color, mb: 2.5, borderRadius: 2 }}>
             {icon}
           </Avatar>
           <Typography variant="h6" sx={{ color: isDark ? '#fff' : '#0f172a', fontWeight: 700, fontSize: '1.05rem', mb: 1 }}>
@@ -288,7 +288,7 @@ export default function Landing() {
                   bgcolor: isDark ? 'rgba(16,185,129,0.1)' : 'rgba(16,185,129,0.08)',
                   border: '1px solid rgba(16,185,129,0.25)',
                   color: '#10b981', fontWeight: 700, fontSize: '0.82rem',
-                  px: 2, py: 0.75, borderRadius: 8,
+                  px: 2, py: 0.75, borderRadius: 2,
                 }}>
                   <AutoAwesome sx={{ fontSize: 16 }} />
                   {t('hero.badge')}
@@ -351,7 +351,7 @@ export default function Landing() {
                     disableElevation
                     sx={{
                       bgcolor: '#2563eb', textTransform: 'none', fontWeight: 700,
-                      fontSize: '1rem', borderRadius: 3, px: { xs: 3, sm: 4 }, py: 1.6,
+                      fontSize: '1rem', borderRadius: 1, px: { xs: 3, sm: 4 }, py: 1.6,
                       color: '#fff',
                       boxShadow: `0 8px 24px ${alpha('#2563eb', 0.3)}`,
                       '&:hover': {
@@ -378,7 +378,7 @@ export default function Landing() {
                       borderColor: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.15)',
                       color: isDark ? '#fff' : '#0f172a',
                       textTransform: 'none', fontWeight: 600,
-                      fontSize: '1rem', borderRadius: 3,
+                      fontSize: '1rem', borderRadius: 1,
                       px: { xs: 3, sm: 4 }, py: 1.6,
                       '&:hover': {
                         borderColor: '#2563eb',
@@ -432,7 +432,7 @@ export default function Landing() {
                 <Box sx={{ display: { xs: 'block', md: 'none' }, mt: 2.5 }}>
                   <Button fullWidth variant="contained" size="large" endIcon={<ArrowForward />} disableElevation
                     onClick={() => navigate('/register')}
-                    sx={{ bgcolor: '#2563eb', textTransform: 'none', fontWeight: 700, fontSize: '1rem', borderRadius: 3, py: 1.5, color: '#fff', '&:hover': { bgcolor: '#1d4ed8' } }}>
+                    sx={{ bgcolor: '#2563eb', textTransform: 'none', fontWeight: 700, fontSize: '1rem', borderRadius: 1, py: 1.5, color: '#fff', '&:hover': { bgcolor: '#1d4ed8' } }}>
                     {t('hero.ctaPrimary')}
                   </Button>
                   <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2, flexWrap: 'wrap', mt: 1.5 }}>
@@ -585,7 +585,7 @@ export default function Landing() {
             <Grid item xs={12} md={6}>
               <div className="gsap-reveal">
                 <Box sx={{
-                  borderRadius: 4, overflow: 'hidden',
+                  borderRadius: 2, overflow: 'hidden',
                   border: `1px solid ${isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'}`,
                   boxShadow: isDark ? '0 24px 60px rgba(0,0,0,0.5)' : '0 16px 48px rgba(0,0,0,0.08)',
                 }}>
@@ -598,7 +598,7 @@ export default function Landing() {
                 <Chip label={t('interface.badge')} sx={{
                   mb: 3,
                   bgcolor: isDark ? 'rgba(37,99,235,0.12)' : 'rgba(37,99,235,0.08)',
-                  color: '#2563eb', fontWeight: 700, borderRadius: 2,
+                  color: '#2563eb', fontWeight: 700, borderRadius: 1,
                   border: `1px solid ${alpha('#2563eb', 0.2)}`,
                 }} />
                 <Typography variant="h3" sx={{
@@ -619,7 +619,7 @@ export default function Landing() {
                   endIcon={<ArrowForward />}
                   onClick={() => navigate('/register')}
                   sx={{
-                    borderRadius: 3, textTransform: 'none', fontWeight: 600,
+                    borderRadius: 1, textTransform: 'none', fontWeight: 600,
                     borderColor: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.15)',
                     color: isDark ? '#fff' : '#0f172a',
                     px: 3, py: 1.2,
@@ -650,7 +650,7 @@ export default function Landing() {
                     mb: 3,
                     bgcolor: isDark ? 'rgba(245,158,11,0.1)' : 'rgba(245,158,11,0.08)',
                     border: `1px solid ${alpha('#f59e0b', 0.25)}`,
-                    color: '#f59e0b', fontWeight: 700, px: 0.5, py: 2.5, borderRadius: 2,
+                    color: '#f59e0b', fontWeight: 700, px: 0.5, py: 2.5, borderRadius: 1,
                   }}
                 />
                 <Typography variant="h3" sx={{
@@ -675,7 +675,7 @@ export default function Landing() {
                   ].map((item, i) => (
                     <Box key={i} sx={{ display: 'flex', gap: 2, transition: 'transform 0.2s ease', '&:hover': { transform: 'scale(1.02)' } }}>
                       <Box sx={{
-                        width: 46, height: 46, borderRadius: 3, flexShrink: 0,
+                        width: 46, height: 46, borderRadius: 2, flexShrink: 0,
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                         bgcolor: alpha(item.color, 0.1), color: item.color,
                       }}>
@@ -697,7 +697,7 @@ export default function Landing() {
             <Grid item xs={12} md={7}>
               <div className="gsap-reveal">
                 <Box sx={{
-                  borderRadius: 5, overflow: 'hidden',
+                  borderRadius: 2, overflow: 'hidden',
                   border: '1px solid rgba(37,99,235,0.10)',
                   boxShadow: '0 40px 90px -30px rgba(37,99,235,0.28)',
                   bgcolor: 'rgba(37,99,235,0.025)',
@@ -714,7 +714,7 @@ export default function Landing() {
                       document.getElementById('essai-ia')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                       setTimeout(() => document.querySelector('#essai-ia input')?.focus({ preventScroll: true }), 700);
                     }}
-                    sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 3, px: 3, py: 1.2, bgcolor: '#f59e0b', color: '#0f172a', '&:hover': { bgcolor: '#d97706' } }}>
+                    sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 1, px: 3, py: 1.2, bgcolor: '#f59e0b', color: '#0f172a', '&:hover': { bgcolor: '#d97706' } }}>
                     {t('hero.ctaSecondary')}
                   </Button>
                 </Box>
@@ -734,7 +734,7 @@ export default function Landing() {
             <div className="gsap-reveal">
               <Chip label={t('pricingTeaser.badge')} sx={{
                 mb: 3, bgcolor: isDark ? 'rgba(37,99,235,0.12)' : 'rgba(37,99,235,0.08)',
-                border: `1px solid ${alpha('#2563eb', 0.25)}`, color: '#2563eb', fontWeight: 700, px: 1, py: 2.5, borderRadius: 2,
+                border: `1px solid ${alpha('#2563eb', 0.25)}`, color: '#2563eb', fontWeight: 700, px: 1, py: 2.5, borderRadius: 1,
               }} />
               <Typography variant="h3" sx={{ fontWeight: 900, fontSize: { xs: '1.9rem', sm: '2.6rem' }, mb: 2, color: isDark ? '#fff' : '#0f172a' }}>
                 {t('pricingTeaser.titleStart')}{' '}
@@ -751,11 +751,11 @@ export default function Landing() {
               )}
               <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', flexWrap: 'wrap', mt: 4 }}>
                 <Button variant="contained" size="large" onClick={() => navigate(lien('/pricing'))}
-                  sx={{ bgcolor: '#2563eb', '&:hover': { bgcolor: '#1d4ed8' }, px: 4, py: 1.5, borderRadius: 2, textTransform: 'none', fontWeight: 700, fontSize: '1rem' }}>
+                  sx={{ bgcolor: '#2563eb', '&:hover': { bgcolor: '#1d4ed8' }, px: 4, py: 1.5, borderRadius: 1, textTransform: 'none', fontWeight: 700, fontSize: '1rem' }}>
                   {t('pricingTeaser.viewPricing')}
                 </Button>
                 <Button variant="outlined" size="large" onClick={() => navigate('/register')}
-                  sx={{ px: 4, py: 1.5, borderRadius: 2, textTransform: 'none', fontWeight: 700, fontSize: '1rem', borderColor: alpha('#2563eb', 0.4), color: '#2563eb', '&:hover': { borderColor: '#2563eb', bgcolor: alpha('#2563eb', 0.04) } }}>
+                  sx={{ px: 4, py: 1.5, borderRadius: 1, textTransform: 'none', fontWeight: 700, fontSize: '1rem', borderColor: alpha('#2563eb', 0.4), color: '#2563eb', '&:hover': { borderColor: '#2563eb', bgcolor: alpha('#2563eb', 0.04) } }}>
                   {t('pricingTeaser.tryFree')}
                 </Button>
               </Box>
@@ -785,7 +785,7 @@ export default function Landing() {
                 sx={{
                   bgcolor: 'transparent',
                   border: `1px solid ${pal.border}`,
-                  borderRadius: '12px !important',
+                  borderRadius: '8px !important',
                   mb: 1.5,
                   '&:before': { display: 'none' },
                   '&.Mui-expanded': { borderColor: alpha('#2563eb', 0.35) },
@@ -859,7 +859,7 @@ export default function Landing() {
                 disableElevation
                 sx={{
                   bgcolor: '#2563eb', textTransform: 'none', fontWeight: 700,
-                  fontSize: '1rem', borderRadius: 3, px: 4, py: 1.6, color: '#fff',
+                  fontSize: '1rem', borderRadius: 1, px: 4, py: 1.6, color: '#fff',
                   boxShadow: `0 8px 24px ${alpha('#2563eb', 0.3)}`,
                   '&:hover': { bgcolor: '#1d4ed8', transform: 'translateY(-2px)', boxShadow: `0 12px 32px ${alpha('#2563eb', 0.4)}` },
                   transition: 'all 0.25s',
@@ -875,7 +875,7 @@ export default function Landing() {
                   borderColor: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.15)',
                   color: isDark ? '#fff' : '#0f172a',
                   textTransform: 'none', fontWeight: 600,
-                  fontSize: '1rem', borderRadius: 3, px: 4, py: 1.6,
+                  fontSize: '1rem', borderRadius: 1, px: 4, py: 1.6,
                   '&:hover': { borderColor: '#2563eb', bgcolor: alpha('#2563eb', 0.04) }
                 }}
               >

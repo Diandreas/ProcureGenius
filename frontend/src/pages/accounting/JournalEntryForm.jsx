@@ -103,7 +103,7 @@ export default function JournalEntryForm() {
       <AccountingNav title={t('accounting:entryForm.title')} subtitle={t('accounting:entryForm.subtitle')} />
 
       {/* En-tête */}
-      <Card elevation={0} sx={{ border: 'none', borderRadius: 3, boxShadow: neu, mb: 2 }}>
+      <Card elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, mb: 2 }}>
         <CardContent>
           <Box display="flex" gap={2} flexWrap="wrap">
             <FormControl required sx={{ flex: '1 1 200px' }}>
@@ -131,7 +131,7 @@ export default function JournalEntryForm() {
         /* ── Vue mobile : éditeur en cartes ── */
         <Stack spacing={1.5} mb={2}>
           {lines.map((line, i) => (
-            <Card key={i} elevation={0} sx={{ border: 'none', borderRadius: 2.5, bgcolor: 'background.paper', boxShadow: neu }}>
+            <Card key={i} elevation={0} sx={{ border: 'none', borderRadius: 1.5, bgcolor: 'background.paper', boxShadow: neu }}>
               <CardContent sx={{ p: 1.75, '&:last-child': { pb: 1.75 } }}>
                 <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
                   <Typography variant="caption" color="text.secondary" fontWeight={600}>{t('accounting:entryForm.lineNumber', { number: i + 1 })}</Typography>
@@ -164,7 +164,7 @@ export default function JournalEntryForm() {
         </Stack>
       ) : (
         /* ── Vue desktop : tableau ── */
-        <Paper elevation={0} sx={{ border: 'none', borderRadius: 3, boxShadow: neu, mb: 2, overflowX: 'auto' }}>
+        <Paper elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, mb: 2, overflowX: 'auto' }}>
           <Table size="small" sx={{ minWidth: 680 }}>
             <TableHead>
               <TableRow sx={{ bgcolor: 'action.hover' }}>
@@ -219,7 +219,7 @@ export default function JournalEntryForm() {
 
       {/* Totaux */}
       <Box display="flex" justifyContent={{ xs: 'stretch', sm: 'flex-end' }} mb={2}>
-        <Box sx={{ borderRadius: 3, boxShadow: neu, bgcolor: 'background.paper', p: 2, width: { xs: '100%', sm: 'auto' }, minWidth: { sm: 260 } }}>
+        <Box sx={{ borderRadius: 1.5, boxShadow: neu, bgcolor: 'background.paper', p: 2, width: { xs: '100%', sm: 'auto' }, minWidth: { sm: 260 } }}>
           <Box display="flex" justifyContent="space-between" mb={0.5}>
             <Typography variant="body2">{t('accounting:common.totalDebit')}</Typography>
             <Typography variant="body2" fontWeight={600} color="primary.main">{format(totalDebit)}</Typography>

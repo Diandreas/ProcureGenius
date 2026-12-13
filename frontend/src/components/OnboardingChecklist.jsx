@@ -322,7 +322,7 @@ export default function OnboardingChecklist() {
           >
             <Box sx={{
               bgcolor: isDark ? '#1e2530' : '#ffffff',
-              borderRadius: 3,
+              borderRadius: 1.5,
               border: `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)'}`,
               boxShadow: isDark
                 ? '0 24px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04)'
@@ -401,7 +401,7 @@ export default function OnboardingChecklist() {
                 <Box sx={{ py: 1, maxHeight: 340, overflowY: 'auto' }}>
                   {loading ? (
                     <Box sx={{ px: 2.5, py: 2 }}>
-                      <LinearProgress sx={{ borderRadius: 2 }} />
+                      <LinearProgress sx={{ borderRadius: 0.5 }} />
                     </Box>
                   ) : (
                     tasks.map((task) => (

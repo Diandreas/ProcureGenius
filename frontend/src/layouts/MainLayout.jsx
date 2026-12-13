@@ -699,7 +699,7 @@ function MainLayout() {
             mr: { xs: '10px', md: '16px' },
             // Marge haute + hauteur de la status bar / encoche (app native).
             mt: { xs: 'calc(6px + env(safe-area-inset-top, 0px))', md: 1 },
-            borderRadius: { xs: 1.75, md: 2 },
+            borderRadius: 1.5,
             bgcolor: 'background.paper',
             border: 'none',
             boxShadow: mode === 'light'
@@ -740,7 +740,7 @@ function MainLayout() {
                       sx={{
                         display: { xs: 'flex', md: 'none' },
                         p: 0.75,
-                        borderRadius: '10px',
+                        borderRadius: '4px',
                         color: 'text.primary',
                         bgcolor: alpha(theme.palette.primary.main, 0.08),
                         transition: 'all 0.2s ease',
@@ -780,7 +780,7 @@ function MainLayout() {
                           size="small"
                           sx={{
                             p: 0.75,
-                            borderRadius: 2,
+                            borderRadius: 1,
                             color: 'text.secondary',
                             '&:hover': {
                               color: 'primary.main',
@@ -802,7 +802,7 @@ function MainLayout() {
                       size="small"
                       sx={{
                         display: { xs: 'flex', md: 'none' },
-                        borderRadius: '10px',
+                        borderRadius: '4px',
                         fontWeight: 600,
                         px: 1.5,
                         py: 0.75,
@@ -920,7 +920,7 @@ function MainLayout() {
                     size="small"
                     sx={{
                       p: { xs: 0.75, sm: 1 },
-                      borderRadius: 2,
+                      borderRadius: 1,
                       color: 'text.secondary',
                       '&:hover': {
                         color: 'primary.main',
@@ -956,7 +956,7 @@ function MainLayout() {
                           color: 'text.secondary',
                           mr: 1,
                           p: 1,
-                          borderRadius: 2,
+                          borderRadius: 1,
                           '&:hover': { color: 'primary.main', bgcolor: alpha(theme.palette.primary.main, 0.08) }
                         }}
                       >
@@ -971,7 +971,7 @@ function MainLayout() {
                       onClick={action.onClick}
                       size="small"
                       sx={{
-                        borderRadius: 2, // Radius 8px standard
+                        borderRadius: 1,
                         textTransform: 'none',
                         fontWeight: 600,
                         px: 2,
@@ -1000,7 +1000,7 @@ function MainLayout() {
                 onClick={contextualActions.action.onClick}
                 disableElevation
                 sx={{
-                  borderRadius: '12px',
+                  borderRadius: '4px',
                   fontWeight: 600,
                   px: { xs: 2, sm: 3 },
                   py: 1,
@@ -1038,7 +1038,7 @@ function MainLayout() {
                 onClick={reportAction.onClick}
                 sx={{
                   mr: 2,
-                  borderRadius: 2,
+                  borderRadius: 1,
                   color: 'text.secondary',
                   border: `1px solid ${theme.palette.divider}`,
                   p: 1,
@@ -1062,7 +1062,7 @@ function MainLayout() {
                   color: 'text.secondary',
                   mr: { xs: 0.5, sm: 1 },
                   p: { xs: 0.75, sm: 1 },
-                  borderRadius: { xs: '10px', sm: '12px' },
+                  borderRadius: '4px',
                   bgcolor: mode === 'dark'
                     ? alpha('#ffffff', 0.05)
                     : alpha('#000000', 0.03),
@@ -1098,7 +1098,7 @@ function MainLayout() {
                 sx={{
                   ml: { xs: 0, sm: 0.5 },
                   p: 0.5,
-                  borderRadius: { xs: '12px', sm: '14px' },
+                  borderRadius: '50%',
                   transition: 'all 0.3s ease',
                   '&:hover': {
                     transform: 'scale(1.05)',
@@ -1137,7 +1137,7 @@ function MainLayout() {
                 sx: {
                   mt: 1.5,
                   minWidth: 200,
-                  borderRadius: 2,
+                  borderRadius: 1.5,
                   border: `1px solid ${theme.palette.divider}`,
                 },
               }}
@@ -1233,7 +1233,7 @@ function MainLayout() {
                 left: 8,
                 top: 8,
                 height: 'calc(100% - 16px)',
-                borderRadius: '14px',
+                borderRadius: '8px',
                 overflowX: 'hidden',
                 transition: 'width 0.25s ease',
                 bgcolor: 'background.paper',

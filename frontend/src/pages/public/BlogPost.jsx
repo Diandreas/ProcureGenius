@@ -106,7 +106,7 @@ export default function BlogPost() {
               src={block.src}
               alt={block.alt}
               loading="lazy"
-              sx={{ width: '100%', borderRadius: 3, border: `1px solid ${borderColor}`, boxShadow: isDark ? '0 16px 40px rgba(0,0,0,0.4)' : '0 16px 40px rgba(15,23,42,0.1)' }}
+              sx={{ width: '100%', borderRadius: 2, border: `1px solid ${borderColor}`, boxShadow: isDark ? '0 16px 40px rgba(0,0,0,0.4)' : '0 16px 40px rgba(15,23,42,0.1)' }}
             />
             {block.caption && (
               <Typography sx={{ color: mutedColor, fontSize: '0.85rem', textAlign: 'center', mt: 1.5, fontStyle: 'italic' }}>
@@ -117,7 +117,7 @@ export default function BlogPost() {
         );
       case 'cta':
         return (
-          <Box key={i} sx={{ my: 5, p: { xs: 3, md: 4 }, borderRadius: 4, textAlign: 'center', background: accent }}>
+          <Box key={i} sx={{ my: 5, p: { xs: 3, md: 4 }, borderRadius: 2, textAlign: 'center', background: accent }}>
             <Typography sx={{ color: '#fff', fontSize: '1.3rem', fontWeight: 800, mb: 2 }}>
               {t('public:blog.cta.title')}
             </Typography>
@@ -125,7 +125,7 @@ export default function BlogPost() {
               variant="contained"
               endIcon={<ArrowForwardIcon />}
               onClick={() => navigate(block.href)}
-              sx={{ bgcolor: '#fff', color: accent, textTransform: 'none', fontWeight: 800, fontSize: '1rem', px: 4, py: 1.2, borderRadius: 3, '&:hover': { bgcolor: '#f1f5f9' } }}
+              sx={{ bgcolor: '#fff', color: accent, textTransform: 'none', fontWeight: 800, fontSize: '1rem', px: 4, py: 1.2, borderRadius: 1, '&:hover': { bgcolor: '#f1f5f9' } }}
             >
               {block.text}
             </Button>
@@ -165,7 +165,7 @@ export default function BlogPost() {
             component="img"
             src={post.cover}
             alt={post.title}
-            sx={{ width: '100%', borderRadius: 4, border: `1px solid ${borderColor}`, mb: 5, boxShadow: isDark ? '0 20px 50px rgba(0,0,0,0.45)' : '0 20px 50px rgba(15,23,42,0.12)' }}
+            sx={{ width: '100%', borderRadius: 2, border: `1px solid ${borderColor}`, mb: 5, boxShadow: isDark ? '0 20px 50px rgba(0,0,0,0.45)' : '0 20px 50px rgba(15,23,42,0.12)' }}
           />
 
           {post.body.map(renderBlock)}
@@ -182,7 +182,7 @@ export default function BlogPost() {
                   <Box
                     key={r.slug}
                     onClick={() => navigate(`/blog/${r.slug}`)}
-                    sx={{ cursor: 'pointer', borderRadius: 3, overflow: 'hidden', border: `1px solid ${borderColor}`, transition: 'transform 0.2s', '&:hover': { transform: 'translateY(-3px)' } }}
+                    sx={{ cursor: 'pointer', borderRadius: 2, overflow: 'hidden', border: `1px solid ${borderColor}`, transition: 'transform 0.2s', '&:hover': { transform: 'translateY(-3px)' } }}
                   >
                     <Box sx={{ height: 140, backgroundImage: `url(${r.cover})`, backgroundSize: 'cover', backgroundPosition: 'top center' }} />
                     <Box sx={{ p: 2.5 }}>

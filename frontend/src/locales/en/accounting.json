@@ -542,6 +542,9 @@
       "quarter": "Quarter",
       "year": "Year"
     },
+    "period": "Period",
+    "deadlineShort": "Due",
+    "toggleDetails": "Show or hide details",
     "periodOf": "Period: {{period}}",
     "deadline": "Filing deadline",
     "noSales": "No sales in this period",
@@ -626,7 +629,8 @@
       "l25": "VAT credit",
       "taxFree": "0 % transactions: {{amount}}. Depending on their nature (export, intra-EU supply, exempt), they go on a line of section A (E1, E2, F2…): have your accountant check them.",
       "window": "between {{from}} and {{to}}, depending on the date set for your business",
-      "rounding": "On the CA3, amounts are rounded to the nearest euro: a difference of a few cents from the total above is normal."
+      "rounding": "On the CA3, amounts are rounded to the nearest euro: a difference of a few cents from the total above is normal.",
+      "rounded": "rounded"
     }
   },
   "chartStandard": {

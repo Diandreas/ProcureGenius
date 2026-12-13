@@ -191,7 +191,7 @@ export default function ChartOfAccounts() {
                 </Box>
                 <Stack spacing={1.25}>
                   {list.map((acc) => (
-                    <Card key={acc.id} elevation={0} sx={{ border: 'none', borderRadius: 2.5, bgcolor: 'background.paper', boxShadow: neu }}>
+                    <Card key={acc.id} elevation={0} sx={{ border: 'none', borderRadius: 1.5, bgcolor: 'background.paper', boxShadow: neu }}>
                       <CardContent sx={{ p: 1.75, '&:last-child': { pb: 1.75 } }}>
                         <Box display="flex" justifyContent="space-between" alignItems="flex-start" gap={1}>
                           <Box minWidth={0} flex={1}>
@@ -227,7 +227,7 @@ export default function ChartOfAccounts() {
           </Stack>
         ) : (
           /* ── Vue desktop : tableau groupé par classe ── */
-          <TableContainer component={Paper} elevation={0} sx={{ border: 'none', borderRadius: 3, boxShadow: neu, overflowX: 'auto' }}>
+          <TableContainer component={Paper} elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, overflowX: 'auto' }}>
             <Table size="small" sx={{ minWidth: 600 }}>
               <TableHead>
                 <TableRow sx={{ bgcolor: 'action.hover' }}>

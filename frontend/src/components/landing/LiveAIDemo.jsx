@@ -85,7 +85,7 @@ export default function LiveAIDemo({ variant = 'section' }) {
 
   const bulle = (role) => ({
     p: 1.5,
-    borderRadius: role === 'user' ? '14px 14px 4px 14px' : '14px 14px 14px 4px',
+    borderRadius: role === 'user' ? '8px 8px 2px 8px' : '8px 8px 8px 2px',
     bgcolor: role === 'user' ? '#2563eb' : (isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)'),
     border: role === 'user' ? 'none' : `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)'}`,
     color: role === 'user' ? '#fff' : (isDark ? '#fff' : '#0f172a'),
@@ -115,7 +115,7 @@ export default function LiveAIDemo({ variant = 'section' }) {
   return (
     <Box sx={{
       bgcolor: isDark ? '#16223b' : '#ffffff',
-      borderRadius: enHaut ? { xs: 3, sm: 4 } : 4, p: { xs: enHaut ? 1.5 : 2, sm: 2.5 }, maxWidth: enHaut ? 760 : 520, mx: 'auto',
+      borderRadius: 2, p: { xs: enHaut ? 1.5 : 2, sm: 2.5 }, maxWidth: enHaut ? 760 : 520, mx: 'auto',
       border: `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)'}`,
       boxShadow: isDark ? '0 30px 60px rgba(0,0,0,0.6)' : '0 20px 40px rgba(0,0,0,0.08)',
       display: 'flex', flexDirection: 'column',
@@ -228,7 +228,7 @@ export default function LiveAIDemo({ variant = 'section' }) {
           onSubmit={(e) => { e.preventDefault(); poser(saisie); }}
           sx={{
             display: 'flex', alignItems: 'center', gap: 1, mt: 1.5, pl: 1.5, pr: 0.5, py: 0.25,
-            borderRadius: 3, border: `1px solid ${isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)'}`,
+            borderRadius: 1.5, border: `1px solid ${isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)'}`,
           }}
         >
           <InputBase
@@ -253,7 +253,7 @@ export default function LiveAIDemo({ variant = 'section' }) {
 
       {/* Fenêtre « votre facture est prête » : créer son compte pour la récupérer */}
       <Dialog open={Boolean(porte)} onClose={() => setPorte(null)} maxWidth="xs" fullWidth
-        PaperProps={{ sx: { borderRadius: 3, m: 2 } }}>
+        PaperProps={{ sx: { borderRadius: 2, m: 2 } }}>
         <DialogContent sx={{ p: { xs: 2.5, sm: 3 }, position: 'relative' }}>
           <IconButton onClick={() => setPorte(null)} size="small" sx={{ position: 'absolute', top: 8, right: 8 }} aria-label={t('liveDemo.gate.close')}>
             <Close fontSize="small" />
@@ -274,7 +274,7 @@ export default function LiveAIDemo({ variant = 'section' }) {
           </Stack>
           <Button fullWidth size="large" variant="contained" disableElevation endIcon={<ArrowForward />}
             onClick={() => versCompte('/register')}
-            sx={{ textTransform: 'none', fontWeight: 800, borderRadius: 2, py: 1.3, bgcolor: '#f59e0b', color: '#0f172a', '&:hover': { bgcolor: '#d97706' } }}>
+            sx={{ textTransform: 'none', fontWeight: 800, borderRadius: 1, py: 1.3, bgcolor: '#f59e0b', color: '#0f172a', '&:hover': { bgcolor: '#d97706' } }}>
             {t('liveDemo.gate.primary')}
           </Button>
           <Typography sx={{ textAlign: 'center', fontSize: '0.75rem', color: 'text.secondary', mt: 1 }}>

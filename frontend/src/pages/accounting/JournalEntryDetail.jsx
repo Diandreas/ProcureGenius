@@ -86,7 +86,7 @@ export default function JournalEntryDetail() {
 
       {entry && (
         <>
-          <Card elevation={0} sx={{ border: 'none', borderRadius: 3, boxShadow: neu, mb: 2 }}>
+          <Card elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, mb: 2 }}>
             <CardContent>
               <Grid container spacing={2}>
                 <Grid item xs={12} sm={4}>
@@ -142,7 +142,7 @@ export default function JournalEntryDetail() {
                 const debit = parseFloat(line.debit);
                 const credit = parseFloat(line.credit);
                 return (
-                  <Card key={line.id} elevation={0} sx={{ border: 'none', borderRadius: 2.5, bgcolor: 'background.paper', boxShadow: neu }}>
+                  <Card key={line.id} elevation={0} sx={{ border: 'none', borderRadius: 1.5, bgcolor: 'background.paper', boxShadow: neu }}>
                     <CardContent sx={{ p: 1.75, '&:last-child': { pb: 1.75 } }}>
                       <Typography variant="body2" fontFamily="monospace" fontWeight={700}>{line.account_code}</Typography>
                       <Typography variant="caption" color="text.secondary" display="block">{line.account_name}</Typography>
@@ -167,7 +167,7 @@ export default function JournalEntryDetail() {
                   </Card>
                 );
               })}
-              <Card elevation={0} sx={{ border: 'none', borderRadius: 2.5, bgcolor: 'action.hover', boxShadow: neu }}>
+              <Card elevation={0} sx={{ border: 'none', borderRadius: 1.5, bgcolor: 'action.hover', boxShadow: neu }}>
                 <CardContent sx={{ p: 1.75, '&:last-child': { pb: 1.75 }, display: 'flex', justifyContent: 'space-between' }}>
                   <Typography variant="body2" fontWeight={700}>{t('accounting:common.total')}</Typography>
                   <Box display="flex" gap={2}>
@@ -179,7 +179,7 @@ export default function JournalEntryDetail() {
             </Stack>
           ) : (
             /* ── Vue desktop : tableau ── */
-            <TableContainer component={Paper} elevation={0} sx={{ border: 'none', borderRadius: 3, boxShadow: neu, mb: 2, overflowX: 'auto' }}>
+            <TableContainer component={Paper} elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, mb: 2, overflowX: 'auto' }}>
               <Table size="small" sx={{ minWidth: 560 }}>
                 <TableHead>
                   <TableRow sx={{ bgcolor: 'action.hover' }}>

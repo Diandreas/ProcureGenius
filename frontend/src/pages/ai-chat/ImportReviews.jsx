@@ -197,7 +197,7 @@ function ImportReviews() {
                 mb: 2,
                 bgcolor: isDark ? alpha(theme.palette.common.white, 0.03) : '#f8fafc',
                 border: `1px solid ${theme.palette.divider}`,
-                borderRadius: 2,
+                borderRadius: 1.5,
                 transition: 'all 0.2s',
                 '&:hover': {
                   boxShadow: isDark ? '0 4px 12px rgba(0,0,0,0.3)' : '0 4px 12px rgba(0,0,0,0.1)',
@@ -211,7 +211,7 @@ function ImportReviews() {
                     sx={{
                       width: 48,
                       height: 48,
-                      borderRadius: 2,
+                      borderRadius: 1.5,
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',

@@ -10,7 +10,7 @@
   padding: 8px 12px;
   background: white;
   border: 1px solid #e5e7eb;
-  border-radius: 10px;
+  border-radius: 4px;
   font-size: 13px;
   font-weight: 500;
   color: #374151;
@@ -24,7 +24,7 @@
     padding: 6px 10px;
     gap: 4px;
     font-size: 12px;
-    border-radius: 8px;
+    border-radius: 4px;
   }
 
   .period-selector-button svg {
@@ -67,7 +67,7 @@
   right: 0;
   background: white;
   border: 1px solid #e5e7eb;
-  border-radius: 12px;
+  border-radius: 6px;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
   z-index: 1301;
   min-width: 220px;
@@ -131,7 +131,7 @@
   padding: 10px 12px;
   background: none;
   border: none;
-  border-radius: 8px;
+  border-radius: 4px;
   font-size: 13px;
   color: #374151;
   text-align: left;
@@ -235,7 +235,7 @@
 .date-input-group input[type="date"] {
   padding: 8px 12px;
   border: 1px solid #d1d5db;
-  border-radius: 6px;
+  border-radius: 4px;
   font-size: 14px;
   color: #374151;
   transition: border-color 0.2s;
@@ -256,7 +256,7 @@
 .custom-range-actions button {
   padding: 8px 16px;
   border: none;
-  border-radius: 6px;
+  border-radius: 4px;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;

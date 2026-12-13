@@ -22,7 +22,7 @@ const KpiCard = ({ label, value, icon, color, subtitle }) => (
     sx={{
       border: '1px solid',
       borderColor: 'divider',
-      borderRadius: '12px',
+      borderRadius: '6px',
       height: '100%',
       bgcolor: 'background.paper',
       boxShadow: 'none',
@@ -33,7 +33,7 @@ const KpiCard = ({ label, value, icon, color, subtitle }) => (
         <Typography variant="caption" color="text.secondary" textTransform="uppercase" letterSpacing={0.5} noWrap sx={{ minWidth: 0 }}>
           {label}
         </Typography>
-        <Box sx={{ display: { xs: 'none', sm: 'flex' }, p: 0.5, borderRadius: '8px', bgcolor: `${color}18`, color, flexShrink: 0, '& svg': { fontSize: 18 } }}>
+        <Box sx={{ display: { xs: 'none', sm: 'flex' }, p: 0.5, borderRadius: '6px', bgcolor: `${color}18`, color, flexShrink: 0, '& svg': { fontSize: 18 } }}>
           {icon}
         </Box>
       </Box>
@@ -157,7 +157,7 @@ export default function AccountingDashboard() {
           severity="info"
           onClose={dismissInfo}
           sx={{
-            mb: { xs: 1.5, md: 2 }, borderRadius: '12px', py: 0, alignItems: 'center',
+            mb: { xs: 1.5, md: 2 }, borderRadius: '6px', py: 0, alignItems: 'center',
             '& .MuiAlert-message': { py: 0.75, minWidth: 0 },
             '& .MuiAlert-icon': { py: 0.75 },
             '& .MuiAlert-action': { pt: 0, mr: -0.5 },
@@ -199,7 +199,7 @@ export default function AccountingDashboard() {
 
       {/* KPIs année */}
       <Typography variant="overline" color="text.secondary" display="block" sx={{ lineHeight: 1.6 }}>{t('accounting:dashboard.currentYear')}</Typography>
-      <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '12px', boxShadow: 'none', mb: { xs: 1.5, md: 2 } }}>
+      <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '6px', boxShadow: 'none', mb: { xs: 1.5, md: 2 } }}>
       <Grid container sx={{ '& > .MuiGrid-item + .MuiGrid-item': { borderTop: { xs: '1px solid', sm: 'none' }, borderLeft: { xs: 'none', sm: '1px solid' }, borderColor: { xs: 'divider', sm: 'divider' } } }}>
         <Grid item xs={12} sm={4}>
           <YearCard label={t('accounting:dashboard.totalRevenue')} value={format(parseFloat(y.revenue))} color="success.main" />
@@ -219,7 +219,7 @@ export default function AccountingDashboard() {
       </Card>
 
       {/* Graphe mensuel */}
-      <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '12px', bgcolor: 'background.paper', boxShadow: 'none', p: { xs: 1.5, md: 2 } }}>
+      <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '6px', bgcolor: 'background.paper', boxShadow: 'none', p: { xs: 1.5, md: 2 } }}>
         <Typography variant="subtitle2" fontWeight={600} mb={1}>{t('accounting:dashboard.monthlyTrend')}</Typography>
         <ResponsiveContainer width="100%" height={isMobile ? 180 : 240}>
           <AreaChart data={chartData}>

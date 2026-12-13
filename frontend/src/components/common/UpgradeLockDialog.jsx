@@ -14,7 +14,7 @@ export default function UpgradeLockDialog({ open, moduleName, onClose }) {
   const { t } = useTranslation('common');
   return (
     <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth
-      PaperProps={{ sx: { borderRadius: 3, overflow: 'hidden' } }}>
+      PaperProps={{ sx: { borderRadius: 2, overflow: 'hidden' } }}>
       <Box sx={{
         p: 3, textAlign: 'center',
         bgcolor: '#2563eb', color: '#fff',

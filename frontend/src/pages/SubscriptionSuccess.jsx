@@ -38,7 +38,7 @@ const SubscriptionSuccess = () => {
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: '#f8fafc', display: 'flex', alignItems: 'center' }}>
       <Container maxWidth="sm">
-        <Box textAlign="center" sx={{ p: 6, bgcolor: 'white', borderRadius: 4, boxShadow: '0 8px 32px rgba(0,0,0,0.08)' }}>
+        <Box textAlign="center" sx={{ p: 6, bgcolor: 'white', borderRadius: 1.5, boxShadow: '0 8px 32px rgba(0,0,0,0.08)' }}>
           {loading ? (
             <CircularProgress size={64} />
           ) : (
@@ -60,7 +60,7 @@ const SubscriptionSuccess = () => {
                 variant="contained"
                 size="large"
                 onClick={() => navigate('/dashboard')}
-                sx={{ borderRadius: 2, fontWeight: 700, px: 5, py: 1.5, bgcolor: '#6366f1', '&:hover': { bgcolor: '#4f46e5' } }}
+                sx={{ borderRadius: 1, fontWeight: 700, px: 5, py: 1.5, bgcolor: '#6366f1', '&:hover': { bgcolor: '#4f46e5' } }}
               >
                 Aller au tableau de bord
               </Button>

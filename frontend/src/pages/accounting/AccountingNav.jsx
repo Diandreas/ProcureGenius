@@ -88,7 +88,7 @@ export default function AccountingNav({ title, subtitle, action }) {
             overflowX: 'auto',
             scrollbarWidth: 'none',
             '&::-webkit-scrollbar': { display: 'none' },
-            '&::-webkit-scrollbar-thumb': { borderRadius: 2, bgcolor: 'divider' },
+            '&::-webkit-scrollbar-thumb': { borderRadius: 1.5, bgcolor: 'divider' },
           }}
         >
           {NAV_ITEMS.map((item, idx) => {
@@ -100,7 +100,7 @@ export default function AccountingNav({ title, subtitle, action }) {
                   onClick={() => navigate(item.path)}
                   sx={{
                     flexShrink: 0,
-                    borderRadius: '10px',
+                    borderRadius: '4px',
                     width: 40,
                     height: 40,
                     bgcolor: isActive ? 'primary.main' : 'transparent',
@@ -132,13 +132,13 @@ export default function AccountingNav({ title, subtitle, action }) {
               fontSize: '0.82rem',
               fontWeight: 600,
               textTransform: 'none',
-              borderRadius: 2,
+              borderRadius: 1,
               mr: 0.5,
               minWidth: 'unset',
             },
             '& .MuiTabs-indicator': {
               height: 3,
-              borderRadius: 2,
+              borderRadius: 1,
             },
           }}
         >

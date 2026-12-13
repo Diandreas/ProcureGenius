@@ -240,7 +240,7 @@ const EntityCard = ({ entityKey, config, selected, onClick }) => {
             onClick={onClick}
             sx={{
                 cursor: 'pointer',
-                borderRadius: 3,
+                borderRadius: 1.5,
                 border: selected
                     ? `2px solid ${config.color}`
                     : '2px solid transparent',
@@ -331,7 +331,7 @@ const FileDropzone = ({ onFileAccepted, acceptedFile }) => {
                         : acceptedFile
                             ? 'success.main'
                             : 'grey.300',
-                borderRadius: 3,
+                borderRadius: 1.5,
                 p: 2.5,
                 textAlign: 'center',
                 cursor: 'pointer',
@@ -835,7 +835,7 @@ const SmartImportWizard = ({ open, onClose }) => {
 
                         <Grid container spacing={2}>
                             <Grid item xs={12} md={4}>
-                                <Card sx={{ background: alpha(theme.palette.primary.main, 0.05), borderRadius: 2 }}>
+                                <Card sx={{ background: alpha(theme.palette.primary.main, 0.05), borderRadius: 1.5 }}>
                                     <CardContent>
                                         <Typography variant="overline" color="text.secondary">
                                             {t('dataImport:wizard.step3.rowsToImport')}
@@ -847,7 +847,7 @@ const SmartImportWizard = ({ open, onClose }) => {
                                 </Card>
                             </Grid>
                             <Grid item xs={12} md={4}>
-                                <Card sx={{ background: alpha(theme.palette.success.main, 0.05), borderRadius: 2 }}>
+                                <Card sx={{ background: alpha(theme.palette.success.main, 0.05), borderRadius: 1.5 }}>
                                     <CardContent>
                                         <Typography variant="overline" color="text.secondary">
                                             {t('dataImport:wizard.step3.mappedFields')}
@@ -859,7 +859,7 @@ const SmartImportWizard = ({ open, onClose }) => {
                                 </Card>
                             </Grid>
                             <Grid item xs={12} md={4}>
-                                <Card sx={{ background: alpha(theme.palette.warning.main, 0.05), borderRadius: 2 }}>
+                                <Card sx={{ background: alpha(theme.palette.warning.main, 0.05), borderRadius: 1.5 }}>
                                     <CardContent>
                                         <Typography variant="overline" color="text.secondary">
                                             {t('dataImport:wizard.step3.entityType')}
@@ -951,7 +951,7 @@ const SmartImportWizard = ({ open, onClose }) => {
                                     <LinearProgress
                                         variant="determinate"
                                         value={currentJob.progress_percentage || 0}
-                                        sx={{ mb: 2, height: 8, borderRadius: 4 }}
+                                        sx={{ mb: 2, height: 8, borderRadius: 0.5 }}
                                     />
                                     <Typography color="text.secondary">
                                         {t('dataImport:wizard.step4.rowsProcessed', { processed: currentJob.processed_rows || 0, total: currentJob.total_rows || 0 })}
@@ -1041,7 +1041,7 @@ const SmartImportWizard = ({ open, onClose }) => {
             fullScreen={isMobile}
             PaperProps={{
                 sx: {
-                    borderRadius: isMobile ? 0 : 3,
+                    borderRadius: isMobile ? 0 : 2,
                     minHeight: isMobile ? '100%' : '80vh',
                 },
             }}

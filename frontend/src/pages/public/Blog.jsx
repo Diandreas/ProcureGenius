@@ -56,7 +56,7 @@ export default function Blog() {
 
           {/* En-tête */}
           <Box sx={{ mb: { xs: 5, md: 7 }, textAlign: 'center' }}>
-            <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, p: 1, px: 2, mb: 2, borderRadius: 99, bgcolor: `${accent}12` }}>
+            <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, p: 1, px: 2, mb: 2, borderRadius: 2, bgcolor: `${accent}12` }}>
               <ArticleIcon sx={{ color: accent, fontSize: 20 }} />
               <Typography sx={{ color: accent, fontWeight: 700, fontSize: '0.85rem' }}>{t('public:blog.badge')}</Typography>
             </Box>
@@ -96,7 +96,7 @@ export default function Blog() {
           {featured && (
             <Card
               elevation={0}
-              sx={{ mb: 5, borderRadius: 4, overflow: 'hidden', border: `1px solid ${borderColor}`, bgcolor: cardBg }}
+              sx={{ mb: 5, borderRadius: 2, overflow: 'hidden', border: `1px solid ${borderColor}`, bgcolor: cardBg }}
             >
               <CardActionArea onClick={() => navigate(`/blog/${featured.slug}`)}>
                 <Grid container>
@@ -139,7 +139,7 @@ export default function Blog() {
               <Grid item xs={12} sm={6} md={4} key={post.slug}>
                 <Card
                   elevation={0}
-                  sx={{ height: '100%', borderRadius: 4, overflow: 'hidden', border: `1px solid ${borderColor}`, bgcolor: cardBg, transition: 'transform 0.2s, box-shadow 0.2s', '&:hover': { transform: 'translateY(-4px)', boxShadow: isDark ? '0 12px 32px rgba(0,0,0,0.3)' : '0 12px 32px rgba(15,23,42,0.08)' } }}
+                  sx={{ height: '100%', borderRadius: 2, overflow: 'hidden', border: `1px solid ${borderColor}`, bgcolor: cardBg, transition: 'transform 0.2s, box-shadow 0.2s', '&:hover': { transform: 'translateY(-4px)', boxShadow: isDark ? '0 12px 32px rgba(0,0,0,0.3)' : '0 12px 32px rgba(15,23,42,0.08)' } }}
                 >
                   <CardActionArea onClick={() => navigate(`/blog/${post.slug}`)} sx={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'stretch' }}>
                     <Box sx={{ height: 180, backgroundImage: `url(${post.cover})`, backgroundSize: 'cover', backgroundPosition: 'top center' }} />

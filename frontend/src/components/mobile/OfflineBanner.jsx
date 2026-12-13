@@ -157,7 +157,7 @@ export default function OfflineBanner() {
         // En bas, au-dessus de la barre d'onglets : ne masque ni l'en-tete ni les totaux
         bottom: { xs: 'calc(env(safe-area-inset-bottom, 0px) + 78px)', md: 20 },
         display: 'inline-flex', alignItems: 'center', gap: 0.75,
-        height: 30, px: 1.5, borderRadius: 999,
+        height: 30, px: 1.5, borderRadius: '6px',
         bgcolor: pill.bg, color: '#fff',
         fontSize: '0.78rem', fontWeight: 600, whiteSpace: 'nowrap',
         boxShadow: `0 6px 18px ${alpha('#0f172a', 0.18)}`,

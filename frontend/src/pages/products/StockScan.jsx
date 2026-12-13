@@ -80,7 +80,7 @@ export default function StockScan() {
       )}
 
       {p && (
-        <Card sx={{ borderRadius: 3 }}>
+        <Card sx={{ borderRadius: 1.5 }}>
           <CardContent>
             <Typography variant="h6" fontWeight={800}>{p.name}</Typography>
             <Typography variant="body2" color="text.secondary" gutterBottom>

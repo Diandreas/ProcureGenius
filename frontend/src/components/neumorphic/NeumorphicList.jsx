@@ -40,7 +40,7 @@ export function NeumorphicKpis({ kpis, activeKey, onSelect }) {
                 px: { xs: isTotal ? 1.5 : 0.5, sm: 1.5 },
                 py: { xs: isTotal ? 0.9 : 0.75, sm: 1.1 },
                 minHeight: { xs: isTotal ? 0 : 48, sm: 0 },
-                borderRadius: { xs: 2, sm: 2.5 },
+                borderRadius: 1.5,
                 height: '100%',
                 display: { xs: isTotal ? 'flex' : 'block', sm: 'block' },
                 alignItems: 'center',
@@ -82,7 +82,7 @@ export function NeumorphicSearch({ value, onChange, placeholder = 'Rechercher…
     <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', mb: { xs: 1, sm: 1.5 }, flexWrap: 'wrap' }}>
       <Box sx={{
         flex: 1, minWidth: 180, display: 'flex', alignItems: 'center', gap: 1,
-        px: 1.5, minHeight: 44, borderRadius: 999, bgcolor: 'background.paper',
+        px: 1.5, minHeight: 44, borderRadius: 1, bgcolor: 'background.paper',
         boxShadow: (th) => shadowInset(th),
         '&:focus-within': { boxShadow: (th) => `inset 0 0 0 1.5px ${th.palette.primary.main}` },
       }}>
@@ -118,7 +118,7 @@ export const listGridProps = { container: true, spacing: { xs: 0.75, sm: 1.5 } }
 export const listItemProps = { item: true, xs: 12, sm: 6, md: 4, lg: 3 };
 
 const StatusPill = ({ status, showLabel }) => (
-  <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, px: showLabel ? 0.75 : 0.5, py: 0.25, borderRadius: 999, bgcolor: alpha(status.color, 0.12), flexShrink: 0 }}>
+  <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, px: showLabel ? 0.75 : 0.5, py: 0.25, borderRadius: 1, bgcolor: alpha(status.color, 0.12), flexShrink: 0 }}>
     <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: status.color }} />
     {showLabel && (
       <Typography sx={{ fontSize: '0.62rem', fontWeight: 700, color: status.color, textTransform: 'uppercase', letterSpacing: '0.04em', whiteSpace: 'nowrap' }}>
@@ -191,7 +191,7 @@ export function NeumorphicCard({ accentColor = '#94a3b8', code, status, title, s
         onClick={onClick}
         sx={{
           cursor: 'pointer', height: '100%', display: 'flex', flexDirection: 'column',
-          p: 1.5, borderRadius: 2.5,
+          p: 1.5, borderRadius: 1.5,
           bgcolor: 'background.paper', position: 'relative', overflow: 'hidden',
           transition: 'box-shadow 0.2s ease',
           boxShadow: (th) => shadowRaised(th),
@@ -251,7 +251,7 @@ export function NeumorphicPanel({ children, accent, sx = {}, ...props }) {
     <Box
       {...props}
       sx={{
-        position: 'relative', borderRadius: 2.5, bgcolor: 'background.paper',
+        position: 'relative', borderRadius: 1.5, bgcolor: 'background.paper',
         p: { xs: 1.5, sm: 2 }, overflow: 'hidden',
         boxShadow: (th) => shadowRaised(th),
         ...sx,

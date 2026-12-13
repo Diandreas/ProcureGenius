@@ -48,7 +48,7 @@ function ProactiveConversationCard({ conversation, onAccept, onDismiss }) {
           mb: 2,
           border: `2px solid ${alpha(color, 0.3)}`,
           bgcolor: alpha(color, 0.05),
-          borderRadius: 2,
+          borderRadius: 1.5,
           transition: 'all 0.2s',
           '&:hover': {
             borderColor: color,

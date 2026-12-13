@@ -358,7 +358,7 @@ function InvoiceForm() {
   const renderBulkVatControl = (size = 'small') => {
     if (vatExempt) {
       return (
-        <Alert severity="info" sx={{ mt: 1.5, borderRadius: 2 }}>{t('invoices:vat.exemptInfo')}</Alert>
+        <Alert severity="info" sx={{ mt: 1.5, borderRadius: 1.5 }}>{t('invoices:vat.exemptInfo')}</Alert>
       );
     }
     const common = commonLineRate();
@@ -716,7 +716,7 @@ function InvoiceForm() {
               onClick={() => setShowAdvanced((v) => !v)}
               startIcon={<Tune />}
               endIcon={showAdvanced ? <ExpandLess /> : <ExpandMore />}
-              sx={{ mb: 1, minHeight: 44, borderRadius: 2, textTransform: 'none', justifyContent: 'space-between', color: 'text.secondary', borderColor: 'divider' }}
+              sx={{ mb: 1, minHeight: 44, borderRadius: 1, textTransform: 'none', justifyContent: 'space-between', color: 'text.secondary', borderColor: 'divider' }}
             >
               {showAdvanced ? t('invoices:form.hideOptions') : t('invoices:form.moreOptions')}
             </Button>
@@ -735,7 +735,7 @@ function InvoiceForm() {
                     value={formData.title}
                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                     size="small"
-                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
                   />
                   <TextField
                     fullWidth
@@ -745,7 +745,7 @@ function InvoiceForm() {
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                     size="small"
-                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
                   />
                   <Grid container spacing={1}>
                     <Grid item xs={formData.status === 'paid' ? 12 : 6}>
@@ -757,7 +757,7 @@ function InvoiceForm() {
                         onChange={(e) => setFormData({ ...formData, issue_date: e.target.value })}
                         InputLabelProps={{ shrink: true }}
                         size="small"
-                        sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                        sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
                       />
                     </Grid>
                     {formData.status !== 'paid' && (
@@ -770,7 +770,7 @@ function InvoiceForm() {
                           onChange={(e) => setFormData({ ...formData, due_date: e.target.value })}
                           InputLabelProps={{ shrink: true }}
                           size="small"
-                          sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                          sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
                         />
                       </Grid>
                     )}
@@ -813,7 +813,7 @@ function InvoiceForm() {
                       {...params}
                       label={t('invoices:fields.selectClient')}
                       size="small"
-                      sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                      sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
                     />
                   )}
                 />
@@ -835,7 +835,7 @@ function InvoiceForm() {
                         {...params}
                         label={t('invoices:fields.linkContract')}
                         size="small"
-                        sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                        sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
                       />
                     )}
                   />
@@ -930,7 +930,7 @@ function InvoiceForm() {
                 <Collapse in={showAdvanced} unmountOnExit>
                 {!vatExempt && renderBulkVatControl('small')}
                 {/* Encart Remise dédié (mobile) */}
-                <Box sx={{ mt: 1.5, p: 1.5, borderRadius: 2, border: '1px dashed', borderColor: 'divider', bgcolor: 'action.hover' }}>
+                <Box sx={{ mt: 1.5, p: 1.5, borderRadius: 1.5, border: '1px dashed', borderColor: 'divider', bgcolor: 'action.hover' }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1 }}>
                     <AttachMoney sx={{ fontSize: 18 }} color="action" />
                     <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>{t('invoices:discount.title')}</Typography>
@@ -942,7 +942,7 @@ function InvoiceForm() {
                         value={formData.discount_type}
                         label={t('invoices:discount.type')}
                         onChange={(e) => setFormData({ ...formData, discount_type: e.target.value })}
-                        sx={{ borderRadius: 2 }}
+                        sx={{ borderRadius: 1 }}
                       >
                         <MenuItem value="percent">%</MenuItem>
                         <MenuItem value="amount">{t('invoices:discount.amount')}</MenuItem>
@@ -956,7 +956,7 @@ function InvoiceForm() {
                       onChange={(e) => setFormData({ ...formData, discount_value: parseFloat(e.target.value) || 0 })}
                       inputProps={{ min: 0, step: 0.01 }}
                       size="small"
-                      sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                      sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
                     />
                   </Box>
                   {calculateDiscount() > 0 && (
@@ -986,7 +986,7 @@ function InvoiceForm() {
                       value={formData.status}
                       label={t('invoices:labels.invoiceStatusField')}
                       onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                      sx={{ borderRadius: 2 }}
+                      sx={{ borderRadius: 1 }}
                     >
                       <MenuItem value="quote">{t('invoices:status.quote')}</MenuItem>
                       <MenuItem value="draft">{t('invoices:status.draft')}</MenuItem>
@@ -1003,7 +1003,7 @@ function InvoiceForm() {
                       value={formData.payment_method || ''}
                       label={t('invoices:labels.paymentMethod')}
                       onChange={(e) => setFormData({ ...formData, payment_method: e.target.value })}
-                      sx={{ borderRadius: 2 }}
+                      sx={{ borderRadius: 1 }}
                     >
                       <MenuItem value="">{t('invoices:paymentMethods.none')}</MenuItem>
                       {getPaymentMethods(t).map((m) => (
@@ -1034,7 +1034,7 @@ function InvoiceForm() {
                         label={t('invoices:labels.invoiceTitleField')}
                         value={formData.title}
                         onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                        sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                        sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
                       />
                     </Grid>
                     <Grid item xs={12}>
@@ -1045,7 +1045,7 @@ function InvoiceForm() {
                         rows={3}
                         value={formData.description}
                         onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                        sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                        sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
                       />
                     </Grid>
                     <Grid item xs={12} sm={formData.status === 'paid' ? 12 : 6}>
@@ -1056,7 +1056,7 @@ function InvoiceForm() {
                         value={formData.issue_date}
                         onChange={(e) => setFormData({ ...formData, issue_date: e.target.value })}
                         InputLabelProps={{ shrink: true }}
-                        sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                        sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
                       />
                     </Grid>
                     {formData.status !== 'paid' && (
@@ -1068,7 +1068,7 @@ function InvoiceForm() {
                           value={formData.due_date}
                           onChange={(e) => setFormData({ ...formData, due_date: e.target.value })}
                           InputLabelProps={{ shrink: true }}
-                          sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                          sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
                         />
                       </Grid>
                     )}
@@ -1097,7 +1097,7 @@ function InvoiceForm() {
                     </Button>
                   </Box>
 
-                  <TableContainer component={Paper} sx={{ borderRadius: 2 }}>
+                  <TableContainer component={Paper} sx={{ borderRadius: 1.5 }}>
                     <Table>
                       <TableHead>
                         <TableRow>
@@ -1211,7 +1211,7 @@ function InvoiceForm() {
                   {renderVatBreakdown()}
 
                   {/* Encart Remise dédié (desktop) */}
-                  <Box sx={{ mt: 2, p: 2, borderRadius: 2, border: '1px dashed', borderColor: 'divider', bgcolor: 'action.hover' }}>
+                  <Box sx={{ mt: 2, p: 2, borderRadius: 1.5, border: '1px dashed', borderColor: 'divider', bgcolor: 'action.hover' }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
                       <AttachMoney fontSize="small" color="action" />
                       <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>{t('invoices:discount.title')}</Typography>
@@ -1227,7 +1227,7 @@ function InvoiceForm() {
                             value={formData.discount_type}
                             label={t('invoices:discount.type')}
                             onChange={(e) => setFormData({ ...formData, discount_type: e.target.value })}
-                            sx={{ borderRadius: 2 }}
+                            sx={{ borderRadius: 1 }}
                           >
                             <MenuItem value="percent">{t('invoices:discount.percent')}</MenuItem>
                             <MenuItem value="amount">{t('invoices:discount.amount')}</MenuItem>
@@ -1242,7 +1242,7 @@ function InvoiceForm() {
                           value={formData.discount_value}
                           onChange={(e) => setFormData({ ...formData, discount_value: parseFloat(e.target.value) || 0 })}
                           inputProps={{ min: 0, step: 0.01 }}
-                          sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                          sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
                         />
                       </Grid>
                       {calculateDiscount() > 0 && (
@@ -1293,7 +1293,7 @@ function InvoiceForm() {
                       <TextField
                         {...params}
                         label={t('invoices:fields.selectClient')}
-                        sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                        sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
                         InputProps={{
                           ...params.InputProps,
                           startAdornment: <Business sx={{ mr: 1, color: 'action.active' }} />,
@@ -1334,7 +1334,7 @@ function InvoiceForm() {
                         <TextField
                           {...params}
                           label={t('invoices:fields.selectContract')}
-                          sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                          sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
                           InputProps={{
                             ...params.InputProps,
                             startAdornment: <Description sx={{ mr: 1, color: 'action.active' }} />,
@@ -1389,7 +1389,7 @@ function InvoiceForm() {
                         value={formData.status}
                         label={t('invoices:labels.invoiceStatusField')}
                         onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                        sx={{ borderRadius: 2 }}
+                        sx={{ borderRadius: 1 }}
                       >
                         <MenuItem value="quote">{t('invoices:status.quote')}</MenuItem>
                         <MenuItem value="draft">{t('invoices:status.draft')}</MenuItem>
@@ -1406,7 +1406,7 @@ function InvoiceForm() {
                         value={formData.payment_method || ''}
                         label={t('invoices:labels.paymentMethod')}
                         onChange={(e) => setFormData({ ...formData, payment_method: e.target.value })}
-                        sx={{ borderRadius: 2 }}
+                        sx={{ borderRadius: 1 }}
                       >
                         <MenuItem value="">{t('invoices:paymentMethods.none')}</MenuItem>
                         {getPaymentMethods(t).map((m) => (

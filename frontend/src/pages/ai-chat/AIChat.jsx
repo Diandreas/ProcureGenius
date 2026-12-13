@@ -141,7 +141,7 @@ const SuggestionsPanel = ({ open, onClose, suggestions, onActionClick }) => {
                     mb: 1.5,
                     bgcolor: isDark ? alpha(theme.palette.common.white, 0.03) : '#f8fafc',
                     border: theme => `1px solid ${alpha(theme.palette.divider, 0.4)}`,
-                    borderRadius: 2,
+                    borderRadius: 1.5,
                   }}
                 >
                   <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
@@ -412,7 +412,7 @@ const ConversationsHistory = ({ open, onClose, conversations, onSelectConversati
             sx={{
               mb: 1.5,
               py: 0.875,
-              borderRadius: 1.5,
+              borderRadius: 1,
               textTransform: 'none',
               fontWeight: 500,
               fontSize: '0.825rem',
@@ -441,7 +441,7 @@ const ConversationsHistory = ({ open, onClose, conversations, onSelectConversati
             }}
             sx={{
               '& .MuiOutlinedInput-root': {
-                borderRadius: 1.5,
+                borderRadius: 1,
                 fontSize: '0.8rem',
                 bgcolor: 'transparent',
                 '& fieldset': { borderColor: alpha(theme.palette.divider, 0.5) },
@@ -740,7 +740,7 @@ function AIChat() {
             startIcon={<Add sx={{ fontSize: 18 }} />}
             onClick={startNewConversation}
             sx={{
-              borderRadius: '12px',
+              borderRadius: '4px',
               textTransform: 'none',
               fontWeight: 600,
               px: { xs: 1.5, sm: 2 },
@@ -1256,7 +1256,7 @@ function AIChat() {
         display: 'flex',
         height: 'calc(100vh - 80px)',
         bgcolor: 'background.default',
-        borderRadius: 2,
+        borderRadius: 1.5,
         overflow: 'hidden',
       }}
     >
@@ -1378,7 +1378,7 @@ function AIChat() {
                             gap: 0.75,
                             px: 1.5,
                             py: 0.875,
-                            borderRadius: '10px',
+                            borderRadius: '6px',
                             border: theme => `1px solid ${alpha(theme.palette.divider, 0.5)}`,
                             bgcolor: 'background.paper',
                             cursor: 'pointer',
@@ -1412,7 +1412,7 @@ function AIChat() {
                     sx={{
                       display: 'inline-flex', alignItems: 'center', gap: 0.75,
                       px: 1.5, py: 0.75,
-                      borderRadius: '8px',
+                      borderRadius: '6px',
                       border: theme => `1px dashed ${alpha(theme.palette.divider, 0.5)}`,
                       cursor: 'pointer',
                       transition: 'all 0.18s',
@@ -1427,7 +1427,7 @@ function AIChat() {
                     sx={{
                       display: 'inline-flex', alignItems: 'center', gap: 0.75,
                       px: 1.5, py: 0.75,
-                      borderRadius: '8px',
+                      borderRadius: '6px',
                       border: theme => `1px dashed ${alpha(theme.palette.divider, 0.5)}`,
                       cursor: 'pointer',
                       transition: 'all 0.18s',
@@ -1508,7 +1508,7 @@ function AIChat() {
                             ...(isUser ? {
                               bgcolor: isDark ? '#4f46e5' : '#6366f1',
                               color: '#fff',
-                              borderRadius: '16px 16px 4px 16px',
+                              borderRadius: '6px 6px 2px 6px',
                               px: 2,
                               py: 1.25,
                               boxShadow: isDark
@@ -1518,7 +1518,7 @@ function AIChat() {
                               bgcolor: isDark
                                 ? alpha(theme.palette.common.white, 0.05)
                                 : theme.palette.background.paper,
-                              borderRadius: '4px 16px 16px 16px',
+                              borderRadius: '2px 6px 6px 6px',
                               px: 2,
                               py: 1.25,
                               boxShadow: isDark
@@ -1565,7 +1565,7 @@ function AIChat() {
                                     token: msg.needs_confirmation.token,
                                     choice: opt.choice,
                                   })}
-                                  sx={{ textTransform: 'none', borderRadius: 2 }}
+                                  sx={{ textTransform: 'none', borderRadius: 1 }}
                                 >
                                   {opt.label}
                                 </Button>
@@ -1582,7 +1582,7 @@ function AIChat() {
                                   variant="outlined"
                                   onClick={() => handleSendMessage(question)}
                                   sx={{
-                                    textTransform: 'none', borderRadius: 4, fontSize: '0.78rem',
+                                    textTransform: 'none', borderRadius: 1, fontSize: '0.78rem',
                                     py: 0.4, px: 1.5, borderColor: 'divider', color: 'text.secondary',
                                     '&:hover': { borderColor: '#6366f1', color: '#6366f1', bgcolor: alpha('#6366f1', 0.04) },
                                   }}
@@ -1666,7 +1666,7 @@ function AIChat() {
                       <Box sx={{
                         px: 2, py: 1.25,
                         bgcolor: isDark ? alpha(theme.palette.common.white, 0.05) : theme.palette.background.paper,
-                        borderRadius: '4px 16px 16px 16px',
+                        borderRadius: '2px 6px 6px 6px',
                         boxShadow: isDark ? '0 1px 6px rgba(0,0,0,0.2)' : '0 1px 4px rgba(0,0,0,0.06)',
                         display: 'flex', alignItems: 'center', gap: 0.5,
                       }}>
@@ -1707,7 +1707,7 @@ function AIChat() {
                   onClick={() => setMessage(chip.prompt)}
                   sx={{
                     px: 1.25, py: 0.5,
-                    borderRadius: '8px',
+                    borderRadius: '6px',
                     border: theme => `1px solid ${alpha(theme.palette.divider, 0.45)}`,
                     bgcolor: 'background.paper',
                     cursor: 'pointer',
@@ -1746,7 +1746,7 @@ function AIChat() {
               gap: { xs: 0.75, sm: 1 },
               alignItems: 'flex-end',
               bgcolor: theme.palette.background.paper,
-              borderRadius: '16px',
+              borderRadius: '6px',
               p: { xs: '10px 12px', sm: '12px 14px' },
               border: theme => `1px solid ${alpha(theme.palette.divider, 0.4)}`,
               boxShadow: isDark
@@ -1775,7 +1775,7 @@ function AIChat() {
                   sx={{
                     color: 'text.secondary',
                     bgcolor: alpha(isDark ? '#ffffff' : '#000000', 0.05),
-                    borderRadius: '12px',
+                    borderRadius: '4px',
                     p: { xs: 0.75, sm: 1 },
                     transition: 'all 0.2s ease',
                     '&:hover': {
@@ -1797,7 +1797,7 @@ function AIChat() {
                   sx={{
                     color: 'text.secondary',
                     bgcolor: alpha(isDark ? '#ffffff' : '#000000', 0.05),
-                    borderRadius: '12px',
+                    borderRadius: '4px',
                     p: { xs: 0.75, sm: 1 },
                     transition: 'all 0.2s ease',
                     '&:hover': {
@@ -1867,7 +1867,7 @@ function AIChat() {
                       color: (loading || message.trim()) ? 'white' : 'text.disabled',
                       width: { xs: 38, sm: 42 },
                       height: { xs: 38, sm: 42 },
-                      borderRadius: '14px',
+                      borderRadius: '4px',
                       boxShadow: (loading || message.trim())
                         ? `0 4px 16px ${alpha('#6366f1', 0.4)}`
                         : getNeumorphicShadow(isDark ? 'dark' : 'light', 'soft'),

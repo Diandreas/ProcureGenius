@@ -450,7 +450,7 @@ function UserManagement() {
                         return (
                             <Grid item xs={12} sm={6} md={4} key={user.id}>
                                 <Card sx={{
-                                    borderRadius: 3, height: '100%', position: 'relative',
+                                    borderRadius: 1.5, height: '100%', position: 'relative',
                                     border: '1px solid', borderColor: 'divider',
                                     transition: 'transform 0.18s, box-shadow 0.18s',
                                     '&:hover': { transform: 'translateY(-2px)', boxShadow: '0 12px 28px -14px rgba(15,23,42,0.3)' },
@@ -580,7 +580,7 @@ function UserManagement() {
 
                         {/* Apercu clair de ce que le role permet */}
                         <Grid item xs={12}>
-                            <Box sx={{ p: 1.75, borderRadius: 2, bgcolor: 'action.hover' }}>
+                            <Box sx={{ p: 1.75, borderRadius: 1.5, bgcolor: 'action.hover' }}>
                                 <Typography variant="caption" sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'text.secondary' }}>
                                     {t('settings:userManagement.rolePreview.title')}
                                 </Typography>

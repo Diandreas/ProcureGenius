@@ -32,7 +32,7 @@ export default function BalanceSheet() {
   useEffect(() => { load(); }, []);
 
   const SectionTable = ({ title, lines, total, color }) => (
-    <Paper elevation={0} sx={{ border: 'none', borderRadius: 3, boxShadow: neu, overflow: 'hidden', mb: 2 }}>
+    <Paper elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, overflow: 'hidden', mb: 2 }}>
       <Box sx={{ bgcolor: `${color}.main`, color: 'white', px: 2, py: 1 }}>
         <Typography variant="subtitle1" fontWeight={700}>{title}</Typography>
       </Box>
@@ -109,7 +109,7 @@ export default function BalanceSheet() {
                 total={data.assets.total}
                 color="primary"
               />
-              <Card elevation={0} sx={{ border: 'none', borderRadius: 3, boxShadow: neu, borderTop: 3, borderTopColor: 'primary.main' }}>
+              <Card elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, borderTop: 3, borderTopColor: 'primary.main' }}>
                 <CardContent sx={{ py: 1.5, '&:last-child': { pb: 1.5 } }}>
                   <Box display="flex" justifyContent="space-between" alignItems="center">
                     <Typography variant="subtitle1" fontWeight={700}>{t('accounting:balanceSheet.totalAssets')}</Typography>
@@ -138,7 +138,7 @@ export default function BalanceSheet() {
               />
 
               {/* Résultat net de l'exercice */}
-              <Paper elevation={0} sx={{ border: 'none', borderRadius: 3, boxShadow: neu, overflow: 'hidden', mb: 2 }}>
+              <Paper elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, overflow: 'hidden', mb: 2 }}>
                 <Box sx={{ bgcolor: 'action.hover', px: 2, py: 1 }}>
                   <Typography variant="subtitle2" fontWeight={700}>{t('accounting:balanceSheet.yearResult')}</Typography>
                 </Box>
@@ -154,7 +154,7 @@ export default function BalanceSheet() {
                 </Box>
               </Paper>
 
-              <Card elevation={0} sx={{ border: 'none', borderRadius: 3, boxShadow: neu, borderTop: 3, borderTopColor: 'warning.main' }}>
+              <Card elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, borderTop: 3, borderTopColor: 'warning.main' }}>
                 <CardContent sx={{ py: 1.5, '&:last-child': { pb: 1.5 } }}>
                   <Box display="flex" justifyContent="space-between" alignItems="center">
                     <Typography variant="subtitle1" fontWeight={700}>{t('accounting:balanceSheet.totalLiabilities')}</Typography>

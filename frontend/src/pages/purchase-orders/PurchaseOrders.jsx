@@ -127,7 +127,7 @@ function PurchaseOrders() {
           startIcon={<ShoppingCart />}
           onClick={() => navigate('/purchase-orders/new')}
           sx={{
-            borderRadius: 2.5,
+            borderRadius: 1,
             textTransform: 'none',
             fontWeight: 600,
             px: { xs: 2, sm: 3 },
@@ -254,7 +254,7 @@ function PurchaseOrders() {
         onClick={() => navigate(`/purchase-orders/${po.id}`)}
         actions={(
           <IconButton size="small" onClick={(e) => { e.stopPropagation(); navigate(`/purchase-orders/${po.id}/edit`); }}
-            sx={{ width: 30, height: 30, borderRadius: 2, color: 'text.disabled', '&:hover': { color: 'primary.main', bgcolor: alpha(theme.palette.primary.main, 0.1) } }}>
+            sx={{ width: 30, height: 30, borderRadius: 1, color: 'text.disabled', '&:hover': { color: 'primary.main', bgcolor: alpha(theme.palette.primary.main, 0.1) } }}>
             <Edit sx={{ fontSize: 16 }} />
           </IconButton>
         )}

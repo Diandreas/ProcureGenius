@@ -154,7 +154,7 @@ const KeyboardShortcuts = () => {
             px: 2,
             py: 1,
             backgroundColor: alpha(theme.palette.info.main, 0.1),
-            borderRadius: 2,
+            borderRadius: 1.5,
             border: `1px solid ${alpha(theme.palette.info.main, 0.3)}`,
           }}
         >
@@ -192,7 +192,7 @@ const KeyboardShortcuts = () => {
                       sx={{
                         width: 40,
                         height: 40,
-                        borderRadius: 2,
+                        borderRadius: 1.5,
                         backgroundColor: alpha(category.color, 0.15),
                         display: 'flex',
                         alignItems: 'center',
@@ -250,7 +250,7 @@ const KeyboardShortcuts = () => {
           mt: 4,
           p: 3,
           backgroundColor: alpha(theme.palette.primary.main, 0.05),
-          borderRadius: 2,
+          borderRadius: 1.5,
           border: `1px solid ${alpha(theme.palette.primary.main, 0.2)}`,
         }}
       >

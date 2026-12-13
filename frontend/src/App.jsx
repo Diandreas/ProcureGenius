@@ -285,7 +285,8 @@ const getDesignTokens = (mode) => ({
     caption: { fontSize: '0.75rem', lineHeight: 1.5 },
   },
   shape: {
-    borderRadius: 8,
+    // Unité de base : rayons sobres (sx borderRadius: 1 = 4px, 1.5 = 6px, 2 = 8px)
+    borderRadius: 4,
   },
   spacing: 8,
   shadows: [
@@ -339,7 +340,7 @@ const getDesignTokens = (mode) => ({
         root: {
           textTransform: 'none',
           fontWeight: 500,
-          borderRadius: 8,
+          borderRadius: 4,
           padding: '6px 14px',
           transition: 'all 0.2s ease',
         },
@@ -362,7 +363,7 @@ const getDesignTokens = (mode) => ({
     MuiCard: {
       styleOverrides: {
         root: {
-          borderRadius: 12,
+          borderRadius: 6,
           border: 'none',
           backgroundImage: 'none',
           background: mode === 'light' ? '#ffffff' : '#1a2333',
@@ -389,7 +390,7 @@ const getDesignTokens = (mode) => ({
     MuiPaper: {
       styleOverrides: {
         root: {
-          borderRadius: 12,
+          borderRadius: 6,
           backgroundImage: 'none',
           background: mode === 'light' ? '#ffffff' : '#1a2333',
         },
@@ -432,7 +433,7 @@ const getDesignTokens = (mode) => ({
     MuiListItemButton: {
       styleOverrides: {
         root: {
-          borderRadius: 8,
+          borderRadius: 4,
           margin: '1px 6px',
           padding: '6px 10px',
           transition: 'all 0.2s ease',
@@ -463,7 +464,7 @@ const getDesignTokens = (mode) => ({
     },
     MuiChip: {
       styleOverrides: {
-        root: { fontWeight: 500, borderRadius: 6, height: 24 },
+        root: { fontWeight: 500, borderRadius: 4, height: 24 },
         sizeSmall: { height: 20, fontSize: '0.72rem' },
       },
     },
@@ -472,7 +473,7 @@ const getDesignTokens = (mode) => ({
       styleOverrides: {
         root: {
           '& .MuiOutlinedInput-root': {
-            borderRadius: 8,
+            borderRadius: 4,
             background: mode === 'light' ? '#ffffff' : '#252f3e',
             boxShadow: 'none',
             transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
@@ -499,6 +500,11 @@ const getDesignTokens = (mode) => ({
     MuiFormControl: { defaultProps: { size: 'small' } },
     MuiSelect: { defaultProps: { size: 'small' } },
     MuiAutocomplete: { defaultProps: { size: 'small' } },
+    MuiOutlinedInput: {
+      styleOverrides: {
+        root: { borderRadius: 4 },
+      },
+    },
     MuiInputBase: {
       styleOverrides: {
         // 16px sur mobile : évite le zoom automatique d'iOS au focus
@@ -541,17 +547,19 @@ const getDesignTokens = (mode) => ({
     MuiAvatar: {
       styleOverrides: {
         root: { fontWeight: 600 },
+        rounded: { borderRadius: 6 },
       },
     },
     MuiLinearProgress: {
       styleOverrides: {
-        root: { borderRadius: 3, height: 4 },
+        root: { borderRadius: 2, height: 4 },
+        bar: { borderRadius: 2 },
       },
     },
     MuiMenu: {
       styleOverrides: {
         paper: {
-          borderRadius: 8,
+          borderRadius: 6,
           boxShadow: mode === 'light'
             ? '0 4px 20px rgba(0,0,0,0.1)'
             : '0 4px 20px rgba(0,0,0,0.5)',
@@ -575,7 +583,7 @@ const getDesignTokens = (mode) => ({
     MuiDialog: {
       styleOverrides: {
         paper: {
-          borderRadius: 14,
+          borderRadius: 8,
           background: mode === 'light' ? '#ffffff' : '#1a2235',
           boxShadow: mode === 'light'
             ? '0 20px 60px rgba(0,0,0,0.18), 0 8px 20px rgba(0,0,0,0.08)'
@@ -615,7 +623,38 @@ const getDesignTokens = (mode) => ({
           minHeight: 38,
           paddingTop: 6,
           paddingBottom: 6,
+          borderRadius: 4,
         },
+      },
+    },
+    MuiToggleButton: {
+      styleOverrides: {
+        root: { borderRadius: 4 },
+      },
+    },
+    MuiToggleButtonGroup: {
+      styleOverrides: {
+        root: { borderRadius: 4 },
+      },
+    },
+    MuiAlert: {
+      styleOverrides: {
+        root: { borderRadius: 6 },
+      },
+    },
+    MuiPopover: {
+      styleOverrides: {
+        paper: { borderRadius: 6 },
+      },
+    },
+    MuiMenuItem: {
+      styleOverrides: {
+        root: { borderRadius: 4 },
+      },
+    },
+    MuiSnackbarContent: {
+      styleOverrides: {
+        root: { borderRadius: 6 },
       },
     },
   },
@@ -692,7 +731,7 @@ function PageSkeleton() {
           <Box key={i} sx={{
             flex: 1,
             height: 90,
-            borderRadius: 3,
+            borderRadius: 1.5,
             bgcolor: 'action.hover',
             animation: 'pulse 1.4s ease-in-out infinite',
             animationDelay: `${i * 0.1}s`,
@@ -706,7 +745,7 @@ function PageSkeleton() {
       {/* Bloc principal */}
       <Box sx={{
         height: 340,
-        borderRadius: 3,
+        borderRadius: 1.5,
         bgcolor: 'action.hover',
         animation: 'pulse 1.4s ease-in-out 0.3s infinite',
         '@keyframes pulse': {

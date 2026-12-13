@@ -608,7 +608,7 @@ function ProductForm() {
                                 sx={{
                                     flex: 1,
                                     border: `2px solid ${isSelected ? type.color : 'transparent'}`,
-                                    borderRadius: 2.5,
+                                    borderRadius: 1.5,
                                     p: 2,
                                     cursor: 'pointer',
                                     bgcolor: isSelected ? `${type.color}12` : 'background.default',
@@ -621,7 +621,7 @@ function ProductForm() {
                                 }}
                             >
                                 <Box sx={{
-                                    width: 40, height: 40, borderRadius: 2,
+                                    width: 40, height: 40, borderRadius: 1.5,
                                     bgcolor: isSelected ? type.color : 'action.disabledBackground',
                                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                                     color: isSelected ? 'white' : 'text.secondary',
@@ -771,7 +771,7 @@ function ProductForm() {
                                         }}>
                                             <Box sx={{
                                                 bgcolor: 'background.paper',
-                                                borderRadius: 3,
+                                                borderRadius: 1.5,
                                                 border: theme => `1px solid ${alpha(theme.palette.divider, 0.8)}`,
                                                 overflow: 'hidden',
                                             }}>
@@ -851,13 +851,13 @@ function ProductForm() {
 
                                         {/* STEP 0: Informations */}
                                         {safeActiveStep === 0 && (
-                                            <Card sx={{ mb: 2, borderRadius: 2.5, boxShadow: theme => `0 1px 4px ${alpha(theme.palette.common.black, 0.06)}`, border: theme => `1px solid ${alpha(theme.palette.divider, 0.7)}` }}>
+                                            <Card sx={{ mb: 2, borderRadius: 1.5, boxShadow: theme => `0 1px 4px ${alpha(theme.palette.common.black, 0.06)}`, border: theme => `1px solid ${alpha(theme.palette.divider, 0.7)}` }}>
                                                 <CardContent sx={{ p: isMobile ? 2 : 3 }}>
                                                     <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
                                                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                                                             <Box sx={{
                                                                 width: 36, height: 36,
-                                                                borderRadius: 2,
+                                                                borderRadius: 1.5,
                                                                 bgcolor: theme => alpha(theme.palette.primary.main, 0.1),
                                                                 display: 'flex',
                                                                 alignItems: 'center',
@@ -950,12 +950,12 @@ function ProductForm() {
 
                                         {/* STEP 1: Tarification */}
                                         {safeActiveStep === 1 && (
-                                            <Card sx={{ mb: 2, borderRadius: 2.5, boxShadow: theme => `0 1px 4px ${alpha(theme.palette.common.black, 0.06)}`, border: theme => `1px solid ${alpha(theme.palette.divider, 0.7)}` }}>
+                                            <Card sx={{ mb: 2, borderRadius: 1.5, boxShadow: theme => `0 1px 4px ${alpha(theme.palette.common.black, 0.06)}`, border: theme => `1px solid ${alpha(theme.palette.divider, 0.7)}` }}>
                                                 <CardContent sx={{ p: isMobile ? 2 : 3 }}>
                                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
                                                         <Box sx={{
                                                             width: 36, height: 36,
-                                                            borderRadius: 2,
+                                                            borderRadius: 1.5,
                                                             bgcolor: theme => alpha(theme.palette.success.main, 0.1),
                                                             display: 'flex', alignItems: 'center', justifyContent: 'center'
                                                         }}>
@@ -1164,12 +1164,12 @@ function ProductForm() {
 
                                         {/* STEP 2: Stock & Lots (physical only) */}
                                         {safeActiveStep === 2 && values.product_type === 'physical' && (
-                                            <Card sx={{ mb: 2, borderRadius: 2.5, boxShadow: theme => `0 1px 4px ${alpha(theme.palette.common.black, 0.06)}`, border: theme => `1px solid ${alpha(theme.palette.divider, 0.7)}` }}>
+                                            <Card sx={{ mb: 2, borderRadius: 1.5, boxShadow: theme => `0 1px 4px ${alpha(theme.palette.common.black, 0.06)}`, border: theme => `1px solid ${alpha(theme.palette.divider, 0.7)}` }}>
                                                 <CardContent sx={{ p: isMobile ? 2 : 3 }}>
                                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
                                                         <Box sx={{
                                                             width: 36, height: 36,
-                                                            borderRadius: 2,
+                                                            borderRadius: 1.5,
                                                             bgcolor: theme => alpha(theme.palette.warning.main, 0.1),
                                                             display: 'flex', alignItems: 'center', justifyContent: 'center'
                                                         }}>
@@ -1197,7 +1197,7 @@ function ProductForm() {
                                                                         py: 2.5,
                                                                         textAlign: 'center',
                                                                         bgcolor: 'grey.50',
-                                                                        borderRadius: 2,
+                                                                        borderRadius: 1.5,
                                                                         border: '1px dashed',
                                                                         borderColor: 'divider'
                                                                     }}>
@@ -1215,7 +1215,7 @@ function ProductForm() {
                                                                                 supplier_batch_reference: '',
                                                                                 description: ''
                                                                             })}
-                                                                            sx={{ borderRadius: 2, textTransform: 'none' }}
+                                                                            sx={{ borderRadius: 1, textTransform: 'none' }}
                                                                         >
                                                                             {t('products:form.addInitialLot')}
                                                                         </Button>
@@ -1315,7 +1315,7 @@ function ProductForm() {
                                                                                     supplier_batch_reference: '',
                                                                                     description: ''
                                                                                 })}
-                                                                                sx={{ borderRadius: 2, textTransform: 'none' }}
+                                                                                sx={{ borderRadius: 1, textTransform: 'none' }}
                                                                             >
                                                                                 {t('products:form.addAnotherLot')}
                                                                             </Button>
@@ -1426,7 +1426,7 @@ function ProductForm() {
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                             <Box sx={{
                                 p: 1,
-                                borderRadius: 2,
+                                borderRadius: 1.5,
                                 bgcolor: 'info.50',
                                 display: 'flex',
                                 alignItems: 'center',
@@ -1454,7 +1454,7 @@ function ProductForm() {
                                     handleCreateSupplier(name, email || '');
                                 }
                             }}
-                            sx={{ borderRadius: 2 }}
+                            sx={{ borderRadius: 1 }}
                         >
                             {t('products:actions.add', 'Ajouter')}
                         </Button>
@@ -1481,7 +1481,7 @@ function ProductForm() {
                                     disablePadding
                                     sx={{
                                         mb: 1,
-                                        borderRadius: 2,
+                                        borderRadius: 1.5,
                                         bgcolor: 'background.default',
                                         '&:hover': {
                                             bgcolor: 'action.hover'
@@ -1524,7 +1524,7 @@ function ProductForm() {
                 <DialogActions sx={{ px: 3, pb: 3 }}>
                     <Button
                         onClick={() => setSupplierModalOpen(false)}
-                        sx={{ borderRadius: 2 }}
+                        sx={{ borderRadius: 1 }}
                     >
                         {t('products:actions.cancel')}
                     </Button>
@@ -1549,7 +1549,7 @@ function ProductForm() {
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                             <Box sx={{
                                 p: 1,
-                                borderRadius: 2,
+                                borderRadius: 1.5,
                                 bgcolor: 'primary.50',
                                 display: 'flex',
                                 alignItems: 'center',
@@ -1574,7 +1574,7 @@ function ProductForm() {
                                 setWarehouseModalOpen(false);
                                 handleOpenWarehouseForm();
                             }}
-                            sx={{ borderRadius: 2 }}
+                            sx={{ borderRadius: 1 }}
                         >
                             {t('products:actions.add', 'Ajouter')}
                         </Button>
@@ -1600,7 +1600,7 @@ function ProductForm() {
                                     key={warehouse.id}
                                     sx={{
                                         mb: 1,
-                                        borderRadius: 2,
+                                        borderRadius: 1.5,
                                         bgcolor: 'background.default',
                                         '&:hover': {
                                             bgcolor: 'action.hover'
@@ -1676,7 +1676,7 @@ function ProductForm() {
                 <DialogActions sx={{ px: 3, pb: 3 }}>
                     <Button
                         onClick={() => setWarehouseModalOpen(false)}
-                        sx={{ borderRadius: 2 }}
+                        sx={{ borderRadius: 1 }}
                     >
                         {t('products:actions.cancel')}
                     </Button>
@@ -1704,7 +1704,7 @@ function ProductForm() {
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                         <Box sx={{
                             p: 1,
-                            borderRadius: 2,
+                            borderRadius: 1.5,
                             bgcolor: 'primary.50',
                             display: 'flex',
                             alignItems: 'center',
@@ -1811,7 +1811,7 @@ function ProductForm() {
                             setEditingWarehouse(null);
                             setWarehouseFormData({ name: '', code: '', city: '', address: '', province: '', postal_code: '', country: 'Canada' });
                         }}
-                        sx={{ borderRadius: 2 }}
+                        sx={{ borderRadius: 1 }}
                     >
                         {t('products:actions.cancel')}
                     </Button>
@@ -1820,7 +1820,7 @@ function ProductForm() {
                         onClick={handleSaveWarehouse}
                         disabled={!warehouseFormData.name || !warehouseFormData.code}
                         startIcon={<Save />}
-                        sx={{ borderRadius: 2, px: 3 }}
+                        sx={{ borderRadius: 1, px: 3 }}
                     >
                         {editingWarehouse ? t('products:actions.save', 'Enregistrer') : t('products:actions.create')}
                     </Button>
@@ -1845,7 +1845,7 @@ function ProductForm() {
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                             <Box sx={{
                                 p: 1,
-                                borderRadius: 2,
+                                borderRadius: 1.5,
                                 bgcolor: 'secondary.50',
                                 display: 'flex',
                                 alignItems: 'center',
@@ -1870,7 +1870,7 @@ function ProductForm() {
                                 setCategoryModalOpen(false);
                                 handleOpenCategoryForm();
                             }}
-                            sx={{ borderRadius: 2 }}
+                            sx={{ borderRadius: 1 }}
                         >
                             {t('products:actions.add', 'Ajouter')}
                         </Button>
@@ -1893,7 +1893,7 @@ function ProductForm() {
                             disablePadding
                             sx={{
                                 mb: 1,
-                                borderRadius: 2,
+                                borderRadius: 1.5,
                                 bgcolor: 'background.default',
                                 '&:hover': {
                                     bgcolor: 'action.hover'
@@ -1907,7 +1907,7 @@ function ProductForm() {
                                     }
                                     setCategoryModalOpen(false);
                                 }}
-                                sx={{ borderRadius: 2 }}
+                                sx={{ borderRadius: 1 }}
                             >
                                 <ListItemIcon>
                                     <Box sx={{
@@ -1934,7 +1934,7 @@ function ProductForm() {
                                     key={category.id}
                                     sx={{
                                         mb: 1,
-                                        borderRadius: 2,
+                                        borderRadius: 1.5,
                                         bgcolor: 'background.default',
                                         '&:hover': {
                                             bgcolor: 'action.hover'
@@ -2004,7 +2004,7 @@ function ProductForm() {
                 <DialogActions sx={{ px: 3, pb: 3 }}>
                     <Button
                         onClick={() => setCategoryModalOpen(false)}
-                        sx={{ borderRadius: 2 }}
+                        sx={{ borderRadius: 1 }}
                     >
                         {t('products:actions.cancel')}
                     </Button>
@@ -2032,7 +2032,7 @@ function ProductForm() {
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                         <Box sx={{
                             p: 1,
-                            borderRadius: 2,
+                            borderRadius: 1.5,
                             bgcolor: 'secondary.50',
                             display: 'flex',
                             alignItems: 'center',
@@ -2060,7 +2060,7 @@ function ProductForm() {
                             required
                             autoFocus
                             variant="outlined"
-                            sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                            sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
                         />
                         <TextField
                             fullWidth
@@ -2070,7 +2070,7 @@ function ProductForm() {
                             multiline
                             rows={3}
                             variant="outlined"
-                            sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                            sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
                             helperText={t('products:modals.categoryDescriptionHelper', 'Description optionnelle de la catégorie')}
                         />
                     </Box>
@@ -2082,7 +2082,7 @@ function ProductForm() {
                             setEditingCategory(null);
                             setCategoryFormData({ name: '', description: '' });
                         }}
-                        sx={{ borderRadius: 2 }}
+                        sx={{ borderRadius: 1 }}
                     >
                         {t('products:actions.cancel')}
                     </Button>
@@ -2091,7 +2091,7 @@ function ProductForm() {
                         onClick={handleSaveCategory}
                         disabled={!categoryFormData.name}
                         startIcon={<Save />}
-                        sx={{ borderRadius: 2, px: 3 }}
+                        sx={{ borderRadius: 1, px: 3 }}
                     >
                         {editingCategory ? t('products:actions.save', 'Enregistrer') : t('products:actions.create')}
                     </Button>

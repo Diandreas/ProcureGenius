@@ -85,7 +85,7 @@ export default function PublicLayout() {
                     minWidth: 'auto', p: 1, 
                     color: isDark ? 'rgba(255,255,255,0.8)' : 'rgba(0,0,0,0.7)', 
                     '&:hover': { color: isDark ? '#fff' : '#000', bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)' }, 
-                    borderRadius: 2 
+                    borderRadius: 1 
                   }}
                 >
                   {isDark ? <LightMode fontSize="small" /> : <DarkMode fontSize="small" />}
@@ -99,7 +99,7 @@ export default function PublicLayout() {
                     fontWeight: 600, 
                     fontSize: '0.95rem', 
                     '&:hover': { color: isDark ? '#fff' : '#000', bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)' }, 
-                    borderRadius: 2, 
+                    borderRadius: 1, 
                     px: 1,
                     display: { xs: 'none', lg: 'block' }
                   }}
@@ -115,7 +115,7 @@ export default function PublicLayout() {
                     fontWeight: 600,
                     fontSize: '0.95rem',
                     '&:hover': { color: isDark ? '#fff' : '#000', bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)' },
-                    borderRadius: 2,
+                    borderRadius: 1,
                     px: 1,
                     display: { xs: 'none', md: 'block' }
                   }}
@@ -131,7 +131,7 @@ export default function PublicLayout() {
                     fontWeight: 600,
                     fontSize: '0.95rem',
                     '&:hover': { color: isDark ? '#fff' : '#000', bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)' },
-                    borderRadius: 2,
+                    borderRadius: 1,
                     px: 1,
                     display: { xs: 'none', md: 'block' }
                   }}
@@ -145,7 +145,7 @@ export default function PublicLayout() {
                     onClick={() => navigate('/dashboard')}
                     sx={{
                       bgcolor: '#2563eb', textTransform: 'none', fontWeight: 700,
-                      fontSize: { xs: '0.8rem', sm: '0.95rem' }, borderRadius: 2.5,
+                      fontSize: { xs: '0.8rem', sm: '0.95rem' }, borderRadius: 1,
                       px: { xs: 1.5, sm: 3.5 }, color: '#fff',
                       '&:hover': { bgcolor: '#1d4ed8' },
                     }}
@@ -161,7 +161,7 @@ export default function PublicLayout() {
                         textTransform: 'none', fontWeight: 600,
                         fontSize: { xs: '0.85rem', sm: '0.95rem' },
                         '&:hover': { color: isDark ? '#fff' : '#000', bgcolor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)' },
-                        borderRadius: 2, px: { xs: 1, sm: 2 },
+                        borderRadius: 1, px: { xs: 1, sm: 2 },
                       }}
                     >
                       {t('nav.login')}
@@ -171,7 +171,7 @@ export default function PublicLayout() {
                       onClick={() => navigate('/register')}
                       sx={{
                         bgcolor: '#2563eb', textTransform: 'none', fontWeight: 700,
-                        fontSize: { xs: '0.8rem', sm: '0.95rem' }, borderRadius: 2.5,
+                        fontSize: { xs: '0.8rem', sm: '0.95rem' }, borderRadius: 1,
                         px: { xs: 1.5, sm: 4 }, color: '#fff',
                         '&:hover': { bgcolor: '#1d4ed8' },
                       }}

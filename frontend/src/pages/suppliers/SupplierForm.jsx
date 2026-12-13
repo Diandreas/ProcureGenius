@@ -188,7 +188,7 @@ function SupplierForm() {
               {/* Informations générales */}
               <Grid item xs={12} md={8}>
                 <Card sx={{
-                  borderRadius: 3,
+                  borderRadius: 1.5,
                   background: 'rgba(255, 255, 255, 0.9)',
                   backdropFilter: 'blur(12px)',
                   border: '1px solid rgba(255, 255, 255, 0.3)',
@@ -331,7 +331,7 @@ function SupplierForm() {
                           severity="info"
                           sx={{
                             mb: isMobile ? 1.5 : 2,
-                            borderRadius: isMobile ? 2 : 1,
+                            borderRadius: isMobile ? 1.5 : 1,
                             '& .MuiAlert-message': {
                               fontSize: isMobile ? '0.813rem' : undefined
                             }
@@ -388,7 +388,7 @@ function SupplierForm() {
               {/* Diversité */}
               <Grid item xs={12} md={4}>
                 <Card sx={{
-                  borderRadius: isMobile ? 2.5 : 2,
+                  borderRadius: 1.5,
                   boxShadow: isMobile ? '0 2px 12px rgba(0,0,0,0.08)' : '0 2px 8px rgba(0,0,0,0.1)',
                   backdropFilter: isMobile ? 'blur(10px)' : 'none',
                   border: isMobile ? '1px solid rgba(0,0,0,0.05)' : 'none',
@@ -497,7 +497,7 @@ function SupplierForm() {
                     disabled={isSubmitting}
                     fullWidth={isMobile}
                     sx={{
-                      borderRadius: isMobile ? 2 : 2,
+                      borderRadius: 1,
                       textTransform: 'none',
                       fontWeight: 500,
                       px: isMobile ? 2 : 3,
@@ -519,7 +519,7 @@ function SupplierForm() {
                     disabled={isSubmitting}
                     fullWidth={isMobile}
                     sx={{
-                      borderRadius: isMobile ? 2 : 2,
+                      borderRadius: 1,
                       textTransform: 'none',
                       fontWeight: 600,
                       px: isMobile ? 2 : 3,

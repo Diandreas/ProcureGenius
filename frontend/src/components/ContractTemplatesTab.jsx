@@ -179,7 +179,7 @@ function ContractTemplatesTab() {
         <Grid container spacing={2}>
           {templates.map((template) => (
             <Grid item xs={12} key={template.id}>
-              <Card variant="outlined" sx={{ borderRadius: 3, position: 'relative' }}>
+              <Card variant="outlined" sx={{ borderRadius: 1.5, position: 'relative' }}>
                 <CardContent sx={{ p: 2 }}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>

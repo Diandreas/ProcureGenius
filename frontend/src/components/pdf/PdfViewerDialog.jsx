@@ -160,11 +160,11 @@ export default function PdfViewerDialog({ open, blob, filename = 'document.pdf',
       {/* Boutons bas (mobile-friendly) */}
       <Box sx={{ display: 'flex', gap: 1.5, p: 1.5, bgcolor: 'rgba(0,0,0,0.25)' }}>
         <Button fullWidth startIcon={<Download />} onClick={handleDownload} disabled={busy}
-          variant="contained" sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}>
+          variant="contained" sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 700 }}>
           {t('invoices:pdfViewer.download')}
         </Button>
         <Button fullWidth startIcon={<ShareIcon />} onClick={handleShare} disabled={busy}
-          variant="outlined" sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700,
+          variant="outlined" sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 700,
           color: '#fff', borderColor: 'rgba(255,255,255,0.4)' }}>
           {t('invoices:pdfViewer.share')}
         </Button>

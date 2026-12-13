@@ -146,7 +146,7 @@ function Invoices() {
             startIcon={<CloudUpload />}
             onClick={() => navigate('/ai-chat?action=scan&type=invoice')}
             sx={{
-              borderRadius: 2.5,
+              borderRadius: 1,
               textTransform: 'none',
               fontWeight: 600,
               px: { xs: 1.5, sm: 2.5 },
@@ -161,7 +161,7 @@ function Invoices() {
             startIcon={<Receipt />}
             onClick={() => navigate('/invoices/new')}
             sx={{
-              borderRadius: 2.5,
+              borderRadius: 1,
               textTransform: 'none',
               fontWeight: 600,
               px: { xs: 1.5, sm: 3 },
@@ -340,7 +340,7 @@ function Invoices() {
         right={(
           <Box sx={{
             position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.75,
-            minWidth: 44, minHeight: 44, px: { xs: selectedDate ? 1.25 : 0, sm: 1.5 }, borderRadius: 999, bgcolor: 'background.paper',
+            minWidth: 44, minHeight: 44, px: { xs: selectedDate ? 1.25 : 0, sm: 1.5 }, borderRadius: 1, bgcolor: 'background.paper',
             boxShadow: (th) => selectedDate ? `inset 0 0 0 1.5px ${th.palette.primary.main}` : neuShadows.shadowInset(th),
           }}>
             <CalendarToday sx={{ fontSize: 17, color: selectedDate ? 'primary.main' : 'text.disabled' }} />
@@ -401,11 +401,11 @@ function Invoices() {
                   actions={(
                     <>
                       <IconButton size="small" aria-label="PDF" onClick={async (e) => { e.stopPropagation(); try { const blob = await generateInvoicePDF(invoice); openSinglePDF(blob); } catch {} }}
-                        sx={{ width: 30, height: 30, borderRadius: 2, color: 'text.disabled', '&:hover': { color: 'success.main', bgcolor: alpha('#10b981', 0.1) } }}>
+                        sx={{ width: 30, height: 30, borderRadius: 1, color: 'text.disabled', '&:hover': { color: 'success.main', bgcolor: alpha('#10b981', 0.1) } }}>
                         <PictureAsPdf sx={{ fontSize: 16 }} />
                       </IconButton>
                       <IconButton size="small" aria-label={t('common:edit', 'Modifier')} onClick={(e) => { e.stopPropagation(); navigate(`/invoices/${invoice.id}/edit`); }}
-                        sx={{ width: 30, height: 30, borderRadius: 2, color: 'text.disabled', '&:hover': { color: 'primary.main', bgcolor: alpha(theme.palette.primary.main, 0.1) } }}>
+                        sx={{ width: 30, height: 30, borderRadius: 1, color: 'text.disabled', '&:hover': { color: 'primary.main', bgcolor: alpha(theme.palette.primary.main, 0.1) } }}>
                         <Edit sx={{ fontSize: 16 }} />
                       </IconButton>
                     </>

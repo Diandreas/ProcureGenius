@@ -200,7 +200,7 @@ function Suppliers() {
           startIcon={<Business />}
           onClick={() => navigate('/suppliers/new')}
           sx={{
-            borderRadius: 2.5,
+            borderRadius: 1,
             textTransform: 'none',
             fontWeight: 600,
             px: { xs: 2, sm: 3 },
@@ -274,7 +274,7 @@ function Suppliers() {
         onClick={(e) => handleCardClick(e, supplier)}
         actions={(
           <IconButton size="small" onClick={(e) => { e.stopPropagation(); navigate(`/suppliers/${supplier.id}/edit`); }}
-            sx={{ width: 30, height: 30, borderRadius: 2, color: 'text.disabled', '&:hover': { color: 'primary.main', bgcolor: alpha(theme.palette.primary.main, 0.1) } }}>
+            sx={{ width: 30, height: 30, borderRadius: 1, color: 'text.disabled', '&:hover': { color: 'primary.main', bgcolor: alpha(theme.palette.primary.main, 0.1) } }}>
             <Edit sx={{ fontSize: 16 }} />
           </IconButton>
         )}

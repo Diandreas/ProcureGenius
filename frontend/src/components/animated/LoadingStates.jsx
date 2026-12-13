@@ -11,7 +11,7 @@ export const NeumorphicSkeleton = ({ variant = 'card', width, height }) => {
   const baseStyle = {
     background: isDark ? '#1e2530' : '#e6e9ef',
     boxShadow: getNeumorphicShadow(isDark ? 'dark' : 'light', 'inset'),
-    borderRadius: variant === 'circular' ? '50%' : '12px',
+    borderRadius: variant === 'circular' ? '50%' : '6px',
     width: width || '100%',
     height: height || (variant === 'card' ? 200 : variant === 'text' ? 20 : 40),
   };
@@ -126,7 +126,7 @@ export const NeumorphicLoadingOverlay = ({ loading, children }) => {
             alignItems: 'center',
             justifyContent: 'center',
             background: isDark ? 'rgba(30, 37, 48, 0.8)' : 'rgba(230, 233, 239, 0.8)',
-            borderRadius: '20px',
+            borderRadius: '6px',
             zIndex: 10,
             backdropFilter: 'blur(4px)',
           }}
@@ -134,7 +134,7 @@ export const NeumorphicLoadingOverlay = ({ loading, children }) => {
           <Box
             sx={{
               p: 3,
-              borderRadius: '20px',
+              borderRadius: '6px',
               boxShadow: getNeumorphicShadow(isDark ? 'dark' : 'light', 'medium'),
               background: isDark ? '#1e2530' : '#e6e9ef',
             }}
