@@ -3,7 +3,7 @@ Django Admin configuration for Subscriptions app
 """
 from django.contrib import admin
 from django.utils.html import format_html
-from .models import SubscriptionPlan, Subscription, SubscriptionPayment
+from .models import SubscriptionPlan, Subscription, SubscriptionPayment, FapshiPayment
 
 
 @admin.register(SubscriptionPlan)
@@ -86,7 +86,7 @@ class SubscriptionAdmin(admin.ModelAdmin):
             )
         }),
         ('Paiement', {
-            'fields': ('payment_method', 'paypal_subscription_id')
+            'fields': ('payment_method', 'paypal_subscription_id', 'past_due_since')
         }),
         ('Utilisation mensuelle', {
             'fields': (
@@ -167,3 +167,25 @@ class SubscriptionPaymentAdmin(admin.ModelAdmin):
             'fields': ('notes', 'created_at', 'updated_at')
         }),
     )
+
+
+@admin.register(FapshiPayment)
+class FapshiPaymentAdmin(admin.ModelAdmin):
+    """Lecture seule : un paiement Mobile Money ne se modifie qu'à partir de
+    Fapshi (payment-status), jamais à la main."""
+    list_display = [
+        'external_id', 'organization', 'plan', 'billing_period', 'amount',
+        'status', 'medium', 'activated_at', 'created_at',
+    ]
+    list_filter = ['status', 'medium', 'billing_period', 'created_at']
+    search_fields = ['external_id', 'trans_id', 'financial_trans_id', 'organization__name']
+    date_hierarchy = 'created_at'
+
+    def get_readonly_fields(self, request, obj=None):
+        return [f.name for f in self.model._meta.fields]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

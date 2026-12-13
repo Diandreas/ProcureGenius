@@ -585,7 +585,10 @@
     "unlimited": "Unbegrenzt",
     "portal": "Portal",
     "stripeManaged": "Ihre Abrechnung wird über Stripe verwaltet: Rechnungen, Zahlungsmethode und Kündigung im Portal.",
-    "trialOffer": "1 Monat kostenlos testen bei Pro und Business, keine Karte erforderlich. Die Abrechnung beginnt mit Ihrem ersten kostenpflichtigen Abonnement."
+    "trialOffer": "1 Monat kostenlos testen bei Pro und Business, keine Karte erforderlich. Die Abrechnung beginnt mit Ihrem ersten kostenpflichtigen Abonnement.",
+    "paidUntil": "Bezahlt bis {{date}}.",
+    "renewMobileMoney": "Verlängern (Mobile Money)",
+    "mobileMoneyManaged": "Abonnement mit Mobile Money bezahlt bis {{date}}. Keine automatische Abbuchung: Verlängern Sie vor diesem Datum über die Tarifseite."
   },
   "modulesManager": {
     "modules": {

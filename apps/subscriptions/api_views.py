@@ -24,6 +24,18 @@ from .quota_service import QuotaService
 
 logger = logging.getLogger(__name__)
 
+BILLING_PERIODS = ('monthly', 'yearly')
+
+
+def payment_providers():
+    """Moyens de paiement réellement disponibles (le front masque les autres)."""
+    from django.conf import settings
+    from . import fapshi_service
+    return {
+        'stripe': bool(getattr(settings, 'STRIPE_SECRET_KEY', '')),
+        'mobile_money': fapshi_service.is_configured(),
+    }
+
 
 @api_view(['GET'])
 @authentication_classes([])  # public : un vieux jeton expiré ne doit pas renvoyer vers /login
@@ -38,7 +50,8 @@ def list_plans(request):
     serializer = SubscriptionPlanSerializer(plans, many=True)
 
     return Response({
-        'plans': serializer.data
+        'plans': serializer.data,
+        'payment_providers': payment_providers(),
     })
 
 
@@ -95,6 +108,7 @@ def get_subscription_status(request):
             'included_users': 1,
             'extra_seats': 0,
             'active_users': _count_active_users(organization),
+            'payment_providers': payment_providers(),
         })
 
     # Get quota status
@@ -120,6 +134,7 @@ def get_subscription_status(request):
         'included_users': subscription.plan.included_users if subscription.plan else 1,
         'extra_seats': subscription.extra_seats or 0,
         'active_users': _count_active_users(organization),
+        'payment_providers': payment_providers(),
     }
 
     if warnings:
@@ -261,6 +276,9 @@ def start_trial(request):
     # Ne pas écraser un abonnement déjà payé via Stripe
     if sub and getattr(sub, 'stripe_subscription_id', ''):
         return Response({'error': _('Un abonnement payant est déjà actif.')}, status=status.HTTP_400_BAD_REQUEST)
+    # … ni une période déjà payée par Mobile Money (elle serait perdue).
+    if sub and sub.has_paid_mobile_money_period:
+        return Response({'error': _('Un abonnement payant est déjà actif.')}, status=status.HTTP_400_BAD_REQUEST)
 
     trial_days = getattr(dj_settings, 'TRIAL_PERIOD_DAYS', 30)
     now = timezone.now()
@@ -379,9 +397,8 @@ def change_plan(request):
                 })
         except ValueError as e:
             return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
-        except Exception as e:
-            import logging
-            logging.getLogger(__name__).error(f"Stripe change_plan error: {e}")
+        except Exception:
+            logger.exception("Stripe change_plan error")
             return Response(
                 {'error': _('Le changement de plan a échoué côté paiement. Réessayez ou passez par le portail de facturation.')},
                 status=status.HTTP_502_BAD_GATEWAY,
@@ -397,6 +414,18 @@ def change_plan(request):
                 },
                 status=status.HTTP_402_PAYMENT_REQUIRED,
             )
+
+        # Période payée par Mobile Money : pas de prélèvement à arrêter, on
+        # garde l'accès jusqu'à la fin de la période payée puis la commande
+        # fapshi_reconcile repasse au gratuit.
+        if not is_paid_target and subscription.has_paid_mobile_money_period:
+            subscription.cancelled_at = timezone.now()
+            subscription.save(update_fields=['cancelled_at', 'updated_at'])
+            return Response({
+                'message': _('Votre abonnement prendra fin à la fin de la période en cours, '
+                             'puis votre compte passera au plan gratuit.'),
+                'subscription': SubscriptionSerializer(subscription).data,
+            })
 
         subscription.plan = new_plan
         if data.get('billing_period'):
@@ -456,13 +485,18 @@ def cancel_subscription(request):
     immediately = data.get('immediately', False)
 
     # Annulation côté Stripe (cancel_at_period_end ou suppression immédiate).
+    # Si Stripe refuse, on N'annule PAS localement : l'app afficherait
+    # « annulé » pendant que Stripe continuerait de prélever.
     try:
         from .stripe_service import StripeService
         StripeService.cancel_subscription(organization, immediately=immediately)
-    except Exception as e:
-        # On n'échoue pas l'annulation locale si Stripe est indisponible.
-        import logging
-        logging.getLogger(__name__).warning(f"Stripe cancel error: {e}")
+    except Exception:
+        logger.exception("Stripe cancel error (org=%s)", organization.id)
+        return Response(
+            {'error': _("L'annulation n'a pas pu être enregistrée auprès du service de paiement. "
+                        "Réessayez dans quelques minutes ou passez par le portail de facturation.")},
+            status=status.HTTP_502_BAD_GATEWAY,
+        )
 
     # Cancel subscription (statut local)
     subscription.cancel(immediately=immediately)
@@ -560,7 +594,7 @@ def stripe_create_checkout(request):
         return Response({'error': _('No organization found')}, status=status.HTTP_400_BAD_REQUEST)
 
     plan_code = request.data.get('plan_code')
-    billing_period = request.data.get('billing_period', 'monthly')
+    billing_period = request.data.get('billing_period') or 'monthly'
     try:
         extra_seats = max(0, int(request.data.get('extra_seats', 0) or 0))
     except (TypeError, ValueError):
@@ -568,6 +602,18 @@ def stripe_create_checkout(request):
 
     if not plan_code:
         return Response({'error': _('plan_code is required')}, status=status.HTTP_400_BAD_REQUEST)
+    if billing_period not in BILLING_PERIODS:
+        return Response({'error': _('Période de facturation invalide.')}, status=status.HTTP_400_BAD_REQUEST)
+
+    # Déjà abonné via Stripe : un second checkout créerait un SECOND abonnement
+    # (double prélèvement, l'ancien orphelin). Le changement passe par change-plan.
+    existing = QuotaService.get_subscription(organization)
+    if existing and existing.stripe_subscription_id:
+        return Response(
+            {'error': _('Un abonnement par carte est déjà actif : le changement de plan se fait sans nouveau paiement.'),
+             'use_change_plan': True},
+            status=status.HTTP_409_CONFLICT,
+        )
 
     try:
         plan = SubscriptionPlan.objects.get(code=plan_code, is_active=True)
@@ -595,7 +641,10 @@ def stripe_create_checkout(request):
         # Sans cette trace, le journal ne montrait que « Internal Server Error »
         # et la cause renvoyée par Stripe était perdue.
         logger.exception("Création de la session Stripe impossible (plan %s, %s)", plan_code, billing_period)
-        return Response({'error': _('Stripe error: ') + str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        return Response(
+            {'error': _('Le paiement par carte est momentanément indisponible. Réessayez plus tard.')},
+            status=status.HTTP_502_BAD_GATEWAY,
+        )
 
 
 @api_view(['POST'])
@@ -626,8 +675,12 @@ def stripe_manage_seats(request):
         })
     except ValueError as e:
         return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
-    except Exception as e:
-        return Response({'error': _('Stripe error: ') + str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+    except Exception:
+        logger.exception("Mise à jour des sièges Stripe impossible (org=%s)", organization.id)
+        return Response(
+            {'error': _('La mise à jour des sièges a échoué côté paiement. Réessayez plus tard.')},
+            status=status.HTTP_502_BAD_GATEWAY,
+        )
 
 
 @api_view(['POST', 'GET'])
@@ -658,21 +711,25 @@ def stripe_confirm_session(request):
 
     try:
         session = stripe.checkout.Session.retrieve(session_id, expand=['subscription'])
-    except Exception as e:
-        return Response({'error': f'Session introuvable: {e}'}, status=status.HTTP_404_NOT_FOUND)
+    except Exception:
+        logger.warning("confirm-session : session Stripe %s introuvable", session_id)
+        return Response({'error': 'Session introuvable'}, status=status.HTTP_404_NOT_FOUND)
 
     # Sécurité : la session doit appartenir à l'organisation de l'utilisateur
+    # (une session sans metadata n'est pas la nôtre).
     sess_org = (session.get('metadata') or {}).get('organization_id')
-    if sess_org and str(sess_org) != str(organization.id):
+    if not sess_org or str(sess_org) != str(organization.id):
         return Response({'error': 'Session non autorisée'}, status=status.HTTP_403_FORBIDDEN)
 
     # Activer seulement si le paiement est confirmé
-    if session.get('payment_status') == 'paid' or session.get('status') == 'complete':
+    if session.get('payment_status') in ('paid', 'no_payment_required') and session.get('status') == 'complete':
         try:
             # Réutilise la logique d'activation du webhook (idempotente)
             StripeService._handle_checkout_completed(session)
-        except Exception as e:
-            return Response({'error': f'Activation échouée: {e}'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        except Exception:
+            logger.exception("confirm-session : activation échouée (session %s)", session_id)
+            return Response({'activated': False, 'error': 'Activation échouée'},
+                            status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         return Response({'activated': True})
 
     return Response({'activated': False, 'payment_status': session.get('payment_status')})
@@ -685,16 +742,25 @@ def stripe_webhook(request):
     Receive and process Stripe webhook events.
     POST /api/v1/subscriptions/stripe/webhook/
     """
-    from .stripe_service import StripeService
+    from .stripe_service import StripeService, StripeNotConfigured, StripeWebhookInvalid
 
     payload = request.body
     sig_header = request.META.get('HTTP_STRIPE_SIGNATURE', '')
 
+    # 400 uniquement pour une requête invalide (signature, JSON) : Stripe ne la
+    # rejoue pas. Une erreur de NOTRE traitement renvoie 500 pour que Stripe
+    # réessaie (il rejoue pendant 3 jours).
     try:
         event_type = StripeService.handle_webhook(payload, sig_header)
         return Response({'received': True, 'event': event_type})
-    except Exception as e:
-        return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+    except StripeNotConfigured:
+        logger.error("Webhook Stripe reçu mais STRIPE_SECRET_KEY/STRIPE_WEBHOOK_SECRET absents")
+        return Response({'error': 'not configured'}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+    except StripeWebhookInvalid:
+        return Response({'error': 'invalid payload'}, status=status.HTTP_400_BAD_REQUEST)
+    except Exception:
+        logger.exception("Traitement du webhook Stripe en échec")
+        return Response({'error': 'processing error'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
 @api_view(['GET'])
@@ -719,5 +785,157 @@ def stripe_portal(request):
         return Response({'portal_url': session.url})
     except ValueError as e:
         return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
-    except Exception as e:
-        return Response({'error': _('Stripe error: ') + str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+    except Exception:
+        logger.exception("Portail Stripe indisponible (org=%s)", organization.id)
+        return Response(
+            {'error': _('La facturation est momentanément indisponible. Réessayez plus tard.')},
+            status=status.HTTP_502_BAD_GATEWAY,
+        )
+
+
+# ── Mobile Money (Fapshi : Orange Money, MTN MoMo) ───────────────────────────
+
+def _fapshi_payload(payment):
+    sub = Subscription.objects.filter(organization=payment.organization).first()
+    return {
+        'ref': payment.external_id,
+        'status': payment.status,
+        'activated': bool(payment.activated_at),
+        'plan_code': payment.plan.code,
+        'billing_period': payment.billing_period,
+        'amount': payment.amount,
+        'currency': payment.currency,
+        'medium': payment.medium,
+        'period_end': payment.period_end,
+        'subscription': SubscriptionSerializer(sub).data if sub and payment.activated_at else None,
+    }
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def fapshi_initiate(request):
+    """
+    Crée un paiement Mobile Money et renvoie le lien de paiement Fapshi.
+    POST /api/v1/subscriptions/fapshi/initiate/
+    Body: { plan_code, billing_cycle | billing_period }   (tout montant envoyé est IGNORÉ)
+    """
+    from . import fapshi_service
+
+    organization = request.user.organization
+    if not organization:
+        return Response({'error': _('No organization found')}, status=status.HTTP_400_BAD_REQUEST)
+    if not fapshi_service.is_configured():
+        return Response({'error': _("Le paiement Mobile Money n'est pas disponible."), 'disabled': True},
+                        status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+    plan_code = (request.data.get('plan_code') or '').lower()
+    billing_period = request.data.get('billing_cycle') or request.data.get('billing_period') or 'monthly'
+    if billing_period not in BILLING_PERIODS:
+        return Response({'error': _('Période de facturation invalide.')}, status=status.HTTP_400_BAD_REQUEST)
+    try:
+        plan = SubscriptionPlan.objects.get(code=plan_code, is_active=True)
+    except SubscriptionPlan.DoesNotExist:
+        return Response({'error': _('Plan not found')}, status=status.HTTP_404_NOT_FOUND)
+
+    try:
+        payment = fapshi_service.initiate_subscription_payment(
+            organization, request.user, plan, billing_period,
+        )
+    except ValueError as e:
+        return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+    except fapshi_service.FapshiNotConfigured:
+        return Response({'error': _("Le paiement Mobile Money n'est pas disponible."), 'disabled': True},
+                        status=status.HTTP_503_SERVICE_UNAVAILABLE)
+    except fapshi_service.FapshiError:
+        return Response(
+            {'error': _('Le service Mobile Money ne répond pas. Réessayez dans quelques instants.')},
+            status=status.HTTP_502_BAD_GATEWAY,
+        )
+
+    return Response({
+        'payment_url': payment.payment_link,
+        'ref': payment.external_id,
+        'amount': payment.amount,
+        'currency': payment.currency,
+    })
+
+
+@api_view(['GET', 'POST'])
+@permission_classes([IsAuthenticated])
+def fapshi_verify(request):
+    """
+    Vérifie un paiement Mobile Money auprès de Fapshi (côté serveur) et active
+    l'abonnement s'il est confirmé. Ne se fie jamais aux paramètres de l'URL de retour.
+    GET /api/v1/subscriptions/fapshi/verify/?ref=<externalId>
+    """
+    from . import fapshi_service
+    from .models import FapshiPayment
+
+    organization = request.user.organization
+    if not organization:
+        return Response({'error': _('No organization found')}, status=status.HTTP_400_BAD_REQUEST)
+    ref = request.query_params.get('ref') or request.data.get('ref') or ''
+    if not ref or not fapshi_service.EXTERNAL_ID_RE.match(ref):
+        return Response({'error': _('Référence de paiement invalide.')}, status=status.HTTP_400_BAD_REQUEST)
+    payment = FapshiPayment.objects.filter(external_id=ref, organization=organization).select_related('plan').first()
+    if not payment:
+        return Response({'error': _('Paiement introuvable.')}, status=status.HTTP_404_NOT_FOUND)
+
+    if fapshi_service.is_configured():
+        try:
+            payment = fapshi_service.refresh_payment(payment)
+        except (fapshi_service.FapshiError, ValueError):
+            # On renvoie l'état connu ; le front réessaie (et le cron rattrape).
+            payment.refresh_from_db()
+            data = _fapshi_payload(payment)
+            data['check_failed'] = True
+            return Response(data)
+    return Response(_fapshi_payload(payment))
+
+
+@api_view(['POST'])
+@authentication_classes([])
+@permission_classes([AllowAny])
+def fapshi_webhook(request):
+    """
+    Webhook Fapshi (SUCCESSFUL / FAILED / EXPIRED).
+    POST /api/v1/subscriptions/fapshi/webhook/
+
+    Le corps n'est PAS signé : il sert seulement à savoir quelle transaction
+    re-vérifier via GET /payment-status/{transId}. Si FAPSHI_WEBHOOK_SECRET est
+    défini, l'en-tête x-wh-secret doit lui être égal (comparaison à temps constant).
+    Fapshi ne rejoue pas les webhooks : on répond 200 même si la vérification
+    échoue (la commande fapshi_reconcile rattrape).
+    """
+    import hmac
+    from django.conf import settings
+    from . import fapshi_service
+
+    secret = getattr(settings, 'FAPSHI_WEBHOOK_SECRET', '') or ''
+    authenticated = False
+    if secret:
+        received = request.META.get('HTTP_X_WH_SECRET', '') or ''
+        if not hmac.compare_digest(received.encode('utf-8'), secret.encode('utf-8')):
+            logger.warning("Webhook Fapshi rejeté : x-wh-secret absent ou invalide")
+            return Response({'error': 'forbidden'}, status=status.HTTP_403_FORBIDDEN)
+        authenticated = True
+
+    if not fapshi_service.is_configured():
+        return Response({'received': True, 'ignored': 'not configured'})
+
+    body = request.data if isinstance(request.data, dict) else {}
+    payment = fapshi_service.find_payment_for_webhook(body)
+    if not payment:
+        logger.info("Webhook Fapshi pour une transaction inconnue : %s", str(body.get('transId', ''))[:64])
+        return Response({'received': True, 'ignored': 'unknown transaction'})
+
+    try:
+        # Sans secret, n'importe qui peut appeler ce webhook avec un transId
+        # connu : on garde alors la limite de 10 s par transaction (sinon des
+        # appels en rafale épuisent le quota Fapshi de 6 requêtes/min et
+        # bloquent la vérification légitime du client).
+        payment = fapshi_service.refresh_payment(payment, force=authenticated)
+    except (fapshi_service.FapshiError, ValueError):
+        logger.warning("Webhook Fapshi : vérification de %s impossible, rattrapage par le cron", payment.external_id)
+        return Response({'received': True, 'verified': False})
+    return Response({'received': True, 'status': payment.status, 'activated': bool(payment.activated_at)})

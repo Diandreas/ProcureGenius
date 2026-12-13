@@ -626,3 +626,30 @@ QuotaService.check_quota(org, 'invoices')
 # Increment usage
 QuotaService.increment_usage(org, 'invoices')
 ```
+
+---
+
+## Mobile Money (Fapshi : Orange Money, MTN MoMo — XAF)
+
+Configuration (`.env` du serveur uniquement) : `FAPSHI_API_USER`, `FAPSHI_API_KEY`,
+`FAPSHI_ENV` (`sandbox` par défaut, `live` en production), `FAPSHI_WEBHOOK_SECRET`
+(facultatif, recommandé), `FAPSHI_GRACE_DAYS` (3 par défaut). Sans clés, l'option
+est masquée : `GET /plans/` et `GET /status/` renvoient
+`payment_providers: {stripe, mobile_money}`.
+
+| Endpoint | Auth | Rôle |
+|---|---|---|
+| `POST /api/v1/subscriptions/fapshi/initiate/` `{plan_code, billing_cycle}` | connecté | Montant calculé côté serveur depuis le plan (tout montant envoyé est ignoré), renvoie `{payment_url, ref}` |
+| `GET /api/v1/subscriptions/fapshi/verify/?ref=<ref>` | connecté (même organisation) | Interroge `GET /payment-status/{transId}` chez Fapshi, active si `SUCCESSFUL` + montant + référence identiques |
+| `POST /api/v1/subscriptions/fapshi/webhook/` | public | Vérifie `x-wh-secret` si configuré, puis re-vérifie le statut chez Fapshi (le corps n'est jamais cru) |
+
+URL de webhook à saisir sur le service Fapshi (dashboard.fapshi.com) :
+`https://procura.mirlab.cloud/api/v1/subscriptions/fapshi/webhook/`
+
+Fapshi ne rejoue pas les webhooks et ne prélève pas automatiquement : planifier
+`python manage.py fapshi_reconcile` toutes les 10 minutes (cf. `cron_jobs.txt`).
+Un paiement n'active l'abonnement qu'une fois (`FapshiPayment.activated_at`,
+verrou de ligne, OneToOne vers `SubscriptionPayment`).
+
+Tests : `python -m pytest apps/subscriptions` (ou `manage.py test apps.subscriptions`
+pour les tests Django) — dépendances dans `requirements_dev.txt`.

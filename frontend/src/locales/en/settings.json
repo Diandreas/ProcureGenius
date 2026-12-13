@@ -585,7 +585,10 @@
     "unlimited": "Unlimited",
     "portal": "Portal",
     "stripeManaged": "Your billing is managed by Stripe: invoices, payment method and cancellation from the portal.",
-    "trialOffer": "1-month free trial on Pro and Business, no card required. Billing starts with your first paid subscription."
+    "trialOffer": "1-month free trial on Pro and Business, no card required. Billing starts with your first paid subscription.",
+    "paidUntil": "Paid until {{date}}.",
+    "renewMobileMoney": "Renew (Mobile Money)",
+    "mobileMoneyManaged": "Subscription paid with Mobile Money until {{date}}. No automatic charge: renew from the plans page before that date."
   },
   "modulesManager": {
     "modules": {

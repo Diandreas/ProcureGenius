@@ -49,7 +49,10 @@ class TestSendReceiptEmail:
     def test_sends_to_admin(self, mock_send, subscription, admin_user):
         mock_send.return_value = True
         StripeService._send_receipt_email(subscription, Decimal('29'), 'EUR')
-        mock_send.assert_called_once_with(admin_user, subscription.organization, 'Pro', Decimal('29'), 'EUR')
+        mock_send.assert_called_once_with(
+            admin_user, subscription.organization, 'Pro', Decimal('29'), 'EUR',
+            invoice_pdf_url='', invoice_hosted_url='',
+        )
 
     @patch('apps.core.email_utils.send_subscription_receipt_email')
     def test_no_admin_no_crash(self, mock_send, subscription):
