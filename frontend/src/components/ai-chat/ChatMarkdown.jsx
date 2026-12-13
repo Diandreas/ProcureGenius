@@ -91,7 +91,6 @@ const TableBlock = ({ node, children }) => {
               borderCollapse: 'collapse',
               minWidth: '100%',
               fontSize: { xs: '0.78rem', sm: '0.8125rem' },
-              fontVariantNumeric: 'tabular-nums',
               lineHeight: 1.45,
             }}
           >
@@ -145,6 +144,9 @@ const Cell = ({ node, children, colIndex, style, isHeader }) => {
       scope={isHeader ? 'col' : undefined}
       sx={{
         textAlign: align,
+        // Chiffres tabulaires seulement pour les montants : avec Inter, « tnum »
+        // élargit aussi les tirets des références (« FA - 2026 - 0003 »).
+        fontVariantNumeric: numericCol ? 'tabular-nums' : 'normal',
         whiteSpace: nowrap ? 'nowrap' : 'normal',
         minWidth: nowrap ? undefined : 120,
         px: 1.25,
