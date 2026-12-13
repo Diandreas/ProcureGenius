@@ -1,4 +1,4 @@
-{% load i18n %}<!DOCTYPE html>
+{% load i18n %}{% load invoice_filters %}<!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE|default:'fr' }}">
 <head>
     <meta charset="UTF-8">
@@ -380,8 +380,8 @@
                             {% endif %}
                         </td>
                         <td>{{ item.quantity }} {{ item.unit|default:"unité(s)" }}</td>
-                        <td>{{ item.unit_price }} {{ organization.currency|default:"CAD" }}</td>
-                        <td><strong>{{ item.total_price }} {{ organization.currency|default:"CAD" }}</strong></td>
+                        <td>{{ item.unit_price|money:organization.currency }}</td>
+                        <td><strong>{{ item.total_price|money:organization.currency }}</strong></td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -392,29 +392,29 @@
                 <div class="totals-box">
                     <div class="total-row">
                         <span>Sous-total:</span>
-                        <span>{{ po.subtotal }} {{ organization.currency|default:"CAD" }}</span>
+                        <span>{{ po.subtotal|money:organization.currency }}</span>
                     </div>
                     {% if po.shipping_cost > 0 %}
                     <div class="total-row">
                         <span>Frais de livraison:</span>
-                        <span>{{ po.shipping_cost }} {{ organization.currency|default:"CAD" }}</span>
+                        <span>{{ po.shipping_cost|money:organization.currency }}</span>
                     </div>
                     {% endif %}
                     {% if po.tax_gst_hst > 0 %}
                     <div class="total-row">
                         <span>{% get_current_language as po_vat_lang %}{% if organization.tax_region == 'canada' %}TPS/TVH{% elif po_vat_lang == 'de' %}USt.{% elif po_vat_lang == 'fr' %}TVA{% else %}VAT{% endif %}:</span>
-                        <span>{{ po.tax_gst_hst }} {{ organization.currency|default:"CAD" }}</span>
+                        <span>{{ po.tax_gst_hst|money:organization.currency }}</span>
                     </div>
                     {% endif %}
                     {% if po.tax_qst > 0 %}
                     <div class="total-row">
                         <span>TVQ:</span>
-                        <span>{{ po.tax_qst }} {{ organization.currency|default:"CAD" }}</span>
+                        <span>{{ po.tax_qst|money:organization.currency }}</span>
                     </div>
                     {% endif %}
                     <div class="total-row final">
                         <span>TOTAL:</span>
-                        <span>{{ po.total_amount }} {{ organization.currency|default:"CAD" }}</span>
+                        <span>{{ po.total_amount|money:organization.currency }}</span>
                     </div>
                 </div>
             </div>

@@ -399,8 +399,8 @@
                 <td>{{ item.product_reference|default:"—" }}</td>
                 <td>{{ item.description|default:"—" }}</td>
                 <td class="text-center">{{ item.quantity|default:0 }}</td>
-                <td class="text-right">{{ item.unit_price|default:0|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
-                <td class="text-right">{{ item.quantity|default:0|mul:item.unit_price|default:0|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
+                <td class="text-right">{{ item.unit_price|default:0|money:organization.currency }}</td>
+                <td class="text-right">{{ item.quantity|default:0|mul:item.unit_price|default:0|money:organization.currency }}</td>
             </tr>
             {% empty %}
             <tr>
@@ -416,34 +416,34 @@
             <table class="totals-table">
                 <tr>
                     <td>{% trans "Subtotal" %}</td>
-                    <td>{{ subtotal|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
+                    <td>{{ subtotal|money:organization.currency }}</td>
                 </tr>
                 {% if discount_amount > 0 %}
                 <tr style="color:#c0392b;font-weight:600;">
                     <td>{% trans "Discount" %}{% if discount_type == "percent" %} ({{ discount_value|floatformat:"-2" }}%){% endif %}</td>
-                    <td>−{{ discount_amount|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
+                    <td>−{{ discount_amount|money:organization.currency }}</td>
                 </tr>
                 {% endif %}
                 {% if vat_breakdown %}{# Ventilation de la TVA par taux (obligatoire en Allemagne) #}
                 {% for g in vat_breakdown %}
                 <tr>
                     <td>{{ vat_labels.net }} {{ g.rate_label }} %</td>
-                    <td>{{ g.base|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
+                    <td>{{ g.base|money:organization.currency }}</td>
                 </tr>
                 <tr>
                     <td>{{ vat_labels.vat }} {{ g.rate_label }} %</td>
-                    <td>{{ g.vat|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
+                    <td>{{ g.vat|money:organization.currency }}</td>
                 </tr>
                 {% endfor %}
                 {% elif tax_amount > 0 %}
                 <tr>
                     <td>{% trans "Taxes" %}</td>
-                    <td>{{ tax_amount|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
+                    <td>{{ tax_amount|money:organization.currency }}</td>
                 </tr>
                 {% endif %}
                 <tr class="grand-total">
                     <td>{% trans "Total" %}</td>
-                    <td>{{ total_amount|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
+                    <td>{{ total_amount|money:organization.currency }}</td>
                 </tr>
                 {% if vat_exempt_mention %}
                 <tr><td colspan="2" style="text-align: right; font-style: italic; font-weight: normal; font-size: 9pt; padding-top: 6px;">{{ vat_exempt_mention }}</td></tr>
