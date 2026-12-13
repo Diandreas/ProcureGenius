@@ -91,7 +91,7 @@ function ModuleActivationDialog({ open, moduleId, onClose, onActivate }) {
                 {moduleInfo.features.length > 0 && (
                     <Box sx={{
                         mt: 2, p: 2, borderRadius: '8px',
-                        border: '1px solid', borderColor: 'divider', bgcolor: 'grey.50',
+                        border: '1px solid', borderColor: 'divider', bgcolor: 'action.hover',
                     }}>
                         <Typography sx={{ fontSize: 12, fontWeight: 600, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 0.4, mb: 1.25 }}>
                             {t('subscription:modules.includedFeatures')}

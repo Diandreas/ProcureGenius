@@ -18,7 +18,7 @@ export const SOFT_BLUE = 'rgba(37, 99, 235, 0.08)';
 // Props de Dialog : bottom sheet sur xs, modale centree sur sm+.
 export function useSheetDialogProps(maxWidth = 'xs') {
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'), { noSsr: true });
   return {
     isMobile,
     dialogProps: {
@@ -136,7 +136,7 @@ export default function UpsellContent({
 
       <Box sx={{
         width: '100%', mt: 2.5, p: 2, textAlign: 'left', borderRadius: '8px',
-        border: '1px solid', borderColor: 'divider', bgcolor: 'grey.50',
+        border: '1px solid', borderColor: 'divider', bgcolor: 'action.hover',
       }}>
         <CheckList items={benefits} />
       </Box>
