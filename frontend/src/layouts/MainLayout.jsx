@@ -1,3 +1,4 @@
+import Snowfall from '../components/seasonal/Snowfall';
 import React, { useState, useMemo, useEffect } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -23,6 +24,12 @@ import {
   alpha,
   Badge,
   Divider,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions,
+  CircularProgress,
 } from '@mui/material';
 import { motion, LayoutGroup, AnimatePresence } from 'framer-motion';
 import { getNeumorphicShadow } from '../styles/neumorphism/mixins';
@@ -44,6 +51,9 @@ import {
   PowerSettingsNew,
 } from '@mui/icons-material';
 import { logout } from '../store/slices/authSlice';
+import { pendingCount, failedCount } from '../services/offline/mutationQueue';
+import { syncNow } from '../services/offline/syncEngine';
+import useOnline from '../hooks/useOnline';
 import { isNativePlatform } from '../utils/platform';
 import TrialChip from '../components/TrialChip';
 import PastDueBanner from '../components/PastDueBanner';
@@ -55,7 +65,7 @@ import UpgradeLockDialog from '../components/common/UpgradeLockDialog';
 import { Lock as LockIcon } from '@mui/icons-material';
 import { useColorMode } from '../App';
 import { useHeader } from '../contexts/HeaderContext';
-import MobileBottomNav from '../components/MobileBottomNav';
+import MobileBottomNav, { isTabBarHidden } from '../components/MobileBottomNav';
 import ModuleActivationDialog from '../components/ModuleActivationDialog';
 import IconImage from '../components/IconImage';
 import LanguageSwitcher from '../components/common/LanguageSwitcher';
@@ -86,7 +96,7 @@ const NotificationsMenuItem = ({ handleMenuClose }) => {
         openCenter();
         handleMenuClose();
       }}
-      sx={{ py: 1.5, px: 2, fontSize: '0.875rem', gap: 1.5 }}
+      sx={{ py: 1.25, px: 2, fontSize: '0.875rem', gap: 1.5 }}
     >
       <ListItemIcon sx={{ minWidth: 32 }}>
         <Badge badgeContent={unreadCount} color="warning" sx={{ '& .MuiBadge-badge': { fontSize: '0.65rem', height: 16, minWidth: 16 } }}>
@@ -279,9 +289,42 @@ function MainLayout() {
   const handleMenuClick = (event) => setAnchorEl(event.currentTarget);
   const handleMenuClose = () => setAnchorEl(null);
 
-  const handleLogout = () => {
+  const online = useOnline();
+  const [loggingOut, setLoggingOut] = useState(false); // envoi des modifs avant deconnexion
+  const [logoutPending, setLogoutPending] = useState(0); // > 0 : dialogue de confirmation
+
+  const doLogout = () => {
+    setLogoutPending(0);
     dispatch(logout());
     navigate('/login');
+  };
+
+  // Avant de se deconnecter : on tente d'envoyer les modifications saisies
+  // hors ligne (8 s max). S'il en reste, on previent l'utilisateur : elles
+  // restent sur l'appareil, rangees sous son compte, pour sa prochaine connexion.
+  const handleLogout = async () => {
+    if (loggingOut) return;
+    let count = await pendingCount();
+    if (count > 0 && online) {
+      setLoggingOut(true);
+      try {
+        await Promise.race([
+          syncNow().catch(() => {}),
+          new Promise((resolve) => setTimeout(resolve, 8000)),
+        ]);
+      } finally {
+        setLoggingOut(false);
+      }
+      count = await pendingCount();
+    }
+    // Les envois refuses (« à vérifier ») comptent aussi : ils ne sont pas sur le serveur
+    count += await failedCount();
+    if (count > 0) {
+      setAnchorEl(null);
+      setLogoutPending(count);
+      return;
+    }
+    doLogout();
   };
 
   const handleModuleClick = (item) => {
@@ -400,8 +443,8 @@ function MainLayout() {
     }}>
       {/* Logo + bouton de repli (desktop) */}
       <Box sx={{
-        px: collapsed ? 1.5 : 2.5,
-        py: 2.5,
+        px: collapsed ? 1.5 : 2,
+        py: 1.5,
         display: 'flex',
         alignItems: 'center',
         gap: 1.5,
@@ -505,18 +548,18 @@ function MainLayout() {
             const locked = !item.isCore && !hasModule(item.moduleId) && isLocked(item.moduleId);
 
             return (
-              <ListItem key={item.text} disablePadding sx={{ mb: 1 }}>
+              <ListItem key={item.text} disablePadding sx={{ mb: 0.25 }}>
                 <Tooltip title={collapsed ? item.text : (locked ? t('navigation:menu.includedInPro') : '')} placement="right" arrow>
                 <ListItemButton
                   selected={isSelected && !locked}
                   onClick={() => locked ? setLockedModuleName(item.text) : handleModuleClick(item)}
                   data-tutorial={`menu-${item.moduleId}`}
                   sx={{
-                    minHeight: 44,
+                    minHeight: 40,
                     width: '100%',
-                    px: collapsed ? 0 : 1.5,
+                    px: collapsed ? 0 : 1.25,
                     justifyContent: collapsed ? 'center' : 'flex-start',
-                    borderRadius: 2.5,
+                    borderRadius: 1.25,
                     transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
                     position: 'relative',
                     overflow: 'hidden',
@@ -545,7 +588,7 @@ function MainLayout() {
                     },
                   }}
                 >
-                  <ListItemIcon sx={{ minWidth: collapsed ? 0 : 40, justifyContent: 'center', color: isSelected ? 'primary.main' : 'text.secondary' }}>
+                  <ListItemIcon sx={{ minWidth: collapsed ? 0 : 36, justifyContent: 'center', color: isSelected ? 'primary.main' : 'text.secondary' }}>
                     <IconImage
                       src={item.iconSrc}
                       alt={item.text}
@@ -558,7 +601,8 @@ function MainLayout() {
                     <ListItemText
                       primary={item.text}
                       primaryTypographyProps={{
-                        fontSize: '0.9rem',
+                        fontSize: '0.875rem',
+                        noWrap: true,
                         fontWeight: isSelected ? 700 : 500,
                         color: isSelected ? 'primary.main' : 'text.secondary',
                       }}
@@ -584,7 +628,7 @@ function MainLayout() {
             <ListItemButton
               onClick={() => navigate('/settings/users')}
               sx={{
-                minHeight: 44, width: '100%', borderRadius: 3,
+                minHeight: 40, width: '100%', borderRadius: 1.25,
                 px: collapsed ? 0 : 1.5,
                 justifyContent: collapsed ? 'center' : 'flex-start',
                 '&:hover': { bgcolor: alpha(theme.palette.action.hover, 0.08) }
@@ -620,7 +664,7 @@ function MainLayout() {
             onClick={() => navigate('/settings')}
             data-tutorial="menu-settings"
             sx={{
-              minHeight: 44, width: '100%', borderRadius: 3,
+              minHeight: 40, width: '100%', borderRadius: 1.25,
               px: collapsed ? 0 : 1.5,
               justifyContent: collapsed ? 'center' : 'flex-start',
               '&:hover': { bgcolor: alpha(theme.palette.action.hover, 0.08) }
@@ -654,6 +698,7 @@ function MainLayout() {
 
   return (
     <AINotificationProvider>
+      <Snowfall />
       <Box sx={{ display: 'flex', minHeight: '100vh' }}>
         {/* Top Bar - Design Premium avec effet Morphism */}
         <AppBar
@@ -662,22 +707,22 @@ function MainLayout() {
           sx={{
             // Barre détachée et flottante : marges autour, coins arrondis,
             // ombre neumorphique (effet "carte qui flotte").
-            width: { xs: 'calc(100% - 32px)', md: `calc(100% - ${sidebarWidth}px - 36px)` },
-            ml: { xs: '16px', md: `${sidebarWidth + 18}px` },
-            mr: { xs: '16px', md: '18px' },
+            width: { xs: 'calc(100% - 20px)', md: `calc(100% - ${sidebarWidth}px - 32px)` },
+            ml: { xs: '10px', md: `${sidebarWidth + 16}px` },
+            mr: { xs: '10px', md: '16px' },
             // Marge haute + hauteur de la status bar / encoche (app native).
-            mt: { xs: 'calc(12px + env(safe-area-inset-top, 0px))', md: 1.5 },
-            borderRadius: { xs: 2.5, md: 3 },
+            mt: { xs: 'calc(6px + env(safe-area-inset-top, 0px))', md: 1 },
+            borderRadius: 1.5,
             bgcolor: 'background.paper',
             border: 'none',
             boxShadow: mode === 'light'
-              ? '6px 6px 16px #cdd4e0, -6px -6px 16px #ffffff'
-              : '6px 6px 16px #14191f, -6px -6px 16px #283041',
+              ? '0 1px 2px rgba(15,23,42,0.04), 0 0 0 1px rgba(15,23,42,0.07)'
+              : '0 1px 2px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.06)',
             color: 'text.primary',
             transition: 'width 0.25s ease, margin-left 0.25s ease',
           }}
         >
-          <Toolbar sx={{ minHeight: { xs: 56, sm: 64 }, px: { xs: 1.5, sm: 4 }, gap: { xs: 0.5, sm: 1 } }}>
+          <Toolbar sx={{ minHeight: { xs: 48, sm: 56 }, px: { xs: 1, sm: 2.5 }, gap: { xs: 0.5, sm: 1 } }}>
 
             {/* Navigation mobile - Bouton menu/retour + Titre */}
             {(() => {
@@ -708,7 +753,7 @@ function MainLayout() {
                       sx={{
                         display: { xs: 'flex', md: 'none' },
                         p: 0.75,
-                        borderRadius: '10px',
+                        borderRadius: '4px',
                         color: 'text.primary',
                         bgcolor: alpha(theme.palette.primary.main, 0.08),
                         transition: 'all 0.2s ease',
@@ -748,7 +793,7 @@ function MainLayout() {
                           size="small"
                           sx={{
                             p: 0.75,
-                            borderRadius: 2,
+                            borderRadius: 1,
                             color: 'text.secondary',
                             '&:hover': {
                               color: 'primary.main',
@@ -770,7 +815,7 @@ function MainLayout() {
                       size="small"
                       sx={{
                         display: { xs: 'flex', md: 'none' },
-                        borderRadius: '10px',
+                        borderRadius: '4px',
                         fontWeight: 600,
                         px: 1.5,
                         py: 0.75,
@@ -888,7 +933,7 @@ function MainLayout() {
                     size="small"
                     sx={{
                       p: { xs: 0.75, sm: 1 },
-                      borderRadius: 2,
+                      borderRadius: 1,
                       color: 'text.secondary',
                       '&:hover': {
                         color: 'primary.main',
@@ -924,7 +969,7 @@ function MainLayout() {
                           color: 'text.secondary',
                           mr: 1,
                           p: 1,
-                          borderRadius: 2,
+                          borderRadius: 1,
                           '&:hover': { color: 'primary.main', bgcolor: alpha(theme.palette.primary.main, 0.08) }
                         }}
                       >
@@ -939,7 +984,7 @@ function MainLayout() {
                       onClick={action.onClick}
                       size="small"
                       sx={{
-                        borderRadius: 2, // Radius 8px standard
+                        borderRadius: 1,
                         textTransform: 'none',
                         fontWeight: 600,
                         px: 2,
@@ -968,7 +1013,7 @@ function MainLayout() {
                 onClick={contextualActions.action.onClick}
                 disableElevation
                 sx={{
-                  borderRadius: '12px',
+                  borderRadius: '4px',
                   fontWeight: 600,
                   px: { xs: 2, sm: 3 },
                   py: 1,
@@ -1006,7 +1051,7 @@ function MainLayout() {
                 onClick={reportAction.onClick}
                 sx={{
                   mr: 2,
-                  borderRadius: 2,
+                  borderRadius: 1,
                   color: 'text.secondary',
                   border: `1px solid ${theme.palette.divider}`,
                   p: 1,
@@ -1018,17 +1063,19 @@ function MainLayout() {
             )}
 
             {/* Langue (enregistrée dans le compte de la personne) */}
-            <LanguageSwitcher sx={{ mr: { xs: 0.5, sm: 1 } }} />
+            {/* Mobile : langue et thème passent dans le menu du profil (barre moins chargée) */}
+            <LanguageSwitcher sx={{ mr: 1, display: { xs: 'none', sm: 'inline-flex' } }} />
 
             {/* Theme Toggle - Design Premium (compact sur mobile) */}
             <Tooltip title={mode === 'dark' ? t('navigation:topBar.lightMode') : t('navigation:topBar.darkMode')}>
               <IconButton
                 onClick={toggleColorMode}
                 sx={{
+                  display: { xs: 'none', sm: 'inline-flex' },
                   color: 'text.secondary',
                   mr: { xs: 0.5, sm: 1 },
                   p: { xs: 0.75, sm: 1 },
-                  borderRadius: { xs: '10px', sm: '12px' },
+                  borderRadius: '4px',
                   bgcolor: mode === 'dark'
                     ? alpha('#ffffff', 0.05)
                     : alpha('#000000', 0.03),
@@ -1064,7 +1111,7 @@ function MainLayout() {
                 sx={{
                   ml: { xs: 0, sm: 0.5 },
                   p: 0.5,
-                  borderRadius: { xs: '12px', sm: '14px' },
+                  borderRadius: '50%',
                   transition: 'all 0.3s ease',
                   '&:hover': {
                     transform: 'scale(1.05)',
@@ -1103,14 +1150,14 @@ function MainLayout() {
                 sx: {
                   mt: 1.5,
                   minWidth: 200,
-                  borderRadius: 2,
+                  borderRadius: 1.5,
                   border: `1px solid ${theme.palette.divider}`,
                 },
               }}
             >
               <MenuItem
                 onClick={() => { navigate('/settings'); handleMenuClose(); }}
-                sx={{ py: 1.5, px: 2, fontSize: '0.875rem', gap: 1.5 }}
+                sx={{ py: 1.25, px: 2, fontSize: '0.875rem', gap: 1.5 }}
               >
                 <ListItemIcon sx={{ minWidth: 32 }}>
                   <Tune fontSize="small" />
@@ -1119,7 +1166,7 @@ function MainLayout() {
               </MenuItem>
               <MenuItem
                 onClick={() => { handleMenuClose(); window.dispatchEvent(new CustomEvent('start-tutorial')); }}
-                sx={{ py: 1.5, px: 2, fontSize: '0.875rem', gap: 1.5 }}
+                sx={{ py: 1.25, px: 2, fontSize: '0.875rem', gap: 1.5 }}
               >
                 <ListItemIcon sx={{ minWidth: 32 }}>
                   <School fontSize="small" />
@@ -1128,7 +1175,7 @@ function MainLayout() {
               </MenuItem>
               <MenuItem
                 onClick={() => { navigate('/help'); handleMenuClose(); }}
-                sx={{ py: 1.5, px: 2, fontSize: '0.875rem', gap: 1.5 }}
+                sx={{ py: 1.25, px: 2, fontSize: '0.875rem', gap: 1.5 }}
               >
                 <ListItemIcon sx={{ minWidth: 32 }}>
                   <HelpOutlineIcon fontSize="small" />
@@ -1137,15 +1184,30 @@ function MainLayout() {
               </MenuItem>
               
               <Divider sx={{ my: 0.5 }} />
-              
+
+              {/* Mobile seulement : thème et langue (retirés de la barre du haut) */}
+              <MenuItem
+                onClick={() => { toggleColorMode(); }}
+                sx={{ display: { xs: 'flex', sm: 'none' }, py: 1.25, px: 2, fontSize: '0.875rem', gap: 1.5 }}
+              >
+                <ListItemIcon sx={{ minWidth: 32 }}>
+                  {mode === 'dark' ? <LightMode fontSize="small" /> : <DarkMode fontSize="small" />}
+                </ListItemIcon>
+                {mode === 'dark' ? t('navigation:topBar.lightMode') : t('navigation:topBar.darkMode')}
+              </MenuItem>
+              <Box sx={{ display: { xs: 'flex', sm: 'none' }, alignItems: 'center', px: 1, py: 0.25 }}>
+                <LanguageSwitcher sx={{ px: 1, py: 1 }} />
+              </Box>
+              <Divider sx={{ my: 0.5, display: { xs: 'block', sm: 'none' } }} />
+
               <NotificationsMenuItem handleMenuClose={handleMenuClose} />
               
               <Divider sx={{ my: 0.5 }} />
-              <MenuItem onClick={handleLogout} sx={{ py: 1.5, px: 2, fontSize: '0.875rem', gap: 1.5, color: 'error.main' }}>
+              <MenuItem onClick={handleLogout} disabled={loggingOut} sx={{ py: 1.25, px: 2, fontSize: '0.875rem', gap: 1.5, color: 'error.main' }}>
                 <ListItemIcon sx={{ minWidth: 32, color: 'error.main' }}>
-                  <PowerSettingsNew fontSize="small" />
+                  {loggingOut ? <CircularProgress size={16} color="inherit" /> : <PowerSettingsNew fontSize="small" />}
                 </ListItemIcon>
-                {t('navigation:userMenu.logout')}
+                {loggingOut ? t('offline:logout.syncing') : t('navigation:userMenu.logout')}
               </MenuItem>
             </Menu>
           </Toolbar>
@@ -1180,18 +1242,18 @@ function MainLayout() {
               // ombre neumorphique — reste dans sa colonne réservée (sidebarWidth).
               '& .MuiDrawer-paper': {
                 boxSizing: 'border-box',
-                width: sidebarWidth - 24,
-                left: 12,
-                top: 12,
-                height: 'calc(100% - 24px)',
-                borderRadius: 18,
+                width: sidebarWidth - 16,
+                left: 8,
+                top: 8,
+                height: 'calc(100% - 16px)',
+                borderRadius: '8px',
                 overflowX: 'hidden',
                 transition: 'width 0.25s ease',
                 bgcolor: 'background.paper',
                 border: 'none',
                 boxShadow: mode === 'light'
-                  ? '6px 6px 16px #cdd4e0, -6px -6px 16px #ffffff'
-                  : '6px 6px 16px #14191f, -6px -6px 16px #283041',
+                  ? '0 1px 2px rgba(15,23,42,0.04), 0 0 0 1px rgba(15,23,42,0.07)'
+                  : '0 1px 2px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.06)',
               },
             }}
             open
@@ -1208,8 +1270,14 @@ function MainLayout() {
             // élément flex : sans minWidth 0 il s'élargit au contenu le plus large et la page
             // déborde horizontalement sur téléphone (ex. pages Comptabilité)
             minWidth: 0,
-            p: { xs: 2, sm: 2.5 },
-            pb: { xs: 10, sm: 2.5 },
+            p: { xs: 1.25, sm: 2 },
+            // Espace réservé à la tab bar mobile seulement quand elle est affichée
+            pb: {
+              xs: isTabBarHidden(location.pathname)
+                ? 'calc(16px + env(safe-area-inset-bottom, 0px))'
+                : 'calc(72px + env(safe-area-inset-bottom, 0px))',
+              md: 2,
+            },
             width: { md: `calc(100% - ${sidebarWidth}px)` },
             transition: 'width 0.25s ease',
             minHeight: '100vh',
@@ -1221,8 +1289,8 @@ function MainLayout() {
               ajouter cette meme hauteur sinon le contenu passe dessous). */}
           <Box sx={{
             height: {
-              xs: 'calc(72px + env(safe-area-inset-top, 0px))',
-              sm: 80,
+              xs: 'calc(50px + env(safe-area-inset-top, 0px))',
+              sm: 56,
             },
           }} />
           <PastDueBanner />
@@ -1257,6 +1325,20 @@ function MainLayout() {
           moduleName={lockedModuleName}
           onClose={() => setLockedModuleName(null)}
         />
+
+        {/* Deconnexion avec des modifications pas encore envoyees */}
+        <Dialog open={logoutPending > 0} onClose={() => setLogoutPending(0)} maxWidth="xs" fullWidth>
+          <DialogTitle sx={{ fontSize: '1rem', fontWeight: 600, pb: 1 }}>{t('offline:logout.title')}</DialogTitle>
+          <DialogContent sx={{ pb: 1 }}>
+            <DialogContentText sx={{ fontSize: '0.875rem' }}>
+              {t('offline:logout.body', { count: logoutPending })}
+            </DialogContentText>
+          </DialogContent>
+          <DialogActions sx={{ px: 2, pb: 1.5 }}>
+            <Button size="small" onClick={() => setLogoutPending(0)}>{t('offline:logout.cancel')}</Button>
+            <Button size="small" variant="contained" color="error" onClick={doLogout}>{t('offline:logout.confirm')}</Button>
+          </DialogActions>
+        </Dialog>
 
         {/* Tutorial System */}
         <SimpleTutorial />

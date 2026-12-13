@@ -347,16 +347,16 @@ function UserManagement() {
 
     return (
         <Box>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
-                <Box>
-                    <Typography variant="h4" gutterBottom sx={{ fontWeight: 600 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: { xs: 1.5, md: 2 } }}>
+                <Box sx={{ minWidth: 0 }}>
+                    <Typography variant="h5" component="h1" sx={{ fontWeight: 600, fontSize: { xs: '1.1rem', md: '1.5rem' }, mb: { xs: 0, md: 0.25 } }}>
                         {t('settings:userManagement.title')}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" color="text.secondary" sx={{ display: { xs: 'none', md: 'block' } }}>
                         {t('settings:subtitle')}
                     </Typography>
                 </Box>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, ml: 'auto' }}>
                     {seatInfo.seat_limit != null && (
                         <Chip
                             icon={<PersonAdd sx={{ fontSize: 16 }} />}
@@ -368,12 +368,14 @@ function UserManagement() {
                         />
                     )}
                     {seatFull ? (
-                        <Button variant="contained" color="warning" onClick={() => setSeatDialogOpen(true)}>
+                        <Button variant="contained" color="warning" size="small" sx={{ minHeight: 40, whiteSpace: 'nowrap' }} onClick={() => setSeatDialogOpen(true)}>
                             {t('settings:userManagement.addSeats')}
                         </Button>
                     ) : (
                         <Button
                             variant="contained"
+                            size="small"
+                            sx={{ minHeight: 40, whiteSpace: 'nowrap' }}
                             startIcon={<PersonAdd />}
                             onClick={() => setInviteDialogOpen(true)}
                         >
@@ -383,57 +385,43 @@ function UserManagement() {
                 </Box>
             </Box>
 
-            {/* Statistiques */}
-            <Grid container spacing={2} sx={{ mb: 3 }}>
-                <Grid item xs={12} md={3}>
-                    <Card>
-                        <CardContent>
-                            <Typography variant="h3" color="primary.main">
-                                {users.length}
-                            </Typography>
-                            <Typography variant="body2" color="text.secondary">
-                                {t('common:labels.total')}
-                            </Typography>
-                        </CardContent>
-                    </Card>
-                </Grid>
-                <Grid item xs={12} md={3}>
-                    <Card>
-                        <CardContent>
-                            <Typography variant="h3" color="success.main">
-                                {users.filter(u => u.is_active).length}
-                            </Typography>
-                            <Typography variant="body2" color="text.secondary">
-                                {t('settings:userManagement.status.active')}
-                            </Typography>
-                        </CardContent>
-                    </Card>
-                </Grid>
-                <Grid item xs={12} md={3}>
-                    <Card>
-                        <CardContent>
-                            <Typography variant="h3" color="error.main">
-                                {users.filter(u => u.role === 'admin').length}
-                            </Typography>
-                            <Typography variant="body2" color="text.secondary">
-                                {t('settings:userManagement.stats.admins')}
-                            </Typography>
-                        </CardContent>
-                    </Card>
-                </Grid>
-                <Grid item xs={12} md={3}>
-                    <Card>
-                        <CardContent>
-                            <Typography variant="h3" color="text.secondary">
-                                {users.filter(u => !u.is_active).length}
-                            </Typography>
-                            <Typography variant="body2" color="text.secondary">
-                                {t('settings:userManagement.status.inactive')}
-                            </Typography>
-                        </CardContent>
-                    </Card>
-                </Grid>
-            </Grid>
+            {/* Statistiques (une seule carte, 4 colonnes) */}
+            <Card
+                elevation={0}
+                sx={{
+                    mb: { xs: 1.5, md: 2 },
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    borderRadius: 1.5,
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(4, 1fr)',
+                }}
+            >
+                {[
+                    { value: users.length, label: t('common:labels.total'), color: 'primary.main' },
+                    { value: users.filter(u => u.is_active).length, label: t('settings:userManagement.status.active'), color: 'success.main' },
+                    { value: users.filter(u => u.role === 'admin').length, label: t('settings:userManagement.stats.admins'), color: 'error.main' },
+                    { value: users.filter(u => !u.is_active).length, label: t('settings:userManagement.status.inactive'), color: 'text.secondary' },
+                ].map((stat, idx) => (
+                    <Box
+                        key={idx}
+                        sx={{
+                            px: { xs: 1, md: 2 },
+                            py: { xs: 1, md: 1.5 },
+                            borderLeft: idx === 0 ? 0 : '1px solid',
+                            borderColor: 'divider',
+                            minWidth: 0,
+                        }}
+                    >
+                        <Typography sx={{ color: stat.color, fontWeight: 700, fontSize: { xs: '1.25rem', md: '1.75rem' }, lineHeight: 1.2 }}>
+                            {stat.value}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary" noWrap component="div" sx={{ fontSize: { xs: '0.7rem', md: '0.8rem' } }}>
+                            {stat.label}
+                        </Typography>
+                    </Box>
+                ))}
+            </Card>
 
             {/* Cartes utilisateurs */}
             {users.length === 0 ? (
@@ -444,21 +432,21 @@ function UserManagement() {
                     </Typography>
                 </Box>
             ) : (
-                <Grid container spacing={2}>
+                <Grid container spacing={{ xs: 1, md: 2 }}>
                     {users.map((user) => {
                         const roleColor = getRoleChipColor(user.role);
                         return (
                             <Grid item xs={12} sm={6} md={4} key={user.id}>
                                 <Card sx={{
-                                    borderRadius: 3, height: '100%', position: 'relative',
+                                    borderRadius: 1.5, height: '100%', position: 'relative',
                                     border: '1px solid', borderColor: 'divider',
                                     transition: 'transform 0.18s, box-shadow 0.18s',
                                     '&:hover': { transform: 'translateY(-2px)', boxShadow: '0 12px 28px -14px rgba(15,23,42,0.3)' },
                                     opacity: user.is_active ? 1 : 0.7,
                                 }}>
-                                    <CardContent sx={{ p: 2.25 }}>
+                                    <CardContent sx={{ p: { xs: 1.5, md: 2 }, '&:last-child': { pb: { xs: 1.5, md: 2 } } }}>
                                         <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
-                                            <Avatar sx={{ width: 46, height: 46, bgcolor: `${roleColor}.main`, fontWeight: 700 }}>
+                                            <Avatar sx={{ width: { xs: 40, md: 44 }, height: { xs: 40, md: 44 }, bgcolor: `${roleColor}.main`, fontWeight: 700 }}>
                                                 {user.first_name?.charAt(0) || user.username?.charAt(0) || '?'}
                                             </Avatar>
                                             <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -469,12 +457,12 @@ function UserManagement() {
                                                     {user.email}
                                                 </Typography>
                                             </Box>
-                                            <IconButton size="small" onClick={(e) => handleMenuOpen(e, user)} sx={{ mt: -0.5, mr: -0.5 }}>
+                                            <IconButton onClick={(e) => handleMenuOpen(e, user)} sx={{ mt: -0.75, mr: -0.75, width: 40, height: 40 }}>
                                                 <MoreVert fontSize="small" />
                                             </IconButton>
                                         </Box>
 
-                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mt: 1.75, flexWrap: 'wrap' }}>
+                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mt: 1, flexWrap: 'wrap' }}>
                                             <Chip
                                                 label={ROLES_CONFIG[user.role]?.label || user.role}
                                                 size="small"
@@ -486,11 +474,10 @@ function UserManagement() {
                                             ) : (
                                                 <Chip label={t('settings:userManagement.status.inactive')} size="small" variant="outlined" icon={<Cancel sx={{ fontSize: 14 }} />} />
                                             )}
+                                            <Typography variant="caption" color="text.disabled" sx={{ ml: 'auto' }}>
+                                                {user.enabled_modules?.length || 0} {t('settings:userManagement.table.modulesCount', 'module(s)')}
+                                            </Typography>
                                         </Box>
-
-                                        <Typography variant="caption" color="text.disabled" sx={{ display: 'block', mt: 1.25 }}>
-                                            {user.enabled_modules?.length || 0} {t('settings:userManagement.table.modulesCount', 'module(s)')}
-                                        </Typography>
                                     </CardContent>
                                 </Card>
                             </Grid>
@@ -580,7 +567,7 @@ function UserManagement() {
 
                         {/* Apercu clair de ce que le role permet */}
                         <Grid item xs={12}>
-                            <Box sx={{ p: 1.75, borderRadius: 2, bgcolor: 'action.hover' }}>
+                            <Box sx={{ p: 1.75, borderRadius: 1.5, bgcolor: 'action.hover' }}>
                                 <Typography variant="caption" sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'text.secondary' }}>
                                     {t('settings:userManagement.rolePreview.title')}
                                 </Typography>
@@ -670,7 +657,7 @@ function UserManagement() {
                                 />
                             </FormGroup>
 
-                            <Typography variant="subtitle1" gutterBottom sx={{ fontWeight: 600, mt: 3 }}>
+                            <Typography variant="subtitle1" gutterBottom sx={{ fontWeight: 600, mt: 2 }}>
                                 {t('settings:userManagement.permissionsDialog.moduleAccess')}
                             </Typography>
                             <FormGroup>

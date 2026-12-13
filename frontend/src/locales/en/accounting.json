@@ -113,7 +113,9 @@
     "nameField": "Name *",
     "typeField": "Type *",
     "parentOptional": "Parent account (optional)",
-    "noParent": "— None (root account) —"
+    "noParent": "— None (root account) —",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all"
   },
   "dashboard": {
     "loadError": "Error loading the dashboard",
@@ -137,7 +139,8 @@
     "annualResult": "Annual result",
     "profitLower": "profit",
     "deficitLower": "loss",
-    "monthlyTrend": "Monthly trend — last 12 months"
+    "monthlyTrend": "Monthly trend — last 12 months",
+    "infoShort": "Sales and purchases are recorded automatically — just add your other expenses."
   },
   "status": {
     "draft": "Draft",
@@ -520,7 +523,9 @@
     "creditBalance": "Credit balance",
     "debitBalanceHeader": "Debit balance",
     "creditBalanceHeader": "Credit balance",
-    "total": "TOTAL"
+    "total": "TOTAL",
+    "debitShort": "Dr",
+    "creditShort": "Cr"
   },
   "vatReport": {
     "title": "VAT return",
@@ -541,6 +546,9 @@
       "quarter": "Quarter",
       "year": "Year"
     },
+    "period": "Period",
+    "deadlineShort": "Due",
+    "toggleDetails": "Show or hide details",
     "periodOf": "Period: {{period}}",
     "deadline": "Filing deadline",
     "noSales": "No sales in this period",
@@ -625,7 +633,8 @@
       "l25": "VAT credit",
       "taxFree": "0 % transactions: {{amount}}. Depending on their nature (export, intra-EU supply, exempt), they go on a line of section A (E1, E2, F2…): have your accountant check them.",
       "window": "between {{from}} and {{to}}, depending on the date set for your business",
-      "rounding": "On the CA3, amounts are rounded to the nearest euro: a difference of a few cents from the total above is normal."
+      "rounding": "On the CA3, amounts are rounded to the nearest euro: a difference of a few cents from the total above is normal.",
+      "rounded": "rounded"
     }
   },
   "chartStandard": {

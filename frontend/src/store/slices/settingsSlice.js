@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import settingsAPI from '../../services/settingsAPI';
 import i18n from '../../i18n/config';
+import { saveForAccount, loadForAccount } from '../../services/offline/orgCache';
 
 // Thunks asynchrones
 export const fetchSettings = createAsyncThunk(
@@ -8,8 +9,12 @@ export const fetchSettings = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const response = await settingsAPI.getAll();
+      saveForAccount('settings_all', response.data); // relus hors ligne
       return response.data; // Retourner seulement les données, pas l'objet Axios complet
     } catch (error) {
+      // Pas de reseau : derniers reglages connus de ce compte
+      const cached = !error.response && loadForAccount('settings_all');
+      if (cached) return cached;
       return rejectWithValue(error.response?.data || error.message);
     }
   }

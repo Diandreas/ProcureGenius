@@ -104,7 +104,7 @@ export default function PushNotificationSettings() {
       <Typography variant="h6" fontWeight={700} mb={0.5}>
         {t('settings:push.title')}
       </Typography>
-      <Typography variant="body2" color="text.secondary" mb={3}>
+      <Typography variant="body2" color="text.secondary" mb={2}>
         {t('settings:push.subtitle')}
       </Typography>
 
@@ -114,8 +114,8 @@ export default function PushNotificationSettings() {
         sx={{
           border: '1px solid',
           borderColor: isSubscribed ? 'success.main' : 'divider',
-          borderRadius: 3,
-          mb: 3,
+          borderRadius: 1.5,
+          mb: 2,
           bgcolor: isSubscribed ? 'success.50' : 'background.default',
         }}
       >

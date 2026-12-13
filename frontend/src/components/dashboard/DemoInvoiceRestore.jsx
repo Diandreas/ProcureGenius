@@ -42,7 +42,7 @@ export default function DemoInvoiceRestore() {
 
   return (
     <Box sx={{
-      display: 'flex', alignItems: { xs: 'flex-start', sm: 'center' }, gap: 1.5, p: 2, mb: 2, borderRadius: 3,
+      display: 'flex', alignItems: { xs: 'flex-start', sm: 'center' }, gap: 1.5, p: 2, mb: 2, borderRadius: 1.5,
       bgcolor: '#eff6ff', border: '1px solid #bfdbfe', flexDirection: { xs: 'column', sm: 'row' }, position: 'relative',
       pr: { xs: 2, sm: 6 },
     }}>
@@ -55,7 +55,7 @@ export default function DemoInvoiceRestore() {
       </Box>
       <Stack direction="row" spacing={1} sx={{ flexShrink: 0 }}>
         <Button variant="contained" disableElevation onClick={reprendre} disabled={enCours}
-          sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2 }}>
+          sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 1 }}>
           {t('demoInvoiceRestore.open')}
         </Button>
       </Stack>

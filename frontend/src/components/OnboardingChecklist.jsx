@@ -6,7 +6,7 @@
  * Suit la progression via API + localStorage.
  */
 import React, { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import {
   Box,
   Typography,
@@ -16,6 +16,7 @@ import {
   useTheme,
   alpha,
   Collapse,
+  useMediaQuery,
 } from '@mui/material';
 import {
   Close,
@@ -189,12 +190,20 @@ const TaskRow = ({ task, done, onAction, isDark }) => {
 // ─── Main component ───────────────────────────────────────────────
 export default function OnboardingChecklist() {
   const navigate = useNavigate();
+  const location = useLocation();
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const { t } = useTranslation(['onboarding', 'common']);
 
   const [visible, setVisible] = useState(false);
-  const [expanded, setExpanded] = useState(true);
+  // Replié par défaut (ne cache pas le contenu) ; l'état choisi est mémorisé
+  const [expanded, setExpandedState] = useState(() => localStorage.getItem('onboarding_expanded') === 'true');
+  const setExpanded = (updater) => setExpandedState((prev) => {
+    const next = typeof updater === 'function' ? updater(prev) : updater;
+    localStorage.setItem('onboarding_expanded', String(next));
+    return next;
+  });
   const [tasks, setTasks] = useState([]);
   const [completedIds, setCompletedIds] = useState({});
   const [loading, setLoading] = useState(true);
@@ -288,7 +297,8 @@ export default function OnboardingChecklist() {
   const total = tasks.length;
   const progress = total > 0 ? Math.round((doneCount / total) * 100) : 0;
 
-  if (!visible || total === 0) return null;
+  // Affiché uniquement sur le tableau de bord : ailleurs il masquerait le travail
+  if (!visible || total === 0 || location.pathname !== '/dashboard') return null;
 
   return (
     <Portal>
@@ -301,17 +311,18 @@ export default function OnboardingChecklist() {
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             style={{
               position: 'fixed',
-              bottom: 24,
-              right: 24,
+              // Mobile : au-dessus de la tab bar ; ordinateur : à gauche du bouton IA
+              bottom: isMobile ? 'calc(78px + env(safe-area-inset-bottom, 0px))' : 20,
+              right: isMobile ? 10 : 88,
               zIndex: 1200,
-              width: 320,
-              maxHeight: '80vh',
+              width: isMobile ? 'min(320px, calc(100vw - 20px))' : 320,
+              maxHeight: '70vh',
               pointerEvents: 'all',
             }}
           >
             <Box sx={{
               bgcolor: isDark ? '#1e2530' : '#ffffff',
-              borderRadius: 3,
+              borderRadius: 1.5,
               border: `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)'}`,
               boxShadow: isDark
                 ? '0 24px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04)'
@@ -320,7 +331,7 @@ export default function OnboardingChecklist() {
             }}>
               {/* Header */}
               <Box sx={{
-                px: 2.5, py: 2,
+                px: 2, py: 1.25,
                 borderBottom: `1px solid ${isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'}`,
                 display: 'flex',
                 alignItems: 'center',
@@ -390,7 +401,7 @@ export default function OnboardingChecklist() {
                 <Box sx={{ py: 1, maxHeight: 340, overflowY: 'auto' }}>
                   {loading ? (
                     <Box sx={{ px: 2.5, py: 2 }}>
-                      <LinearProgress sx={{ borderRadius: 2 }} />
+                      <LinearProgress sx={{ borderRadius: 0.5 }} />
                     </Box>
                   ) : (
                     tasks.map((task) => (

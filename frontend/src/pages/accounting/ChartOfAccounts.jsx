@@ -4,9 +4,9 @@ import {
   InputLabel, Table, TableHead, TableBody, TableRow, TableCell,
   TableContainer, Paper, Chip, IconButton, Tooltip, Dialog,
   DialogTitle, DialogContent, DialogActions, CircularProgress, Alert,
-  Card, CardContent, Stack, useMediaQuery, useTheme,
+  useMediaQuery, useTheme, Collapse, ButtonBase, Menu, ListItemIcon, ListItemText,
 } from '@mui/material';
-import { Add, Edit, Delete, AutoFixHigh } from '@mui/icons-material';
+import { Add, Edit, Delete, AutoFixHigh, ExpandMore, ChevronRight, MoreVert, UnfoldMore, UnfoldLess } from '@mui/icons-material';
 import { useSnackbar } from 'notistack';
 import { useTranslation } from 'react-i18next';
 import accountingAPI from '../../services/accountingAPI';
@@ -20,6 +20,11 @@ const TYPE_COLORS = {
 // Ordre d'affichage des classes de comptes (présentation standard d'un plan comptable)
 const TYPE_ORDER = ['asset', 'liability', 'equity', 'revenue', 'expense'];
 const EMPTY_FORM = { code: '', name: '', account_type: 'asset', parent: '', notes: '' };
+// Classes dépliées, mémorisées entre visites (repliées par défaut pour limiter le scroll)
+const OPEN_KEY = 'coa_open_groups';
+const readOpen = () => {
+  try { return new Set(JSON.parse(localStorage.getItem(OPEN_KEY) || '[]')); } catch { return new Set(); }
+};
 
 export default function ChartOfAccounts() {
   const [accounts, setAccounts] = useState([]);
@@ -32,6 +37,8 @@ export default function ChartOfAccounts() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [initializing, setInitializing] = useState(false);
+  const [openGroups, setOpenGroups] = useState(readOpen);
+  const [menu, setMenu] = useState(null); // { anchor, acc }
   const { enqueueSnackbar } = useSnackbar();
   const { t } = useTranslation(['accounting', 'common']);
   const typeLabel = (type) => t(`accounting:accountTypes.${type}`);
@@ -116,6 +123,22 @@ export default function ChartOfAccounts() {
     }
   };
 
+  const persistOpen = (next) => {
+    setOpenGroups(next);
+    try { localStorage.setItem(OPEN_KEY, JSON.stringify([...next])); } catch { /* ignore */ }
+  };
+  const toggleGroup = (type) => {
+    const next = new Set(openGroups);
+    if (next.has(type)) next.delete(type); else next.add(type);
+    persistOpen(next);
+  };
+  // Une recherche ou un filtre actif déplie automatiquement les classes correspondantes
+  const filtering = Boolean(search || filterType);
+  const isOpen = (type) => filtering || openGroups.has(type);
+  const allOpen = TYPE_ORDER.every((k) => openGroups.has(k));
+  const toggleAll = () => persistOpen(allOpen ? new Set() : new Set(TYPE_ORDER));
+  const parentCode = (acc) => accounts.find((a) => a.id === acc.parent)?.code || '—';
+
   // Regroupe les comptes filtrés par classe, dans l'ordre comptable standard,
   // triés par code à l'intérieur de chaque classe.
   const grouped = TYPE_ORDER
@@ -125,7 +148,7 @@ export default function ChartOfAccounts() {
     .filter(([, list]) => list.length > 0);
 
   return (
-    <Box p={{ xs: 2, sm: 3 }}>
+    <Box p={{ xs: 0.5, sm: 1.5 }}>
       <AccountingNav
         title={t('accounting:chart.title')}
         subtitle={t('accounting:chart.subtitle', { count: accounts.length })}
@@ -137,19 +160,27 @@ export default function ChartOfAccounts() {
       />
 
       {/* Filtres */}
-      <Box display="flex" gap={1.5} mb={2} flexWrap="wrap">
+      <Box display="flex" gap={1} mb={1.5} alignItems="center">
         <TextField size="small" placeholder={t('accounting:chart.searchPlaceholder')} value={search}
-          onChange={(e) => setSearch(e.target.value)} sx={{ flex: '1 1 200px' }} />
-        <FormControl size="small" sx={{ flex: '1 1 160px' }}>
+          onChange={(e) => setSearch(e.target.value)} sx={{ flex: '1 1 auto', minWidth: 0, maxWidth: { md: 360 } }} />
+        <FormControl size="small" sx={{ flex: { xs: '0 0 118px', sm: '0 0 180px' } }}>
           <InputLabel>{t('accounting:chart.accountType')}</InputLabel>
           <Select value={filterType} onChange={(e) => setFilterType(e.target.value)} label={t('accounting:chart.accountType')}>
             <MenuItem value="">{t('accounting:common.all')}</MenuItem>
             {TYPE_ORDER.map((k) => <MenuItem key={k} value={k}>{typeLabel(k)}</MenuItem>)}
           </Select>
         </FormControl>
+        <Tooltip title={allOpen ? t('accounting:chart.collapseAll') : t('accounting:chart.expandAll')}>
+          <span>
+            <IconButton onClick={toggleAll} disabled={filtering} sx={{ width: 40, height: 40, flexShrink: 0 }}
+              aria-label={allOpen ? t('accounting:chart.collapseAll') : t('accounting:chart.expandAll')}>
+              {allOpen ? <UnfoldLess fontSize="small" /> : <UnfoldMore fontSize="small" />}
+            </IconButton>
+          </span>
+        </Tooltip>
       </Box>
 
-      {loading && <Box display="flex" justifyContent="center" p={4}><CircularProgress /></Box>}
+      {loading && <Box display="flex" justifyContent="center" p={2.5}><CircularProgress /></Box>}
       {error && <Alert severity="error">{error}</Alert>}
 
       {/* Banner : plan comptable vide → proposer l'initialisation */}
@@ -179,55 +210,47 @@ export default function ChartOfAccounts() {
             {t('accounting:chart.noAccounts')}
           </Typography>
         ) : isMobile ? (
-          /* ── Vue mobile : cartes groupées par classe ── */
-          <Stack spacing={2.5}>
-            {grouped.map(([type, list]) => (
-              <Box key={type}>
-                <Box display="flex" alignItems="center" gap={1} mb={1} px={0.5}>
-                  <Typography variant="overline" fontWeight={700} color="text.secondary">
-                    {sectionLabel(type)}
-                  </Typography>
-                  <Chip label={list.length} size="small" sx={{ height: 18, fontSize: '0.65rem' }} />
-                </Box>
-                <Stack spacing={1.25}>
+          /* ── Vue mobile : une carte, classes repliables, lignes denses sur 2 lignes ── */
+          <Paper variant="outlined" sx={{ borderRadius: 1.5, overflow: 'hidden' }}>
+            {grouped.map(([type, list], gi) => (
+              <Box key={type} sx={{ borderTop: gi ? 1 : 0, borderColor: 'divider' }}>
+                <ButtonBase
+                  onClick={() => toggleGroup(type)}
+                  disabled={filtering}
+                  aria-expanded={isOpen(type)}
+                  sx={{ width: '100%', minHeight: 44, px: 1.25, justifyContent: 'flex-start', gap: 1, bgcolor: 'action.hover' }}
+                >
+                  {isOpen(type) ? <ExpandMore fontSize="small" /> : <ChevronRight fontSize="small" />}
+                  <Typography variant="body2" fontWeight={700} sx={{ flex: 1, textAlign: 'left' }}>{sectionLabel(type)}</Typography>
+                  <Chip label={list.length} size="small" color={TYPE_COLORS[type]} variant="outlined" sx={{ height: 20, fontSize: '0.7rem' }} />
+                </ButtonBase>
+                <Collapse in={isOpen(type)} unmountOnExit>
                   {list.map((acc) => (
-                    <Card key={acc.id} elevation={0} sx={{ border: 'none', borderRadius: 2.5, bgcolor: 'background.paper', boxShadow: neu }}>
-                      <CardContent sx={{ p: 1.75, '&:last-child': { pb: 1.75 } }}>
-                        <Box display="flex" justifyContent="space-between" alignItems="flex-start" gap={1}>
-                          <Box minWidth={0} flex={1}>
-                            <Box display="flex" alignItems="center" gap={1} mb={0.5} flexWrap="wrap">
-                              <Typography variant="body2" fontFamily="monospace" fontWeight={700}>{acc.code}</Typography>
-                              <Chip label={typeLabel(acc.account_type)} size="small" color={TYPE_COLORS[acc.account_type] || 'default'} />
-                            </Box>
-                            <Typography variant="body2" fontWeight={600}>{acc.name}</Typography>
-                            <Typography variant="caption" color="text.secondary">
-                              {acc.parent
-                                ? t('accounting:chart.parentLabel', { code: accounts.find((a) => a.id === acc.parent)?.code || '—' })
-                                : t('accounting:chart.rootAccount')}
-                            </Typography>
-                          </Box>
-                          <Box flexShrink={0}>
-                            <IconButton size="small" onClick={() => openEdit(acc)}><Edit fontSize="small" /></IconButton>
-                            <IconButton
-                              size="small"
-                              color="error"
-                              disabled={acc.has_transactions}
-                              onClick={() => handleDelete(acc)}
-                            >
-                              <Delete fontSize="small" />
-                            </IconButton>
-                          </Box>
+                    <Box key={acc.id} display="flex" alignItems="center"
+                      sx={{ borderTop: 1, borderColor: 'divider', pl: 1.25, minHeight: 48 }}>
+                      <ButtonBase onClick={() => openEdit(acc)}
+                        sx={{ flex: 1, minWidth: 0, py: 0.75, justifyContent: 'flex-start', textAlign: 'left', gap: 1 }}>
+                        <Typography variant="body2" fontFamily="monospace" fontWeight={700} sx={{ minWidth: 48, flexShrink: 0 }}>{acc.code}</Typography>
+                        <Box minWidth={0}>
+                          <Typography variant="body2" fontWeight={500} noWrap>{acc.name}</Typography>
+                          <Typography variant="caption" color="text.secondary" display="block" noWrap sx={{ lineHeight: 1.3 }}>
+                            {acc.parent ? t('accounting:chart.parentLabel', { code: parentCode(acc) }) : t('accounting:chart.rootAccount')}
+                          </Typography>
                         </Box>
-                      </CardContent>
-                    </Card>
+                      </ButtonBase>
+                      <IconButton sx={{ width: 40, height: 40, flexShrink: 0 }} aria-label={t('accounting:common.actions')}
+                        onClick={(e) => setMenu({ anchor: e.currentTarget, acc })}>
+                        <MoreVert fontSize="small" />
+                      </IconButton>
+                    </Box>
                   ))}
-                </Stack>
+                </Collapse>
               </Box>
             ))}
-          </Stack>
+          </Paper>
         ) : (
           /* ── Vue desktop : tableau groupé par classe ── */
-          <TableContainer component={Paper} elevation={0} sx={{ border: 'none', borderRadius: 3, boxShadow: neu, overflowX: 'auto' }}>
+          <TableContainer component={Paper} elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, overflowX: 'auto' }}>
             <Table size="small" sx={{ minWidth: 600 }}>
               <TableHead>
                 <TableRow sx={{ bgcolor: 'action.hover' }}>
@@ -241,14 +264,18 @@ export default function ChartOfAccounts() {
               <TableBody>
                 {grouped.map(([type, list]) => (
                   <React.Fragment key={type}>
-                    <TableRow>
-                      <TableCell colSpan={5} sx={{ bgcolor: 'action.hover', py: 0.75 }}>
-                        <Typography variant="caption" fontWeight={700} color="text.secondary" textTransform="uppercase" letterSpacing={0.5}>
-                          {sectionLabel(type)} · {list.length}
-                        </Typography>
+                    <TableRow hover={!filtering} onClick={filtering ? undefined : () => toggleGroup(type)}
+                      sx={{ cursor: filtering ? 'default' : 'pointer' }} aria-expanded={isOpen(type)}>
+                      <TableCell colSpan={5} sx={{ bgcolor: 'action.hover', py: 0.5 }}>
+                        <Box display="flex" alignItems="center" gap={0.75}>
+                          {isOpen(type) ? <ExpandMore fontSize="small" /> : <ChevronRight fontSize="small" />}
+                          <Typography variant="caption" fontWeight={700} color="text.secondary" textTransform="uppercase" letterSpacing={0.5}>
+                            {sectionLabel(type)} · {list.length}
+                          </Typography>
+                        </Box>
                       </TableCell>
                     </TableRow>
-                    {list.map((acc) => (
+                    {isOpen(type) && list.map((acc) => (
                       <TableRow key={acc.id} hover>
                         <TableCell>
                           <Typography variant="body2" fontFamily="monospace" fontWeight={600}>{acc.code}</Typography>
@@ -259,7 +286,7 @@ export default function ChartOfAccounts() {
                         </TableCell>
                         <TableCell>
                           {acc.parent
-                            ? accounts.find((a) => a.id === acc.parent)?.code || '—'
+                            ? parentCode(acc)
                             : <Typography variant="caption" color="text.secondary">{t('accounting:chart.root')}</Typography>}
                         </TableCell>
                         <TableCell align="center">
@@ -288,25 +315,42 @@ export default function ChartOfAccounts() {
         )
       )}
 
+      <Menu anchorEl={menu?.anchor} open={Boolean(menu)} onClose={() => setMenu(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} transformOrigin={{ vertical: 'top', horizontal: 'right' }}>
+        <MenuItem onClick={() => { const a = menu.acc; setMenu(null); openEdit(a); }}>
+          <ListItemIcon><Edit fontSize="small" /></ListItemIcon>
+          <ListItemText>{t('accounting:common.edit')}</ListItemText>
+        </MenuItem>
+        <MenuItem disabled={menu?.acc?.has_transactions}
+          onClick={() => { const a = menu.acc; setMenu(null); handleDelete(a); }} sx={{ color: 'error.main' }}>
+          <ListItemIcon><Delete fontSize="small" color="error" /></ListItemIcon>
+          <ListItemText
+            primary={t('accounting:common.delete')}
+            secondary={menu?.acc?.has_transactions ? t('accounting:chart.cannotDelete') : null}
+            secondaryTypographyProps={{ sx: { whiteSpace: 'normal', maxWidth: 220 } }}
+          />
+        </MenuItem>
+      </Menu>
+
       <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} maxWidth="sm" fullWidth>
         <DialogTitle>{editing ? t('accounting:chart.editAccount') : t('accounting:chart.newAccount')}</DialogTitle>
         <DialogContent>
-          <Box display="flex" flexDirection="column" gap={2} pt={1}>
-            <Box display="flex" gap={2}>
-              <TextField label={t('accounting:chart.numberField')} value={form.code}
+          <Box display="flex" flexDirection="column" gap={1.5} pt={1}>
+            <Box display="flex" gap={1.5}>
+              <TextField size="small" label={t('accounting:chart.numberField')} value={form.code}
                 onChange={(e) => setForm((f) => ({ ...f, code: e.target.value }))}
-                sx={{ width: 150 }} placeholder={t('accounting:chart.numberPlaceholder')} />
-              <TextField label={t('accounting:chart.nameField')} value={form.name}
+                sx={{ width: { xs: 110, sm: 150 }, flexShrink: 0 }} placeholder={t('accounting:chart.numberPlaceholder')} />
+              <TextField size="small" label={t('accounting:chart.nameField')} value={form.name}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} fullWidth />
             </Box>
-            <FormControl fullWidth>
+            <FormControl fullWidth size="small">
               <InputLabel>{t('accounting:chart.typeField')}</InputLabel>
               <Select value={form.account_type} onChange={(e) => setForm((f) => ({ ...f, account_type: e.target.value }))}
                 label={t('accounting:chart.typeField')}>
                 {TYPE_ORDER.map((k) => <MenuItem key={k} value={k}>{typeLabel(k)}</MenuItem>)}
               </Select>
             </FormControl>
-            <FormControl fullWidth>
+            <FormControl fullWidth size="small">
               <InputLabel>{t('accounting:chart.parentOptional')}</InputLabel>
               <Select value={form.parent} onChange={(e) => setForm((f) => ({ ...f, parent: e.target.value }))}
                 label={t('accounting:chart.parentOptional')}>
@@ -316,7 +360,7 @@ export default function ChartOfAccounts() {
                 ))}
               </Select>
             </FormControl>
-            <TextField label={t('accounting:common.notes')} value={form.notes}
+            <TextField size="small" label={t('accounting:common.notes')} value={form.notes}
               onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))} multiline rows={2} fullWidth />
           </Box>
         </DialogContent>

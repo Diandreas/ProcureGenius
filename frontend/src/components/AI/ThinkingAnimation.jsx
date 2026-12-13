@@ -105,7 +105,7 @@ function ThinkingAnimation({
       gap: 2,
       p: 3,
       backgroundColor: 'background.paper',
-      borderRadius: 3,
+      borderRadius: 1.5,
       boxShadow: 1,
     }}>
       <Box sx={{ position: 'relative' }}>
@@ -172,7 +172,7 @@ function ThinkingAnimation({
     <Box sx={{
       p: 3,
       backgroundColor: 'background.paper',
-      borderRadius: 3,
+      borderRadius: 1.5,
       boxShadow: 1,
       minWidth: 300,
     }}>
@@ -199,7 +199,7 @@ function ThinkingAnimation({
           value={progress || (currentStep / PROCESSING_STEPS.length) * 100}
           sx={{
             height: 6,
-            borderRadius: 3,
+            borderRadius: 0.5,
             backgroundColor: 'action.hover',
           }}
         />
@@ -235,7 +235,7 @@ function ThinkingAnimation({
       gap: 2,
       p: 3,
       backgroundColor: 'background.paper',
-      borderRadius: 3,
+      borderRadius: 1.5,
       boxShadow: 1,
     }}>
       <Box sx={{ position: 'relative' }}>
@@ -279,7 +279,7 @@ function ThinkingAnimation({
         gap: 2,
         p: 2,
         backgroundColor: 'success.light',
-        borderRadius: 3,
+        borderRadius: 1.5,
         color: 'success.contrastText',
       }}>
         <Mascot

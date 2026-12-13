@@ -6,10 +6,13 @@
 // totaux. Mention "BROUILLON" si la facture n'a pas encore de numero serveur.
 
 import React from 'react';
-import { Document, Page, Text, View, StyleSheet, pdf } from '@react-pdf/renderer';
+import { Document, Page, Text, View, Image, StyleSheet, pdf } from '@react-pdf/renderer';
 import i18n from '../i18n/config';
 import { computeVat, exemptionMentionKey, formatRate, toNumber, LEGAL_MENTION_DEFAULTS } from '../utils/vat';
 import { getCachedVatSettings, normaliser } from '../hooks/useVatSettings';
+import { formatCurrency } from '../utils/currency';
+import { loadOrgSettings } from './offline/orgCache';
+import { getPrintLogo, logoUrlFrom } from './printLogo';
 
 // Libelles traduits dans la langue courante de l'interface
 const t = (key, options) => i18n.t(`invoices:offlinePdf.${key}`, options);
@@ -18,6 +21,7 @@ const tv = (key, options) => i18n.t(`invoices:vat.${key}`, options);
 const styles = StyleSheet.create({
   page: { padding: 36, fontSize: 10, color: '#1f2733', fontFamily: 'Helvetica' },
   header: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 20 },
+  logo: { maxWidth: 160, maxHeight: 52, objectFit: 'contain', marginBottom: 6 },
   brand: { fontSize: 18, fontWeight: 'bold', color: '#2563eb' },
   title: { fontSize: 22, fontWeight: 'bold' },
   draftTag: {
@@ -41,12 +45,33 @@ const styles = StyleSheet.create({
   footer: { position: 'absolute', bottom: 28, left: 36, right: 36, textAlign: 'center', color: '#9aa3b5', fontSize: 8 },
 });
 
-const money = (v, currency = 'FCFA') => {
-  const n = Number(v || 0);
-  return `${n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
+// Montant formate avec les utilitaires de devise communs (symbole + position)
+const money = (v, currency) => formatCurrency(Number(v || 0), currency || 'XAF');
+
+// Identite du vendeur tiree des reglages de l'organisation (reponse de
+// /accounts/organization/settings/ ou sa copie memorisee sur l'appareil).
+const sellerFromSettings = (s) => {
+  if (!s || typeof s !== 'object') return null;
+  // Identifiants legaux (hors TVA / n° fiscal, deja affiches via `vat`)
+  const ids = [
+    ['NIU', s.company_niu],
+    ['RCCM', s.company_rccm_number],
+    ['RC', s.company_rc_number],
+    [i18n.t('invoices:offlinePdf.gst', { defaultValue: 'TPS' }), s.company_gst_number],
+    [i18n.t('invoices:offlinePdf.qst', { defaultValue: 'TVQ' }), s.company_qst_number],
+    ['NEQ', s.company_neq],
+  ].filter(([, v]) => v);
+  return {
+    name: s.company_name || s.name || '',
+    address: s.company_address || s.address || '',
+    phone: s.company_phone || s.phone || '',
+    email: s.company_email || s.email || '',
+    website: s.company_website || '',
+    ids,
+  };
 };
 
-const InvoiceDoc = ({ invoice, currency, vat }) => {
+const InvoiceDoc = ({ invoice, currency, vat, seller, logo }) => {
   const items = invoice.items || [];
   const isDraft = !invoice.invoice_number || String(invoice.invoice_number).startsWith('BROUILLON');
   const clientName = invoice.client_detail?.name || invoice.client_name || invoice.client?.name || '—';
@@ -69,8 +94,17 @@ const InvoiceDoc = ({ invoice, currency, vat }) => {
     <Document>
       <Page size="A4" style={styles.page}>
         <View style={styles.header}>
-          <View>
-            <Text style={styles.brand}>Procura</Text>
+          <View style={{ maxWidth: '62%' }}>
+            {logo ? <Image style={styles.logo} src={logo} /> : null}
+            <Text style={styles.brand}>{seller?.name || 'Procura'}</Text>
+            {seller?.address ? <Text style={styles.sellerId}>{seller.address}</Text> : null}
+            {seller?.phone || seller?.email ? (
+              <Text style={styles.sellerId}>{[seller.phone, seller.email].filter(Boolean).join(' · ')}</Text>
+            ) : null}
+            {seller?.website ? <Text style={styles.sellerId}>{seller.website}</Text> : null}
+            {(seller?.ids || []).map(([label, value]) => (
+              <Text key={label} style={styles.sellerId}>{label} : {value}</Text>
+            ))}
             {vat?.vatNumber ? <Text style={styles.sellerId}>{tv('vatId')} : {vat.vatNumber}</Text> : null}
             {vat?.taxNumber ? <Text style={styles.sellerId}>{tv('taxNumber')} : {vat.taxNumber}</Text> : null}
             <Text style={styles.title}>{t('title')}</Text>
@@ -155,11 +189,24 @@ const InvoiceDoc = ({ invoice, currency, vat }) => {
 };
 
 /** Genere un Blob PDF de la facture cote client. */
-export const buildOfflineInvoicePdf = async (invoice, currency = 'FCFA', orgSettings = null) => {
-  // Réglages TVA : ceux reçus du serveur, sinon les derniers connus sur l'appareil (hors ligne)
+export const buildOfflineInvoicePdf = async (invoice, currency = null, orgSettings = null) => {
+  // Réglages de l'organisation : ceux reçus du serveur, sinon les derniers
+  // connus sur l'appareil pour ce compte (hors ligne)
+  const settings = orgSettings || loadOrgSettings();
+  const code = currency || settings?.defaultCurrency || settings?.default_currency || invoice?.currency || 'XAF';
   let vat = null;
   try {
-    vat = orgSettings ? normaliser(orgSettings) : getCachedVatSettings();
+    vat = settings ? normaliser(settings) : getCachedVatSettings();
   } catch (e) { /* PDF sans TVA détaillée */ }
-  return await pdf(<InvoiceDoc invoice={invoice} currency={currency} vat={vat} />).toBlob();
+  const seller = sellerFromSettings(settings);
+  // Logo : memorise sur l'appareil (hors ligne), sinon telecharge
+  let logo = null;
+  try { logo = await getPrintLogo(logoUrlFrom(settings)); } catch { logo = null; }
+  try {
+    return await pdf(<InvoiceDoc invoice={invoice} currency={code} vat={vat} seller={seller} logo={logo} />).toBlob();
+  } catch (e) {
+    if (!logo) throw e;
+    // Image illisible par le moteur PDF : la facture d'abord, sans logo
+    return await pdf(<InvoiceDoc invoice={invoice} currency={code} vat={vat} seller={seller} />).toBlob();
+  }
 };

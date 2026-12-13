@@ -74,7 +74,7 @@ export default function RestockForecast() {
         <Box sx={{ position: 'relative', mt: 2 }}>
           {/* Aperçu flouté (placeholder) */}
           <Box sx={{ filter: 'blur(4px)', opacity: 0.5, pointerEvents: 'none', userSelect: 'none' }}>
-            <Grid container spacing={2} mb={3}>
+            <Grid container spacing={2} mb={2}>
               {[0, 1, 2].map((i) => (
                 <Grid item xs={12} md={4} key={i}>
                   <SummaryCard icon={<Inventory2 />} color="#2563eb" label="—" value="—" />
@@ -103,7 +103,7 @@ export default function RestockForecast() {
               <Typography variant="h6" fontWeight={800} gutterBottom>
                 {t('products:restock.lockedTitle', 'Anticipez vos ruptures de stock')}
               </Typography>
-              <Typography variant="body2" color="text.secondary" mb={3}>
+              <Typography variant="body2" color="text.secondary" mb={2}>
                 {data.message || t('products:restock.lockedDesc', 'Le restockage prédictif calcule automatiquement quoi recommander et en quelle quantité. Disponible avec le plan Pro.')}
               </Typography>
               <Button variant="contained" onClick={() => navigate('/pricing')} sx={{ textTransform: 'none', fontWeight: 700 }}>
@@ -129,7 +129,7 @@ export default function RestockForecast() {
       </Typography>
 
       {/* Filtre de période d'analyse des ventes */}
-      <Box sx={{ mb: 3 }}>
+      <Box sx={{ mb: 2 }}>
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
           {t('products:restock.periodLabel', 'Période d\'analyse des ventes')}
         </Typography>
@@ -147,12 +147,12 @@ export default function RestockForecast() {
         </ToggleButtonGroup>
       </Box>
 
-      {data?.hint && <Alert severity="info" sx={{ mb: 3 }}>{data.hint}</Alert>}
+      {data?.hint && <Alert severity="info" sx={{ mb: 2 }}>{data.hint}</Alert>}
       {loading && <LinearProgress sx={{ mb: 2 }} />}
 
       {summary && (
         <>
-          <Grid container spacing={2} mb={3}>
+          <Grid container spacing={2} mb={2}>
             <Grid item xs={6} md={3}>
               <SummaryCard icon={<Inventory2 />} color="#2563eb" label={t('products:restock.analyzed', 'Produits analysés')} value={summary.products_analyzed} />
             </Grid>
@@ -182,7 +182,7 @@ export default function RestockForecast() {
               </TableHead>
               <TableBody>
                 {(data.products || []).length === 0 && (
-                  <TableRow><TableCell colSpan={7} align="center" sx={{ py: 4, color: 'text.secondary' }}>
+                  <TableRow><TableCell colSpan={7} align="center" sx={{ py: 2.5, color: 'text.secondary' }}>
                     {t('products:restock.empty', 'Aucun produit physique à analyser.')}
                   </TableCell></TableRow>
                 )}

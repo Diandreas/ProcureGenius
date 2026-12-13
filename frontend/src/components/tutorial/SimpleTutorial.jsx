@@ -171,7 +171,7 @@ const StepDots = ({ total, current }) => (
         sx={{
           width: i === current ? 20 : 6,
           height: 6,
-          borderRadius: 3,
+          borderRadius: 2,
           bgcolor: i === current
             ? 'primary.main'
             : i < current
@@ -418,7 +418,7 @@ const SimpleTutorial = () => {
           >
             <Box sx={{
               bgcolor: isDark ? '#1e2530' : '#ffffff',
-              borderRadius: 3,
+              borderRadius: 1.5,
               border: `1px solid ${isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)'}`,
               boxShadow: isDark
                 ? '0 32px 64px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04)'
@@ -441,7 +441,7 @@ const SimpleTutorial = () => {
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2.5 }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                     <Box sx={{
-                      width: 40, height: 40, borderRadius: 2.5,
+                      width: 40, height: 40, borderRadius: 1.5,
                       bgcolor: isDark ? 'rgba(37,99,235,0.15)' : 'rgba(37,99,235,0.08)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       fontSize: '1.2rem', flexShrink: 0,
@@ -503,7 +503,7 @@ const SimpleTutorial = () => {
                         onClick={handlePrev}
                         sx={{
                           border: `1px solid ${isDark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.1)'}`,
-                          borderRadius: 2, p: 0.75,
+                          borderRadius: 1, p: 0.75,
                           color: isDark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.5)',
                           '&:hover': { borderColor: 'primary.main', color: 'primary.main' },
                         }}

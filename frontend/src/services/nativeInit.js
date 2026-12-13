@@ -2,8 +2,9 @@
 // bouton retour Android. Appele une fois au demarrage (main.jsx), no-op en web.
 
 import { isNativePlatform } from '../utils/platform';
-import { startSyncEngine } from './offline/syncEngine';
-import { startConnectivityWatch } from './offline/connectivity';
+import { startSyncEngine, syncNow } from './offline/syncEngine';
+import { startConnectivityWatch, checkConnectivity, onConnectivityChange } from './offline/connectivity';
+import { prefetchCatalogue } from './offline/prefetch';
 import { BACKEND_ROOT } from './api';
 
 const THEME_BG = '#e0e5ec'; // fond neumorphique clair de l'app
@@ -47,6 +48,42 @@ export function initOffline() {
   startConnectivityWatch();
   // La base locale s'ouvre a la demande, une fois l'utilisateur connu (store.js)
   startSyncEngine();
+  // App native remise au premier plan : on reverifie la connexion et on envoie
+  // tout de suite ce qui attend (sans attendre la prochaine verification).
+  if (isNativePlatform()) {
+    import('@capacitor/app').then(({ App }) => {
+      App.addListener('appStateChange', ({ isActive }) => {
+        if (isActive) checkConnectivity().then((ok) => { if (ok) syncNow(); });
+      });
+    }).catch(() => { /* plugin absent */ });
+  }
+  schedulePrefetch();
+}
+
+// Pre-chargement du catalogue complet (toutes les pages) pour le hors ligne :
+// quelques secondes apres le demarrage, apres chaque synchro, et au retour du
+// reseau. prefetchCatalogue() se limite lui-meme (15 min, un appel a la fois).
+let prefetchScheduled = false;
+function schedulePrefetch() {
+  if (prefetchScheduled || typeof window === 'undefined') return;
+  prefetchScheduled = true;
+  let timer = null;
+  const later = (ms, opts) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { prefetchCatalogue(opts).catch(() => {}); }, ms);
+  };
+  later(5000);
+  // Verification periodique (sans cout si deja fait) : couvre la connexion
+  // d'un utilisateur apres le demarrage et le delai de 15 min ecoule.
+  setInterval(() => { prefetchCatalogue().catch(() => {}); }, 60 * 1000);
+  // Apres une synchro (ids provisoires remplaces) : rafraichit si le delai est passe
+  window.addEventListener('procura-offline-synced', () => later(3000));
+  let wasOnline = null;
+  onConnectivityChange((isOnline) => {
+    // onConnectivityChange appelle tout de suite le callback : on ignore l'etat initial
+    if (wasOnline === false && isOnline) later(4000);
+    wasOnline = isOnline;
+  });
 }
 
 export async function initNativeApp() {

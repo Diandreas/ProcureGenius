@@ -112,7 +112,7 @@ function StockReceptionDialog({ open, batch, productId, onClose, onSuccess }) {
       onClick={onClose}
     >
       <Box
-        sx={{ bgcolor: 'background.paper', borderRadius: 3, p: 3, width: 400, maxWidth: '95vw', boxShadow: 8 }}
+        sx={{ bgcolor: 'background.paper', borderRadius: 2, p: 3, width: 400, maxWidth: '95vw', boxShadow: 8 }}
         onClick={e => e.stopPropagation()}
       >
         <Typography variant="h6" fontWeight={700} mb={0.5}>{t('stock:batches.receptionTitle')}</Typography>
@@ -456,7 +456,7 @@ function ProductBatchesTab({ productId, onStockChange }) {
               <Card
                 key={batch.id}
                 sx={{
-                  mb: 1.5, borderRadius: 2,
+                  mb: 1.5, borderRadius: 1.5,
                   border: '1px solid',
                   borderColor: isExpired ? 'error.light' : expStatus?.color === 'warning' ? 'warning.light' : 'divider',
                   opacity: isExpired ? 0.85 : 1,
@@ -524,7 +524,7 @@ function ProductBatchesTab({ productId, onStockChange }) {
           })}
         </Box>
       ) : (
-        <TableContainer component={Paper} sx={{ mx: 2, mb: 2, borderRadius: 2, boxShadow: 'none', border: '1px solid', borderColor: 'divider' }}>
+        <TableContainer component={Paper} sx={{ mx: 2, mb: 2, borderRadius: 1.5, boxShadow: 'none', border: '1px solid', borderColor: 'divider' }}>
           <Table size="small">
             <TableHead sx={{ bgcolor: 'grey.50' }}>
               <TableRow>

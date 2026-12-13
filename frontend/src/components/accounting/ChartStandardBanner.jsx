@@ -48,7 +48,7 @@ export default function ChartStandardBanner({ onChanged }) {
     <>
       <Alert
         severity="warning"
-        sx={{ mb: 3, borderRadius: 2 }}
+        sx={{ mb: 2, borderRadius: 1.5 }}
         action={<Button color="inherit" size="small" onClick={() => setOpen(true)}>{t('accounting:banner.viewChange')}</Button>}
       >
         <Trans
@@ -62,7 +62,7 @@ export default function ChartStandardBanner({ onChanged }) {
         <DialogTitle>{t('accounting:banner.switchTo', { standard: info.country_standard_label })}</DialogTitle>
         <DialogContent>
           {STANDARDS_ABOUT.includes(info.country_standard) && (
-            <Alert severity="info" sx={{ mb: 2, borderRadius: 2 }}>
+            <Alert severity="info" sx={{ mb: 2, borderRadius: 1.5 }}>
               {t(`accounting:chartStandard.about.${info.country_standard}`)}
             </Alert>
           )}

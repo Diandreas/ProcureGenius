@@ -46,7 +46,7 @@ export default function LanguageSwitcher({ sx }) {
           aria-label={t('topBar.language')}
           aria-haspopup="menu"
           sx={{
-            minWidth: 0, px: 1, py: 0.5, borderRadius: '10px', color: 'text.secondary',
+            minWidth: 0, px: 1, py: 0.5, borderRadius: '4px', color: 'text.secondary',
             fontWeight: 700, fontSize: '0.8rem', textTransform: 'uppercase',
             '& .MuiButton-startIcon': { mr: 0.5 },
             ...sx,

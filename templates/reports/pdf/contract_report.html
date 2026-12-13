@@ -1,4 +1,5 @@
 {% extends "reports/pdf/base_report.html" %}
+{% load invoice_filters %}
 
 {% block title %}Contrat {{ contract.contract_number }}{% endblock %}
 
@@ -6,21 +7,20 @@
 {% block report_subtitle %}
     {{ contract.get_contract_type_display }}
     <br>
-    Réf. : {{ contract.contract_number }}  •  Date : {{ contract.created_at|date:"d F Y" }}
+    Réf. : {{ contract.contract_number }}<span class="sep">·</span>Date : {{ contract.created_at|date:"d F Y" }}
 {% endblock %}
 
 {% block extra_styles %}
 <style>
     .contract-notice {
         text-align: center;
-        font-size: 9pt;
-        color: #475569;
+        font-size: 8.5pt;
+        color: #5b6573;
         font-style: italic;
-        margin-bottom: 25px;
-        padding: 10px 20px;
-        background: #f8fafc;
-        border-radius: 4px;
-        border: 1px solid #e2e8f0;
+        margin-bottom: 18px;
+        padding: 8px 16px;
+        border-top: 0.75pt solid #d5dbe3;
+        border-bottom: 0.75pt solid #d5dbe3;
     }
 
     .contract-parties {
@@ -35,30 +35,26 @@
     }
 
     .party-box {
-        background: #f8fafc;
-        padding: 15px;
-        border-radius: 6px;
-        border-left: 3px solid #2563eb;
+        background: #ffffff;
+        padding: 10px 12px;
+        border-radius: 4px;
+        border: 1px solid #e3e7ee;
         font-size: 9pt;
         line-height: 1.6;
     }
 
-    .party-box.counterpart {
-        border-left-color: #059669;
-    }
+
 
     .party-box h4 {
-        font-size: 9pt;
+        font-size: 7pt;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
-        color: #2563eb;
+        letter-spacing: 0.06em;
+        color: #6b7685;
         margin-bottom: 8px;
         font-weight: 700;
     }
 
-    .party-box.counterpart h4 {
-        color: #059669;
-    }
+
 
     .party-box .party-name {
         font-weight: 700;
@@ -79,19 +75,19 @@
     }
 
     .contract-summary-table td {
-        padding: 8px 12px;
-        border-bottom: 1px solid #e2e8f0;
+        padding: 5px 10px;
+        border-bottom: 0.5pt solid #e8ebf0;
     }
 
     .contract-summary-table td:first-child {
-        font-weight: 600;
-        color: #1e293b;
+        font-weight: 400;
+        color: #6b7685;
         width: 35%;
-        background: #f8fafc;
+        background: #f3f5f8;
     }
 
     .contract-summary-table td:last-child {
-        color: #334155;
+        color: #1f2733;
     }
 
     /* Sections / Articles */
@@ -101,20 +97,18 @@
     }
 
     .contract-article h2 {
-        font-size: 12pt;
-        font-weight: 700;
-        color: #0f172a;
+        font-size: 11pt;
+        font-weight: 600;
+        color: #1f2733;
         margin-bottom: 10px;
         padding-bottom: 5px;
-        border-bottom: 2px solid #2563eb;
-        text-transform: uppercase;
-        letter-spacing: 0.3px;
-    }
+        border-bottom: 0.75pt solid #d5dbe3;
+            }
 
     .contract-article-body {
-        font-size: 10pt;
-        line-height: 1.7;
-        color: #334155;
+        font-size: 9pt;
+        line-height: 1.6;
+        color: #1f2733;
         text-align: justify;
     }
 
@@ -143,12 +137,12 @@
     }
 
     .signatures-section h2 {
-        font-size: 12pt;
-        font-weight: 700;
-        color: #0f172a;
+        font-size: 11pt;
+        font-weight: 600;
+        color: #1f2733;
         margin-bottom: 10px;
         padding-bottom: 5px;
-        border-bottom: 2px solid #2563eb;
+        border-bottom: 0.75pt solid #d5dbe3;
         text-transform: uppercase;
     }
 
@@ -168,16 +162,16 @@
     }
 
     .signature-block {
-        border: 1px solid #cbd5e1;
-        border-radius: 6px;
-        padding: 20px;
+        border: 1px solid #e3e7ee;
+        border-radius: 4px;
+        padding: 14px 16px;
     }
 
     .signature-block h4 {
-        font-size: 9pt;
+        font-size: 7pt;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
-        color: #2563eb;
+        letter-spacing: 0.06em;
+        color: #6b7685;
         margin-bottom: 12px;
         font-weight: 700;
     }
@@ -205,20 +199,20 @@
 
     /* Ancien contenu (fallback si pas de sections) */
     .contract-body-legacy {
-        font-size: 10pt;
-        line-height: 1.7;
-        color: #334155;
+        font-size: 9pt;
+        line-height: 1.6;
+        color: #1f2733;
         text-align: justify;
     }
 
     .contract-body-legacy h2 {
-        font-size: 12pt;
-        font-weight: 700;
-        color: #0f172a;
+        font-size: 11pt;
+        font-weight: 600;
+        color: #1f2733;
         margin-top: 20px;
         margin-bottom: 10px;
         padding-bottom: 5px;
-        border-bottom: 2px solid #2563eb;
+        border-bottom: 0.75pt solid #d5dbe3;
     }
 
     /* Pied de contrat */
@@ -269,7 +263,7 @@
     {% if contract.total_value %}
     <tr>
         <td>Montant total</td>
-        <td><strong>{{ contract.total_value|floatformat:2 }} {{ contract.currency }}</strong></td>
+        <td><strong>{{ contract.total_value|money:contract.currency }}</strong></td>
     </tr>
     {% endif %}
     {% if contract.payment_terms %}
@@ -332,8 +326,8 @@
             {% for item in contract.items.all %}
             <tr>
                 <td>{{ item.product.name }}</td>
-                <td class="text-right">{{ item.contracted_price }} {{ contract.currency }}</td>
-                <td class="text-right">{{ item.min_quantity }}</td>
+                <td class="text-right">{{ item.contracted_price|money:contract.currency }}</td>
+                <td class="text-right">{{ item.min_quantity|num }}</td>
             </tr>
             {% endfor %}
         </tbody>
@@ -390,7 +384,7 @@
 </div>
 
 <div class="contract-footer-notice">
-    {{ contract.counterpart_display }}  •  Contrat N° {{ contract.contract_number }}
+    {{ contract.counterpart_display }}<span class="sep">·</span>Contrat N° {{ contract.contract_number }}
     <br>
     Tout avenant ou modification devra être établi par écrit, daté et signé des deux parties pour être valide.
 </div>

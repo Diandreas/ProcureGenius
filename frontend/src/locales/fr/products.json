@@ -397,6 +397,8 @@
     "lotsCreated_one": "{{count}} lot initial créé",
     "lotsCreated_other": "{{count}} lots initiaux créés",
     "lotsCreateError": "Erreur lors de la création des lots initiaux",
+    "lotsOfflineWarning_one": "Produit enregistré hors ligne : le lot initial n'a pas pu être créé. Ajoutez-le depuis la fiche produit une fois la connexion revenue.",
+    "lotsOfflineWarning_other": "Produit enregistré hors ligne : les {{count}} lots initiaux n'ont pas pu être créés. Ajoutez-les depuis la fiche produit une fois la connexion revenue.",
     "stepOf": "Étape {{current}}/{{total}}",
     "generalInfoSubtitle": "Type, nom et description",
     "pricingSubtitle": "Prix de vente, coût et catégorie",

@@ -55,7 +55,7 @@ export default function ResetPassword() {
       justifyContent: 'center', background: BG, p: 3,
     }}>
       <Box sx={{
-        width: '100%', maxWidth: 420, p: 4, borderRadius: '24px',
+        width: '100%', maxWidth: 420, p: 4, borderRadius: '6px',
         background: BG, boxShadow: SHADOW_OUT,
       }}>
         <Typography variant="h5" sx={{ fontWeight: 800, color: '#2c3344', mb: 1 }}>
@@ -63,12 +63,12 @@ export default function ResetPassword() {
         </Typography>
 
         {invalidLink ? (
-          <Alert severity="error" sx={{ borderRadius: '14px', mt: 2,
+          <Alert severity="error" sx={{ borderRadius: '6px', mt: 2,
             background: BG, boxShadow: SHADOW_IN, border: 'none' }}>
             {t('auth:resetPassword.page.invalidLink')}
           </Alert>
         ) : done ? (
-          <Alert severity="success" sx={{ borderRadius: '14px', mt: 2,
+          <Alert severity="success" sx={{ borderRadius: '6px', mt: 2,
             background: BG, boxShadow: SHADOW_IN, border: 'none' }}>
             {t('auth:resetPassword.page.success')}
           </Alert>
@@ -78,7 +78,7 @@ export default function ResetPassword() {
               <Trans t={t} i18nKey="auth:resetPassword.page.forAccount" values={{ email }} components={{ strong: <strong /> }} />
             </Typography>
             {error && (
-              <Alert severity="error" sx={{ borderRadius: '14px', mb: 2,
+              <Alert severity="error" sx={{ borderRadius: '6px', mb: 2,
                 background: BG, boxShadow: SHADOW_IN, border: 'none' }}>
                 {error}
               </Alert>
@@ -119,7 +119,7 @@ export default function ResetPassword() {
             <Button
               type="submit" fullWidth size="large" disabled={loading}
               sx={{
-                py: 1.4, borderRadius: '14px', background: BG,
+                py: 1.4, borderRadius: '4px', background: BG,
                 boxShadow: SHADOW_OUT, color: ACCENT, fontWeight: 700,
                 textTransform: 'none', '&:active': { boxShadow: SHADOW_IN },
               }}

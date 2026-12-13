@@ -72,7 +72,7 @@ function Contracts() {
             color="primary"
             startIcon={<FactCheck />}
             onClick={() => navigate('/contracts/analyze')}
-            sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 600, px: { xs: 1.5, sm: 2.5 } }}
+            sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600, px: { xs: 1.5, sm: 2.5 } }}
           >
             {t('contracts:analyzer.cta', 'Analyser un contrat')}
           </Button>
@@ -82,7 +82,7 @@ function Contracts() {
             startIcon={<Description />}
             onClick={() => navigate('/contracts/new')}
             sx={{
-              borderRadius: 2.5,
+              borderRadius: 1,
               textTransform: 'none',
               fontWeight: 600,
               px: { xs: 2, sm: 3 },
@@ -293,12 +293,12 @@ function Contracts() {
           <Card
             onClick={() => navigate(`/contracts/${contract.id}`)}
             sx={{
-              height: '100%', borderRadius: 3, cursor: 'pointer', position: 'relative',
+              height: '100%', borderRadius: 1.5, cursor: 'pointer', position: 'relative',
               border: `1px solid ${alpha(theme.palette.divider, 0.5)}`,
               borderTop: `3px solid ${statusColor}`,
               boxShadow: theme.palette.mode === 'light'
                 ? '6px 6px 16px #d6dce8, -6px -6px 16px #ffffff'
-                : '6px 6px 16px #14191f, -6px -6px 16px #283041',
+                : '0 1px 2px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.06)',
               transition: 'transform 0.18s ease, box-shadow 0.18s ease',
               '&:hover': {
                 transform: 'translateY(-3px)',
@@ -383,7 +383,7 @@ function Contracts() {
       <Tabs
         value={activeTab}
         onChange={(e, val) => setActiveTab(val)}
-        sx={{ mb: 3, '& .MuiTab-root': { textTransform: 'none', fontWeight: 600 } }}
+        sx={{ mb: 2, '& .MuiTab-root': { textTransform: 'none', fontWeight: 600 } }}
       >
         <Tab label={t('contracts:title', 'Contrats')} />
         <Tab label={t('contracts:tabs.templates', 'Modèles')} />
@@ -392,7 +392,7 @@ function Contracts() {
       {activeTab === 0 && (
         <Box>
           {/* KPI Cards */}
-          <Grid container spacing={isMobile ? 1.5 : 2} sx={{ mb: 3 }}>
+          <Grid container spacing={isMobile ? 1.5 : 2} sx={{ mb: 2 }}>
             {kpiCards.map((kpi, i) => (
               <Grid item xs={6} sm={3} key={i}>
                 <motion.div
@@ -402,7 +402,7 @@ function Contracts() {
                 >
                   <Card
                     sx={{
-                      borderRadius: 2,
+                      borderRadius: 1.5,
                       border: `1px solid ${alpha(kpi.color, 0.2)}`,
                       background: alpha(kpi.color, 0.05),
                       boxShadow: `0 2px 12px ${alpha(kpi.color, 0.08)}`,
@@ -434,7 +434,7 @@ function Contracts() {
           </Grid>
 
           {/* Card unique : search + liste */}
-          <Card sx={{ borderRadius: 2, border: `1px solid ${alpha(theme.palette.divider, 0.5)}`, overflow: 'hidden' }}>
+          <Card sx={{ borderRadius: 1.5, border: `1px solid ${alpha(theme.palette.divider, 0.5)}`, overflow: 'hidden' }}>
             {/* Toolbar search */}
             <Box sx={{ px: isMobile ? 1.5 : 2, py: 1.25, borderBottom: `1px solid ${alpha(theme.palette.divider, 0.4)}`, display: 'flex', gap: 1, alignItems: 'center' }}>
               <TextField
@@ -450,13 +450,13 @@ function Contracts() {
                     </InputAdornment>
                   ),
                 }}
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2, bgcolor: 'background.default' } }}
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1, bgcolor: 'background.default' } }}
               />
               <IconButton
                 size="small"
                 onClick={() => setShowFilters(!showFilters)}
                 sx={{
-                  borderRadius: 1.5,
+                  borderRadius: 1,
                   bgcolor: showFilters ? 'primary.main' : 'transparent',
                   color: showFilters ? 'white' : 'text.secondary',
                   border: `1px solid ${showFilters ? 'primary.main' : alpha(theme.palette.divider, 0.8)}`,
@@ -475,7 +475,7 @@ function Contracts() {
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value)}
                     label={t('contracts:labels.status', 'Statut')}
-                    sx={{ borderRadius: 2 }}
+                    sx={{ borderRadius: 1 }}
                   >
                     <MenuItem value="">{t('contracts:filters.all', 'Tous')}</MenuItem>
                     <MenuItem value="draft">{t('contracts:status.draft', 'Brouillon')}</MenuItem>

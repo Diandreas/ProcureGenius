@@ -1,5 +1,5 @@
 /**
- * Structure de documentation pour ProcureGenius
+ * Structure de documentation pour Procura
  * Contient tous les articles de documentation organisés par catégorie
  */
 
@@ -7,7 +7,7 @@ export const documentationCategories = [
   {
     id: 'getting-started',
     title: 'Démarrage',
-    description: 'Premiers pas avec ProcureGenius',
+    description: 'Premiers pas avec Procura',
     icon: 'Rocket',
     color: '#2563eb',
   },
@@ -67,11 +67,11 @@ export const documentationArticles = [
   {
     id: 'getting-started-intro',
     category: 'getting-started',
-    title: 'Bienvenue sur ProcureGenius',
+    title: 'Bienvenue sur Procura',
     content: `
-# Bienvenue sur ProcureGenius
+# Bienvenue sur Procura
 
-ProcureGenius est votre solution complète de gestion des achats et de la relation fournisseur.
+Procura est votre solution complète de gestion des achats et de la relation fournisseur.
 
 ## Fonctionnalités principales
 
@@ -614,7 +614,7 @@ Consultez l'historique des réceptions dans l'onglet "Historique" :
     content: `
 # Génération et envoi de factures PDF
 
-ProcureGenius génère automatiquement des factures PDF professionnelles et les envoie par email.
+Procura génère automatiquement des factures PDF professionnelles et les envoie par email.
 
 ## Ce qui EST possible
 
@@ -701,7 +701,7 @@ Les factures sont générées dynamiquement à partir des données du système p
 Une fois généré, le PDF ne peut pas être :
 - Modifié directement
 - Annoté dans l'application
-- Signé électroniquement dans ProcureGenius
+- Signé électroniquement dans Procura
 
 **Alternative :**
 - Modifiez la facture dans le système
@@ -709,7 +709,7 @@ Une fois généré, le PDF ne peut pas être :
 
 ###  Signature électronique intégrée
 
-ProcureGenius ne gère pas :
+Procura ne gère pas :
 - La signature électronique qualifiée
 - La validation de signatures
 - Les certificats numériques
@@ -1412,7 +1412,7 @@ Générez des rapports :
     content: `
 # Configuration Email SMTP pour l'envoi automatique
 
-Pour que ProcureGenius puisse envoyer des emails (factures, bons de commande, relances), vous devez configurer les paramètres SMTP.
+Pour que Procura puisse envoyer des emails (factures, bons de commande, relances), vous devez configurer les paramètres SMTP.
 
 ##  Configuration Gmail (LA PLUS UTILISÉE)
 
@@ -1435,12 +1435,12 @@ C'est la partie CRITIQUE que beaucoup d'utilisateurs ratent.
 2. Cherchez **"Mots de passe des applications"** (section "Connexion à Google")
 3. Sélectionnez :
    - **Application** : "Autre (nom personnalisé)"
-   - **Nom** : "ProcureGenius" ou "SMTP ProcureGenius"
+   - **Nom** : "Procura" ou "SMTP Procura"
 4. Cliquez sur **"Générer"**
 5. Google affiche un mot de passe de 16 caractères (ex: "abcd efgh ijkl mnop")
 6. **COPIEZ CE MOT DE PASSE** (vous ne le reverrez jamais)
 
-### Étape 3 : Configuration dans ProcureGenius
+### Étape 3 : Configuration dans Procura
 
 1. **Paramètres > Entreprise > Configuration Email**
 2. Remplissez exactement :
@@ -1598,7 +1598,7 @@ Si vous avez votre propre serveur SMTP :
 
 2. Testez avec un client email (Thunderbird, Outlook) d'abord
 
-3. Si ça marche en local, ça marchera dans ProcureGenius
+3. Si ça marche en local, ça marchera dans Procura
 
 ## Sécurité
 
@@ -2046,7 +2046,7 @@ Attachez systématiquement les documents pertinents (devis, contrats, emails).
     content: `
 # Analyser des documents PDF avec l'IA
 
-L'IA de ProcureGenius peut extraire automatiquement les données de vos documents PDF, vous faisant gagner un temps considérable.
+L'IA de Procura peut extraire automatiquement les données de vos documents PDF, vous faisant gagner un temps considérable.
 
 ## Ce que vous pouvez faire
 

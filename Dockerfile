@@ -22,6 +22,8 @@ RUN apt-get update \
         libgdk-pixbuf2.0-0 \
         libffi-dev \
         shared-mime-info \
+        fonts-dejavu-core \
+        fonts-liberation \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Python dependencies

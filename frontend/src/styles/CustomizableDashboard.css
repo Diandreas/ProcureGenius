@@ -74,7 +74,7 @@
   gap: 6px;
   padding: 6px 12px;
   border: none;
-  border-radius: 12px;
+  border-radius: 4px;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
@@ -131,7 +131,7 @@
 .edit-mode-hint {
   background: var(--dashboard-paper) !important;
   border: 2px solid var(--dashboard-primary) !important;
-  border-radius: 16px !important;
+  border-radius: 6px !important;
   color: var(--dashboard-text) !important;
   margin-bottom: 16px;
   padding: 12px;
@@ -173,7 +173,7 @@
 
 .dashboard-grid-item {
   background: var(--dashboard-paper);
-  border-radius: 20px;
+  border-radius: 6px;
   border: none;
   box-shadow: var(--dashboard-shadow);
   overflow: hidden;
@@ -188,7 +188,7 @@
 .react-grid-item.react-grid-placeholder {
   background: var(--dashboard-primary);
   opacity: 0.15;
-  border-radius: 20px;
+  border-radius: 6px;
 }
 
 .react-grid-item.resizing,
@@ -205,7 +205,7 @@
   display: flex;
   flex-direction: column;
   background: var(--dashboard-paper);
-  border-radius: 20px;
+  border-radius: 6px;
 }
 
 .widget-wrapper.edit-mode {
@@ -258,7 +258,7 @@
   width: 24px;
   height: 24px;
   border: none;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--dashboard-text-secondary);
   cursor: pointer;
@@ -318,7 +318,7 @@
   text-align: center;
   color: var(--dashboard-text-secondary);
   background: var(--dashboard-paper);
-  border-radius: 20px;
+  border-radius: 6px;
   border: none;
   box-shadow: var(--dashboard-shadow);
   padding: 40px;
@@ -352,7 +352,7 @@
   right: 24px;
   background: var(--dashboard-paper);
   padding: 12px 20px;
-  border-radius: 16px;
+  border-radius: 6px;
   border: none;
   box-shadow: var(--dashboard-shadow);
   display: flex;

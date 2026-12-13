@@ -209,7 +209,7 @@ const TutorialTooltip = ({
         p: 3,
         maxWidth: 400,
         minWidth: 320,
-        borderRadius: 3,
+        borderRadius: 2,
         bgcolor: 'background.paper',
         zIndex: 9999,
       }}

@@ -74,7 +74,7 @@ export default function AccountingNav({ title, subtitle, action }) {
   }, [title, action, setPageHeader, t]);
 
   return (
-    <Box mb={2}>
+    <Box mb={{ xs: 1.5, md: 2 }}>
       {/* Navigation tabs + bouton aide */}
       <Box display="flex" alignItems="center" gap={1}>
       {isMobile ? (
@@ -86,9 +86,9 @@ export default function AccountingNav({ title, subtitle, action }) {
             flex: 1,
             minWidth: 0, // sans cela la barre garde la largeur de ses icônes et élargit toute la page sur téléphone
             overflowX: 'auto',
-            pb: 0.5,
-            '&::-webkit-scrollbar': { height: 4 },
-            '&::-webkit-scrollbar-thumb': { borderRadius: 2, bgcolor: 'divider' },
+            scrollbarWidth: 'none',
+            '&::-webkit-scrollbar': { display: 'none' },
+            '&::-webkit-scrollbar-thumb': { borderRadius: 1.5, bgcolor: 'divider' },
           }}
         >
           {NAV_ITEMS.map((item, idx) => {
@@ -100,8 +100,9 @@ export default function AccountingNav({ title, subtitle, action }) {
                   onClick={() => navigate(item.path)}
                   sx={{
                     flexShrink: 0,
-                    borderRadius: 2,
-                    p: 1,
+                    borderRadius: '4px',
+                    width: 40,
+                    height: 40,
                     bgcolor: isActive ? 'primary.main' : 'transparent',
                     color: isActive ? 'primary.contrastText' : 'text.secondary',
                     '&:hover': {
@@ -131,13 +132,13 @@ export default function AccountingNav({ title, subtitle, action }) {
               fontSize: '0.82rem',
               fontWeight: 600,
               textTransform: 'none',
-              borderRadius: 2,
+              borderRadius: 1,
               mr: 0.5,
               minWidth: 'unset',
             },
             '& .MuiTabs-indicator': {
               height: 3,
-              borderRadius: 2,
+              borderRadius: 1,
             },
           }}
         >
@@ -156,13 +157,13 @@ export default function AccountingNav({ title, subtitle, action }) {
       )}
 
       <Tooltip title={t('accounting:nav.help')} placement="left">
-        <IconButton size="small" onClick={() => openHelp(helpContext)} sx={{ ml: 'auto', flexShrink: 0 }}>
+        <IconButton size="small" onClick={() => openHelp(helpContext)} sx={{ ml: 'auto', flexShrink: 0, width: 40, height: 40 }}>
           <HelpIcon fontSize="small" />
         </IconButton>
       </Tooltip>
       </Box>
 
-      <Divider sx={{ mt: 1 }} />
+      <Divider sx={{ mt: { xs: 0.5, sm: 1 } }} />
     </Box>
   );
 }

@@ -44,7 +44,7 @@ const fadeUp = (delay = 0) => ({
 
 const neuFieldSx = {
   '& .MuiOutlinedInput-root': {
-    borderRadius: '12px',
+    borderRadius: '4px',
     background: BG,
     boxShadow: SHADOW_IN,
     color: '#3d4a6b',
@@ -162,7 +162,7 @@ function LoginEnhanced() {
         <Box
           sx={{
             background: BG,
-            borderRadius: '24px',
+            borderRadius: '6px',
             boxShadow: '20px 20px 50px #b8bec7, -20px -20px 50px #ffffff',
             p: { xs: 3.5, sm: 5 },
             position: 'relative',
@@ -172,7 +172,7 @@ function LoginEnhanced() {
           <Box sx={{
             position: 'absolute', top: -14, left: '50%', transform: 'translateX(-50%)',
             background: ACCENT,
-            borderRadius: '20px',
+            borderRadius: '6px',
             px: 3, py: 0.6,
             boxShadow: `0 4px 16px ${ACCENT}40`,
             whiteSpace: 'nowrap',
@@ -204,7 +204,7 @@ function LoginEnhanced() {
                 severity="error"
                 onClose={() => dispatch(clearError())}
                 sx={{
-                  mb: 2, borderRadius: 2,
+                  mb: 2, borderRadius: 1.5,
                   background: '#fde8e8',
                   boxShadow: 'inset 2px 2px 6px #e8c5c5, inset -2px -2px 6px #fff',
                   border: 'none', color: '#c0392b',
@@ -225,7 +225,7 @@ function LoginEnhanced() {
               onClick={handleGoogleLogin}
               sx={{
                 mb: 3, py: 1.4,
-                borderRadius: '14px',
+                borderRadius: '4px',
                 background: BG,
                 boxShadow: SHADOW_OUT,
                 border: 'none',
@@ -341,7 +341,7 @@ function LoginEnhanced() {
                 sx={{
                   mt: 1.5, mb: 2.5,
                   py: 1.5,
-                  borderRadius: '14px',
+                  borderRadius: '4px',
                   fontWeight: 700,
                   fontSize: '0.95rem',
                   textTransform: 'none',

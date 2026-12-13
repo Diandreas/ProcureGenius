@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Formik, Form } from 'formik';
 import * as Yup from 'yup';
@@ -33,6 +33,7 @@ import { useSnackbar } from 'notistack';
 import { useTranslation } from 'react-i18next';
 import { clientsAPI } from '../../services/api';
 import { offlineData } from '../../services/offline/entities';
+import { newUuid } from '../../services/offline';
 
 // Codes stables (valeur envoyee au serveur) ; libelles traduits a l'affichage.
 const PAYMENT_TERMS = [
@@ -53,6 +54,8 @@ function ClientForm() {
     const isEdit = Boolean(id);
 
     const [loading, setLoading] = useState(false);
+    // Cle d'idempotence du formulaire : un double appui ne cree pas de doublon
+    const idemKey = useRef(newUuid());
     const [showDetails, setShowDetails] = useState(false);
     const [initialValues, setInitialValues] = useState({
         name: '',
@@ -108,7 +111,7 @@ function ClientForm() {
                 await offlineData.clients.update(id, payload);
                 enqueueSnackbar(t('clients:messages.updateSuccess'), { variant: 'success' });
             } else {
-                await offlineData.clients.create(payload);
+                await offlineData.clients.create(payload, { idempotencyKey: idemKey.current });
                 enqueueSnackbar(t('clients:messages.createSuccess'), { variant: 'success' });
             }
             navigate('/clients');
@@ -129,7 +132,7 @@ function ClientForm() {
 
     return (
         <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 720, mx: 'auto' }}>
-            <Box sx={{ mb: 3, display: { xs: 'none', md: 'block' } }}>
+            <Box sx={{ mb: 2, display: { xs: 'none', md: 'block' } }}>
                 <Typography variant="h5" fontWeight={700}>
                     {isEdit ? t('clients:editClient') : t('clients:form.newClient')}
                 </Typography>
@@ -147,7 +150,7 @@ function ClientForm() {
                 {({ values, errors, touched, handleChange, handleBlur, isSubmitting }) => (
                     <Form>
                         {/* Identité */}
-                        <Card sx={{ mb: 2, borderRadius: 2 }}>
+                        <Card sx={{ mb: 2, borderRadius: 1.5 }}>
                             <CardContent sx={{ p: { xs: 2, md: 3 } }}>
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2.5 }}>
                                     <Business sx={{ color: 'primary.main', fontSize: 20 }} />
@@ -224,7 +227,7 @@ function ClientForm() {
                         </Card>
 
                         {/* Détails optionnels */}
-                        <Card sx={{ mb: 3, borderRadius: 2 }}>
+                        <Card sx={{ mb: 2, borderRadius: 1.5 }}>
                             <Box
                                 sx={{
                                     display: 'flex',
@@ -235,7 +238,7 @@ function ClientForm() {
                                     cursor: 'pointer',
                                     userSelect: 'none',
                                     '&:hover': { bgcolor: 'action.hover' },
-                                    borderRadius: showDetails ? '8px 8px 0 0' : 2,
+                                    borderRadius: showDetails ? '6px 6px 0 0' : 1.5,
                                     transition: 'border-radius 0.2s',
                                 }}
                                 onClick={() => setShowDetails(v => !v)}

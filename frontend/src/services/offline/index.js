@@ -2,10 +2,10 @@
 // les formulaires. Fonctionne dans l'app native (SQLite) et dans le
 // navigateur (IndexedDB) : voir store.js.
 
-import { cacheList, readList, cacheOne, readOne, getLastSync, removeFromCache } from './cache';
+import { cacheList, readList, cacheOne, readOne, getLastSync, removeFromCache, overlayLocal } from './cache';
 import { initOfflineDb } from './db';
 import { getStore } from './store';
-import { enqueueMutation, newUuid, cancelPendingCreate } from './mutationQueue';
+import { enqueueMutation, newUuid, cancelPendingCreate, pendingMutations } from './mutationQueue';
 import { getOffline } from './connectivity';
 
 export { initOfflineDb, cacheList, readList, cacheOne, readOne, getLastSync };
@@ -61,7 +61,11 @@ const searchLocal = (items, params) => {
  * @param {{params?: object}} opts  parametres de l'appel (filtres, page)
  */
 export async function readListWithCache(entity, apiCall, pick = (d) => d?.results || d, opts = {}) {
-  if (isOffline()) return offlineList(searchLocal(visible(await readList(entity)), opts.params));
+  const page = Number(opts.params?.page || 1);
+  if (isOffline()) {
+    // Hors ligne tout le cache est sur la page 1 (pas de pages suivantes)
+    return offlineList(page > 1 ? [] : searchLocal(visible(await readList(entity)), opts.params));
+  }
 
   try {
     const res = await apiCall();
@@ -70,24 +74,29 @@ export async function readListWithCache(entity, apiCall, pick = (d) => d?.result
     const filtered = isFiltered(opts.params);
     const complete = !filtered && Array.isArray(res.data) || (!filtered && !res.data?.next && !res.data?.previous);
     cacheList(entity, items, { complete });
-    if (filtered || opts.params?.page > 1) return res.data;
-    // Ajoute les creations locales pas encore synchronisees
-    const known = new Set(items.map((it) => String(it.id)));
-    const local = visible(await readList(entity)).filter((it) => it._pending === 'create' && !known.has(String(it.id)));
-    if (!local.length) return res.data;
-    if (Array.isArray(res.data)) return [...local, ...res.data];
-    return { ...res.data, results: [...local, ...items], count: (res.data.count || items.length) + local.length };
+    // Affichage : saisies locales en attente appliquees par-dessus le serveur
+    const { items: shown, hidden } = await overlayLocal(entity, items);
+    const removed = items.length - shown.length;
+    let local = [];
+    if (!filtered && page <= 1) {
+      // En tete : les creations faites sur l'appareil et pas encore envoyees
+      const known = new Set(items.map((it) => String(it.id)));
+      local = visible(await readList(entity)).filter((it) => it._pending === 'create' && !known.has(String(it.id)) && !hidden.has(String(it.id)));
+    }
+    if (!local.length && shown === items) return res.data;
+    if (Array.isArray(res.data)) return [...local, ...shown];
+    return { ...res.data, results: [...local, ...shown], count: (res.data.count ?? items.length) + local.length - removed };
   } catch (e) {
     if (isNetworkError(e)) {
-      const items = searchLocal(visible(await readList(entity)), opts.params);
-      if (items.length) return offlineList(items);
+      const items = page > 1 ? [] : searchLocal(visible(await readList(entity)), opts.params);
+      if (items.length || page > 1) return offlineList(items);
     }
     throw e;
   }
 }
 
 // Suit un alias laisse par la synchro (id provisoire remplace par l'id serveur).
-async function resolveId(entity, id) {
+export async function resolveId(entity, id) {
   const cached = await readOne(entity, id);
   return cached?._movedTo || id;
 }
@@ -107,8 +116,9 @@ export async function readOneWithCache(entity, id, apiCall) {
   }
   try {
     const res = await apiCall(realId);
-    if (res?.data) cacheOne(entity, res.data);
-    return res.data;
+    // Copie du serveur + saisies locales encore en attente d'envoi
+    if (res?.data) return await cacheOne(entity, res.data);
+    return res?.data;
   } catch (e) {
     if (isNetworkError(e) && cached) return cached;
     throw e;
@@ -137,7 +147,7 @@ async function queueCreate(entity, data, key) {
   const now = new Date().toISOString();
   const record = { ...data, id, _offline: true, _pending: 'create', created_at: now, updated_at: now };
   const shown = await forDisplay(entity, record);
-  await cacheOne(entity, shown);
+  await cacheOne(entity, shown, { raw: true });
   await enqueueMutation({ entity, op: 'create', recordId: id, payload: record, mutationId: key });
   return shown;
 }
@@ -153,16 +163,22 @@ async function queueCreate(entity, data, key) {
  * @param {string} entity
  * @param {object} data        corps de creation
  * @param {(d, config)=>Promise<any>} apiCall  (data, config axios) -> {data}
+ * @param {{idempotencyKey?: string}} opts  cle fixe pour tout le formulaire :
+ *   un deuxieme appui sur « Enregistrer » ne cree jamais de doublon.
  */
-export async function createWithQueue(entity, data, apiCall) {
-  const key = newUuid();
+export async function createWithQueue(entity, data, apiCall, opts = {}) {
+  const key = opts.idempotencyKey || newUuid();
+  const config = { headers: { 'Idempotency-Key': key } };
   if (!(await getStore())) {
-    const res = await apiCall(data, { headers: { 'Idempotency-Key': key } });
+    const res = await apiCall(data, config);
     return res.data;
   }
+  // Deja enregistre sur l'appareil avec cette cle (double appui) : meme objet
+  const already = (await pendingMutations()).find((m) => m.mutation_id === key);
+  if (already) return (await readOne(entity, already.record_id)) || already.payload;
   if (isOffline()) return queueCreate(entity, data, key);
   try {
-    const res = await apiCall(data, { headers: { 'Idempotency-Key': key } });
+    const res = await apiCall(data, config);
     if (res?.data) cacheOne(entity, res.data);
     return res.data;
   } catch (e) {
@@ -173,13 +189,16 @@ export async function createWithQueue(entity, data, apiCall) {
 
 async function queueUpdate(entity, id, data) {
   const store = await getStore();
-  const prev = (await readOne(entity, id)) || {};
+  const { _movedTo, ...prev } = (await readOne(entity, id)) || {};
   const record = await forDisplay(entity, { ...prev, ...data, id, _offline: true, _pending: prev._pending || 'update', updated_at: new Date().toISOString() });
-  await cacheOne(entity, record);
-  // Enregistrement cree hors ligne et pas encore envoye : on complete sa creation
-  const create = (await store.mutForRecord(entity, id)).find((m) => m.op === 'create' && m.status !== 'failed');
+  await cacheOne(entity, record, { raw: true });
+  // Enregistrement cree hors ligne et pas encore envoye : on complete sa
+  // creation. Jamais une creation en cours d'envoi (la modification serait
+  // perdue avec elle) : dans ce cas, modification separee.
+  const create = (await store.mutForRecord(entity, id)).find((m) => m.op === 'create' && (m.status === 'pending' || m.status === 'error'));
   if (create) {
     await store.mutPatch(create.mutation_id, { payload: { ...create.payload, ...data, id } });
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('procura-offline-queue'));
   } else {
     await enqueueMutation({ entity, op: 'update', recordId: id, payload: { ...data, id } });
   }
@@ -190,13 +209,15 @@ async function queueUpdate(entity, id, data) {
  * Mise a jour avec repli hors ligne. Seuls les champs modifies partent au serveur.
  * @param {(id, data)=>Promise<any>} apiCall
  */
-export async function updateWithQueue(entity, id, data, apiCall) {
+export async function updateWithQueue(entity, rawId, data, apiCall) {
   const store = await getStore();
+  // Lien ouvert sur un id provisoire deja synchronise : on vise l'id serveur
+  const id = store ? await resolveId(entity, rawId) : rawId;
   const cached = store ? await readOne(entity, id) : null;
   if (store && (isOffline() || cached?._pending === 'create')) return queueUpdate(entity, id, data);
   try {
     const res = await apiCall(id, data);
-    if (store && res?.data) cacheOne(entity, res.data);
+    if (store && res?.data) return await cacheOne(entity, res.data);
     return res.data;
   } catch (e) {
     if (store && isNetworkError(e)) return queueUpdate(entity, id, data);
@@ -213,16 +234,109 @@ async function queueDelete(entity, id) {
 }
 
 /** Suppression avec repli hors ligne. */
-export async function deleteWithQueue(entity, id, apiCall) {
+export async function deleteWithQueue(entity, rawId, apiCall) {
   const store = await getStore();
+  const id = store ? await resolveId(entity, rawId) : rawId;
   const cached = store ? await readOne(entity, id) : null;
   if (store && (isOffline() || cached?._pending === 'create')) return queueDelete(entity, id);
   try {
     await apiCall(id);
-    if (store) await removeFromCache(entity, id);
+    if (store) {
+      await removeFromCache(entity, id);
+      if (String(id) !== String(rawId)) await removeFromCache(entity, rawId); // alias
+    }
     return id;
   } catch (e) {
     if (store && isNetworkError(e)) return queueDelete(entity, id);
+    throw e;
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// PAIEMENTS DE FACTURES avec file hors ligne
+// ─────────────────────────────────────────────────────────────────────────
+
+const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+
+// Paiements en attente d'envoi pour une facture (affiches « en attente »).
+async function queuedPayments(invoiceId) {
+  const store = await getStore();
+  if (!store) return [];
+  const list = await store.mutForRecord('invoices', invoiceId).catch(() => []);
+  return list
+    .filter((m) => m.op === 'payment')
+    .map((m) => ({
+      id: m.mutation_id, mutation_id: m.mutation_id, _pending: true, _failed: m.status === 'failed',
+      ...(m.payload || {}),
+    }));
+}
+
+// Recalcule le solde a partir du total et des paiements (serveur + en attente).
+function withQueued(summary, queued, invoice) {
+  const base = summary || {
+    payments: [], total_amount: Number(invoice?.total_amount || 0), total_paid: 0,
+    balance_due: Number(invoice?.total_amount || 0), payment_status: 'unpaid',
+  };
+  if (!queued.length) return base;
+  const queuedSum = queued.filter((p) => !p._failed).reduce((s, p) => s + Number(p.amount || 0), 0);
+  const total = Number(base.total_amount || 0);
+  const paid = round2(Number(base.total_paid || 0) + queuedSum);
+  const balance = round2(Math.max(total - paid, 0));
+  return {
+    ...base,
+    payments: [...(base.payments || []), ...queued],
+    total_paid: paid,
+    balance_due: balance,
+    payment_status: balance <= 0 && total > 0 ? 'paid' : paid > 0 ? 'partial' : base.payment_status,
+    _pendingPayments: queued.length,
+  };
+}
+
+/**
+ * Paiements d'une facture : serveur si joignable (memorises), sinon dernier
+ * etat connu ; les paiements saisis hors ligne sont ajoutes (marques _pending).
+ * Meme forme que GET /invoices/:id/payments/.
+ */
+export async function readPaymentsWithCache(rawId, apiCall) {
+  const store = await getStore();
+  const id = store ? await resolveId('invoices', rawId) : rawId;
+  if (!store) return (await apiCall(id)).data;
+  const invoice = await readOne('invoices', id);
+  const queued = await queuedPayments(id);
+  const cachedSummary = invoice?._payments || null;
+  if (isOffline() || invoice?._pending === 'create') return withQueued(cachedSummary, queued, invoice);
+  try {
+    const { data } = await apiCall(id);
+    if (invoice) await cacheOne('invoices', { ...invoice, _payments: data }, { raw: true });
+    return withQueued(data, queued, invoice);
+  } catch (e) {
+    if (isNetworkError(e)) return withQueued(cachedSummary, queued, invoice);
+    throw e;
+  }
+}
+
+/**
+ * Ajout d'un paiement avec repli hors ligne. La cle d'idempotence (une par
+ * saisie) garantit qu'un paiement rejoue n'est jamais enregistre deux fois.
+ * Retourne { data, queued } : queued=true si enregistre sur l'appareil.
+ */
+export async function addPaymentWithQueue(rawId, payload, apiCall, opts = {}) {
+  const store = await getStore();
+  const id = store ? await resolveId('invoices', rawId) : rawId;
+  const key = opts.idempotencyKey || newUuid();
+  const config = { headers: { 'Idempotency-Key': key } };
+  const queue = async () => {
+    await enqueueMutation({ entity: 'invoices', op: 'payment', recordId: id, payload, mutationId: key });
+    return { data: { payment: { ...payload, id: key, _pending: true } }, queued: true };
+  };
+  if (!store) return { data: (await apiCall(id, payload, config)).data, queued: false };
+  const invoice = await readOne('invoices', id);
+  if (isOffline() || invoice?._pending === 'create') return queue();
+  try {
+    const res = await apiCall(id, payload, config);
+    return { data: res.data, queued: false };
+  } catch (e) {
+    if (isNetworkError(e)) return queue();
     throw e;
   }
 }

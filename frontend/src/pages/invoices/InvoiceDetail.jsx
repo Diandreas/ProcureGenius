@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { getPaymentMethods, paymentMethodLabel } from '../../constants/paymentMethods';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -66,6 +66,7 @@ import {
   PictureAsPdf,
   Description,
   WhatsApp,
+  ChevronRight,
 } from '@mui/icons-material';
 import { useSnackbar } from 'notistack';
 import { useTranslation } from 'react-i18next';
@@ -74,9 +75,14 @@ import LoadingState from '../../components/LoadingState';
 import ErrorState from '../../components/ErrorState';
 import api, { invoicesAPI } from '../../services/api';
 import { offlineData } from '../../services/offline/entities';
+import { isOffline, newUuid } from '../../services/offline';
+import useOnline from '../../hooks/useOnline';
+import OfflineBadge from '../../components/mobile/OfflineBadge';
 import { getStatusColor, getStatusLabel, formatDate } from '../../utils/formatters';
 import useCurrency from '../../hooks/useCurrency';
 import { generateInvoicePDF, downloadPDF, openPDFInNewTab, TEMPLATE_TYPES } from '../../services/pdfService';
+import { printInvoice, preparePrint, defaultPrintFormat, PRINT_FORMATS } from '../../services/printService';
+import MobileActionBar from '../../components/common/MobileActionBar';
 import { useHeader } from '../../contexts/HeaderContext';
 import usePdfViewer from '../../hooks/usePdfViewer';
 import PdfViewerDialog from '../../components/pdf/PdfViewerDialog';
@@ -90,8 +96,13 @@ const IS_NATIVE = isNativePlatform();
 import { NeumorphicPanel, neuShadows } from '../../components/neumorphic/NeumorphicList';
 
 function InvoiceDetail() {
-  const { t } = useTranslation(['invoices', 'common']);
+  const { t } = useTranslation(['invoices', 'common', 'offline']);
   const { format: formatCurrency } = useCurrency();
+  const online = useOnline();
+  // Actions qui exigent le serveur : desactivees hors ligne, avec une infobulle
+  const onlineOnly = (node, key) => (online ? node : (
+    <Tooltip key={key} title={t('offline:unavailable')}><span>{node}</span></Tooltip>
+  ));
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -109,6 +120,9 @@ function InvoiceDetail() {
   const [pdfDialogOpen, setPdfDialogOpen] = useState(false);
   // Le modèle de facture se choisit une fois dans Paramètres > Impression.
   const selectedTemplate = null;
+  // Format d'impression : reglage « Taille du papier » de l'organisation, modifiable ici
+  const [printFormat, setPrintFormat] = useState(defaultPrintFormat);
+  const [printing, setPrinting] = useState(false);
   const [generatingPdf, setGeneratingPdf] = useState(false);
   const pdfViewer = usePdfViewer();
   const [sendingEmail, setSendingEmail] = useState(false);
@@ -134,6 +148,13 @@ function InvoiceDetail() {
     notes: '',
   });
   const [savingPayment, setSavingPayment] = useState(false);
+  // Une cle d'idempotence par ouverture du dialogue de paiement : un double
+  // appui sur « Enregistrer » n'enregistre jamais deux fois le meme paiement
+  const paymentIdemKey = useRef(newUuid());
+  const openAddPayment = () => {
+    paymentIdemKey.current = newUuid();
+    setAddPaymentOpen(true);
+  };
   const [newItem, setNewItem] = useState({
     description: '',
     quantity: 1,
@@ -202,6 +223,19 @@ function InvoiceDetail() {
     }
   }, [id]);
 
+  // Logo pret pour l'impression (memorise sur l'appareil)
+  useEffect(() => { preparePrint(); }, []);
+
+  // ?pdf=1 (lien de l'assistant IA) : ouvre l'aperçu PDF une fois la facture chargee
+  const pdfRequested = new URLSearchParams(location.search).get('pdf') === '1';
+  useEffect(() => {
+    if (pdfRequested && invoice && !loading) {
+      navigate(location.pathname, { replace: true });
+      handleGeneratePDF('preview');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pdfRequested, invoice, loading]);
+
   // Update Global Header
   useEffect(() => {
     if (invoice) {
@@ -238,8 +272,8 @@ function InvoiceDetail() {
     }
   }, [invoice, location.state, navigate]);
 
-  const fetchInvoice = async () => {
-    setLoading(true);
+  const fetchInvoice = async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true);
     try {
       const response = await offlineData.invoices.get(id);
       setInvoice(response.data);
@@ -253,7 +287,7 @@ function InvoiceDetail() {
 
   const fetchPayments = async () => {
     try {
-      const response = await invoicesAPI.getPayments(id);
+      const response = await offlineData.invoices.payments(id);
       setPayments(response.data.payments || []);
       setPaymentsInfo({
         total_amount: response.data.total_amount,
@@ -270,6 +304,14 @@ function InvoiceDetail() {
     if (id) fetchPayments();
   }, [id]);
 
+  // Apres une synchro (meme id) : les paiements en attente sont partis, on recharge
+  useEffect(() => {
+    // Rechargement discret (sans ecran de chargement)
+    const onSynced = () => { if (id) { fetchInvoice({ silent: true }); fetchPayments(); } };
+    window.addEventListener('procura-offline-synced', onSynced);
+    return () => window.removeEventListener('procura-offline-synced', onSynced);
+  }, [id]);
+
   const handleAddPayment = async () => {
     if (!newPayment.amount || parseFloat(newPayment.amount) <= 0) {
       enqueueSnackbar(t('invoices:payments.invalidAmount'), { variant: 'error' });
@@ -277,16 +319,23 @@ function InvoiceDetail() {
     }
     setSavingPayment(true);
     try {
-      await invoicesAPI.addPayment(id, {
+      const result = await offlineData.invoices.addPayment(id, {
         amount: parseFloat(newPayment.amount),
         payment_date: newPayment.payment_date,
         payment_method: newPayment.payment_method,
         reference_number: newPayment.reference_number || undefined,
         notes: newPayment.notes || undefined,
-      });
-      await Promise.all([fetchInvoice(), fetchPayments()]);
-      enqueueSnackbar(t('invoices:payments.saved'), { variant: 'success' });
+      }, { idempotencyKey: paymentIdemKey.current });
+      if (result?.queued) {
+        // Enregistre sur l'appareil : seul le paiement change, la facture reste en cache
+        await fetchPayments();
+        enqueueSnackbar(t('offline:paymentQueued'), { variant: 'info' });
+      } else {
+        await Promise.all([fetchInvoice(), fetchPayments()]);
+        enqueueSnackbar(t('invoices:payments.saved'), { variant: 'success' });
+      }
       setAddPaymentOpen(false);
+      paymentIdemKey.current = newUuid();
       setNewPayment({
         amount: '',
         payment_date: new Date().toISOString().split('T')[0],
@@ -302,6 +351,7 @@ function InvoiceDetail() {
   };
 
   const handleDeletePayment = async (paymentId) => {
+    if (isOffline()) { enqueueSnackbar(t('offline:unavailable'), { variant: 'info' }); return; }
     if (!window.confirm(t('invoices:payments.deleteConfirm'))) return;
     try {
       await invoicesAPI.deletePayment(id, paymentId);
@@ -320,8 +370,10 @@ function InvoiceDetail() {
   const handleDelete = async () => {
     if (window.confirm(t('invoices:messages.deleteConfirmation'))) {
       try {
-        await invoicesAPI.delete(id);
-        enqueueSnackbar(t('invoices:messages.invoiceDeletedSuccess'), { variant: 'success' });
+        const wasOffline = isOffline();
+        await offlineData.invoices.delete(id);
+        if (wasOffline) enqueueSnackbar(t('offline:deletedOffline'), { variant: 'info' });
+        else enqueueSnackbar(t('invoices:messages.invoiceDeletedSuccess'), { variant: 'success' });
         navigate('/invoices');
       } catch (error) {
         enqueueSnackbar(t('invoices:messages.deleteError'), { variant: 'error' });
@@ -331,9 +383,9 @@ function InvoiceDetail() {
 
   const handleSend = async () => {
     try {
-      const response = await invoicesAPI.send(id);
+      const response = await invoicesAPI.markSent(id);
       setInvoice(response.data.invoice || response.data);
-      enqueueSnackbar(t('invoices:messages.invoiceSentSuccess'), { variant: 'success' });
+      enqueueSnackbar(t('invoices:messages.markedSent', { defaultValue: 'Facture marquée comme envoyée' }), { variant: 'success' });
       setSendDialogOpen(false);
     } catch (error) {
       enqueueSnackbar(t('invoices:messages.sendError'), { variant: 'error' });
@@ -429,6 +481,27 @@ function InvoiceDetail() {
     }
   };
 
+  // Impression directe (HTML dans la page : sans popup, marche hors ligne,
+  // sur iPhone et Android ; app native -> visionneuse PDF du systeme).
+  const handlePrint = async (format = printFormat) => {
+    if (!invoice || printing) return;
+    setPrinting(true);
+    try {
+      await printInvoice({
+        invoice,
+        format,
+        payments: paymentsInfo,
+        getPdf: () => generateInvoicePDF(invoice, selectedTemplate),
+      });
+      setPdfDialogOpen(false);
+    } catch (error) {
+      console.error('Impression :', error);
+      enqueueSnackbar(t('invoices:print.error', 'Impression impossible. Essayez « Télécharger le PDF ».'), { variant: 'error' });
+    } finally {
+      setPrinting(false);
+    }
+  };
+
   const handleGeneratePDF = async (action = 'download') => {
     setGeneratingPdf(true);
     try {
@@ -442,24 +515,6 @@ function InvoiceDetail() {
       } else if (action === 'preview') {
         // Visionneuse integree (dans l'app), avec Telecharger/Partager.
         pdfViewer.preview(pdfBlob, fname, t('invoices:pdf.viewerTitle', { number: invoice.invoice_number }));
-      } else if (action === 'print') {
-        if (IS_NATIVE) {
-          // Pas d'impression directe en natif : on ouvre la visionneuse
-          // (l'utilisateur imprime depuis le lecteur PDF du systeme).
-          pdfViewer.preview(pdfBlob, fname, t('invoices:pdf.viewerTitle', { number: invoice.invoice_number }));
-        } else {
-          const pdfUrl = URL.createObjectURL(pdfBlob);
-          const printWindow = window.open(pdfUrl, '_blank');
-          if (printWindow) {
-            printWindow.onload = () => {
-              printWindow.print();
-              setTimeout(() => URL.revokeObjectURL(pdfUrl), 100);
-            };
-            enqueueSnackbar(t('invoices:messages.printWindowOpened'), { variant: 'success' });
-          } else {
-            enqueueSnackbar(t('invoices:messages.cannotOpenPrintWindow'), { variant: 'error' });
-          }
-        }
       }
 
       setPdfDialogOpen(false);
@@ -498,11 +553,11 @@ function InvoiceDetail() {
   const MobileInvoiceInfoCard = ({ invoice }) => (
     <Card sx={{
       mb: 1.5,
-      borderRadius: 3,
+      borderRadius: 1.5,
       border: 'none',
       boxShadow: theme => theme.palette.mode === 'light'
-        ? '6px 6px 16px #cdd4e0, -6px -6px 16px #ffffff'
-        : '6px 6px 16px #14191f, -6px -6px 16px #283041',
+        ? '0 1px 2px rgba(15,23,42,0.04), 0 0 0 1px rgba(15,23,42,0.07)'
+        : '0 1px 2px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.06)',
     }} elevation={0}>
       <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
         <Box display="flex" justifyContent="space-between" alignItems="center">
@@ -515,6 +570,7 @@ function InvoiceDetail() {
             <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.72rem' }}>
               {invoice.invoice_number}
             </Typography>
+            <OfflineBadge record={invoice} compact />
           </Box>
           <Chip
             icon={getStatusIcon(isOverdue() ? 'overdue' : invoice.status)}
@@ -563,7 +619,7 @@ function InvoiceDetail() {
                   });
                   setSendEmailDialogOpen(true);
                 }}
-                disabled={!invoice.client?.email}
+                disabled={!online || !invoice.client?.email}
                 sx={{
                   bgcolor: invoice.client?.email ? 'info.50' : 'grey.100',
                   color: invoice.client?.email ? 'info.main' : 'grey.400',
@@ -622,6 +678,7 @@ function InvoiceDetail() {
               variant="contained"
               startIcon={<Receipt sx={{ fontSize: '1.1rem' }} />}
               onClick={handleConvertQuote}
+              disabled={!online}
               sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600 }}
             >
               {t('invoices:buttons.convertToInvoice')}
@@ -631,6 +688,7 @@ function InvoiceDetail() {
             <IconButton
               size="small"
               onClick={() => setSendDialogOpen(true)}
+              disabled={!online}
               sx={{
                 bgcolor: 'success.50',
                 color: 'success.main',
@@ -653,6 +711,7 @@ function InvoiceDetail() {
             <IconButton
               size="small"
               onClick={() => setMarkPaidDialogOpen(true)}
+              disabled={!online}
               sx={{
                 bgcolor: 'warning.50',
                 color: 'warning.main',
@@ -694,33 +753,29 @@ function InvoiceDetail() {
   const actualStatus = isOverdue() ? 'overdue' : invoice.status;
 
   return (
-    <Box sx={{ 
-      p: { xs: 0, sm: 2, md: 3 },
-      pb: isMobile ? 12 : 3, // Space for mobile nav
-      bgcolor: 'background.default',
-      minHeight: '100vh'
-    }}>
+    <Box>
       {/* Header neumorphique - Caché sur mobile (géré par top navbar) */}
       <Box sx={{
-        mb: 3, display: { xs: 'none', md: 'flex' }, justifyContent: 'space-between', alignItems: 'center',
-        gap: 2, p: 2.5, borderRadius: 4, bgcolor: 'background.paper', position: 'relative', overflow: 'hidden',
+        mb: 1.5, display: { xs: 'none', md: 'flex' }, justifyContent: 'space-between', alignItems: 'center',
+        gap: 2, px: 2, py: 1.25, borderRadius: 1.5, bgcolor: 'background.paper', position: 'relative', overflow: 'hidden',
         boxShadow: theme => theme.palette.mode === 'light'
-          ? '6px 6px 16px #cdd4e0, -6px -6px 16px #ffffff'
-          : '6px 6px 16px #14191f, -6px -6px 16px #283041',
+          ? '0 1px 2px rgba(15,23,42,0.04), 0 0 0 1px rgba(15,23,42,0.07)'
+          : '0 1px 2px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.06)',
       }}>
-        <Box sx={{ position: 'absolute', top: 0, left: 0, right: 0, height: 4, bgcolor: theme => (theme.palette[getStatusColor(invoice.status)] || {}).main || theme.palette.grey[400] }} />
+        <Box sx={{ position: 'absolute', top: 0, left: 0, right: 0, height: 3, bgcolor: theme => (theme.palette[getStatusColor(invoice.status)] || {}).main || theme.palette.grey[400] }} />
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, minWidth: 0 }}>
           <IconButton
             onClick={() => navigate('/invoices')}
-            sx={{ borderRadius: 2.5, bgcolor: theme => alpha(theme.palette.action.hover, 0.6), '&:hover': { bgcolor: 'action.selected' } }}
+            sx={{ borderRadius: 1, bgcolor: theme => alpha(theme.palette.action.hover, 0.6), '&:hover': { bgcolor: 'action.selected' } }}
           >
             <ArrowBack />
           </IconButton>
           <Box sx={{ minWidth: 0 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
-              <Typography variant="h4" sx={{ fontSize: '1.7rem', fontWeight: 800, letterSpacing: '-0.02em' }}>
+              <Typography variant="h4" sx={{ fontSize: '1.3rem', fontWeight: 800, letterSpacing: '-0.02em' }}>
                 {invoice.invoice_number}
               </Typography>
+              <OfflineBadge record={invoice} compact />
               <Chip label={getStatusLabel(invoice.status)} color={getStatusColor(invoice.status)} size="small" sx={{ fontWeight: 700 }} />
             </Box>
             <Typography sx={{ color: 'text.secondary', fontSize: '0.85rem', mt: 0.25 }}>
@@ -729,18 +784,30 @@ function InvoiceDetail() {
             </Typography>
           </Box>
         </Box>
-        <Box sx={{ display: 'flex', gap: 2 }}>
+        <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+            <Button
+              variant="contained"
+              disableElevation
+              startIcon={printing ? <CircularProgress size={16} color="inherit" /> : <Print />}
+              onClick={() => handlePrint()}
+              disabled={printing}
+              sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600 }}
+            >
+              {t('invoices:buttons.print')}
+            </Button>
             <Button
               variant="outlined"
               startIcon={<PictureAsPdf />}
               onClick={() => setPdfDialogOpen(true)}
-              sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
+              sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600 }}
             >
               {t('invoices:buttons.generatePdf')}
             </Button>
             <Tooltip
               title={
-                !invoice.client
+                !online
+                  ? t('offline:unavailable')
+                  : !invoice.client
                   ? t('invoices:tooltips.noClientAssigned', 'Aucun client associé à cette facture')
                   : !invoice.client?.email
                     ? t('invoices:tooltips.noClientEmail', 'Le client n\'a pas d\'adresse email')
@@ -762,8 +829,8 @@ function InvoiceDetail() {
                     });
                     setSendEmailDialogOpen(true);
                   }}
-                  disabled={!invoice.client?.email}
-                  sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
+                  disabled={!online || !invoice.client?.email}
+                  sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600 }}
                 >
                   {t('invoices:buttons.sendEmail')}
                 </Button>
@@ -781,17 +848,18 @@ function InvoiceDetail() {
               variant="outlined"
               startIcon={<Edit />}
               onClick={handleEdit}
-              sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
+              sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600 }}
             >
               {t('invoices:buttons.edit')}
             </Button>
-            {(['sent', 'pending'].includes(invoice.status) || isOverdue()) && (
+            {(['sent', 'pending'].includes(invoice.status) || isOverdue()) && onlineOnly(
               <Button
                 variant="contained"
                 startIcon={<Payment />}
                 onClick={() => setMarkPaidDialogOpen(true)}
+                disabled={!online}
                 color="success"
-                sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
+                sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600 }}
               >
                 {t('invoices:buttons.markPaid')}
               </Button>
@@ -814,36 +882,46 @@ function InvoiceDetail() {
                 <PictureAsPdf fontSize="small" sx={{ mr: 1, color: 'primary.main' }} />
                 {t('invoices:buttons.generatePdf')}
               </MenuItem>
-              <MenuItem
-                disabled={!invoice.client?.email}
-                onClick={() => {
-                  setEmailData({ recipient_email: invoice.client?.email || '', custom_message: '' });
-                  setSendEmailDialogOpen(true);
-                  setAnchorEl(null);
-                }}
-              >
-                <Email fontSize="small" sx={{ mr: 1, color: 'info.main' }} />
-                {t('invoices:buttons.sendEmail')}
-              </MenuItem>
-              <MenuItem onClick={() => { setAnchorEl(null); handleSendWhatsApp(); }}>
-                <WhatsApp fontSize="small" sx={{ mr: 1, color: '#25d366' }} />
-                {t('invoices:buttons.sendWhatsApp', 'Envoyer par WhatsApp')}
-              </MenuItem>
-              {(['sent', 'pending'].includes(invoice.status) || isOverdue()) && (
-                <MenuItem onClick={() => { setMarkPaidDialogOpen(true); setAnchorEl(null); }}>
+              {onlineOnly(
+                <MenuItem
+                  disabled={!online || !invoice.client?.email}
+                  onClick={() => {
+                    setEmailData({ recipient_email: invoice.client?.email || '', custom_message: '' });
+                    setSendEmailDialogOpen(true);
+                    setAnchorEl(null);
+                  }}
+                >
+                  <Email fontSize="small" sx={{ mr: 1, color: 'info.main' }} />
+                  {t('invoices:buttons.sendEmail')}
+                </MenuItem>,
+                'email'
+              )}
+              {onlineOnly(
+                <MenuItem disabled={!online} onClick={() => { setAnchorEl(null); handleSendWhatsApp(); }}>
+                  <WhatsApp fontSize="small" sx={{ mr: 1, color: '#25d366' }} />
+                  {t('invoices:buttons.sendWhatsApp', 'Envoyer par WhatsApp')}
+                </MenuItem>,
+                'whatsapp'
+              )}
+              {(['sent', 'pending'].includes(invoice.status) || isOverdue()) && onlineOnly(
+                <MenuItem disabled={!online} onClick={() => { setMarkPaidDialogOpen(true); setAnchorEl(null); }}>
                   <Payment fontSize="small" sx={{ mr: 1, color: 'success.main' }} />
                   {t('invoices:buttons.markPaid')}
-                </MenuItem>
+                </MenuItem>,
+                'markPaid'
               )}
-              <MenuItem onClick={() => { setAddPaymentOpen(true); setAnchorEl(null); }}>
+              <MenuItem onClick={() => { openAddPayment(); setAnchorEl(null); }}>
                 <Add fontSize="small" sx={{ mr: 1, color: 'success.main' }} />
                 {t('invoices:payments.addPayment')}
               </MenuItem>
               <Divider />
-              <MenuItem onClick={() => { setAddItemDialogOpen(true); setAnchorEl(null); }} disabled={invoice.status !== 'draft'}>
-                <Add fontSize="small" sx={{ mr: 1 }} />
-                {t('invoices:buttons.addItem')}
-              </MenuItem>
+              {onlineOnly(
+                <MenuItem onClick={() => { setAddItemDialogOpen(true); setAnchorEl(null); }} disabled={!online || invoice.status !== 'draft'}>
+                  <Add fontSize="small" sx={{ mr: 1 }} />
+                  {t('invoices:buttons.addItem')}
+                </MenuItem>,
+                'addItem'
+              )}
               <MenuItem onClick={handleDelete} sx={{ color: 'error.main' }}>
                 <Delete fontSize="small" sx={{ mr: 1 }} />
                 {t('invoices:buttons.delete')}
@@ -855,10 +933,13 @@ function InvoiceDetail() {
       {isMobile ? (
         <Box>
           {/* Hero compact */}
-          <NeumorphicPanel accent={(theme.palette[getStatusColor(invoice.status)] || {}).main} sx={{ mb: 1.5, p: 2 }}>
+          <NeumorphicPanel accent={(theme.palette[getStatusColor(invoice.status)] || {}).main} sx={{ mb: 1, p: 1.5 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 1 }}>
               <Box sx={{ minWidth: 0 }}>
-                <Typography sx={{ fontFamily: 'monospace', fontSize: '0.72rem', color: 'text.secondary', fontWeight: 700 }}>{invoice.invoice_number}</Typography>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexWrap: 'wrap' }}>
+                  <Typography sx={{ fontFamily: 'monospace', fontSize: '0.72rem', color: 'text.secondary', fontWeight: 700 }}>{invoice.invoice_number}</Typography>
+                  <OfflineBadge record={invoice} compact />
+                </Box>
                 {invoice.title && <Typography sx={{ fontWeight: 700, fontSize: '0.95rem', mt: 0.25, lineHeight: 1.25 }}>{invoice.title}</Typography>}
               </Box>
               <Chip
@@ -869,16 +950,16 @@ function InvoiceDetail() {
                 sx={{ fontSize: '0.62rem', height: 22, fontWeight: 700, flexShrink: 0, '& .MuiChip-icon': { fontSize: '0.9rem' } }}
               />
             </Box>
-            <Typography sx={{ fontWeight: 800, fontSize: '1.6rem', mt: 1, letterSpacing: '-0.02em' }}>{formatCurrency(invoice.total_amount || 0)}</Typography>
+            <Typography sx={{ fontWeight: 800, fontSize: '1.45rem', mt: 0.5, lineHeight: 1.2, letterSpacing: '-0.02em' }}>{formatCurrency(invoice.total_amount || 0)}</Typography>
             {invoice.client?.name && <Typography sx={{ fontSize: '0.78rem', color: 'text.secondary' }}>{invoice.client.name}</Typography>}
           </NeumorphicPanel>
 
           {/* Articles */}
-          <NeumorphicPanel sx={{ mb: 1.5, p: 2 }}>
+          <NeumorphicPanel sx={{ mb: 1, p: 1.5 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.25 }}>
               <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('invoices:labels.itemsCount', { count: invoice.items?.length || 0 })}</Typography>
               {invoice.status === 'draft' && (
-                <IconButton size="small" color="primary" onClick={() => setAddItemDialogOpen(true)} sx={{ p: 0.4, boxShadow: th => neuShadows.shadowInset(th), borderRadius: 1.5 }}><Add fontSize="small" /></IconButton>
+                onlineOnly(<IconButton size="small" color="primary" disabled={!online} onClick={() => setAddItemDialogOpen(true)} sx={{ p: 0.4, boxShadow: th => neuShadows.shadowInset(th), borderRadius: 1 }}><Add fontSize="small" /></IconButton>)
               )}
             </Box>
             {invoice.items?.map((item, index) => (
@@ -902,7 +983,7 @@ function InvoiceDetail() {
             {(!invoice.items || invoice.items.length === 0) && (
               <Typography sx={{ textAlign: 'center', py: 1.5, color: 'text.secondary', fontSize: '0.78rem' }}>{t('invoices:labels.noItems')}</Typography>
             )}
-            <Box sx={{ mt: 1.25, p: 1.5, borderRadius: 2.5, boxShadow: th => neuShadows.shadowInset(th) }}>
+            <Box sx={{ mt: 1.25, p: 1.5, borderRadius: 1.5, boxShadow: th => neuShadows.shadowInset(th) }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
                 <Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>{t('invoices:labels.subtotal')}</Typography>
                 <Typography sx={{ fontSize: '0.78rem', fontWeight: 600 }}>{formatCurrency(invoice.subtotal || 0)}</Typography>
@@ -924,10 +1005,10 @@ function InvoiceDetail() {
           </NeumorphicPanel>
 
           {/* Paiements */}
-          <NeumorphicPanel sx={{ mb: 1.5, p: 2 }}>
+          <NeumorphicPanel sx={{ mb: 1, p: 1.5 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.25 }}>
               <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('invoices:payments.received')}</Typography>
-              <IconButton size="small" color="primary" onClick={() => setAddPaymentOpen(true)} sx={{ p: 0.4, boxShadow: th => neuShadows.shadowInset(th), borderRadius: 1.5 }}><Add fontSize="small" /></IconButton>
+              <IconButton size="small" color="primary" onClick={openAddPayment} sx={{ p: 0.4, boxShadow: th => neuShadows.shadowInset(th), borderRadius: 1 }}><Add fontSize="small" /></IconButton>
             </Box>
             {paymentsInfo && (
               <Stack direction="row" spacing={1} sx={{ mb: 1.25 }}>
@@ -936,7 +1017,7 @@ function InvoiceDetail() {
                   { label: t('invoices:payments.paid'), value: paymentsInfo.total_paid, color: 'success.main' },
                   { label: t('invoices:payments.balance'), value: paymentsInfo.balance_due, color: paymentsInfo.balance_due <= 0 ? 'success.main' : 'error.main' },
                 ].map((b) => (
-                  <Box key={b.label} sx={{ flex: 1, p: 1, borderRadius: 2, textAlign: 'center', boxShadow: th => neuShadows.shadowInset(th) }}>
+                  <Box key={b.label} sx={{ flex: 1, p: 1, borderRadius: 1.5, textAlign: 'center', boxShadow: th => neuShadows.shadowInset(th) }}>
                     <Typography sx={{ fontSize: '0.58rem', color: 'text.secondary', textTransform: 'uppercase', display: 'block' }}>{b.label}</Typography>
                     <Typography sx={{ fontWeight: 800, fontSize: '0.72rem', color: b.color }}>{formatCurrency(b.value)}</Typography>
                   </Box>
@@ -948,13 +1029,14 @@ function InvoiceDetail() {
             ) : (
               <Stack spacing={0.75}>
                 {payments.map((p) => (
-                  <Box key={p.id} sx={{ display: 'flex', alignItems: 'center', gap: 1, p: 0.9, borderRadius: 2, boxShadow: th => neuShadows.shadowInset(th) }}>
+                  <Box key={p.id} sx={{ display: 'flex', alignItems: 'center', gap: 1, p: 0.9, borderRadius: 1.5, boxShadow: th => neuShadows.shadowInset(th) }}>
                     <Box sx={{ flex: 1, minWidth: 0 }}>
                       <Typography sx={{ fontSize: '0.72rem', fontWeight: 600 }}>{formatDate(p.payment_date)} · {paymentMethodLabel(p.payment_method, t)}</Typography>
                       {p.reference_number && <Typography sx={{ fontSize: '0.62rem', color: 'text.secondary' }}>{p.reference_number}</Typography>}
                     </Box>
-                    <Typography sx={{ fontSize: '0.78rem', fontWeight: 700, color: 'success.main', whiteSpace: 'nowrap' }}>{formatCurrency(p.amount)}</Typography>
-                    {p.can_delete && <IconButton size="small" color="error" onClick={() => handleDeletePayment(p.id)} sx={{ p: 0.25 }}><Delete sx={{ fontSize: '0.9rem' }} /></IconButton>}
+                    {p._pending && <Chip size="small" color={p._failed ? 'error' : 'warning'} variant="outlined" label={t(p._failed ? 'offline:status.failed' : 'offline:status.pending')} sx={{ height: 18, fontSize: '0.58rem', fontWeight: 700 }} />}
+                    <Typography sx={{ fontSize: '0.78rem', fontWeight: 700, color: p._pending ? 'text.secondary' : 'success.main', whiteSpace: 'nowrap' }}>{formatCurrency(p.amount)}</Typography>
+                    {!p._pending && p.can_delete && onlineOnly(<IconButton size="small" color="error" disabled={!online} onClick={() => handleDeletePayment(p.id)} sx={{ p: 0.25 }}><Delete sx={{ fontSize: '0.9rem' }} /></IconButton>)}
                   </Box>
                 ))}
               </Stack>
@@ -963,18 +1045,19 @@ function InvoiceDetail() {
 
           {/* Client */}
           {invoice.client ? (
-            <NeumorphicPanel sx={{ mb: 1.5, p: 2 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1.25 }}>
+            <NeumorphicPanel sx={{ mb: 1, p: 1.5 }}>
+              <Box role="link" aria-label={t('invoices:buttons.viewClient')} onClick={() => navigate(`/clients/${invoice.client.id}`)}
+                sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minHeight: 44, cursor: 'pointer' }}>
                 <Avatar sx={{ bgcolor: 'secondary.main', width: 34, height: 34 }}><Business fontSize="small" /></Avatar>
-                <Box sx={{ minWidth: 0 }}>
+                <Box sx={{ minWidth: 0, flex: 1 }}>
                   <Typography sx={{ fontWeight: 700, fontSize: '0.88rem' }}>{invoice.client.name || t('invoices:labels.clientWithoutName')}</Typography>
                   <Typography sx={{ fontSize: '0.72rem', color: 'text.secondary', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{invoice.client.email || t('invoices:labels.noEmail')}</Typography>
                 </Box>
+                <ChevronRight sx={{ color: 'text.disabled' }} />
               </Box>
-              <Button fullWidth variant="outlined" size="small" onClick={() => navigate(`/clients/${invoice.client.id}`)} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}>{t('invoices:buttons.viewClient')}</Button>
             </NeumorphicPanel>
           ) : (
-            <NeumorphicPanel accent="#f59e0b" sx={{ mb: 1.5, p: 2 }}>
+            <NeumorphicPanel accent="#f59e0b" sx={{ mb: 1, p: 1.5 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <Warning color="warning" fontSize="small" />
                 <Typography sx={{ fontSize: '0.82rem', fontWeight: 600, color: 'warning.main' }}>{t('invoices:labels.noClientAssociated')}</Typography>
@@ -984,7 +1067,7 @@ function InvoiceDetail() {
 
           {/* Contrat */}
           {invoice.contract && (
-            <NeumorphicPanel sx={{ mb: 1.5, p: 2 }}>
+            <NeumorphicPanel sx={{ mb: 1, p: 1.5 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1.25 }}>
                 <Avatar sx={{ bgcolor: 'primary.light', width: 34, height: 34 }}><Description fontSize="small" /></Avatar>
                 <Box sx={{ minWidth: 0 }}>
@@ -992,12 +1075,12 @@ function InvoiceDetail() {
                   <Typography sx={{ fontSize: '0.72rem', color: 'text.secondary' }}>{invoice.contract_number}</Typography>
                 </Box>
               </Box>
-              <Button fullWidth variant="outlined" size="small" onClick={() => navigate(`/contracts/${invoice.contract}`)} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}>{t('invoices:buttons.viewContract', 'Voir le contrat')}</Button>
+              <Button fullWidth variant="outlined" size="small" onClick={() => navigate(`/contracts/${invoice.contract}`)} sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600 }}>{t('invoices:buttons.viewContract', 'Voir le contrat')}</Button>
             </NeumorphicPanel>
           )}
 
           {/* Dates */}
-          <NeumorphicPanel sx={{ mb: 1.5, p: 2 }}>
+          <NeumorphicPanel sx={{ mb: 1, p: 1.5 }}>
             <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.05em', mb: 1 }}>{t('invoices:labels.datesLabel')}</Typography>
             <Stack spacing={0.6}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between' }}><Typography sx={{ fontSize: '0.72rem', color: 'text.secondary' }}>{t('invoices:labels.creationDate')}</Typography><Typography sx={{ fontSize: '0.75rem', fontWeight: 600 }}>{formatDate(invoice.created_at)}</Typography></Box>
@@ -1006,23 +1089,41 @@ function InvoiceDetail() {
               {invoice.payment_date && <Box sx={{ display: 'flex', justifyContent: 'space-between' }}><Typography sx={{ fontSize: '0.72rem', color: 'text.secondary' }}>{t('invoices:labels.paymentDate')}</Typography><Typography sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'success.main' }}>{formatDate(invoice.payment_date)}</Typography></Box>}
             </Stack>
           </NeumorphicPanel>
+
+          {/* Actions principales, a portee de pouce */}
+          <MobileActionBar>
+            <Button variant="outlined" startIcon={printing ? <CircularProgress size={16} /> : <Print />} onClick={() => handlePrint()} disabled={printing}>
+              {t('invoices:buttons.print')}
+            </Button>
+            {paymentsInfo && Number(paymentsInfo.balance_due) > 0 ? (
+              <Button variant="contained" disableElevation startIcon={<Payment />} onClick={openAddPayment}>
+                {t('invoices:print.collect', 'Encaisser')}
+              </Button>
+            ) : (
+              <Button variant="contained" disableElevation startIcon={<PictureAsPdf />} onClick={() => setPdfDialogOpen(true)}>
+                PDF
+              </Button>
+            )}
+          </MobileActionBar>
         </Box>
 
       ) : (
-        <Grid container spacing={2.5}>
+        <Grid container spacing={1.5}>
           {/* ── Colonne principale ─────────────────────────────────────── */}
           <Grid item xs={12} md={8}>
             {/* Articles */}
-            <NeumorphicPanel sx={{ mb: 2.5, p: 0 }}>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', px: 2.5, py: 2 }}>
+            <NeumorphicPanel sx={{ mb: 1.5, p: 0 }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', px: 2, py: 1.25 }}>
                 <Box>
                   <Typography sx={{ fontWeight: 700, fontSize: '1rem' }}>{t('invoices:labels.billedItems')}</Typography>
                   {invoice.title && <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>{invoice.title}</Typography>}
                 </Box>
-                <Button size="small" startIcon={<Add />} onClick={() => setAddItemDialogOpen(true)} disabled={invoice.status !== 'draft'}
-                  sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}>
-                  {t('invoices:buttons.addItem')}
-                </Button>
+                {onlineOnly(
+                  <Button size="small" startIcon={<Add />} onClick={() => setAddItemDialogOpen(true)} disabled={!online || invoice.status !== 'draft'}
+                    sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600 }}>
+                    {t('invoices:buttons.addItem')}
+                  </Button>
+                )}
               </Box>
               <Box sx={{ overflowX: 'auto' }}>
                 <Table size="small" sx={{ '& td, & th': { borderColor: theme => alpha(theme.palette.divider, 0.5) } }}>
@@ -1068,8 +1169,8 @@ function InvoiceDetail() {
                   </TableBody>
                 </Table>
               </Box>
-              <Box sx={{ p: 2.5 }}>
-                <Box sx={{ ml: 'auto', maxWidth: 340, p: 2, borderRadius: 3, boxShadow: th => neuShadows.shadowInset(th) }}>
+              <Box sx={{ px: 2, py: 1.5 }}>
+                <Box sx={{ ml: 'auto', maxWidth: 340, px: 2, py: 1.5, borderRadius: 1.5, boxShadow: th => neuShadows.shadowInset(th) }}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.75 }}>
                     <Typography sx={{ fontSize: '0.82rem', color: 'text.secondary' }}>{t('invoices:labels.subtotal')}</Typography>
                     <Typography sx={{ fontSize: '0.85rem', fontWeight: 600 }}>{formatCurrency(invoice.subtotal || 0)}</Typography>
@@ -1092,21 +1193,21 @@ function InvoiceDetail() {
             </NeumorphicPanel>
 
             {/* Paiements */}
-            <NeumorphicPanel sx={{ mb: 2.5 }}>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+            <NeumorphicPanel sx={{ mb: 1.5 }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.25 }}>
                 <Typography sx={{ fontWeight: 700, fontSize: '1rem' }}>{t('invoices:payments.received')}</Typography>
-                <Button size="small" variant="contained" startIcon={<Add />} onClick={() => setAddPaymentOpen(true)}
-                  sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}>{t('invoices:buttons.add')}</Button>
+                <Button size="small" variant="contained" startIcon={<Add />} onClick={openAddPayment}
+                  sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600 }}>{t('invoices:buttons.add')}</Button>
               </Box>
               {paymentsInfo && (
-                <Grid container spacing={1.5} sx={{ mb: 2 }}>
+                <Grid container spacing={1} sx={{ mb: 1.25 }}>
                   {[
                     { label: t('invoices:payments.invoiceTotal'), value: paymentsInfo.total_amount, color: 'primary.main' },
                     { label: t('invoices:payments.alreadyPaid'), value: paymentsInfo.total_paid, color: 'success.main' },
                     { label: t('invoices:payments.remainingBalance'), value: paymentsInfo.balance_due, color: paymentsInfo.balance_due <= 0 ? 'success.main' : 'error.main' },
                   ].map((b) => (
                     <Grid item xs={4} key={b.label}>
-                      <Box sx={{ p: 1.5, borderRadius: 2.5, textAlign: 'center', boxShadow: th => neuShadows.shadowInset(th) }}>
+                      <Box sx={{ px: 1.5, py: 1, borderRadius: 1.5, textAlign: 'center', boxShadow: th => neuShadows.shadowInset(th) }}>
                         <Typography sx={{ fontSize: '0.62rem', color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.03em', display: 'block' }}>{b.label}</Typography>
                         <Typography sx={{ fontWeight: 800, fontSize: '0.95rem', color: b.color }}>{formatCurrency(b.value)}</Typography>
                       </Box>
@@ -1115,7 +1216,7 @@ function InvoiceDetail() {
                 </Grid>
               )}
               {payments.length === 0 ? (
-                <Box sx={{ textAlign: 'center', py: 3, borderRadius: 2.5, boxShadow: th => neuShadows.shadowInset(th) }}>
+                <Box sx={{ textAlign: 'center', py: 3, borderRadius: 1.5, boxShadow: th => neuShadows.shadowInset(th) }}>
                   <Payment sx={{ fontSize: '2rem', color: 'text.disabled', mb: 0.5 }} />
                   <Typography color="text.secondary" variant="body2">{t('invoices:payments.none')}</Typography>
                 </Box>
@@ -1136,11 +1237,15 @@ function InvoiceDetail() {
                         <TableCell sx={{ fontSize: '0.8rem' }}>{formatDate(p.payment_date)}</TableCell>
                         <TableCell sx={{ fontSize: '0.8rem' }}>{paymentMethodLabel(p.payment_method, t)}</TableCell>
                         <TableCell sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>{p.reference_number || '—'}</TableCell>
-                        <TableCell align="right" sx={{ fontSize: '0.85rem', fontWeight: 700, color: 'success.main' }}>{formatCurrency(p.amount)}</TableCell>
+                        <TableCell align="right" sx={{ fontSize: '0.85rem', fontWeight: 700, color: p._pending ? 'text.secondary' : 'success.main' }}>{formatCurrency(p.amount)}</TableCell>
                         <TableCell align="right" sx={{ py: 0.5 }}>
-                          <Tooltip title={p.can_delete ? t('invoices:payments.deleteTooltip') : t('invoices:payments.deleteLocked')}>
-                            <span><IconButton size="small" color="error" onClick={() => handleDeletePayment(p.id)} disabled={!p.can_delete}><Delete fontSize="small" /></IconButton></span>
-                          </Tooltip>
+                          {p._pending ? (
+                            <Chip size="small" color={p._failed ? 'error' : 'warning'} variant="outlined" label={t(p._failed ? 'offline:status.failed' : 'offline:status.pending')} sx={{ height: 20, fontSize: '0.62rem', fontWeight: 700 }} />
+                          ) : (
+                            <Tooltip title={!online ? t('offline:unavailable') : p.can_delete ? t('invoices:payments.deleteTooltip') : t('invoices:payments.deleteLocked')}>
+                              <span><IconButton size="small" color="error" onClick={() => handleDeletePayment(p.id)} disabled={!online || !p.can_delete}><Delete fontSize="small" /></IconButton></span>
+                            </Tooltip>
+                          )}
                         </TableCell>
                       </TableRow>
                     ))}
@@ -1153,29 +1258,33 @@ function InvoiceDetail() {
           {/* ── Sidebar ────────────────────────────────────────────────── */}
           <Grid item xs={12} md={4}>
             {invoice.client ? (
-              <NeumorphicPanel sx={{ mb: 2.5 }}>
-                <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.05em', mb: 1.5 }}>{t('invoices:labels.client')}</Typography>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-                  <Avatar sx={{ bgcolor: 'secondary.main', width: 38, height: 38 }}><Business fontSize="small" /></Avatar>
-                  <Box sx={{ minWidth: 0 }}>
-                    <Typography sx={{ fontWeight: 700, fontSize: '0.95rem' }}>{invoice.client.name || t('invoices:labels.clientWithoutName')}</Typography>
+              <NeumorphicPanel sx={{ mb: 1.5 }}>
+                <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.05em', mb: 1 }}>{t('invoices:labels.client')}</Typography>
+                {/* Toute la ligne ouvre la fiche client (au lieu d'un bouton en plus) */}
+                <Box role="link" tabIndex={0} title={t('invoices:buttons.viewClient')}
+                  onClick={() => navigate(`/clients/${invoice.client.id}`)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') navigate(`/clients/${invoice.client.id}`); }}
+                  sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mx: -1, px: 1, py: 0.75, borderRadius: 1.5, cursor: 'pointer', '&:hover': { bgcolor: 'action.hover' } }}>
+                  <Avatar sx={{ bgcolor: 'secondary.main', width: 34, height: 34 }}><Business fontSize="small" /></Avatar>
+                  <Box sx={{ minWidth: 0, flex: 1 }}>
+                    <Typography sx={{ fontWeight: 700, fontSize: '0.92rem' }}>{invoice.client.name || t('invoices:labels.clientWithoutName')}</Typography>
                     <Typography sx={{ fontSize: '0.78rem', color: 'text.secondary', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{invoice.client.email || t('invoices:labels.noEmail')}</Typography>
                   </Box>
+                  <ChevronRight sx={{ color: 'text.disabled' }} />
                 </Box>
-                <Button fullWidth variant="outlined" size="small" onClick={() => navigate(`/clients/${invoice.client.id}`)} startIcon={<Business />} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}>{t('invoices:buttons.viewClient')}</Button>
               </NeumorphicPanel>
             ) : (
-              <NeumorphicPanel accent="#f59e0b" sx={{ mb: 2.5 }}>
+              <NeumorphicPanel accent="#f59e0b" sx={{ mb: 1.5 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1.5 }}>
                   <Warning color="warning" />
                   <Typography sx={{ fontWeight: 700, fontSize: '0.92rem', color: 'warning.main' }}>{t('invoices:labels.noClientLinked')}</Typography>
                 </Box>
-                <Button fullWidth variant="outlined" color="warning" size="small" onClick={handleEdit} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}>{t('invoices:buttons.linkClient')}</Button>
+                <Button fullWidth variant="outlined" color="warning" size="small" onClick={handleEdit} sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600 }}>{t('invoices:buttons.linkClient')}</Button>
               </NeumorphicPanel>
             )}
 
             {invoice.contract && (
-              <NeumorphicPanel sx={{ mb: 2.5 }}>
+              <NeumorphicPanel sx={{ mb: 1.5 }}>
                 <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.05em', mb: 1.5 }}>{t('invoices:labels.contract', 'Contrat')}</Typography>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
                   <Avatar sx={{ bgcolor: 'primary.light', width: 38, height: 38 }}><Description fontSize="small" /></Avatar>
@@ -1184,13 +1293,13 @@ function InvoiceDetail() {
                     <Typography sx={{ fontSize: '0.78rem', color: 'text.secondary' }}>{invoice.contract_number || '-'}</Typography>
                   </Box>
                 </Box>
-                <Button fullWidth variant="outlined" size="small" onClick={() => navigate(`/contracts/${invoice.contract}`)} startIcon={<Description />} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}>{t('invoices:buttons.viewContract', 'Voir le contrat')}</Button>
+                <Button fullWidth variant="outlined" size="small" onClick={() => navigate(`/contracts/${invoice.contract}`)} startIcon={<Description />} sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600 }}>{t('invoices:buttons.viewContract', 'Voir le contrat')}</Button>
               </NeumorphicPanel>
             )}
 
-            <NeumorphicPanel sx={{ mb: 2.5 }}>
-              <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.05em', mb: 1.5 }}>{t('invoices:labels.importantDates')}</Typography>
-              <Stack spacing={1.25}>
+            <NeumorphicPanel sx={{ mb: 1.5 }}>
+              <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.05em', mb: 1 }}>{t('invoices:labels.importantDates')}</Typography>
+              <Stack spacing={0.75}>
                 {[
                   { icon: <CalendarToday sx={{ fontSize: 17 }} color="action" />, label: t('invoices:labels.creationDateLabel'), value: formatDate(invoice.created_at) },
                   { icon: <Send sx={{ fontSize: 17 }} color="info" />, label: t('invoices:labels.issueDateLabel'), value: formatDate(invoice.issue_date) },
@@ -1213,7 +1322,7 @@ function InvoiceDetail() {
 
             {invoice.created_by && (
               <NeumorphicPanel>
-                <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.05em', mb: 1.5 }}>{t('invoices:labels.createdBy')}</Typography>
+                <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.05em', mb: 1 }}>{t('invoices:labels.createdBy')}</Typography>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                   <Avatar sx={{ bgcolor: 'primary.main', width: 38, height: 38 }}><Person fontSize="small" /></Avatar>
                   <Box sx={{ minWidth: 0 }}>
@@ -1233,20 +1342,40 @@ function InvoiceDetail() {
         <DialogTitle sx={{ fontWeight: 600 }}>{t('invoices:dialogs.sendInvoice')}</DialogTitle>
         <DialogContent>
           <Typography>
-            {t('invoices:messages.sendInvoiceConfirm')}
+            {t('invoices:messages.sendChoice', { defaultValue: 'Comment transmettez-vous cette facture au client ? Une fois envoyée, elle ne pourra plus être modifiée.' })}
           </Typography>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setSendDialogOpen(false)} sx={{ borderRadius: 2, textTransform: 'none' }}>
+        <DialogActions sx={{ flexWrap: 'wrap', gap: 1, px: 3, pb: 2 }}>
+          <Button onClick={() => setSendDialogOpen(false)} sx={{ borderRadius: 1, textTransform: 'none' }}>
             {t('invoices:buttons.cancel')}
           </Button>
           <Button
             onClick={handleSend}
+            disabled={!online}
+            variant="outlined"
+            sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600 }}
+          >
+            {t('invoices:buttons.markSent', { defaultValue: 'Marquer comme envoyée' })}
+          </Button>
+          <Button
+            onClick={() => {
+              setSendDialogOpen(false);
+              setEmailData({
+                recipient_email: invoice.client?.email || '',
+                custom_message: t('invoices:dialogs.sendEmail.defaultMessage', {
+                  name: invoice.client?.name || t('invoices:labels.client'),
+                  number: invoice.invoice_number,
+                }),
+              });
+              setSendEmailDialogOpen(true);
+            }}
+            disabled={!online}
             color="primary"
             variant="contained"
-            sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
+            startIcon={<Email />}
+            sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600 }}
           >
-            {t('invoices:buttons.send')}
+            {t('invoices:buttons.sendByEmail', { defaultValue: 'Envoyer par e-mail…' })}
           </Button>
         </DialogActions>
       </Dialog>
@@ -1305,7 +1434,7 @@ function InvoiceDetail() {
               setSendEmailDialogOpen(false);
               setEmailData({ recipient_email: '', custom_message: '' });
             }} 
-            sx={{ borderRadius: 2, textTransform: 'none' }}
+            sx={{ borderRadius: 1, textTransform: 'none' }}
           >
             {t('invoices:buttons.cancel')}
           </Button>
@@ -1313,9 +1442,9 @@ function InvoiceDetail() {
             onClick={handleSendEmail}
             color="primary"
             variant="contained"
-            disabled={!emailData.recipient_email || sendingEmail}
+            disabled={!online || !emailData.recipient_email || sendingEmail}
             startIcon={sendingEmail ? <CircularProgress size={20} /> : <Send />}
-            sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
+            sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600 }}
           >
             {sendingEmail ? t('invoices:labels.sending') : t('invoices:dialogs.sendEmail.send')}
           </Button>
@@ -1363,6 +1492,7 @@ function InvoiceDetail() {
           <Button onClick={() => setMarkPaidDialogOpen(false)}>{t('invoices:buttons.cancel')}</Button>
           <Button
             onClick={handleMarkPaid}
+            disabled={!online}
             variant="contained"
             color="success"
           >
@@ -1433,7 +1563,7 @@ function InvoiceDetail() {
           <Button
             onClick={handleAddItem}
             variant="contained"
-            disabled={!newItem.description || newItem.quantity <= 0}
+            disabled={!online || !newItem.description || newItem.quantity <= 0}
           >
             {t('invoices:buttons.add')}
           </Button>
@@ -1515,7 +1645,7 @@ function InvoiceDetail() {
           </Grid>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
-          <Button onClick={() => setAddPaymentOpen(false)} sx={{ borderRadius: 2, textTransform: 'none' }}>
+          <Button onClick={() => setAddPaymentOpen(false)} sx={{ borderRadius: 1, textTransform: 'none' }}>
             {t('invoices:buttons.cancel')}
           </Button>
           <Button
@@ -1524,7 +1654,7 @@ function InvoiceDetail() {
             color="success"
             disabled={savingPayment || !newPayment.amount || parseFloat(newPayment.amount) <= 0}
             startIcon={savingPayment ? <CircularProgress size={18} /> : <CheckCircle />}
-            sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
+            sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600 }}
           >
             {savingPayment ? t('invoices:labels.savingLabel') : t('invoices:payments.save')}
           </Button>
@@ -1537,6 +1667,18 @@ function InvoiceDetail() {
         <DialogContent>
           <Box sx={{ mt: 2 }}>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{t('invoices:messages.templateFromSettings', 'Modèle de facture : celui choisi dans Paramètres > Impression.')}</Typography>
+            <FormControl fullWidth sx={{ mb: 2 }}>
+              <InputLabel>{t('invoices:print.format', "Format d'impression")}</InputLabel>
+              <Select
+                value={printFormat}
+                onChange={(e) => setPrintFormat(e.target.value)}
+                label={t('invoices:print.format', "Format d'impression")}
+              >
+                {PRINT_FORMATS.map((f) => (
+                  <MenuItem key={f} value={f}>{t(`invoices:print.formats.${f}`, f)}</MenuItem>
+                ))}
+              </Select>
+            </FormControl>
             <Typography variant="body2" color="text.secondary">
               {t('invoices:messages.pdfGenerationHelpText')}
             </Typography>
@@ -1554,19 +1696,18 @@ function InvoiceDetail() {
           >
             {t('invoices:buttons.preview')}
           </Button>
-          {/* Imprimer + Telecharger masques sur mobile : l'apercu integre
-              propose deja Telecharger et Partager. */}
-          {!IS_NATIVE && (
-            <Button
-              onClick={() => handleGeneratePDF('print')}
-              variant="outlined"
-              color="secondary"
-              disabled={generatingPdf}
-              startIcon={<Print />}
-            >
-              {t('invoices:buttons.print')}
-            </Button>
-          )}
+          {/* Imprimer : partout (app native -> visionneuse du systeme, qui imprime).
+              Telecharger masque dans l'app native : l'apercu propose deja
+              Telecharger et Partager. */}
+          <Button
+            onClick={() => handlePrint()}
+            variant="outlined"
+            color="secondary"
+            disabled={printing}
+            startIcon={printing ? <CircularProgress size={18} /> : <Print />}
+          >
+            {t('invoices:buttons.print')}
+          </Button>
           {!IS_NATIVE && (
             <Button
               onClick={() => handleGeneratePDF('download')}

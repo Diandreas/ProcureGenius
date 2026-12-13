@@ -15,6 +15,7 @@ import {
   CircularProgress,
   Divider,
   Fab,
+  Tooltip,
   alpha,
   useTheme,
 } from '@mui/material';
@@ -27,6 +28,7 @@ import {
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { aiChatAPI } from '../../services/api';
+import useFestive from '../../hooks/useFestive';
 
 // Context definitions per route
 // `label` reste le libellé français envoyé au backend comme contexte ;
@@ -90,6 +92,7 @@ function getContext(pathname) {
 
 export default function ContextualAIPanel() {
   const { t } = useTranslation('aiChat');
+  const festive = useFestive();
   const location = useLocation();
   const navigate = useNavigate();
   const theme = useTheme();
@@ -173,26 +176,63 @@ export default function ContextualAIPanel() {
 
   return (
     <>
-      {/* Floating button — desktop uniquement (cache sur mobile) */}
-      <Fab
-        onClick={() => setOpen(true)}
-        sx={{
-          position: 'fixed',
-          display: { xs: 'none', md: 'inline-flex' },
-          bottom: 24,
-          right: 20,
-          zIndex: 1200,
-          bgcolor: ctx.color,
-          color: 'white',
-          width: 52,
-          height: 52,
-          boxShadow: `0 4px 20px ${alpha(ctx.color, 0.45)}`,
-          '&:hover': { bgcolor: ctx.color, filter: 'brightness(1.1)', transform: 'scale(1.05)' },
-          transition: 'all 0.2s',
-        }}
-      >
-        <AutoAwesome sx={{ fontSize: 22 }} />
-      </Fab>
+      {/* Bouton flottant — ordinateur uniquement : tete de la mascotte Procura,
+          sobre (rond blanc, bordure fine), petit badge IA a la couleur du contexte */}
+      <Tooltip title={t('title')} placement="left" arrow>
+        <Fab
+          onClick={() => setOpen(true)}
+          aria-label={t('title')}
+          sx={{
+            position: 'fixed',
+            display: { xs: 'none', md: 'inline-flex' },
+            bottom: 24,
+            right: 20,
+            zIndex: 1200,
+            width: 56,
+            height: 56,
+            p: 0,
+            bgcolor: 'background.paper',
+            border: '1px solid',
+            borderColor: 'divider',
+            boxShadow: '0 2px 10px rgba(15, 23, 42, 0.12)',
+            overflow: 'visible',
+            '&:hover': {
+              bgcolor: 'background.paper',
+              borderColor: ctx.color,
+              boxShadow: `0 4px 14px ${alpha(ctx.color, 0.28)}`,
+            },
+            transition: 'border-color 0.2s, box-shadow 0.2s',
+          }}
+        >
+          <Box
+            component="img"
+            src={festive ? '/mascote/head_noel.png' : '/mascote/head.png'}
+            alt=""
+            draggable={false}
+            sx={{ width: 50, height: 50, borderRadius: '50%', objectFit: 'cover', display: 'block' }}
+          />
+          <Box
+            aria-hidden
+            sx={{
+              position: 'absolute',
+              right: -2,
+              bottom: -2,
+              width: 20,
+              height: 20,
+              borderRadius: '50%',
+              bgcolor: ctx.color,
+              color: 'common.white',
+              border: '2px solid',
+              borderColor: 'background.paper',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <AutoAwesome sx={{ fontSize: 11 }} />
+          </Box>
+        </Fab>
+      </Tooltip>
 
       {/* Drawer */}
       <Drawer
@@ -286,7 +326,7 @@ export default function ContextualAIPanel() {
                 sx={{
                   maxWidth: '82%',
                   px: 1.5, py: 1,
-                  borderRadius: msg.role === 'user' ? '12px 12px 2px 12px' : '12px 12px 12px 2px',
+                  borderRadius: msg.role === 'user' ? '8px 8px 2px 8px' : '8px 8px 8px 2px',
                   bgcolor: msg.role === 'user' ? ctx.color : alpha(theme.palette.text.primary, theme.palette.mode === 'dark' ? 0.08 : 0.05),
                   color: msg.role === 'user' ? 'white' : 'text.primary',
                 }}
@@ -345,7 +385,7 @@ export default function ContextualAIPanel() {
                     key={qi}
                     onClick={() => sendMessage(question)}
                     sx={{
-                      px: 1.25, py: 0.5, borderRadius: 4, cursor: 'pointer',
+                      px: 1.25, py: 0.5, borderRadius: 1, cursor: 'pointer',
                       fontSize: '0.75rem', fontWeight: 500,
                       border: '1px solid', borderColor: 'divider', color: 'text.secondary',
                       '&:hover': { borderColor: ctx.color, color: ctx.color, bgcolor: alpha(ctx.color, 0.04) },
@@ -388,7 +428,7 @@ export default function ContextualAIPanel() {
               <Avatar sx={{ width: 28, height: 28, bgcolor: ctx.color }}>
                 <SmartToy sx={{ fontSize: 16 }} />
               </Avatar>
-              <Box sx={{ px: 1.5, py: 1, borderRadius: '12px 12px 12px 2px', bgcolor: alpha(theme.palette.text.primary, 0.05) }}>
+              <Box sx={{ px: 1.5, py: 1, borderRadius: '8px 8px 8px 2px', bgcolor: alpha(theme.palette.text.primary, 0.05) }}>
                 <CircularProgress size={14} sx={{ color: ctx.color }} />
               </Box>
             </Box>
@@ -409,7 +449,7 @@ export default function ContextualAIPanel() {
               onChange={e => setInput(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }}
               sx={{
-                '& .MuiOutlinedInput-root': { borderRadius: 2, fontSize: '0.85rem' },
+                '& .MuiOutlinedInput-root': { borderRadius: 1, fontSize: '0.85rem' },
               }}
             />
             <IconButton

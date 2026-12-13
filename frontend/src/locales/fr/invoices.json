@@ -83,7 +83,9 @@
     "quoteConvertError": "Erreur lors de la conversion du devis.",
     "loadingErrorDescription": "Impossible de charger les factures. Veuillez réessayer.",
     "noProductsCreateOne": "Aucun produit. Créez-en un avec le bouton +.",
-    "batchRequired": "Veuillez sélectionner un lot pour ce produit"
+    "batchRequired": "Veuillez sélectionner un lot pour ce produit",
+    "markedSent": "Facture marquée comme envoyée",
+    "sendChoice": "Comment transmettez-vous cette facture au client ? Une fois envoyée, elle ne pourra plus être modifiée."
   },
   "actions": {
     "generateReport": "Rapport PDF"
@@ -191,7 +193,9 @@
     "viewContract": "Voir le contrat",
     "convertToInvoice": "Convertir en facture",
     "import": "Importer",
-    "newProduct": "Nouveau produit"
+    "newProduct": "Nouveau produit",
+    "markSent": "Marquer comme envoyée",
+    "sendByEmail": "Envoyer par e-mail…"
   },
   "columns": {
     "reference": "Référence",
@@ -270,6 +274,8 @@
     "applied": "Remise appliquée"
   },
   "offlinePdf": {
+    "gst": "TPS",
+    "qst": "TVQ",
     "title": "FACTURE",
     "draftTag": "VERSION RAPIDE — brouillon hors-ligne, non synchronisé",
     "number": "N° {{number}}",
@@ -407,5 +413,27 @@
       "fr": "TVA non applicable, art. 293 B du CGI",
       "generic": "TVA non applicable (régime des petites entreprises)"
     }
+  },
+  "print": {
+    "error": "Impression impossible. Essayez « Télécharger le PDF ».",
+    "collect": "Encaisser",
+    "format": "Format d'impression",
+    "formats": {
+      "A4": "A4",
+      "A5": "A5",
+      "Letter": "Lettre US",
+      "thermal_80": "Ticket 80 mm",
+      "thermal_58": "Ticket 58 mm"
+    },
+    "quote": "DEVIS",
+    "number": "N°",
+    "issueDate": "Date",
+    "dueDate": "Échéance",
+    "subject": "Objet",
+    "vat": "TVA",
+    "paid": "Déjà payé",
+    "balance": "Reste à payer",
+    "client": "Client",
+    "draftShort": "— BROUILLON —"
   }
 }

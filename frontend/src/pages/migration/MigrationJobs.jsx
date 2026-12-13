@@ -100,7 +100,7 @@ function MigrationJobs() {
 
   return (
     <Box>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
         <Typography variant="h4">{t('dataImport:jobs.title')}</Typography>
         <Button
           variant="contained"
@@ -111,7 +111,7 @@ function MigrationJobs() {
         </Button>
       </Box>
 
-      <Card sx={{ mb: 3 }}>
+      <Card sx={{ mb: 2 }}>
         <CardContent>
           <Grid container spacing={2}>
             <Grid item xs={12} md={4}>

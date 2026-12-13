@@ -83,7 +83,9 @@
     "quoteConvertError": "Error converting the quote.",
     "loadingErrorDescription": "Unable to load invoices. Please try again.",
     "noProductsCreateOne": "No products. Create one with the + button.",
-    "batchRequired": "Please select a batch for this product"
+    "batchRequired": "Please select a batch for this product",
+    "markedSent": "Invoice marked as sent",
+    "sendChoice": "How are you giving this invoice to the client? Once sent, it can no longer be edited."
   },
   "actions": {
     "generateReport": "PDF Report"
@@ -191,7 +193,9 @@
     "viewContract": "View contract",
     "convertToInvoice": "Convert to invoice",
     "import": "Import",
-    "newProduct": "New product"
+    "newProduct": "New product",
+    "markSent": "Mark as sent",
+    "sendByEmail": "Send by email…"
   },
   "columns": {
     "reference": "Reference",
@@ -270,6 +274,8 @@
     "applied": "Discount applied"
   },
   "offlinePdf": {
+    "gst": "GST",
+    "qst": "QST",
     "title": "INVOICE",
     "draftTag": "QUICK VERSION — offline draft, not synced",
     "number": "No. {{number}}",
@@ -407,5 +413,27 @@
       "fr": "TVA non applicable, art. 293 B du CGI",
       "generic": "VAT exempt (small business scheme)"
     }
+  },
+  "print": {
+    "error": "Printing failed. Try “Download PDF”.",
+    "collect": "Collect payment",
+    "format": "Print format",
+    "formats": {
+      "A4": "A4",
+      "A5": "A5",
+      "Letter": "US Letter",
+      "thermal_80": "80 mm receipt",
+      "thermal_58": "58 mm receipt"
+    },
+    "quote": "QUOTE",
+    "number": "No.",
+    "issueDate": "Date",
+    "dueDate": "Due date",
+    "subject": "Subject",
+    "vat": "VAT",
+    "paid": "Already paid",
+    "balance": "Balance due",
+    "client": "Customer",
+    "draftShort": "— DRAFT —"
   }
 }

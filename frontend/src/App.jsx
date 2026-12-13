@@ -12,6 +12,10 @@ import { I18nextProvider } from 'react-i18next';
 import i18n from './i18n/config';
 import { isNativePlatform } from './utils/platform';
 import OfflineBanner from './components/mobile/OfflineBanner';
+import OfflineSyncEffects from './components/mobile/OfflineSyncEffects';
+import GlobalPdfViewer from './components/pdf/GlobalPdfViewer';
+import { apiUrl } from './services/api';
+import { rememberOfflineUser } from './services/offline/store';
 import PublicPageTracker from './components/PublicPageTracker';
 import ErrorBoundary from './components/ErrorBoundary';
 
@@ -186,7 +190,7 @@ const getDesignTokens = (mode) => ({
           dark: '#059669',
         },
         background: {
-          default: '#eef1f6',
+          default: '#f4f6fa',
           paper: '#ffffff',
           subtle: '#f8fafc',
         },
@@ -244,7 +248,7 @@ const getDesignTokens = (mode) => ({
         },
         background: {
           default: '#111827',
-          paper: '#1e2a3a',
+          paper: '#1a2333',
           subtle: '#1a2235',
         },
         text: {
@@ -275,13 +279,14 @@ const getDesignTokens = (mode) => ({
     h6: { fontWeight: 600, fontSize: '0.875rem', lineHeight: 1.5 },
     subtitle1: { fontSize: '0.938rem', lineHeight: 1.5, fontWeight: 500 },
     subtitle2: { fontSize: '0.813rem', lineHeight: 1.5, fontWeight: 500 },
-    body1: { fontSize: '0.875rem', lineHeight: 1.6 },
-    body2: { fontSize: '0.813rem', lineHeight: 1.6 },
+    body1: { fontSize: '0.875rem', lineHeight: 1.5 },
+    body2: { fontSize: '0.813rem', lineHeight: 1.45 },
     button: { fontWeight: 500, fontSize: '0.813rem', lineHeight: 1.5, letterSpacing: '0.01em' },
     caption: { fontSize: '0.75rem', lineHeight: 1.5 },
   },
   shape: {
-    borderRadius: 8,
+    // Unité de base : rayons sobres (sx borderRadius: 1 = 4px, 1.5 = 6px, 2 = 8px)
+    borderRadius: 4,
   },
   spacing: 8,
   shadows: [
@@ -330,31 +335,21 @@ const getDesignTokens = (mode) => ({
       }),
     },
     MuiButton: {
+      defaultProps: { disableElevation: true },
       styleOverrides: {
         root: {
           textTransform: 'none',
           fontWeight: 500,
-          borderRadius: 10,
+          borderRadius: 4,
           padding: '6px 14px',
           transition: 'all 0.2s ease',
         },
         contained: {
-          boxShadow: '0 2px 8px rgba(0,0,0,0.12)',
-          '&:hover': {
-            boxShadow: '0 4px 12px rgba(0,0,0,0.18)',
-            transform: 'translateY(-1px)',
-          },
-          '&:active': {
-            boxShadow: '0 1px 4px rgba(0,0,0,0.1)',
-            transform: 'translateY(0)',
-          },
+          boxShadow: 'none',
+          '&:hover': { boxShadow: 'none' },
         },
         outlined: {
           boxShadow: 'none',
-          '&:hover': {
-            boxShadow: '0 2px 6px rgba(0,0,0,0.08)',
-            transform: 'translateY(-1px)',
-          },
         },
         text: {
           '&:hover': {
@@ -368,14 +363,14 @@ const getDesignTokens = (mode) => ({
     MuiCard: {
       styleOverrides: {
         root: {
-          borderRadius: 18,
+          borderRadius: 6,
           border: 'none',
           backgroundImage: 'none',
-          background: mode === 'light' ? '#ffffff' : '#1e2530',
-          // Neumorphisme premium (charte #cdd4e0 / #fff)
+          background: mode === 'light' ? '#ffffff' : '#1a2333',
+          // Surface épurée : ombre légère + filet
           boxShadow: mode === 'light'
-            ? '6px 6px 16px #cdd4e0, -6px -6px 16px #ffffff'
-            : '6px 6px 16px #14191f, -6px -6px 16px #283041',
+            ? '0 1px 2px rgba(15,23,42,0.04), 0 0 0 1px rgba(15,23,42,0.07)'
+            : '0 1px 2px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.06)',
           transition: 'box-shadow 0.3s cubic-bezier(0.22,1,0.36,1)',
         },
       },
@@ -383,17 +378,21 @@ const getDesignTokens = (mode) => ({
     MuiCardContent: {
       styleOverrides: {
         root: {
-          padding: '16px',
-          '&:last-child': { paddingBottom: '16px' },
+          padding: '14px',
+          '&:last-child': { paddingBottom: '14px' },
+          '@media (max-width:599.95px)': {
+            padding: '12px',
+            '&:last-child': { paddingBottom: '12px' },
+          },
         },
       },
     },
     MuiPaper: {
       styleOverrides: {
         root: {
-          borderRadius: 16,
+          borderRadius: 6,
           backgroundImage: 'none',
-          background: mode === 'light' ? '#ffffff' : '#1e2a3a',
+          background: mode === 'light' ? '#ffffff' : '#1a2333',
         },
         elevation0: { boxShadow: 'none' },
         elevation1: {
@@ -434,9 +433,9 @@ const getDesignTokens = (mode) => ({
     MuiListItemButton: {
       styleOverrides: {
         root: {
-          borderRadius: 10,
-          margin: '2px 6px',
-          padding: '8px 12px',
+          borderRadius: 4,
+          margin: '1px 6px',
+          padding: '6px 10px',
           transition: 'all 0.2s ease',
           '&.Mui-selected': {
             backgroundColor: mode === 'light'
@@ -465,15 +464,16 @@ const getDesignTokens = (mode) => ({
     },
     MuiChip: {
       styleOverrides: {
-        root: { fontWeight: 500, borderRadius: 6, height: 26 },
-        sizeSmall: { height: 22, fontSize: '0.75rem' },
+        root: { fontWeight: 500, borderRadius: 4, height: 24 },
+        sizeSmall: { height: 20, fontSize: '0.72rem' },
       },
     },
     MuiTextField: {
+      defaultProps: { size: 'small' },
       styleOverrides: {
         root: {
           '& .MuiOutlinedInput-root': {
-            borderRadius: 10,
+            borderRadius: 4,
             background: mode === 'light' ? '#ffffff' : '#252f3e',
             boxShadow: 'none',
             transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
@@ -497,14 +497,29 @@ const getDesignTokens = (mode) => ({
         },
       },
     },
+    MuiFormControl: { defaultProps: { size: 'small' } },
+    MuiSelect: { defaultProps: { size: 'small' } },
+    MuiAutocomplete: { defaultProps: { size: 'small' } },
+    MuiOutlinedInput: {
+      styleOverrides: {
+        root: { borderRadius: 4 },
+      },
+    },
+    MuiInputBase: {
+      styleOverrides: {
+        // 16px sur mobile : évite le zoom automatique d'iOS au focus
+        input: { '@media (max-width:599.95px)': { fontSize: 16 } },
+      },
+    },
     MuiTableCell: {
       styleOverrides: {
         root: {
           borderBottom: mode === 'light'
             ? '1px solid rgba(0,0,0,0.05)'
             : '1px solid rgba(255,255,255,0.05)',
-          padding: '12px 16px',
+          padding: '8px 12px',
         },
+        sizeSmall: { padding: '6px 10px' },
         head: {
           fontWeight: 600,
           backgroundColor: mode === 'light' ? '#f8fafc' : '#0f172a',
@@ -532,17 +547,19 @@ const getDesignTokens = (mode) => ({
     MuiAvatar: {
       styleOverrides: {
         root: { fontWeight: 600 },
+        rounded: { borderRadius: 6 },
       },
     },
     MuiLinearProgress: {
       styleOverrides: {
-        root: { borderRadius: 3, height: 4 },
+        root: { borderRadius: 2, height: 4 },
+        bar: { borderRadius: 2 },
       },
     },
     MuiMenu: {
       styleOverrides: {
         paper: {
-          borderRadius: 8,
+          borderRadius: 6,
           boxShadow: mode === 'light'
             ? '0 4px 20px rgba(0,0,0,0.1)'
             : '0 4px 20px rgba(0,0,0,0.5)',
@@ -566,7 +583,7 @@ const getDesignTokens = (mode) => ({
     MuiDialog: {
       styleOverrides: {
         paper: {
-          borderRadius: 16,
+          borderRadius: 8,
           background: mode === 'light' ? '#ffffff' : '#1a2235',
           boxShadow: mode === 'light'
             ? '0 20px 60px rgba(0,0,0,0.18), 0 8px 20px rgba(0,0,0,0.08)'
@@ -603,8 +620,41 @@ const getDesignTokens = (mode) => ({
         root: {
           textTransform: 'none',
           fontWeight: 500,
-          minHeight: 40,
+          minHeight: 38,
+          paddingTop: 6,
+          paddingBottom: 6,
+          borderRadius: 4,
         },
+      },
+    },
+    MuiToggleButton: {
+      styleOverrides: {
+        root: { borderRadius: 4 },
+      },
+    },
+    MuiToggleButtonGroup: {
+      styleOverrides: {
+        root: { borderRadius: 4 },
+      },
+    },
+    MuiAlert: {
+      styleOverrides: {
+        root: { borderRadius: 6 },
+      },
+    },
+    MuiPopover: {
+      styleOverrides: {
+        paper: { borderRadius: 6 },
+      },
+    },
+    MuiMenuItem: {
+      styleOverrides: {
+        root: { borderRadius: 4 },
+      },
+    },
+    MuiSnackbarContent: {
+      styleOverrides: {
+        root: { borderRadius: 6 },
       },
     },
   },
@@ -681,7 +731,7 @@ function PageSkeleton() {
           <Box key={i} sx={{
             flex: 1,
             height: 90,
-            borderRadius: 3,
+            borderRadius: 1.5,
             bgcolor: 'action.hover',
             animation: 'pulse 1.4s ease-in-out infinite',
             animationDelay: `${i * 0.1}s`,
@@ -695,7 +745,7 @@ function PageSkeleton() {
       {/* Bloc principal */}
       <Box sx={{
         height: 340,
-        borderRadius: 3,
+        borderRadius: 1.5,
         bgcolor: 'action.hover',
         animation: 'pulse 1.4s ease-in-out 0.3s infinite',
         '@keyframes pulse': {
@@ -828,12 +878,18 @@ function App() {
         return;
       }
 
-      const response = await fetch('/api/v1/accounts/profile/', {
+      // Wifi sans internet : on n'attend pas plus de 5 s avant d'ouvrir l'app
+      // (elle fonctionne hors ligne avec les donnees de l'appareil).
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 5000);
+      const response = await fetch(apiUrl('/api/v1/accounts/profile/'), {
         headers: { 'Authorization': `Token ${authToken}` },
-      });
+        signal: ctrl.signal,
+      }).finally(() => clearTimeout(timer));
 
       if (response.ok) {
         const data = await response.json();
+        rememberOfflineUser(data?.id); // base hors ligne de ce compte
         const needsOnboarding = checkIfOnboardingNeeded(data);
 
         if (needsOnboarding) {
@@ -871,6 +927,8 @@ function App() {
                       {onboardingChecked && (
                         <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
                       <OfflineBanner />
+                      <OfflineSyncEffects />
+                      <GlobalPdfViewer />
                       <PublicPageTracker />
                       <ErrorBoundary>
                       <React.Suspense fallback={<PageSkeleton />}>

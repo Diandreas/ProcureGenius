@@ -146,6 +146,7 @@ const SearchBar = ({ autoFocus = false, onResultClick }) => {
     <Box sx={{ position: 'relative', width: '100%' }} ref={searchRef}>
       <TextField
         fullWidth
+        size="small"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         onKeyDown={handleKeyDown}
@@ -168,7 +169,7 @@ const SearchBar = ({ autoFocus = false, onResultClick }) => {
             </InputAdornment>
           ),
           sx: {
-            borderRadius: 3,
+            borderRadius: 1,
             backgroundColor: (theme) =>
               theme.palette.mode === 'light'
                 ? alpha(theme.palette.grey[100], 0.8)

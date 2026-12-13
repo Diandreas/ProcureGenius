@@ -58,6 +58,7 @@ import { useSnackbar } from 'notistack';
 import { useTranslation } from 'react-i18next';
 import { suppliersAPI } from '../../services/api';
 import { offlineData } from '../../services/offline/entities';
+import OfflineBadge from '../../components/mobile/OfflineBadge';
 import { getStatusColor, getStatusLabel, parseRating } from '../../utils/formatters';
 import { useHeader } from '../../contexts/HeaderContext';
 import { NeumorphicKpis, NeumorphicSearch, NeumorphicCard } from '../../components/neumorphic/NeumorphicList';
@@ -69,6 +70,7 @@ import usePdfViewer from '../../hooks/usePdfViewer';
 import PdfViewerDialog from '../../components/pdf/PdfViewerDialog';
 import { isNativePlatform } from '../../utils/platform';
 import PullToRefresh from '../../components/mobile/PullToRefresh';
+import { printPdfBlob } from '../../services/pdfPrint';
 
 const IS_NATIVE = isNativePlatform();
 
@@ -198,7 +200,7 @@ function Suppliers() {
           startIcon={<Business />}
           onClick={() => navigate('/suppliers/new')}
           sx={{
-            borderRadius: 2.5,
+            borderRadius: 1,
             textTransform: 'none',
             fontWeight: 600,
             px: { xs: 2, sm: 3 },
@@ -265,13 +267,14 @@ function Suppliers() {
         accentColor={accent}
         status={{ label: top ? t('suppliers:labels.top') : isActive ? t('suppliers:status.active') : t('suppliers:status.inactive'), color: accent }}
         title={supplier.name}
+        badge={supplier._offline ? <OfflineBadge record={supplier} compact /> : null}
         subtitle={supplier.contact_person || supplier.email || ''}
         amount={rating ? rating.toFixed(1) + '/5' : null}
         footer={supplier.is_local ? t('suppliers:labels.local') : t('suppliers:labels.international')}
         onClick={(e) => handleCardClick(e, supplier)}
         actions={(
           <IconButton size="small" onClick={(e) => { e.stopPropagation(); navigate(`/suppliers/${supplier.id}/edit`); }}
-            sx={{ width: 30, height: 30, borderRadius: 2, color: 'text.disabled', '&:hover': { color: 'primary.main', bgcolor: alpha(theme.palette.primary.main, 0.1) } }}>
+            sx={{ width: 30, height: 30, borderRadius: 1, color: 'text.disabled', '&:hover': { color: 'primary.main', bgcolor: alpha(theme.palette.primary.main, 0.1) } }}>
             <Edit sx={{ fontSize: 16 }} />
           </IconButton>
         )}
@@ -296,14 +299,8 @@ function Suppliers() {
         pdfViewer.preview(generatedPdfBlob, fname, t('suppliers:report.viewerTitle'));
         return;
       }
-      const pdfUrl = URL.createObjectURL(generatedPdfBlob);
-      const printWindow = window.open(pdfUrl, '_blank');
-      if (printWindow) {
-        printWindow.onload = () => {
-          printWindow.print();
-          setTimeout(() => URL.revokeObjectURL(pdfUrl), 100);
-        };
-      }
+      // Impression sans popup (cadre cache sur ordinateur, visionneuse sur mobile)
+      printPdfBlob(generatedPdfBlob);
     }
     setPdfDialogOpen(false);
     setGeneratedPdfBlob(null);
@@ -316,7 +313,7 @@ function Suppliers() {
 
   return (
     <PullToRefresh onRefresh={fetchSuppliers}>
-    <Box sx={{ p: { xs: 1.5, sm: 2.5 }, maxWidth: 1280, mx: 'auto' }}>
+    <Box sx={{ maxWidth: 1400, mx: 'auto' }}>
 
       <NeumorphicKpis
         activeKey={quickFilter}
@@ -346,10 +343,10 @@ function Suppliers() {
           onAction={() => navigate('/suppliers/new')}
         />
       ) : (
-        <Grid container spacing={{ xs: 2, sm: 2.5 }}>
+        <Grid container spacing={{ xs: 0.75, sm: 1.5 }}>
           <AnimatePresence mode="popLayout">
             {filteredSuppliers.map((supplier, index) => (
-              <Grid item xs={6} sm={6} md={4} lg={3} key={supplier.id}>
+              <Grid item xs={12} sm={6} md={4} lg={3} key={supplier.id}>
                 <SupplierCard supplier={supplier} index={index} />
               </Grid>
             ))}

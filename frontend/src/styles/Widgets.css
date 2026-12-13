@@ -13,7 +13,7 @@
 
 .stat-card {
   padding: 12px;
-  border-radius: 10px;
+  border-radius: 6px;
   background: var(--color-bg-subtle, #f8fafc);
   transition: transform 0.15s ease;
 }
@@ -46,7 +46,7 @@
   align-items: center;
   gap: 3px;
   padding: 3px 8px;
-  border-radius: 6px;
+  border-radius: 4px;
 }
 
 .stat-change.positive {
@@ -74,7 +74,7 @@
   align-items: center;
   padding: 10px 12px;
   background: var(--color-bg-subtle, #f8fafc);
-  border-radius: 10px;
+  border-radius: 6px;
   transition: background 0.15s ease, transform 0.15s ease;
 }
 
@@ -120,7 +120,7 @@
   padding: 10px 12px;
   background: var(--color-warning-bg, rgba(245, 158, 11, 0.08));
   border-left: 3px solid var(--color-warning, #f59e0b);
-  border-radius: 8px;
+  border-radius: 6px;
   margin-bottom: 6px;
 }
 
@@ -182,7 +182,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 12px 14px;
-  border-radius: 10px;
+  border-radius: 6px;
   color: white;
 }
 
@@ -234,7 +234,7 @@
   display: flex;
   flex-direction: column;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: 6px;
   transition: transform 0.15s ease;
 }
 
@@ -272,7 +272,7 @@
 
 /* Legacy class names for compatibility */
 .invoices-overview-widget { display: flex; flex-direction: column; gap: 10px; height: 100%; }
-.invoices-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-radius: 10px; color: white; background: var(--color-primary, #3b82f6); }
+.invoices-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-radius: 6px; color: white; background: var(--color-primary, #3b82f6); }
 .invoices-total { display: flex; align-items: center; gap: 10px; }
 .invoices-header .total-info { display: flex; flex-direction: column; }
 .invoices-header .total-count { font-size: 1.5rem; font-weight: 700; line-height: 1; }
@@ -319,7 +319,7 @@
   align-items: center;
   gap: 8px;
   padding: 10px;
-  border-radius: 10px;
+  border-radius: 6px;
   background: var(--color-bg-subtle, #f8fafc);
 }
 
@@ -376,7 +376,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: 6px;
   font-weight: 600;
 }
 
@@ -463,13 +463,13 @@
 .pareto-bar-background {
   height: 10px;
   background: var(--color-bg-subtle, #e5e7eb);
-  border-radius: 5px;
+  border-radius: 2px;
   overflow: hidden;
 }
 
 .pareto-bar-fill {
   height: 100%;
-  border-radius: 5px;
+  border-radius: 2px;
   transition: width 0.4s ease;
 }
 
@@ -487,7 +487,7 @@
   font-weight: 500;
   padding: 8px;
   background: var(--color-bg-subtle, #f3f4f6);
-  border-radius: 8px;
+  border-radius: 6px;
 }
 
 /* ===================================

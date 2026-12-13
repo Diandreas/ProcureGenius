@@ -114,7 +114,7 @@ function SourcingEvents() {
           startIcon={<Add />}
           onClick={() => navigate('/e-sourcing/events/new')}
           sx={{
-            borderRadius: 2.5,
+            borderRadius: 1,
             textTransform: 'none',
             fontWeight: 600,
             px: { xs: 2, sm: 3 },
@@ -242,16 +242,16 @@ function SourcingEvents() {
   const closedEvents = events.filter(e => e.status === 'closed').length;
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box sx={{ p: 2 }}>
       {/* Stats Cards - Clickable Filters */}
-      <Box sx={{ mb: 3 }}>
+      <Box sx={{ mb: 2 }}>
         <Grid container spacing={isMobile ? 1 : 2}>
           {/* Brouillons */}
           <Grid item xs={6} sm={2.4}>
             <Card
               onClick={() => handleQuickFilterClick('draft')}
               sx={{
-                borderRadius: 2,
+                borderRadius: 1.5,
                 bgcolor: 'grey.50',
                 cursor: 'pointer',
                 border: '2px solid',
@@ -285,7 +285,7 @@ function SourcingEvents() {
             <Card
               onClick={() => handleQuickFilterClick('published')}
               sx={{
-                borderRadius: 2,
+                borderRadius: 1.5,
                 bgcolor: 'info.50',
                 cursor: 'pointer',
                 border: '2px solid',
@@ -319,7 +319,7 @@ function SourcingEvents() {
             <Card
               onClick={() => handleQuickFilterClick('in_progress')}
               sx={{
-                borderRadius: 2,
+                borderRadius: 1.5,
                 bgcolor: 'success.50',
                 cursor: 'pointer',
                 border: '2px solid',
@@ -353,7 +353,7 @@ function SourcingEvents() {
             <Card
               onClick={() => handleQuickFilterClick('closed')}
               sx={{
-                borderRadius: 2,
+                borderRadius: 1.5,
                 bgcolor: 'grey.50',
                 cursor: 'pointer',
                 border: '2px solid',
@@ -387,7 +387,7 @@ function SourcingEvents() {
             <Card
               onClick={() => handleQuickFilterClick('')}
               sx={{
-                borderRadius: 2,
+                borderRadius: 1.5,
                 bgcolor: 'primary.50',
                 cursor: 'pointer',
                 border: '2px solid',
@@ -443,7 +443,7 @@ function SourcingEvents() {
 
       <Card>
         <CardContent>
-          <Box sx={{ display: 'flex', gap: 2, mb: 3 }}>
+          <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
             <TextField
               placeholder={t('common:search')}
               value={searchTerm}
@@ -547,7 +547,7 @@ function SourcingEvents() {
               </TableContainer>
 
               {totalCount > 20 && (
-                <Box sx={{ display: 'flex', justifyContent: 'center', mt: 3 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2 }}>
                   <Pagination
                     count={Math.ceil(totalCount / 20)}
                     page={page}

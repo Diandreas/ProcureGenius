@@ -65,7 +65,7 @@ function InventoryHome() {
             components={{ strong: <strong /> }} />
         </Alert>
       ) : (
-        <Card sx={{ mb: 3, borderRadius: 3 }}>
+        <Card sx={{ mb: 2, borderRadius: 1.5 }}>
           <CardContent>
             <Typography variant="h6" fontWeight={700} gutterBottom>{t('stock:inventory.countMyStock')}</Typography>
             <Typography variant="body2" color="text.secondary" mb={2}>
@@ -95,7 +95,7 @@ function InventoryHome() {
       ) : (
         <Stack spacing={1}>
           {list.map((s) => (
-            <Card key={s.id} sx={{ borderRadius: 2, cursor: 'pointer' }} onClick={() => navigate(`/products/inventory/${s.id}`)}>
+            <Card key={s.id} sx={{ borderRadius: 1.5, cursor: 'pointer' }} onClick={() => navigate(`/products/inventory/${s.id}`)}>
               <CardContent sx={{ py: 1.5, '&:last-child': { pb: 1.5 } }}>
                 <Box display="flex" justifyContent="space-between" alignItems="center" gap={1}>
                   <Box>
@@ -231,7 +231,7 @@ function InventorySessionView({ id }) {
         {editable && <Button color="inherit" size="small" onClick={cancel}>{t('stock:common.cancel')}</Button>}
       </Stack>
 
-      <LinearProgress variant="determinate" value={pct} sx={{ height: 8, borderRadius: 4, mb: 1 }} />
+      <LinearProgress variant="determinate" value={pct} sx={{ height: 8, borderRadius: 0.5, mb: 1 }} />
       <Typography variant="body2" color="text.secondary" mb={2}>
         {t('stock:inventory.countedOf', { counted: counted.length, total: lines.length })} · {t('stock:inventory.diffCount', { count: ecarts.length })}{ecarts.length ? ` · ${format(valeur)}` : ''}
       </Typography>
@@ -259,7 +259,7 @@ function InventorySessionView({ id }) {
         <ToggleButton value="diff">{t('stock:inventory.filterDiff')}</ToggleButton>
       </ToggleButtonGroup>
 
-      <Card sx={{ borderRadius: 3 }}>
+      <Card sx={{ borderRadius: 1.5 }}>
         <Table size="small">
           {!isMobile && (
             <TableHead>

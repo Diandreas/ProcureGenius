@@ -1,4 +1,5 @@
 # PDF generation service using WeasyPrint (HTML/CSS → PDF)
+import logging
 from io import BytesIO
 from django.template.loader import render_to_string
 from django.conf import settings
@@ -8,6 +9,54 @@ import qrcode
 import json
 from datetime import datetime
 
+
+
+logger = logging.getLogger(__name__)
+
+def _render_pdf(template_name, context, thermal=False):
+    """Rend le template en PDF. Ticket thermique : hauteur de page = contenu.
+
+    1re passe sur une page tres haute pour mesurer le bas du contenu, 2e passe
+    a la hauteur exacte (sinon un rouleau de 297 mm sortait a chaque ticket).
+    """
+    from weasyprint import HTML
+
+    def render(ctx):
+        return HTML(string=render_to_string(template_name, ctx), base_url=settings.BASE_DIR)
+
+    if not thermal:
+        return render(context).write_pdf()
+
+    tall = dict(context, page_height_mm=3000)
+    html = render(tall)
+    try:
+        doc = html.render()
+        page = doc.pages[0]
+        bottom = 0.0
+
+        def walk(box):
+            nonlocal bottom
+            try:
+                y = box.position_y + box.margin_height()
+                if box.margin_height() > 0 and y > bottom:
+                    bottom = y
+            except Exception:
+                pass
+            for child in getattr(box, 'children', None) or []:
+                walk(child)
+
+        root = page._page_box
+        for child in getattr(root, 'children', None) or []:
+            walk(child)
+        if len(doc.pages) > 1 or bottom <= 0:
+            return html.write_pdf()
+        # px CSS (96/pouce) -> mm, + marge basse de la page (5 mm) + securite
+        height_mm = int(bottom * 25.4 / 96 + 8)
+        height_mm = max(60, min(height_mm, 3000))
+        return render(dict(context, page_height_mm=height_mm)).write_pdf()
+    except Exception as exc:  # mesure impossible : ticket a la hauteur par defaut
+        logger.warning('Mesure du ticket thermique impossible: %s', exc)
+        return render(context).write_pdf()
 
 class InvoiceWeasyPDFGenerator:
     """Service pour générer des PDFs de facture avec WeasyPrint (HTML/CSS)
@@ -55,9 +104,11 @@ class InvoiceWeasyPDFGenerator:
         # Générer le QR code
         qr_code_base64 = self._generate_qr_code(invoice)
 
-        # Activer la langue pour les traductions du template
+        # Langue des traductions du gabarit, limitée à ce rendu (activate() la
+        # laissait active pour les requêtes suivantes du même processus).
         from django.utils import translation
-        translation.activate(language)
+        lang_ctx = translation.override(language)
+        lang_ctx.__enter__()
 
         # Préparer le contexte pour le template
         context = {
@@ -101,40 +152,27 @@ class InvoiceWeasyPDFGenerator:
 
         # Détecter le format thermal et utiliser le template approprié
         paper_size = org_data.get('paper_size', 'A4')
-        print(f"\n{'='*80}")
-        print(f"[DEBUG] generate_invoice_pdf - Invoice PDF")
-        print(f"[DEBUG] paper_size from org_data: '{paper_size}'")
-        print(f"[DEBUG] template_type requested: '{template_type}'")
-        print(f"[DEBUG] Is thermal? {paper_size in ['thermal_80', 'thermal_58']}")
-        print(f"{'='*80}\n")
+        # Liste fermée (les 3 modèles ajoutés en production compris)
+        if template_type not in ('classic', 'modern', 'minimal', 'professional', 'elegant', 'bold', 'compact'):
+            template_type = 'classic'
 
         # Si format thermique, utiliser le template de ticket
         if paper_size in ['thermal_80', 'thermal_58']:
             template_name = 'invoicing/pdf_templates/invoice_thermal.html'
-            print(f"[INFO] ✓ Utilisation du template THERMAL pour facture")
         else:
             # Sinon, utiliser le template spécifié par l'utilisateur
             template_name = f'invoicing/pdf_templates/invoice_{template_type}.html'
-            print(f"[INFO] Utilisation du template standard: {template_type}")
 
         try:
             # Rendu HTML
-            html_string = render_to_string(template_name, context)
-
-            # Générer le PDF avec WeasyPrint
-            html = HTML(string=html_string, base_url=settings.BASE_DIR)
-            pdf_bytes = html.write_pdf()
+            pdf_bytes = _render_pdf(template_name, context, thermal=paper_size in ('thermal_80', 'thermal_58'))
 
             # Convertir en BytesIO pour compatibilité avec l'API existante
             buffer = BytesIO(pdf_bytes)
             buffer.seek(0)
-
-            print(f"✓ PDF généré avec WeasyPrint (template: {template_type})")
             return buffer
-
-        except Exception as e:
-            print(f"✗ Erreur WeasyPrint: {e}")
-            raise
+        finally:
+            lang_ctx.__exit__(None, None, None)
 
     def _generate_qr_code(self, invoice):
         """
@@ -361,9 +399,11 @@ class PurchaseOrderWeasyPDFGenerator:
         # Générer le QR code
         qr_code_base64 = self._generate_qr_code(po)
 
-        # Activer la langue pour les traductions du template
+        # Langue des traductions du gabarit, limitée à ce rendu (activate() la
+        # laissait active pour les requêtes suivantes du même processus).
         from django.utils import translation
-        translation.activate(language)
+        lang_ctx = translation.override(language)
+        lang_ctx.__enter__()
 
         # Préparer le contexte pour le template
         context = {
@@ -402,11 +442,7 @@ class PurchaseOrderWeasyPDFGenerator:
 
         try:
             # Rendu HTML
-            html_string = render_to_string(template_name, context)
-
-            # Générer le PDF avec WeasyPrint
-            html = HTML(string=html_string, base_url=settings.BASE_DIR)
-            pdf_bytes = html.write_pdf()
+            pdf_bytes = _render_pdf(template_name, context, thermal=paper_size in ('thermal_80', 'thermal_58'))
 
             # Convertir en BytesIO pour compatibilité avec l'API existante
             buffer = BytesIO(pdf_bytes)

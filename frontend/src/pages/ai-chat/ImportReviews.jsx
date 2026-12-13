@@ -148,9 +148,9 @@ function ImportReviews() {
   };
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, mx: 'auto' }}>
+    <Box sx={{ p: 2, maxWidth: 1200, mx: 'auto' }}>
       {/* Header */}
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
         <IconButton onClick={() => navigate('/ai-chat')} size="small">
           <ArrowBack />
         </IconButton>
@@ -166,7 +166,7 @@ function ImportReviews() {
       </Box>
 
       {/* Status Filter */}
-      <Box sx={{ display: 'flex', gap: 1, mb: 3 }}>
+      <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
         {['pending', 'modified', 'approved', 'rejected'].map((status) => (
           <Chip
             key={status}
@@ -181,7 +181,7 @@ function ImportReviews() {
 
       {/* Reviews List */}
       {loading ? (
-        <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'center', py: 2.5 }}>
           <CircularProgress />
         </Box>
       ) : reviews.length === 0 ? (
@@ -197,7 +197,7 @@ function ImportReviews() {
                 mb: 2,
                 bgcolor: isDark ? alpha(theme.palette.common.white, 0.03) : '#f8fafc',
                 border: `1px solid ${theme.palette.divider}`,
-                borderRadius: 2,
+                borderRadius: 1.5,
                 transition: 'all 0.2s',
                 '&:hover': {
                   boxShadow: isDark ? '0 4px 12px rgba(0,0,0,0.3)' : '0 4px 12px rgba(0,0,0,0.1)',
@@ -211,7 +211,7 @@ function ImportReviews() {
                     sx={{
                       width: 48,
                       height: 48,
-                      borderRadius: 2,
+                      borderRadius: 1.5,
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',

@@ -82,7 +82,7 @@ export default function StockLabels() {
         <IconButton onClick={() => navigate('/products')}><ArrowBack /></IconButton>
         <Typography variant="h5" fontWeight={800}>{t('stock:labels.title')}</Typography>
       </Stack>
-      <Card sx={{ borderRadius: 3, mb: 2 }}>
+      <Card sx={{ borderRadius: 1.5, mb: 2 }}>
         <CardContent>
           <Autocomplete options={options} getOptionLabel={(o) => `${o.name} (${o.reference || ''})`}
             onInputChange={(_, v) => search(v)} onChange={(_, v) => add(v)} value={null}
@@ -100,7 +100,7 @@ export default function StockLabels() {
       </Card>
 
       {items.map((it, i) => (
-        <Card key={it.product.id} sx={{ mb: 1, borderRadius: 2 }}>
+        <Card key={it.product.id} sx={{ mb: 1, borderRadius: 1.5 }}>
           <CardContent sx={{ py: 1, '&:last-child': { pb: 1 }, display: 'flex', alignItems: 'center', gap: 2 }}>
             {qr[it.product.id] && <img src={qr[it.product.id]} alt="" width={48} height={48} />}
             <Box flex={1} minWidth={0}>

@@ -83,7 +83,9 @@
     "quoteConvertError": "Fehler bei der Umwandlung des Angebots.",
     "loadingErrorDescription": "Die Rechnungen konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
     "noProductsCreateOne": "Keine Produkte. Legen Sie eines mit der Schaltfläche + an.",
-    "batchRequired": "Bitte wählen Sie eine Charge für dieses Produkt aus"
+    "batchRequired": "Bitte wählen Sie eine Charge für dieses Produkt aus",
+    "markedSent": "Rechnung als versendet markiert",
+    "sendChoice": "Wie übermitteln Sie diese Rechnung an den Kunden? Nach dem Versand kann sie nicht mehr bearbeitet werden."
   },
   "actions": {
     "generateReport": "PDF-Bericht"
@@ -191,7 +193,9 @@
     "viewContract": "Vertrag anzeigen",
     "convertToInvoice": "In Rechnung umwandeln",
     "import": "Importieren",
-    "newProduct": "Neues Produkt"
+    "newProduct": "Neues Produkt",
+    "markSent": "Als versendet markieren",
+    "sendByEmail": "Per E-Mail senden…"
   },
   "columns": {
     "reference": "Referenz",
@@ -270,6 +274,8 @@
     "applied": "Rabatt angewendet"
   },
   "offlinePdf": {
+    "gst": "GST",
+    "qst": "QST",
     "title": "RECHNUNG",
     "draftTag": "SCHNELLVERSION — Offline-Entwurf, nicht synchronisiert",
     "number": "Nr. {{number}}",
@@ -407,5 +413,27 @@
       "fr": "TVA non applicable, art. 293 B du CGI",
       "generic": "Umsatzsteuerfrei (Kleinunternehmerregelung)"
     }
+  },
+  "print": {
+    "error": "Drucken nicht möglich. Versuchen Sie „PDF herunterladen“.",
+    "collect": "Kassieren",
+    "format": "Druckformat",
+    "formats": {
+      "A4": "A4",
+      "A5": "A5",
+      "Letter": "US-Letter",
+      "thermal_80": "Bon 80 mm",
+      "thermal_58": "Bon 58 mm"
+    },
+    "quote": "ANGEBOT",
+    "number": "Nr.",
+    "issueDate": "Datum",
+    "dueDate": "Fällig am",
+    "subject": "Betreff",
+    "vat": "USt.",
+    "paid": "Bereits bezahlt",
+    "balance": "Offener Betrag",
+    "client": "Kunde",
+    "draftShort": "— ENTWURF —"
   }
 }

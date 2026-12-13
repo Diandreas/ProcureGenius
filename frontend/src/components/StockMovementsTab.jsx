@@ -241,7 +241,7 @@ function StockMovementsTab({ productId, productType }) {
         // Vue mobile avec cartes
         <Box>
           {movements.map((movement) => (
-            <Card key={movement.id} sx={{ mb: 1.5, borderRadius: 2, boxShadow: 1 }}>
+            <Card key={movement.id} sx={{ mb: 1.5, borderRadius: 1.5, boxShadow: 1 }}>
               <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
                 <Stack spacing={1.5}>
                   {/* Header: Date et Type */}

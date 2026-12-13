@@ -86,7 +86,7 @@ export default function BillingPanel() {
     <Box>
       {/* ─── Carte plan actuel ─────────────────────────────────────────── */}
       <Box sx={{
-        position: 'relative', borderRadius: 4, overflow: 'hidden', mb: 3,
+        position: 'relative', borderRadius: 1.5, overflow: 'hidden', mb: 2,
         bgcolor: planCode === 'pro' ? '#0b1f4d' : 'background.paper',
         color: planCode === 'pro' ? '#fff' : 'text.primary',
         boxShadow: (th) => neuShadows.shadowRaised(th),
@@ -117,7 +117,7 @@ export default function BillingPanel() {
               <Button
                 variant="contained" fullWidth endIcon={<ArrowForward />}
                 onClick={() => navigate('/subscription/plans')}
-                sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2.5,
+                sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 1,
                   bgcolor: planCode === 'pro' ? '#f59e0b' : 'primary.main', color: planCode === 'pro' ? '#0f172a' : '#fff',
                   '&:hover': { bgcolor: planCode === 'pro' ? '#d97706' : 'primary.dark' } }}
               >
@@ -127,7 +127,7 @@ export default function BillingPanel() {
                 variant="outlined" fullWidth disabled={portalBusy}
                 startIcon={portalBusy ? <CircularProgress size={16} /> : <CreditCard />}
                 onClick={openPortal}
-                sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2.5,
+                sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 1,
                   borderColor: planCode === 'pro' ? 'rgba(255,255,255,0.4)' : undefined,
                   color: planCode === 'pro' ? '#fff' : undefined }}
               >
@@ -140,7 +140,7 @@ export default function BillingPanel() {
 
       {/* ─── Quotas / utilisation ──────────────────────────────────────── */}
       {Object.keys(quotas).length > 0 && (
-        <Box sx={{ borderRadius: 4, bgcolor: 'background.paper', boxShadow: (th) => neuShadows.shadowRaised(th), p: { xs: 2.5, sm: 3 }, mb: 3 }}>
+        <Box sx={{ borderRadius: 1.5, bgcolor: 'background.paper', boxShadow: (th) => neuShadows.shadowRaised(th), p: { xs: 2.5, sm: 3 }, mb: 2 }}>
           <Typography sx={{ fontWeight: 700, fontSize: '1.05rem', mb: 2 }}>{t('settings:billingPanel.usage')}</Typography>
           <Grid container spacing={2.5}>
             {Object.entries(quotas).map(([key, q]) => {
@@ -164,7 +164,7 @@ export default function BillingPanel() {
                     </Box>
                   ) : (
                     <LinearProgress variant="determinate" value={pct}
-                      sx={{ height: 8, borderRadius: 999, bgcolor: alpha(barColor, 0.12), '& .MuiLinearProgress-bar': { bgcolor: barColor, borderRadius: 999 } }} />
+                      sx={{ height: 8, borderRadius: 0.5, bgcolor: alpha(barColor, 0.12), '& .MuiLinearProgress-bar': { bgcolor: barColor, borderRadius: 0.5 } }} />
                   )}
                 </Grid>
               );
@@ -177,7 +177,7 @@ export default function BillingPanel() {
       <Alert
         severity={hasStripe ? 'success' : 'info'}
         icon={hasStripe ? <CheckCircle /> : <ReceiptLong />}
-        sx={{ borderRadius: 3 }}
+        sx={{ borderRadius: 1.5 }}
         action={hasStripe ? (
           <Button color="inherit" size="small" endIcon={<OpenInNew sx={{ fontSize: 15 }} />} onClick={openPortal}>
             {t('settings:billingPanel.portal')}

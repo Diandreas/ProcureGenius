@@ -50,7 +50,7 @@ const MetricDetailModal = ({ metric, onClose, generateDetailedData }) => {
       <div
         style={{
           backgroundColor: 'white',
-          borderRadius: '16px',
+          borderRadius: '8px',
           padding: '28px',
           maxWidth: '800px',
           width: '100%',
@@ -92,7 +92,7 @@ const MetricDetailModal = ({ metric, onClose, generateDetailedData }) => {
         <div style={{
           background: `${metric.color}12`,
           padding: '20px',
-          borderRadius: '12px',
+          borderRadius: '6px',
           marginBottom: '24px',
           border: `2px solid ${metric.color}40`
         }}>

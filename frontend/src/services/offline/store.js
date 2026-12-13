@@ -12,6 +12,11 @@ import { getDb } from './db';
 
 const SCOPE_KEY = 'procura_offline_scope';
 
+// Ordre strict des envois : numero de sequence croissant (les anciennes lignes
+// sans sequence se rangent par date de creation).
+const order = (m) => (m.seq != null ? Number(m.seq) : Date.parse(m.created_at || 0) * 1000);
+const byOrder = (list) => list.sort((a, b) => order(a) - order(b));
+
 // ── SQLite (natif) ───────────────────────────────────────────────────────
 
 function sqliteStore(db) {
@@ -43,14 +48,14 @@ function sqliteStore(db) {
     },
     async mutAdd(m) {
       await db.run(
-        `INSERT INTO mutations (mutation_id, entity, op, record_id, payload, status, attempts, created_at)
-         VALUES (?, ?, ?, ?, ?, 'pending', 0, ?);`,
-        [m.mutation_id, m.entity, m.op, m.record_id, m.payload ? JSON.stringify(m.payload) : null, m.created_at],
+        `INSERT INTO mutations (mutation_id, entity, op, record_id, payload, status, attempts, created_at, seq)
+         VALUES (?, ?, ?, ?, ?, 'pending', 0, ?, ?);`,
+        [m.mutation_id, m.entity, m.op, m.record_id, m.payload ? JSON.stringify(m.payload) : null, m.created_at, m.seq ?? null],
       );
     },
     async mutList(statuses) {
       const marks = statuses.map(() => '?').join(',');
-      return (await rows(`SELECT * FROM mutations WHERE status IN (${marks}) ORDER BY created_at ASC;`, statuses)).map(parse);
+      return byOrder((await rows(`SELECT * FROM mutations WHERE status IN (${marks});`, statuses)).map(parse));
     },
     async mutCount(statuses) {
       const marks = statuses.map(() => '?').join(',');
@@ -104,7 +109,7 @@ function dexieStore(d) {
       await d.mutations.add({ ...m, status: 'pending', attempts: 0, last_error: null });
     },
     async mutList(statuses) {
-      return d.mutations.where('status').anyOf(statuses).sortBy('created_at');
+      return byOrder(await d.mutations.where('status').anyOf(statuses).toArray());
     },
     async mutCount(statuses) {
       return d.mutations.where('status').anyOf(statuses).count();

@@ -67,7 +67,7 @@ export default function PrivacyPolicy() {
           {/* Intro banner */}
           <Box sx={{
             mb: 5, p: 3,
-            borderRadius: 3,
+            borderRadius: 2,
             bgcolor: isDark ? 'rgba(37,99,235,0.08)' : '#eff6ff',
             border: `1px solid ${isDark ? 'rgba(37,99,235,0.2)' : '#bfdbfe'}`,
           }}>
@@ -94,7 +94,7 @@ export default function PrivacyPolicy() {
                   sx={{
                     mb: 4,
                     p: { xs: 2.5, md: 3.5 },
-                    borderRadius: 3,
+                    borderRadius: 2,
                     bgcolor: cardBg,
                     border: `1px solid ${borderColor}`,
                     position: 'relative',
@@ -139,7 +139,7 @@ export default function PrivacyPolicy() {
           {/* Pied de page */}
           <Box sx={{
             mt: 6, p: 3,
-            borderRadius: 3,
+            borderRadius: 2,
             bgcolor: isDark ? 'rgba(22,163,74,0.08)' : '#f0fdf4',
             border: `1px solid ${isDark ? 'rgba(22,163,74,0.2)' : '#bbf7d0'}`,
             textAlign: 'center',

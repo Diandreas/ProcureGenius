@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { alpha } from '@mui/material/styles';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
@@ -51,6 +51,8 @@ import { useSnackbar } from 'notistack';
 import { useTranslation } from 'react-i18next';
 import { purchaseOrdersAPI, suppliersAPI, warehousesAPI, aiChatAPI } from '../../services/api';
 import { offlineData } from '../../services/offline/entities';
+import { newUuid } from '../../services/offline';
+import { loadOptionsWithCache } from '../../services/offline/prefetch';
 import useCurrency from '../../hooks/useCurrency';
 import useOrgTaxSettings, { vatFromNet, loadOrgTaxSettings } from '../../hooks/useOrgTaxSettings';
 import QuickCreateDialog from '../../components/common/QuickCreateDialog';
@@ -100,6 +102,8 @@ function PurchaseOrderForm() {
   const [showAiInput, setShowAiAiInput] = useState(false);
   const [suppliers, setSuppliers] = useState([]);
   const [warehouses, setWarehouses] = useState([]);
+  // Cle d'idempotence du formulaire : un double appui ne cree pas de doublon
+  const idemKey = useRef(newUuid());
   const [addItemDialogOpen, setAddItemDialogOpen] = useState(false);
   const [editingItemIndex, setEditingItemIndex] = useState(-1);
 
@@ -226,8 +230,8 @@ function PurchaseOrderForm() {
 
   const fetchWarehouses = async () => {
     try {
-      const response = await warehousesAPI.list();
-      setWarehouses(response.data.results || response.data);
+      // Hors ligne : derniers entrepots connus (cache)
+      setWarehouses(await loadOptionsWithCache('warehouses', () => warehousesAPI.list()));
     } catch (error) {
       console.error(t('purchaseOrders:messages.warehousesLoadError'), error);
       setWarehouses([]);
@@ -369,7 +373,7 @@ function PurchaseOrderForm() {
         await offlineData.purchaseOrders.update(id, payload);
         enqueueSnackbar(t('purchaseOrders:messages.poUpdatedSuccess'), { variant: 'success' });
       } else {
-        const response = await offlineData.purchaseOrders.create(payload);
+        const response = await offlineData.purchaseOrders.create(payload, { idempotencyKey: idemKey.current });
         enqueueSnackbar(t('purchaseOrders:messages.poCreatedSuccess'), { variant: 'success' });
         navigate(`/purchase-orders/${response.data.id}`);
         return;
@@ -392,12 +396,11 @@ function PurchaseOrderForm() {
 
   return (
     <Box sx={{
-      p: { xs: 0, sm: 2, md: 3 },
-      bgcolor: 'background.default',
-      minHeight: '100vh'
+      p: 0,
+      bgcolor: 'background.default'
     }}>
       {/* Header */}
-      <Box sx={{ mb: 3, display: { xs: 'none', md: 'flex' }, justifyContent: 'space-between', alignItems: 'center' }}>
+      <Box sx={{ mb: 2, display: { xs: 'none', md: 'flex' }, justifyContent: 'space-between', alignItems: 'center' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <IconButton onClick={() => navigate('/purchase-orders')}>
             <ArrowBack />
@@ -414,7 +417,7 @@ function PurchaseOrderForm() {
             color="secondary"
             startIcon={<AutoAwesome />}
             onClick={() => setShowAiAiInput(!showAiInput)}
-            sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 600 }}
+            sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600 }}
           >
             {showAiInput ? t('purchaseOrders:aiAssistant.close') : t('purchaseOrders:aiAssistant.open')}
           </Button>
@@ -422,7 +425,7 @@ function PurchaseOrderForm() {
             variant="outlined"
             startIcon={<Cancel />}
             onClick={() => navigate('/purchase-orders')}
-            sx={{ borderRadius: 2.5, textTransform: 'none' }}
+            sx={{ borderRadius: 1, textTransform: 'none' }}
           >
             {t('purchaseOrders:buttons.cancel')}
           </Button>
@@ -432,7 +435,7 @@ function PurchaseOrderForm() {
             onClick={handleSubmit}
             disabled={saving}
             sx={{ 
-              borderRadius: 2.5, 
+              borderRadius: 1, 
               textTransform: 'none', 
               fontWeight: 600,
               boxShadow: theme => `0 8px 16px ${alpha(theme.palette.primary.main, 0.3)}`
@@ -450,11 +453,11 @@ function PurchaseOrderForm() {
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            sx={{ mb: 3 }}
+            sx={{ mb: 2 }}
           >
             <Card sx={{ 
-              mb: 3, 
-              borderRadius: 3, 
+              mb: 2, 
+              borderRadius: 1.5, 
               border: '2px solid',
               borderColor: 'secondary.light',
               bgcolor: alpha(theme.palette.secondary.main, 0.02)
@@ -479,7 +482,7 @@ function PurchaseOrderForm() {
                   value={aiPrompt}
                   onChange={(e) => setAiAiPrompt(e.target.value)}
                   disabled={isAiProcessing}
-                  sx={{ mb: 2, '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                  sx={{ mb: 2, '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
                 />
                 <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                   <Button
@@ -488,7 +491,7 @@ function PurchaseOrderForm() {
                     onClick={handleAiAssist}
                     disabled={isAiProcessing || !aiPrompt.trim()}
                     startIcon={isAiProcessing ? <CircularProgress size={20} color="inherit" /> : <AutoFixHigh />}
-                    sx={{ borderRadius: 2, px: 4 }}
+                    sx={{ borderRadius: 1, px: 4 }}
                   >
                     {isAiProcessing ? t('purchaseOrders:aiAssistant.analyzing') : t('purchaseOrders:aiAssistant.fillForm')}
                   </Button>
@@ -517,7 +520,7 @@ function PurchaseOrderForm() {
           {/* Basic Information */}
           <Card sx={{
             mb: isMobile ? 1.5 : 3,
-            borderRadius: isMobile ? 2.5 : 2,
+            borderRadius: 1.5,
             boxShadow: isMobile ? '0 2px 12px rgba(0,0,0,0.08)' : '0 2px 8px rgba(0,0,0,0.1)',
             backdropFilter: isMobile ? 'blur(10px)' : 'none',
             border: isMobile ? '1px solid rgba(0,0,0,0.05)' : 'none',
@@ -663,7 +666,7 @@ function PurchaseOrderForm() {
 
           {/* Items */}
           <Card sx={{
-            borderRadius: isMobile ? 2.5 : 2,
+            borderRadius: 1.5,
             boxShadow: isMobile ? '0 2px 12px rgba(0,0,0,0.08)' : '0 2px 8px rgba(0,0,0,0.1)',
             backdropFilter: isMobile ? 'blur(10px)' : 'none',
             border: isMobile ? '1px solid rgba(0,0,0,0.05)' : 'none',
@@ -689,7 +692,7 @@ function PurchaseOrderForm() {
                   variant="contained"
                   size={isMobile ? 'small' : 'small'}
                   sx={{
-                    borderRadius: isMobile ? 2 : 1,
+                    borderRadius: 1,
                     fontSize: isMobile ? '0.813rem' : undefined,
                     py: isMobile ? 0.75 : undefined,
                     px: isMobile ? 1.5 : undefined,
@@ -704,7 +707,7 @@ function PurchaseOrderForm() {
                 <Alert
                   severity="info"
                   sx={{
-                    borderRadius: isMobile ? 2 : 1,
+                    borderRadius: isMobile ? 1.5 : 1,
                     fontSize: isMobile ? '0.813rem' : undefined,
                     py: isMobile ? 1 : undefined
                   }}
@@ -715,7 +718,7 @@ function PurchaseOrderForm() {
                 <TableContainer
                   component={Paper}
                   sx={{
-                    borderRadius: isMobile ? 2 : 1,
+                    borderRadius: isMobile ? 1.5 : 1,
                     boxShadow: isMobile ? 'none' : undefined,
                     border: isMobile ? '1px solid rgba(0,0,0,0.05)' : 'none'
                   }}
@@ -824,7 +827,7 @@ function PurchaseOrderForm() {
         {/* Sidebar */}
         <Grid item xs={12} md={4}>
           {/* Financial Summary */}
-          <Card sx={{ mb: 3 }}>
+          <Card sx={{ mb: 2 }}>
             <CardContent>
               <Typography variant="h6" gutterBottom>
                 {t('purchaseOrders:labels.finSummary')}
@@ -885,7 +888,7 @@ function PurchaseOrderForm() {
           {/* Selected Supplier Info */}
           {formData.supplier && (
             <Card sx={{
-              borderRadius: isMobile ? 2.5 : 2,
+              borderRadius: 1.5,
               boxShadow: isMobile ? '0 2px 12px rgba(0,0,0,0.08)' : '0 2px 8px rgba(0,0,0,0.1)',
               backdropFilter: isMobile ? 'blur(10px)' : 'none',
               border: isMobile ? '1px solid rgba(0,0,0,0.05)' : 'none',
@@ -941,7 +944,7 @@ function PurchaseOrderForm() {
                   variant="outlined"
                   onClick={() => navigate(`/suppliers/${formData.supplier.id}`)}
                   sx={{
-                    borderRadius: isMobile ? 2 : 1,
+                    borderRadius: 1,
                     fontSize: isMobile ? '0.875rem' : undefined,
                     py: isMobile ? 1 : undefined
                   }}

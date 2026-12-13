@@ -363,6 +363,13 @@ class PurchaseOrderItem(models.Model):
     def __str__(self):
         return f"{self.product_reference} - {self.description}"
 
+    @property
+    def product_name(self):
+        """Libelle affiche (PDF) : nom du produit, sinon la description libre."""
+        if self.product_id and getattr(self.product, 'name', None):
+            return self.product.name
+        return self.description
+
     def clean(self):
         """Validation de l'article de bon de commande"""
         super().clean()

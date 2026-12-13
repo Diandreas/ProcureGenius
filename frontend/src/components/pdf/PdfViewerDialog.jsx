@@ -13,22 +13,35 @@ import {
   Dialog, Box, IconButton, Typography, CircularProgress, Button, useMediaQuery,
 } from '@mui/material';
 import {
-  Close, Download, Share as ShareIcon, NavigateBefore, NavigateNext,
+  Close, Download, Share as ShareIcon, NavigateBefore, NavigateNext, Print as PrintIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { isNativePlatform, savePdfToDevice, sharePdf } from '../../services/pdfNative';
+// eslint-disable-next-line import/no-unresolved
+import { printPdfBlob } from '../../services/pdfPrint';
+import PdfJsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?worker';
 
-// Worker pdf.js.
-// - Natif (Capacitor) : worker local du bundle (servi correctement par la
-//   webview, fonctionne hors-ligne).
-// - Web : worker depuis un CDN. Le worker local .mjs est servi par Nginx en
-//   "application/octet-stream" -> rejete par le navigateur (MIME strict). Le
-//   CDN le sert avec le bon type JS.
-pdfjs.GlobalWorkerOptions.workerSrc = isNativePlatform()
-  ? new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString()
-  : `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+
+// Worker pdf.js, embarque dans le build (Vite le livre en fichier .js : bon
+// type MIME quel que soit le serveur, et precharge par le service worker).
+// L'aperçu fonctionne donc aussi hors ligne, dans le navigateur comme dans
+// l'app native. Avant : CDN unpkg -> aperçu impossible sans reseau.
+
+if (typeof window !== 'undefined' && !pdfjs.GlobalWorkerOptions.workerPort) {
+  try {
+    pdfjs.GlobalWorkerOptions.workerPort = new PdfJsWorker();
+  } catch {
+    // Navigateur sans worker module : repli sur l'ancien chargement
+    pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+  }
+}
 
 const BG = '#1e222d';
+
+// Bouton Imprimer : ordinateur uniquement (cadre cache). Sur telephone, on
+// imprime depuis Partager (feuille du systeme) ; dans l'app, depuis Telecharger.
+const canFramePrint = typeof window !== 'undefined' && !isNativePlatform()
+  && !(window.matchMedia?.('(pointer: coarse)').matches || /iPhone|iPad|Android/i.test(navigator.userAgent || ''));
 
 export default function PdfViewerDialog({ open, blob, filename = 'document.pdf', title, onClose }) {
   const { t } = useTranslation(['invoices', 'common']);
@@ -69,8 +82,8 @@ export default function PdfViewerDialog({ open, blob, filename = 'document.pdf',
       } else if (navigator.share) {
         await navigator.share({ files: [new File([blob], filename, { type: 'application/pdf' })], title });
       } else {
-        const url = URL.createObjectURL(blob);
-        window.open(url, '_blank');
+        await handleDownload(); // pas de partage (ordinateur) : on telecharge
+        return;
       }
     } catch { /* annulation utilisateur : silencieux */ }
     finally { setBusy(false); }
@@ -95,6 +108,11 @@ export default function PdfViewerDialog({ open, blob, filename = 'document.pdf',
           overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {title || filename}
         </Typography>
+        {canFramePrint && (
+          <IconButton onClick={() => printPdfBlob(blob, filename, title)} disabled={busy || !blob} sx={{ color: '#fff' }} aria-label={t('invoices:buttons.print')}>
+            <PrintIcon />
+          </IconButton>
+        )}
         <IconButton onClick={handleShare} disabled={busy} sx={{ color: '#fff' }} aria-label={t('invoices:pdfViewer.share')}>
           <ShareIcon />
         </IconButton>
@@ -142,11 +160,11 @@ export default function PdfViewerDialog({ open, blob, filename = 'document.pdf',
       {/* Boutons bas (mobile-friendly) */}
       <Box sx={{ display: 'flex', gap: 1.5, p: 1.5, bgcolor: 'rgba(0,0,0,0.25)' }}>
         <Button fullWidth startIcon={<Download />} onClick={handleDownload} disabled={busy}
-          variant="contained" sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}>
+          variant="contained" sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 700 }}>
           {t('invoices:pdfViewer.download')}
         </Button>
         <Button fullWidth startIcon={<ShareIcon />} onClick={handleShare} disabled={busy}
-          variant="outlined" sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700,
+          variant="outlined" sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 700,
           color: '#fff', borderColor: 'rgba(255,255,255,0.4)' }}>
           {t('invoices:pdfViewer.share')}
         </Button>

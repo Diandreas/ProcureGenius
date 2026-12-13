@@ -86,6 +86,7 @@
     "bankSwiftHelper": "Code d'identification de la banque (transactions internationales)",
     "logoAndBrand": "Logo & Marque",
     "logoPreview": "Aperçu",
+    "logoOnDocuments": "Affiché sur vos factures et bons de commande",
     "examplePlaceholder": "Ex: {{value}}"
   },
   "billing": {

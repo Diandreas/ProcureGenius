@@ -32,6 +32,48 @@
     "create": "Erstellung",
     "update": "Aktualisierung",
     "delete": "Löschung",
-    "settle": "Zahlung"
+    "settle": "Zahlung",
+    "payment": "Zahlung"
+  },
+  "pill": {
+    "offline": "Offline",
+    "offlinePending": "Offline · {{count}} ausstehend",
+    "syncing": "Wird gesendet…",
+    "pending": "{{count}} warten auf Versand",
+    "failed_one": "{{count}} Eintrag prüfen",
+    "failed_other": "{{count}} Einträge prüfen",
+    "synced": "Alles aktuell"
+  },
+  "sheet": {
+    "title": "Änderungen auf diesem Gerät",
+    "offlineIntro": "Sie sind offline. Arbeiten Sie weiter: Alles bleibt auf diesem Gerät und wird automatisch gesendet, sobald das Netz zurück ist.",
+    "onlineIntro": "Diese Änderungen werden automatisch gesendet. Bei einer Ablehnung korrigieren und erneut versuchen oder verwerfen.",
+    "empty": "Nichts ausstehend: alles wurde gesendet.",
+    "syncNow": "Jetzt senden",
+    "lastSync": "Zuletzt gesendet: {{when}}",
+    "neverSynced": "Noch nichts gesendet",
+    "open": "Öffnen",
+    "cancel": "Verwerfen",
+    "cancelConfirm": "Diese Änderung verwerfen? Sie wird von diesem Gerät entfernt.",
+    "cascade_one": "{{count}} verknüpfter Eintrag wurde ebenfalls verworfen.",
+    "cascade_other": "{{count}} verknüpfte Einträge wurden ebenfalls verworfen.",
+    "nextTry": "Nächster Versuch {{when}}"
+  },
+  "status": {
+    "pending": "Ausstehend",
+    "inflight": "Senden…",
+    "error": "Neuer Versuch geplant",
+    "failed": "Prüfen"
+  },
+  "unavailable": "Erfordert eine Verbindung",
+  "paymentQueued": "Zahlung auf dem Gerät gespeichert — sie wird gesendet, sobald das Netz zurück ist",
+  "deletedOffline": "Löschung gespeichert — sie wird gesendet, sobald das Netz zurück ist",
+  "logout": {
+    "title": "Nicht gesendete Änderungen",
+    "body_one": "{{count}} Änderung wurde noch nicht gesendet. Sie bleibt auf diesem Gerät gespeichert und wird gesendet, wenn sich dieses Konto das nächste Mal auf diesem Gerät anmeldet.",
+    "body_other": "{{count}} Änderungen wurden noch nicht gesendet. Sie bleiben auf diesem Gerät gespeichert und werden gesendet, wenn sich dieses Konto das nächste Mal auf diesem Gerät anmeldet.",
+    "confirm": "Abmelden",
+    "cancel": "Angemeldet bleiben",
+    "syncing": "Änderungen werden gesendet…"
   }
 }

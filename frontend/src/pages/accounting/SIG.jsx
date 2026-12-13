@@ -3,7 +3,7 @@ import {
   Box, Typography, TextField, CircularProgress, Alert, Button,
   Paper, Collapse, IconButton, Chip, useTheme,
 } from '@mui/material';
-import { ExpandMore, ExpandLess } from '@mui/icons-material';
+import { ExpandMore, ExpandLess, Refresh } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import accountingAPI from '../../services/accountingAPI';
 import useCurrency from '../../hooks/useCurrency';
@@ -39,8 +39,9 @@ function SoldeRow({ solde, format }) {
       <Box
         display="flex"
         alignItems="center"
-        px={2}
-        py={1.5}
+        gap={1}
+        px={{ xs: 1.25, sm: 2 }}
+        py={{ xs: 0.75, sm: 1 }}
         sx={{
           bgcolor: solde.final
             ? (isPositive ? 'success.main' : 'error.main')
@@ -54,7 +55,7 @@ function SoldeRow({ solde, format }) {
         }}
         onClick={() => hasLines && setOpen(o => !o)}
       >
-        <Box flex={1}>
+        <Box flex={1} minWidth={0}>
           <Typography
             variant={solde.final ? 'subtitle1' : solde.sous_total ? 'body1' : 'body2'}
             fontWeight={solde.final || solde.sous_total ? 700 : 500}
@@ -64,19 +65,21 @@ function SoldeRow({ solde, format }) {
           </Typography>
           <Typography
             variant="caption"
+            display="block"
+            sx={{ lineHeight: 1.3, whiteSpace: { xs: hasLines && !open ? 'nowrap' : 'normal', sm: 'normal' }, overflow: 'hidden', textOverflow: 'ellipsis' }}
             color={solde.final ? 'rgba(255,255,255,0.7)' : 'text.secondary'}
           >
             {description}
           </Typography>
         </Box>
 
-        <Box display="flex" alignItems="center" gap={1}>
+        <Box display="flex" alignItems="center" gap={{ xs: 0.5, sm: 1 }} flexShrink={0}>
           {hasLines && (
             <Chip
               label={t('accounting:sig.accountCount', { count: solde.lines.length })}
               size="small"
               variant="outlined"
-              sx={{ fontSize: '0.7rem', color: solde.final ? 'white' : undefined, borderColor: solde.final ? 'rgba(255,255,255,0.5)' : undefined }}
+              sx={{ display: { xs: 'none', sm: 'inline-flex' }, fontSize: '0.7rem', color: solde.final ? 'white' : undefined, borderColor: solde.final ? 'rgba(255,255,255,0.5)' : undefined }}
             />
           )}
           <Typography
@@ -107,7 +110,7 @@ function SoldeRow({ solde, format }) {
         <Collapse in={open}>
           <Box sx={{ bgcolor: 'action.hover', borderBottom: '1px solid', borderColor: 'divider' }}>
             {solde.lines.map((line, i) => (
-              <Box key={i} display="flex" justifyContent="space-between" px={4} py={0.75}
+              <Box key={i} display="flex" justifyContent="space-between" gap={1} px={{ xs: 2.5, sm: 4 }} py={0.5}
                 sx={{ borderBottom: i < solde.lines.length - 1 ? '1px solid' : 'none', borderColor: 'divider' }}>
                 <Typography variant="caption" color="text.secondary">
                   <span style={{ fontFamily: 'monospace', fontWeight: 600 }}>{line.code}</span>
@@ -150,17 +153,33 @@ export default function SIG() {
 
   useEffect(() => { load(); }, []);
 
+  // Bandeau d'information masquable (mémorisé)
+  const [infoDismissed, setInfoDismissed] = useState(() => {
+    try { return localStorage.getItem('sig_info_dismissed') === '1'; } catch { return false; }
+  });
+  const [infoExpanded, setInfoExpanded] = useState(false);
+  const dismissInfo = () => {
+    setInfoDismissed(true);
+    try { localStorage.setItem('sig_info_dismissed', '1'); } catch { /* ignore */ }
+  };
+
   return (
-    <Box p={{ xs: 2, sm: 3 }} maxWidth={860}>
+    <Box p={{ xs: 0.5, sm: 1.5 }} maxWidth={860}>
       <AccountingNav title={t('accounting:sig.title')} subtitle={t('accounting:sig.subtitle')} />
 
-      <Box display="flex" gap={2} mb={3} alignItems="center" flexWrap="wrap">
+      <Box display="flex" gap={1} mb={1.5} pt={0.5} alignItems="center" flexWrap={{ xs: 'wrap', sm: 'nowrap' }}>
         <TextField size="small" type="date" label={t('accounting:common.from')} InputLabelProps={{ shrink: true }}
-          value={start} onChange={(e) => setStart(e.target.value)} />
+          value={start} onChange={(e) => setStart(e.target.value)} sx={{ flex: { xs: '1 1 0', sm: '0 0 auto' }, minWidth: 0 }} />
         <TextField size="small" type="date" label={t('accounting:common.to')} InputLabelProps={{ shrink: true }}
-          value={end} onChange={(e) => setEnd(e.target.value)} />
-        <Button variant="contained" onClick={load} disabled={loading}>
-          {loading ? <CircularProgress size={20} /> : t('accounting:common.refresh')}
+          value={end} onChange={(e) => setEnd(e.target.value)} sx={{ flex: { xs: '1 1 0', sm: '0 0 auto' }, minWidth: 0 }} />
+        <Button variant="contained" onClick={load} disabled={loading} aria-label={t('accounting:common.refresh')}
+          sx={{ minWidth: { xs: 40, sm: 64 }, height: 40, px: { xs: 1, sm: 2 }, flexShrink: 0 }}>
+          {loading ? <CircularProgress size={20} /> : (
+            <>
+              <Refresh fontSize="small" sx={{ display: { xs: 'block', sm: 'none' } }} />
+              <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>{t('accounting:common.refresh')}</Box>
+            </>
+          )}
         </Button>
       </Box>
 
@@ -170,10 +189,15 @@ export default function SIG() {
 
       {data && (
         <>
-          <Alert severity="info" sx={{ mb: 2 }}>
-            {t('accounting:sig.info')}
-          </Alert>
-          <Paper elevation={0} sx={{ border: 'none', borderRadius: 3, boxShadow: neu, overflow: 'hidden' }}>
+          {!infoDismissed && (
+            <Alert severity="info" sx={{ mb: 1.5, py: 0, alignItems: 'center', '& .MuiAlert-message': { minWidth: 0, flex: 1 } }} onClose={dismissInfo}>
+              {/* Une ligne ; toucher pour lire le détail */}
+              <Box onClick={() => setInfoExpanded((v) => !v)} sx={{ cursor: 'pointer', whiteSpace: infoExpanded ? 'normal' : 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {t('accounting:sig.info')}
+              </Box>
+            </Alert>
+          )}
+          <Paper elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, overflow: 'hidden' }}>
             {data.soldes.map((solde, i) => (
               <SoldeRow key={i} solde={solde} format={format} />
             ))}

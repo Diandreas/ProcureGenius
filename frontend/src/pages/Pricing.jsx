@@ -146,13 +146,13 @@ const Pricing = () => {
 
             {/* Bascule mensuel / annuel (seulement si Stripe a des prix annuels) */}
             {annuelDisponible && (
-            <Box sx={{ display: 'inline-flex', mt: 3, p: '4px', border: `1px solid ${LINE}`, borderRadius: 999, bgcolor: 'rgba(255,255,255,0.5)' }}>
+            <Box sx={{ display: 'inline-flex', mt: 3, p: '4px', border: `1px solid ${LINE}`, borderRadius: 1.5, bgcolor: 'rgba(255,255,255,0.5)' }}>
               {[['monthly', t('subscription:billing.monthly')], ['yearly', t('subscription:billing.yearly')]].map(([val, label]) => (
                 <Box
                   key={val}
                   onClick={() => setBilling(val)}
                   sx={{
-                    px: 2.5, py: 0.9, borderRadius: 999, cursor: 'pointer', ...sans, fontSize: 13.5, fontWeight: 600,
+                    px: 2.5, py: 0.9, borderRadius: 1, cursor: 'pointer', ...sans, fontSize: 13.5, fontWeight: 600,
                     transition: 'all .2s',
                     bgcolor: billing === val ? INK : 'transparent',
                     color: billing === val ? IVORY : 'rgba(20,17,14,0.55)',

@@ -50,6 +50,9 @@ import { useSnackbar } from 'notistack';
 import { useTranslation } from 'react-i18next';
 import { productsAPI } from '../../services/api';
 import { offlineData } from '../../services/offline/entities';
+import { isOffline } from '../../services/offline';
+import useOnline from '../../hooks/useOnline';
+import OfflineBadge from '../../components/mobile/OfflineBadge';
 import { formatDate } from '../../utils/formatters';
 import useCurrency from '../../hooks/useCurrency';
 import LoadingState from '../../components/LoadingState';
@@ -67,6 +70,7 @@ import useSwipeTabs from '../../hooks/useSwipeTabs';
 const IS_NATIVE = isNativePlatform();
 import { useHeader } from '../../contexts/HeaderContext';
 import { NeumorphicPanel, neuShadows } from '../../components/neumorphic/NeumorphicList';
+import { printPdfBlob } from '../../services/pdfPrint';
 
 // Configuration des types de produits (harmonisé avec ProductCard)
 const TYPE_CONFIG = {
@@ -91,7 +95,8 @@ const TYPE_CONFIG = {
 };
 
 function ProductDetail() {
-  const { t } = useTranslation(['products', 'common']);
+  const { t } = useTranslation(['products', 'common', 'offline']);
+  const online = useOnline();
   const { format: formatCurrency } = useCurrency();
   const { id } = useParams();
   const navigate = useNavigate();
@@ -111,9 +116,15 @@ function ProductDetail() {
   const { setPageHeader } = useHeader();
 
   useEffect(() => {
+    setStatistics(null);
     fetchProduct();
     fetchStatistics();
   }, [id]);
+
+  // Statistiques : chargees au retour du reseau si elles manquent
+  useEffect(() => {
+    if (online && product && !statistics) fetchStatistics();
+  }, [online]);
 
   // Update Global Header
   useEffect(() => {
@@ -145,6 +156,8 @@ function ProductDetail() {
   };
 
   const fetchStatistics = async () => {
+    // Hors ligne : pas d'appel (statistiques calculees par le serveur)
+    if (isOffline()) return;
     try {
       const response = await productsAPI.getStatistics(id);
       setStatistics(response.data);
@@ -156,8 +169,13 @@ function ProductDetail() {
   const handleDelete = async () => {
     if (window.confirm(t('products:messages.deleteConfirmation', { name: product.name }))) {
       try {
-        await productsAPI.delete(id);
-        enqueueSnackbar(t('products:messages.productDeleted'), { variant: 'success' });
+        const wasOffline = isOffline();
+        await offlineData.products.delete(id);
+        if (wasOffline) {
+          enqueueSnackbar(t('offline:deletedOffline'), { variant: 'info' });
+        } else {
+          enqueueSnackbar(t('products:messages.productDeleted'), { variant: 'success' });
+        }
         navigate('/products');
       } catch (error) {
         enqueueSnackbar(t('products:messages.deleteError'), { variant: 'error' });
@@ -200,17 +218,8 @@ function ProductDetail() {
         pdfViewer.preview(generatedPdfBlob, fname, t('products:pdf.previewTitle', { name: product.name }));
         return;
       }
-      const pdfUrl = URL.createObjectURL(generatedPdfBlob);
-      const printWindow = window.open(pdfUrl, '_blank');
-      if (printWindow) {
-        printWindow.onload = () => {
-          printWindow.print();
-          setTimeout(() => URL.revokeObjectURL(pdfUrl), 100);
-        };
-        enqueueSnackbar(t('products:messages.printWindowOpened', 'Fenêtre d\'impression ouverte'), { variant: 'success' });
-      } else {
-        enqueueSnackbar(t('products:messages.cannotOpenPrintWindow', 'Impossible d\'ouvrir la fenêtre d\'impression'), { variant: 'error' });
-      }
+      // Impression sans popup (cadre cache sur ordinateur, visionneuse sur mobile)
+      printPdfBlob(generatedPdfBlob);
     }
     setPdfDialogOpen(false);
     setGeneratedPdfBlob(null);
@@ -261,13 +270,11 @@ function ProductDetail() {
 
   return (
     <Box sx={{
-      p: { xs: 0, sm: 2, md: 3 },
-      pb: isMobile ? 12 : 3, // Space for mobile nav
-      bgcolor: 'background.default',
-      minHeight: '100vh'
+      p: 0,
+      bgcolor: 'background.default'
     }}>
       {/* Header - Simple back button on desktop */}
-      <Box sx={{ mb: 3, display: { xs: 'none', md: 'block' } }}>
+      <Box sx={{ mb: 2, display: { xs: 'none', md: 'block' } }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
           <IconButton onClick={() => navigate('/products')} size="medium">
             <ArrowBack />
@@ -275,6 +282,7 @@ function ProductDetail() {
           <Typography variant="h4" fontWeight="bold">
             {product.name}
           </Typography>
+          <OfflineBadge record={product} />
         </Box>
       </Box>
 
@@ -286,7 +294,7 @@ function ProductDetail() {
             display: 'flex',
             gap: isMobile ? 0.5 : 1,
             p: isMobile ? 0.5 : 0.75,
-            borderRadius: 3,
+            borderRadius: 1.5,
             boxShadow: th => neuShadows.shadowInset(th),
             bgcolor: 'background.default',
             overflowX: 'auto',
@@ -316,7 +324,7 @@ function ProductDetail() {
                     py: isMobile ? 1 : 1.1,
                     border: 'none',
                     cursor: 'pointer',
-                    borderRadius: 2.25,
+                    borderRadius: 1.5,
                     fontFamily: 'inherit',
                     fontSize: '0.82rem',
                     fontWeight: selected ? 700 : 500,
@@ -351,17 +359,22 @@ function ProductDetail() {
               {/* Hero produit */}
               <NeumorphicPanel accent={typeConfig.color} sx={{ mb: isMobile ? 1.5 : 2.5, p: { xs: 2, sm: 2.5 } }}>
                 <Box sx={{ display: 'flex', gap: 2 }}>
-                  <Avatar src={product.image} variant="rounded" sx={{ width: { xs: 64, sm: 84 }, height: { xs: 64, sm: 84 }, bgcolor: typeConfig.color, borderRadius: 3, flexShrink: 0 }}>
+                  <Avatar src={product.image} variant="rounded" sx={{ width: { xs: 64, sm: 84 }, height: { xs: 64, sm: 84 }, bgcolor: typeConfig.color, borderRadius: 1.5, flexShrink: 0 }}>
                     <TypeIcon sx={{ fontSize: { xs: 30, sm: 42 }, color: 'white' }} />
                   </Avatar>
                   <Box sx={{ flex: 1, minWidth: 0 }}>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 1 }}>
-                      <Typography sx={{ fontWeight: 800, fontSize: { xs: '1.05rem', sm: '1.4rem' }, lineHeight: 1.2 }}>{product.name}</Typography>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0 }}>
+                        <Typography sx={{ fontWeight: 800, fontSize: { xs: '1.05rem', sm: '1.4rem' }, lineHeight: 1.2 }}>{product.name}</Typography>
+                        <Box sx={{ display: { xs: 'flex', md: 'none' }, flexShrink: 0 }}>
+                          <OfflineBadge record={product} compact />
+                        </Box>
+                      </Box>
                       {/* Actions (mobile + desktop) */}
                       <Stack direction="row" spacing={0.5} sx={{ flexShrink: 0 }}>
-                        <IconButton size="small" aria-label={t('products:tooltips.downloadPdfReport')} onClick={() => setPdfDialogOpen(true)} sx={{ borderRadius: 2, color: 'success.main', boxShadow: th => neuShadows.shadowInset(th) }}><PictureAsPdf sx={{ fontSize: 18 }} /></IconButton>
-                        <IconButton size="small" aria-label={t('products:tooltips.editProduct')} onClick={() => navigate(`/products/${id}/edit`)} sx={{ borderRadius: 2, color: 'primary.main', boxShadow: th => neuShadows.shadowInset(th) }}><Edit sx={{ fontSize: 18 }} /></IconButton>
-                        <IconButton size="small" aria-label={t('products:tooltips.deleteProduct')} onClick={handleDelete} sx={{ borderRadius: 2, color: 'error.main', boxShadow: th => neuShadows.shadowInset(th) }}><Delete sx={{ fontSize: 18 }} /></IconButton>
+                        <IconButton size="small" aria-label={t('products:tooltips.downloadPdfReport')} onClick={() => setPdfDialogOpen(true)} sx={{ borderRadius: 1, color: 'success.main', boxShadow: th => neuShadows.shadowInset(th) }}><PictureAsPdf sx={{ fontSize: 18 }} /></IconButton>
+                        <IconButton size="small" aria-label={t('products:tooltips.editProduct')} onClick={() => navigate(`/products/${id}/edit`)} sx={{ borderRadius: 1, color: 'primary.main', boxShadow: th => neuShadows.shadowInset(th) }}><Edit sx={{ fontSize: 18 }} /></IconButton>
+                        <IconButton size="small" aria-label={t('products:tooltips.deleteProduct')} onClick={handleDelete} sx={{ borderRadius: 1, color: 'error.main', boxShadow: th => neuShadows.shadowInset(th) }}><Delete sx={{ fontSize: 18 }} /></IconButton>
                       </Stack>
                     </Box>
                     <Typography sx={{ fontSize: '0.75rem', color: 'text.secondary', mt: 0.25 }}>{t('products:labels.reference')}: {product.reference || product.sku || '—'}</Typography>
@@ -373,7 +386,7 @@ function ProductDetail() {
                   </Box>
                 </Box>
                 {/* Prix en avant */}
-                <Box sx={{ mt: 2, p: 1.5, borderRadius: 3, display: 'flex', alignItems: 'baseline', gap: 1.5, boxShadow: th => neuShadows.shadowInset(th) }}>
+                <Box sx={{ mt: 2, p: 1.5, borderRadius: 1.5, display: 'flex', alignItems: 'baseline', gap: 1.5, boxShadow: th => neuShadows.shadowInset(th) }}>
                   <Typography sx={{ fontWeight: 800, fontSize: { xs: '1.4rem', sm: '1.8rem' }, color: 'text.primary', letterSpacing: '-0.02em' }}>{formatCurrency(product.price)}</Typography>
                   <Typography sx={{ fontSize: '0.78rem', color: 'text.secondary' }}>{t('products:detail.sellingPriceCaption')}</Typography>
                 </Box>
@@ -392,7 +405,7 @@ function ProductDetail() {
                   <Grid container spacing={1.5}>
                     {product.supplier_name && (
                       <Grid item xs={12} sm={6}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1.25, borderRadius: 2.5, boxShadow: th => neuShadows.shadowInset(th) }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1.25, borderRadius: 1.5, boxShadow: th => neuShadows.shadowInset(th) }}>
                           <Avatar sx={{ bgcolor: 'primary.main', width: 32, height: 32 }}><Business sx={{ fontSize: 18 }} /></Avatar>
                           <Box sx={{ minWidth: 0 }}>
                             <Typography sx={{ fontSize: '0.62rem', color: 'text.secondary', textTransform: 'uppercase' }}>{t('products:labels.supplier')}</Typography>
@@ -403,7 +416,7 @@ function ProductDetail() {
                     )}
                     {product.warehouse_name && (
                       <Grid item xs={12} sm={6}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1.25, borderRadius: 2.5, boxShadow: th => neuShadows.shadowInset(th) }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1.25, borderRadius: 1.5, boxShadow: th => neuShadows.shadowInset(th) }}>
                           <Avatar sx={{ bgcolor: 'warning.main', width: 32, height: 32 }}><Warehouse sx={{ fontSize: 18 }} /></Avatar>
                           <Box sx={{ minWidth: 0 }}>
                             <Typography sx={{ fontSize: '0.62rem', color: 'text.secondary', textTransform: 'uppercase' }}>{t('products:labels.warehouse')}</Typography>
@@ -421,7 +434,7 @@ function ProductDetail() {
                 <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.05em', mb: 1.5 }}>{t('products:labels.pricing')}</Typography>
                 <Grid container spacing={1.5}>
                   <Grid item xs={product.cost_price > 0 ? 4 : 12}>
-                    <Box sx={{ p: 1.5, borderRadius: 2.5, textAlign: 'center', boxShadow: th => neuShadows.shadowInset(th) }}>
+                    <Box sx={{ p: 1.5, borderRadius: 1.5, textAlign: 'center', boxShadow: th => neuShadows.shadowInset(th) }}>
                       <Typography sx={{ fontSize: '0.62rem', color: 'text.secondary', textTransform: 'uppercase' }}>{t('products:labels.price')}</Typography>
                       <Typography sx={{ fontWeight: 800, fontSize: '1.05rem', color: 'primary.main' }}>{formatCurrency(product.price)}</Typography>
                     </Box>
@@ -429,13 +442,13 @@ function ProductDetail() {
                   {product.cost_price > 0 && (
                     <>
                       <Grid item xs={4}>
-                        <Box sx={{ p: 1.5, borderRadius: 2.5, textAlign: 'center', boxShadow: th => neuShadows.shadowInset(th) }}>
+                        <Box sx={{ p: 1.5, borderRadius: 1.5, textAlign: 'center', boxShadow: th => neuShadows.shadowInset(th) }}>
                           <Typography sx={{ fontSize: '0.62rem', color: 'text.secondary', textTransform: 'uppercase' }}>{t('products:detail.cost')}</Typography>
                           <Typography sx={{ fontWeight: 800, fontSize: '1.05rem', color: 'warning.main' }}>{formatCurrency(product.cost_price)}</Typography>
                         </Box>
                       </Grid>
                       <Grid item xs={4}>
-                        <Box sx={{ p: 1.5, borderRadius: 2.5, textAlign: 'center', boxShadow: th => neuShadows.shadowInset(th) }}>
+                        <Box sx={{ p: 1.5, borderRadius: 1.5, textAlign: 'center', boxShadow: th => neuShadows.shadowInset(th) }}>
                           <Typography sx={{ fontSize: '0.62rem', color: 'text.secondary', textTransform: 'uppercase' }}>{t('products:detail.margin')}</Typography>
                           <Typography sx={{ fontWeight: 800, fontSize: '1.05rem', color: 'success.main' }}>{Math.round(((product.price - product.cost_price) / product.price) * 100)}%</Typography>
                         </Box>
@@ -451,19 +464,24 @@ function ProductDetail() {
                   <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.05em', mb: 1.5 }}>{t('products:detail.performance')}</Typography>
                   <Grid container spacing={1.5}>
                     <Grid item xs={6}>
-                      <Box sx={{ p: 1.5, borderRadius: 2.5, textAlign: 'center', boxShadow: th => neuShadows.shadowInset(th) }}>
+                      <Box sx={{ p: 1.5, borderRadius: 1.5, textAlign: 'center', boxShadow: th => neuShadows.shadowInset(th) }}>
                         <Typography sx={{ fontSize: '0.62rem', color: 'text.secondary', textTransform: 'uppercase' }}>{t('products:statistics.invoices')}</Typography>
                         <Typography sx={{ fontWeight: 800, fontSize: '1.2rem' }}>{statistics.sales_summary.total_invoices || 0}</Typography>
                       </Box>
                     </Grid>
                     <Grid item xs={6}>
-                      <Box sx={{ p: 1.5, borderRadius: 2.5, textAlign: 'center', boxShadow: th => neuShadows.shadowInset(th) }}>
+                      <Box sx={{ p: 1.5, borderRadius: 1.5, textAlign: 'center', boxShadow: th => neuShadows.shadowInset(th) }}>
                         <Typography sx={{ fontSize: '0.62rem', color: 'text.secondary', textTransform: 'uppercase' }}>{t('products:detail.revenueGenerated')}</Typography>
                         <Typography sx={{ fontWeight: 800, fontSize: '1.2rem', color: 'success.main' }}>{formatCurrency(statistics.sales_summary.total_sales_amount || 0)}</Typography>
                       </Box>
                     </Grid>
                   </Grid>
                 </NeumorphicPanel>
+              )}
+              {!statistics && !online && (
+                <Typography variant="caption" color="text.disabled" sx={{ display: 'block', px: 0.5 }}>
+                  {t('products:detail.performance')} — {t('offline:unavailable')}
+                </Typography>
               )}
             </Grid>
 
@@ -493,17 +511,21 @@ function ProductDetail() {
       {/* Tab: Factures */}
       {activeTab === 1 && (
         <Box sx={{ px: isMobile ? 1.5 : 0 }}>
-          <NeumorphicPanel accent={typeConfig.color} sx={{ p: { xs: 1.5, sm: 2.5 } }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+          <NeumorphicPanel accent={typeConfig.color} sx={{ p: { xs: 1.5, sm: 2 } }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: { xs: 1, sm: 2 } }}>
               <Receipt sx={{ color: typeConfig.color, fontSize: 22 }} />
               <Typography sx={{ fontWeight: 700, fontSize: { xs: '0.95rem', sm: '1.1rem' } }}>
                 {t('products:tabs.invoices')}
               </Typography>
             </Box>
-            <ProductInvoicesTable
-              invoices={statistics?.recent_invoices}
-              loading={!statistics}
-            />
+            {!statistics && !online ? (
+              <Typography variant="body2" color="text.disabled" sx={{ py: 2, textAlign: 'center' }}>{t('offline:unavailable')}</Typography>
+            ) : (
+              <ProductInvoicesTable
+                invoices={statistics?.recent_invoices}
+                loading={!statistics}
+              />
+            )}
           </NeumorphicPanel>
         </Box>
       )}
@@ -511,17 +533,21 @@ function ProductDetail() {
       {/* Tab: Clients */}
       {activeTab === 2 && (
         <Box sx={{ px: isMobile ? 1.5 : 0 }}>
-          <NeumorphicPanel accent={typeConfig.color} sx={{ p: { xs: 1.5, sm: 2.5 } }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+          <NeumorphicPanel accent={typeConfig.color} sx={{ p: { xs: 1.5, sm: 2 } }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: { xs: 1, sm: 2 } }}>
               <People sx={{ color: typeConfig.color, fontSize: 22 }} />
               <Typography sx={{ fontWeight: 700, fontSize: { xs: '0.95rem', sm: '1.1rem' } }}>
                 {t('products:tabs.clients')}
               </Typography>
             </Box>
-            <ProductClientsTable
-              clients={statistics?.top_clients}
-              loading={!statistics}
-            />
+            {!statistics && !online ? (
+              <Typography variant="body2" color="text.disabled" sx={{ py: 2, textAlign: 'center' }}>{t('offline:unavailable')}</Typography>
+            ) : (
+              <ProductClientsTable
+                clients={statistics?.top_clients}
+                loading={!statistics}
+              />
+            )}
           </NeumorphicPanel>
         </Box>
       )}
@@ -529,12 +555,17 @@ function ProductDetail() {
       {/* Tab: Lots - Affiché uniquement pour les produits physiques (Index 3 si type physical) */}
       {product?.product_type === 'physical' && activeTab === 3 && (
         <Box sx={{ px: isMobile ? 1.5 : 0 }}>
-          <NeumorphicPanel accent={typeConfig.color} sx={{ p: { xs: 1.5, sm: 2.5 } }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+          <NeumorphicPanel accent={typeConfig.color} sx={{ p: { xs: 1.5, sm: 2 } }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: { xs: 1, sm: 2 } }}>
               <Warehouse sx={{ color: typeConfig.color, fontSize: 22 }} />
               <Typography sx={{ fontWeight: 700, fontSize: { xs: '0.95rem', sm: '1.1rem' } }}>{t('products:tabs.batches')}</Typography>
             </Box>
-            <ProductBatchesTab productId={id} onStockChange={fetchProduct} />
+            {/* Outils de stock (lots, ajustements, pertes) : serveur uniquement */}
+            {online ? (
+              <ProductBatchesTab productId={id} onStockChange={fetchProduct} />
+            ) : (
+              <Typography variant="body2" color="text.disabled" sx={{ py: 2, textAlign: 'center' }}>{t('offline:unavailable')}</Typography>
+            )}
           </NeumorphicPanel>
         </Box>
       )}
@@ -542,14 +573,18 @@ function ProductDetail() {
       {/* Tab: Mouvements de Stock - Affiché uniquement pour les produits physiques (Index 4 maintenant car on a ajouté Lots) */}
       {product?.product_type === 'physical' && activeTab === 4 && (
         <Box sx={{ px: isMobile ? 1.5 : 0 }}>
-          <NeumorphicPanel accent={typeConfig.color} sx={{ p: { xs: 1.5, sm: 2.5 } }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+          <NeumorphicPanel accent={typeConfig.color} sx={{ p: { xs: 1.5, sm: 2 } }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: { xs: 1, sm: 2 } }}>
               <History sx={{ color: typeConfig.color, fontSize: 22 }} />
               <Typography sx={{ fontWeight: 700, fontSize: { xs: '0.95rem', sm: '1.1rem' } }}>
                 {t('products:tabs.movements')}
               </Typography>
             </Box>
-            <StockMovementsTab productId={id} productType={product?.product_type} />
+            {online ? (
+              <StockMovementsTab productId={id} productType={product?.product_type} />
+            ) : (
+              <Typography variant="body2" color="text.disabled" sx={{ py: 2, textAlign: 'center' }}>{t('offline:unavailable')}</Typography>
+            )}
           </NeumorphicPanel>
         </Box>
       )}

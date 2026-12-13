@@ -6,6 +6,7 @@ from django.template.loader import render_to_string
 from django.conf import settings
 from django.db.models import Sum, Count, Avg, Q
 from django.utils import timezone as django_tz
+from django.utils.formats import date_format
 from datetime import datetime, timedelta
 import base64
 import qrcode
@@ -382,7 +383,7 @@ class ReportPDFGenerator:
             
             # Factures récentes
             try:
-                recent_invoices = list(invoices.order_by('-issue_date')[:20])
+                recent_invoices = list(invoices.order_by('-created_at')[:20])
             except Exception as e:
                 print(f"Erreur chargement factures récentes: {e}")
                 recent_invoices = []
@@ -463,7 +464,7 @@ class ReportPDFGenerator:
             
             # Ventes récentes
             try:
-                recent_sales = list(invoice_items.select_related('invoice', 'invoice__client').order_by('-invoice__issue_date')[:15])
+                recent_sales = list(invoice_items.select_related('invoice', 'invoice__client').order_by('-invoice__created_at')[:15])
             except Exception as e:
                 print(f"Erreur chargement ventes récentes: {e}")
                 recent_sales = []
@@ -717,7 +718,9 @@ class ReportPDFGenerator:
             month_count = len(month_invoices)
             
             monthly_evolution.append({
-                'month': month_date.strftime('%b %Y'),
+                # Libellé localisé selon la langue active (« Juillet 2026 » / « July 2026 »)
+                'month': date_format(month_date, 'F Y').capitalize(),
+                'month_date': month_date,
                 'total': month_total,
                 'count': month_count
             })
@@ -1461,10 +1464,6 @@ def generate_products_report_pdf(products, user=None, date_start=None, date_end=
     return report_generator.generate_products_report(products, user, date_start, date_end)
 
 
-def generate_clients_report_pdf(clients, user=None, date_start=None, date_end=None):
-    return report_generator.generate_clients_report(clients, user, date_start, date_end)
-
-
-def generate_products_report_pdf(products, user=None, date_start=None, date_end=None):
-    return report_generator.generate_products_report(products, user, date_start, date_end)
+def generate_suppliers_report_pdf(suppliers, user=None, date_start=None, date_end=None):
+    return report_generator.generate_suppliers_report(suppliers, user, date_start, date_end)
 

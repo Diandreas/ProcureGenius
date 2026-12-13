@@ -31,12 +31,14 @@ import useCurrency from '../../hooks/useCurrency';
 import PullToRefresh from '../../components/mobile/PullToRefresh';
 import { useHeader } from '../../contexts/HeaderContext';
 import { NeumorphicKpis, NeumorphicSearch, NeumorphicCard } from '../../components/neumorphic/NeumorphicList';
+import OfflineBadge from '../../components/mobile/OfflineBadge';
 import EmptyState from '../../components/EmptyState';
 import LoadingState from '../../components/LoadingState';
 import ErrorState from '../../components/ErrorState';
 import DateNavigator from '../../components/common/DateNavigator';
 import { generatePurchaseOrdersBulkReport, downloadPDF, openPDFInNewTab } from '../../services/pdfReportService';
 import { generatePurchaseOrderPDF, openPDFInNewTab as openSinglePDF } from '../../services/pdfService';
+import { printPdfBlob } from '../../services/pdfPrint';
 
 function PurchaseOrders() {
   const { t } = useTranslation(['purchaseOrders', 'common']);
@@ -125,7 +127,7 @@ function PurchaseOrders() {
           startIcon={<ShoppingCart />}
           onClick={() => navigate('/purchase-orders/new')}
           sx={{
-            borderRadius: 2.5,
+            borderRadius: 1,
             textTransform: 'none',
             fontWeight: 600,
             px: { xs: 2, sm: 3 },
@@ -179,16 +181,10 @@ function PurchaseOrders() {
     } else if (action === 'preview') {
       openPDFInNewTab(generatedPdfBlob);
     } else if (action === 'print') {
-      const pdfUrl = URL.createObjectURL(generatedPdfBlob);
-      const printWindow = window.open(pdfUrl, '_blank');
-      if (printWindow) {
-        printWindow.onload = () => {
-          printWindow.print();
-          setTimeout(() => URL.revokeObjectURL(pdfUrl), 100);
-        };
-      }
+      // Impression sans popup (cadre cache sur ordinateur, visionneuse sur mobile)
+      printPdfBlob(generatedPdfBlob);
     }
-    setPdfDialogOpen(false);
+    setReportDialogOpen(false);
   };
 
   const getStatusColor = (status) => {
@@ -249,6 +245,7 @@ function PurchaseOrders() {
         index={index}
         accentColor={accent}
         code={po.po_number}
+        badge={po._offline ? <OfflineBadge record={po} compact /> : null}
         status={{ label: getStatusLabel(po.status), color: accent }}
         title={po.supplier_name || po.title || t('purchaseOrders:labels.poFallback')}
         subtitle={po.supplier_name && po.title ? po.title : ''}
@@ -257,7 +254,7 @@ function PurchaseOrders() {
         onClick={() => navigate(`/purchase-orders/${po.id}`)}
         actions={(
           <IconButton size="small" onClick={(e) => { e.stopPropagation(); navigate(`/purchase-orders/${po.id}/edit`); }}
-            sx={{ width: 30, height: 30, borderRadius: 2, color: 'text.disabled', '&:hover': { color: 'primary.main', bgcolor: alpha(theme.palette.primary.main, 0.1) } }}>
+            sx={{ width: 30, height: 30, borderRadius: 1, color: 'text.disabled', '&:hover': { color: 'primary.main', bgcolor: alpha(theme.palette.primary.main, 0.1) } }}>
             <Edit sx={{ fontSize: 16 }} />
           </IconButton>
         )}
@@ -271,7 +268,7 @@ function PurchaseOrders() {
 
   return (
     <PullToRefresh onRefresh={fetchPurchaseOrders}>
-    <Box sx={{ p: { xs: 1.5, sm: 2.5 }, maxWidth: 1280, mx: 'auto' }}>
+    <Box sx={{ maxWidth: 1400, mx: 'auto' }}>
 
       <NeumorphicKpis
         activeKey={quickFilter}
@@ -299,10 +296,10 @@ function PurchaseOrders() {
           onAction={() => navigate('/purchase-orders/new')}
         />
       ) : (
-        <Grid container spacing={{ xs: 2, sm: 2.5 }}>
+        <Grid container spacing={{ xs: 0.75, sm: 1.5 }}>
           <AnimatePresence mode="popLayout">
             {filteredPurchaseOrders.map((po, index) => (
-              <Grid item xs={6} sm={6} md={4} lg={3} key={po.id}>
+              <Grid item xs={12} sm={6} md={4} lg={3} key={po.id}>
                 <POCard po={po} index={index} />
               </Grid>
             ))}
@@ -328,7 +325,7 @@ function PurchaseOrders() {
             <Typography variant="caption" color="text.secondary" sx={{ mb: 2, display: 'block' }}>
               {t('purchaseOrders:report.periodHelp')}
             </Typography>
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 3 }}>
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 2 }}>
               <TextField
                 label={t('purchaseOrders:report.dateStart')}
                 type="date"
@@ -457,7 +454,7 @@ function PurchaseOrders() {
         </DialogTitle>
         <DialogContent>
           {generatingPdf ? (
-            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 4 }}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 2.5 }}>
               <CircularProgress size={60} sx={{ mb: 2 }} />
               <Typography variant="body1" color="text.secondary">
                 {t('purchaseOrders:labels.generatingLabel', 'Génération du rapport en cours...')}

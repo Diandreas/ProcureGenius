@@ -199,7 +199,7 @@
       "error": "Error during setup"
     },
     "welcome": {
-      "title": "Welcome to ProcureGenius!",
+      "title": "Welcome to Procura!",
       "text": "I'm happy to help you set up your workspace. In a few steps, we'll tailor the app to your needs."
     },
     "company": {
@@ -257,7 +257,7 @@
     "done": {
       "title": "Setup complete!",
       "text": "Your workspace is ready. You can always change these settings later.",
-      "start": "Start using ProcureGenius"
+      "start": "Start using Procura"
     }
   },
   "checklist": {
@@ -339,7 +339,7 @@
     },
     "provider": {
       "welcome": {
-        "title": "Welcome to ProcureGenius!",
+        "title": "Welcome to Procura!",
         "description": "I'm Procury, your assistant. I'll walk you through the main features of the platform."
       },
       "dashboard": {
@@ -380,7 +380,7 @@
       },
       "complete": {
         "title": "You're ready!",
-        "description": "You now know the basics of ProcureGenius. Feel free to explore, and restart this tutorial from the help menu if needed."
+        "description": "You now know the basics of Procura. Feel free to explore, and restart this tutorial from the help menu if needed."
       }
     },
     "button": {

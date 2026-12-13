@@ -51,7 +51,7 @@ const fadeUp = (delay = 0) => ({
 
 const neuFieldSx = {
   '& .MuiOutlinedInput-root': {
-    borderRadius: '12px',
+    borderRadius: '4px',
     background: BG,
     boxShadow: SHADOW_IN,
     color: '#3d4a6b',
@@ -196,7 +196,7 @@ function Register() {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.4 }}
         >
-          <Box sx={{ background: BG, borderRadius: '24px', boxShadow: SHADOW_OUT, p: 5, textAlign: 'center', maxWidth: 400 }}>
+          <Box sx={{ background: BG, borderRadius: '6px', boxShadow: SHADOW_OUT, p: 5, textAlign: 'center', maxWidth: 400 }}>
             <Mascot pose="celebration" animation="bounce" size={120} />
             <Typography variant="h5" sx={{ mt: 2, mb: 1, fontWeight: 700, color: '#2d3a5a' }}>
               Inscription réussie !
@@ -246,7 +246,7 @@ function Register() {
         <Box
           sx={{
             background: BG,
-            borderRadius: '24px',
+            borderRadius: '6px',
             boxShadow: '20px 20px 50px #b8bec7, -20px -20px 50px #ffffff',
             p: { xs: 3.5, sm: 5 },
             position: 'relative',
@@ -256,7 +256,7 @@ function Register() {
           <Box sx={{
             position: 'absolute', top: -14, left: '50%', transform: 'translateX(-50%)',
             background: ACCENT,
-            borderRadius: '20px',
+            borderRadius: '6px',
             px: 3, py: 0.6,
             boxShadow: `0 4px 16px ${ACCENT}40`,
             whiteSpace: 'nowrap',
@@ -288,7 +288,7 @@ function Register() {
                 severity="error"
                 onClose={() => setError(null)}
                 sx={{
-                  mb: 2, borderRadius: 2,
+                  mb: 2, borderRadius: 1.5,
                   background: '#fde8e8',
                   boxShadow: 'inset 2px 2px 6px #e8c5c5, inset -2px -2px 6px #fff',
                   border: 'none', color: '#c0392b',
@@ -310,7 +310,7 @@ function Register() {
               onClick={handleGoogleLogin}
               sx={{
                 mb: 3, py: 1.4,
-                borderRadius: '14px',
+                borderRadius: '4px',
                 background: BG,
                 boxShadow: SHADOW_OUT,
                 border: 'none',
@@ -505,7 +505,7 @@ function Register() {
                   <Box
                     sx={{
                       background: BG,
-                      borderRadius: '12px',
+                      borderRadius: '6px',
                       boxShadow: SHADOW_IN,
                       px: 2, py: 1.2,
                     }}
@@ -551,7 +551,7 @@ function Register() {
                 sx={{
                   mt: 3, mb: 2.5,
                   py: 1.5,
-                  borderRadius: '14px',
+                  borderRadius: '4px',
                   fontWeight: 700,
                   fontSize: '0.95rem',
                   textTransform: 'none',

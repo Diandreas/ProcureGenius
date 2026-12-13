@@ -108,7 +108,7 @@ const InstallPWAPrompt = () => {
           right: { xs: 16, md: 'auto' },
           maxWidth: { xs: '100%', md: 400 },
           p: 3,
-          borderRadius: 3,
+          borderRadius: 1.5,
           zIndex: 1400,
           background: alpha(theme.palette.background.paper, 0.95),
           backdropFilter: 'blur(20px)',
@@ -149,7 +149,7 @@ const InstallPWAPrompt = () => {
             <Box
               component="img"
               src="/icon-192.png"
-              alt="ProcureGenius"
+              alt="Procura"
               sx={{
                 width: 48,
                 height: 48,
@@ -167,7 +167,7 @@ const InstallPWAPrompt = () => {
               fontSize: '1.1rem',
             }}
           >
-            {t('pwa.install.title', 'Installer ProcureGenius')}
+            {t('pwa.install.title', 'Installer Procura')}
           </Typography>
 
           {/* Description */}
@@ -211,7 +211,7 @@ const InstallPWAPrompt = () => {
                 onClick={handleDismiss}
                 fullWidth
                 sx={{
-                  borderRadius: 2,
+                  borderRadius: 1,
                   py: 1.2,
                   fontWeight: 600,
                   textTransform: 'none',
@@ -225,7 +225,7 @@ const InstallPWAPrompt = () => {
                 variant="text"
                 onClick={handleDismiss}
                 sx={{
-                  borderRadius: 2,
+                  borderRadius: 1,
                   py: 1.2,
                   px: 2,
                   fontWeight: 600,

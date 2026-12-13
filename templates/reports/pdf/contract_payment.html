@@ -1,41 +1,41 @@
 {% extends "reports/pdf/base_report.html" %}
+{% load invoice_filters %}
 
 {% block title %}Contrat de Paiement {{ contract.contract_number }}{% endblock %}
 
 {% block report_title %}CONTRAT DE PAIEMENT{% endblock %}
-{% block report_subtitle %}Réf : {{ contract.contract_number }} | Date : {% now "d/m/Y" %}{% endblock %}
+{% block report_subtitle %}Réf : {{ contract.contract_number }}<span class="sep">·</span>Date : {% now "d/m/Y" %}{% endblock %}
 
 {% block extra_styles %}
 <style>
     .contract-meta {
-        background: #f8fafc;
-        border-radius: 8px;
-        padding: 20px;
-        margin-bottom: 30px;
-        border: 1px solid #e2e8f0;
+        margin-bottom: 18px;
     }
     .payment-body {
-        font-size: 11pt;
+        font-size: 9.5pt;
         line-height: 1.6;
-        color: #334155;
+        color: #1f2733;
     }
     .payment-body h2 {
-        color: #0f172a;
-        font-size: 14pt;
-        margin-top: 25px;
-        margin-bottom: 10px;
-        border-bottom: 1px solid #e2e8f0;
+        color: #1f2733;
+        font-size: 11pt;
+        font-weight: 600;
+        margin-top: 18px;
+        margin-bottom: 8px;
+        padding-bottom: 4px;
+        border-bottom: 0.75pt solid #d5dbe3;
     }
+    .payment-body p { margin-bottom: 6px; }
     .amount-display {
-        background: #e0f2fe;
-        color: #0369a1;
-        font-size: 16pt;
-        font-weight: bold;
+        color: #1f2733;
+        font-size: 13pt;
+        font-weight: 700;
         text-align: center;
-        padding: 15px;
-        border-radius: 8px;
-        margin: 20px 0;
-        border: 2px dashed #7dd3fc;
+        padding: 10px;
+        margin: 16px 0;
+        border-top: 0.75pt solid #9aa4b2;
+        border-bottom: 0.75pt solid #9aa4b2;
+        font-variant-numeric: tabular-nums;
     }
     .signatures {
         margin-top: 60px;
@@ -44,13 +44,13 @@
     }
     .signature-box {
         width: 45%;
-        border-top: 1px solid #94a3b8;
+        border-top: 0.75pt solid #9aa4b2;
         padding-top: 10px;
     }
     .signature-box p {
         margin: 5px 0;
         font-weight: 600;
-        color: #1e293b;
+        color: #1f2733;
     }
 </style>
 {% endblock %}
@@ -82,7 +82,7 @@
     <p>Il est convenu par le présent document que la Partie Débitrice s'engage formellement et irrévocablement à payer à la Partie Créancière la somme stipulée ci-dessous au titre de : <strong>{{ contract.title }}</strong>.</p>
     
     <div class="amount-display">
-        MONTANT : {{ contract.total_value }} {{ contract.currency }}
+        MONTANT : {{ contract.total_value|money:contract.currency }}
     </div>
 
     <h2>2. Échéances et Modalités</h2>
@@ -100,7 +100,7 @@
 
     {% if contract.terms_and_conditions %}
     <h2>5. Conditions Générales</h2>
-    <div style="font-size: 10pt; color: #475569;">
+    <div style="font-size: 8.5pt; color: #5b6573;">
         {{ contract.terms_and_conditions|safe }}
     </div>
     {% endif %}

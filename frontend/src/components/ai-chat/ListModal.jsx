@@ -320,10 +320,8 @@ const ListModal = ({ open, onClose, title, items, entityType }) => {
               size="small"
               onClick={(e) => {
                 e.stopPropagation();
-                const pdfUrl = entityType === 'invoice'
-                  ? `/api/invoices/${item.id}/pdf/`
-                  : `/api/purchase-orders/${item.id}/pdf/`;
-                window.open(pdfUrl, '_blank');
+                // La fiche ouvre l'aperçu PDF (requête authentifiée, marche dans l'app native)
+                navigate(`${entityType === 'invoice' ? '/invoices' : '/purchase-orders'}/${item.id}?pdf=1`);
               }}
               sx={{
                 bgcolor: alpha(theme.palette.success.main, 0.08),
@@ -349,7 +347,7 @@ const ListModal = ({ open, onClose, title, items, entityType }) => {
       PaperProps={{
         elevation: 0,
         sx: {
-          borderRadius: 4,
+          borderRadius: 2,
           maxHeight: '85vh',
           boxShadow: '0 24px 80px rgba(0,0,0,0.2), 0 0 0 1px rgba(0,0,0,0.05)',
           overflow: 'hidden',
@@ -445,7 +443,7 @@ const ListModal = ({ open, onClose, title, items, entityType }) => {
               ),
               sx: {
                 bgcolor: isDark ? alpha('#fff', 0.05) : '#ffffff',
-                borderRadius: 3,
+                borderRadius: 1.5,
                 height: 50,
                 boxShadow: isDark ? 'none' : '0 4px 12px rgba(0,0,0,0.05)',
                 '& fieldset': { border: 'none' },
@@ -465,7 +463,7 @@ const ListModal = ({ open, onClose, title, items, entityType }) => {
         p: 3, 
         bgcolor: isDark ? '#0f172a' : '#f8fafc',
         '&::-webkit-scrollbar': { width: 8 },
-        '&::-webkit-scrollbar-thumb': { bgcolor: alpha(entityColor, 0.2), borderRadius: 4 },
+        '&::-webkit-scrollbar-thumb': { bgcolor: alpha(entityColor, 0.2), borderRadius: 1 },
       }}>
         <AnimatePresence mode="popLayout">
           {filteredItems.length === 0 ? (
@@ -511,7 +509,7 @@ const ListModal = ({ open, onClose, title, items, entityType }) => {
                       elevation={0}
                       sx={{
                         p: 0,
-                        borderRadius: 3,
+                        borderRadius: 1.5,
                         overflow: 'hidden',
                         border: `1px solid ${alpha(theme.palette.divider, 0.5)}`,
                         bgcolor: theme.palette.background.paper,
@@ -542,7 +540,7 @@ const ListModal = ({ open, onClose, title, items, entityType }) => {
                               color: entityColor,
                               width: 48,
                               height: 48,
-                              borderRadius: 2.5,
+                              borderRadius: 1,
                               fontWeight: 800,
                               fontSize: '1.25rem',
                               border: `1px solid ${alpha(entityColor, 0.2)}`
@@ -587,7 +585,7 @@ const ListModal = ({ open, onClose, title, items, entityType }) => {
             onClick={onClose}
             variant="outlined"
             sx={{
-              borderRadius: 2.5,
+              borderRadius: 1,
               px: 4,
               py: 1,
               textTransform: 'none',
@@ -602,7 +600,7 @@ const ListModal = ({ open, onClose, title, items, entityType }) => {
             variant="contained"
             onClick={onClose}
             sx={{
-              borderRadius: 2.5,
+              borderRadius: 1,
               px: 4,
               py: 1,
               textTransform: 'none',

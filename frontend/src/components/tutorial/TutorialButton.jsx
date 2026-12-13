@@ -181,7 +181,7 @@ const TutorialButton = ({
           data-tutorial="help-button"
           sx={{
             p: { xs: 0.75, sm: 1 },
-            borderRadius: { xs: '10px', sm: '12px' },
+            borderRadius: '4px',
           }}
         >
           <Badge

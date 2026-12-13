@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS mutations (
   op          TEXT NOT NULL,      -- 'create' | 'update' | 'delete'
   record_id   TEXT NOT NULL,      -- uuid de l'enregistrement vise
   payload     TEXT,               -- JSON du corps (create/update)
-  status      TEXT NOT NULL DEFAULT 'pending', -- pending | error
+  status      TEXT NOT NULL DEFAULT 'pending', -- pending | inflight | error | failed
   attempts    INTEGER NOT NULL DEFAULT 0,
   last_error  TEXT,
   created_at  TEXT NOT NULL
@@ -72,6 +72,11 @@ export async function initOfflineDb(scope) {
       : await sqlite.createConnection(name, false, 'no-encryption', DB_VERSION, false);
     await conn.open();
     await conn.execute(SCHEMA);
+    // Colonnes ajoutees ensuite (ordre strict des envois, reprise differee).
+    // ALTER echoue si la colonne existe deja : sans consequence.
+    for (const col of ['seq INTEGER', 'next_attempt_at TEXT']) {
+      try { await conn.execute(`ALTER TABLE mutations ADD COLUMN ${col};`); } catch { /* deja la */ }
+    }
     db = conn;
     dbName = name;
     return true;

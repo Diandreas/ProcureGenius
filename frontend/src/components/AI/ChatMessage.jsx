@@ -155,7 +155,7 @@ function ChatMessage({
         startIcon={getIcon()}
         onClick={() => handleActionClick(action)}
         sx={{
-          borderRadius: 2,
+          borderRadius: 1,
           textTransform: 'none',
           minWidth: 'auto',
           '&:hover': {
@@ -225,7 +225,7 @@ function ChatMessage({
             p: 2,
             maxWidth: '80%',
             backgroundColor: 'background.paper',
-            borderRadius: 3,
+            borderRadius: 2,
           }}
         >
           {renderTypingIndicator()}
@@ -255,7 +255,7 @@ function ChatMessage({
               p: 2,
               backgroundColor: isUser ? 'primary.main' : 'background.paper',
               color: isUser ? 'primary.contrastText' : 'text.primary',
-              borderRadius: 3,
+              borderRadius: 2,
               position: 'relative',
               '&::before': isUser ? {} : {
                 content: '""',

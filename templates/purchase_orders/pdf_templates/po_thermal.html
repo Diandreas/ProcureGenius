@@ -1,4 +1,4 @@
-{% load i18n %}<!DOCTYPE html>
+{% load i18n %}{% load invoice_filters %}<!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE|default:'fr' }}">
 <head>
     <meta charset="UTF-8">
@@ -6,10 +6,10 @@
     <style>
         @page {
             {% if paper_size == 'thermal_58' %}
-            size: 58mm 297mm;
+            size: 58mm {{ page_height_mm|default:"297" }}mm;
             margin: 3mm 2mm;
             {% else %}
-            size: 80mm 297mm;
+            size: 80mm {{ page_height_mm|default:"297" }}mm;
             margin: 5mm 3mm;
             {% endif %}
         }
@@ -221,7 +221,7 @@
                 {% endif %}
             </div>
             <div class="item-qty">{{ item.quantity|floatformat:0 }}</div>
-            <div class="item-price">{{ item.total_price|floatformat:2 }} {{ organization.currency|default:"CAD" }}</div>
+            <div class="item-price">{{ item.total_price|money:organization.currency }}</div>
         </div>
         {% if item.detailed_description %}
         <div style="font-size: 6.5pt; color: #666; padding-left: 3px; margin-top: -2px;">
@@ -235,7 +235,7 @@
     <div class="totals-section">
         <div class="total-line final">
             <span>TOTAL:</span>
-            <span>{{ total_amount|floatformat:2 }} {{ organization.currency|default:"CAD" }}</span>
+            <span>{{ total_amount|money:organization.currency }}</span>
         </div>
     </div>
 

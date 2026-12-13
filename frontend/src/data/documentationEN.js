@@ -1,5 +1,5 @@
 /**
- * English Documentation Articles for ProcureGenius
+ * English Documentation Articles for Procura
  *
  * This file contains the English version of documentation articles.
  * Articles are organized by category and include full-text search capabilities.
@@ -23,17 +23,17 @@ export const documentationArticles = [
   {
     id: 'getting-started-intro',
     category: 'getting-started',
-    title: 'Welcome to ProcureGenius',
+    title: 'Welcome to Procura',
     content: `
-# Welcome to ProcureGenius
+# Welcome to Procura
 
 Welcome to your new procurement management platform!
 
-ProcureGenius helps you manage all aspects of your purchases, invoicing, and supplier relationships in one centralized location.
+Procura helps you manage all aspects of your purchases, invoicing, and supplier relationships in one centralized location.
 
-## What is ProcureGenius?
+## What is Procura?
 
-ProcureGenius is a complete procurement management solution that allows you to:
+Procura is a complete procurement management solution that allows you to:
 
 - **Manage your suppliers** with complete contact information
 - **Create and track purchase orders** with real-time status
@@ -42,7 +42,7 @@ ProcureGenius is a complete procurement management solution that allows you to:
 - **Analyze your performance** with interactive dashboards
 - **Use AI** to automate repetitive tasks
 
-## Why use ProcureGenius?
+## Why use Procura?
 
 ### Time savings
 - Quick invoice generation with pre-filled templates
@@ -1465,7 +1465,7 @@ Teams can have:
     content: `
 # SMTP Email Configuration for Automatic Sending
 
-For ProcureGenius to send emails (invoices, purchase orders, reminders), you must configure SMTP settings.
+For Procura to send emails (invoices, purchase orders, reminders), you must configure SMTP settings.
 
 ## Configuration for Gmail (MOST COMMONLY USED)
 
@@ -1488,12 +1488,12 @@ This is the CRITICAL part that many users miss.
 2. Look for **"App passwords"** (in "Signing in to Google" section)
 3. Select:
    - **App**: "Other (custom name)"
-   - **Name**: "ProcureGenius" or "SMTP ProcureGenius"
+   - **Name**: "Procura" or "SMTP Procura"
 4. Click **"Generate"**
 5. Google displays a 16-character password (e.g., abcd efgh ijkl mnop)
 6. **COPY THIS PASSWORD** (you'll never see it again)
 
-### Step 3: Configuration in ProcureGenius
+### Step 3: Configuration in Procura
 
 1. **Settings > Company > Email Configuration**
 2. Fill in exactly:
@@ -1651,7 +1651,7 @@ If you have your own SMTP server:
 
 2. Test with an email client (Thunderbird, Outlook) first
 
-3. If it works locally, it'll work in ProcureGenius
+3. If it works locally, it'll work in Procura
 
 ## Security
 
@@ -1676,7 +1676,7 @@ If you have your own SMTP server:
     content: `
 # Invoice PDF Generation and Email Sending
 
-ProcureGenius automatically generates professional PDF invoices and sends them via email.
+Procura automatically generates professional PDF invoices and sends them via email.
 
 ## What IS Possible
 
@@ -1763,7 +1763,7 @@ Invoices are dynamically generated from system data to ensure consistency and in
 Once generated, the PDF cannot be:
 - Modified directly
 - Annotated in the application
-- Electronically signed in ProcureGenius
+- Electronically signed in Procura
 
 **Alternative:**
 - Modify the invoice in the system
@@ -1771,7 +1771,7 @@ Once generated, the PDF cannot be:
 
 ###  Integrated Electronic Signature
 
-ProcureGenius does not handle:
+Procura does not handle:
 - Qualified electronic signatures
 - Signature validation
 - Digital certificates
@@ -1868,7 +1868,7 @@ To archive:
     content: `
 # Analyzing PDF Documents with AI
 
-ProcureGenius AI can automatically extract data from your PDF documents, saving you considerable time.
+Procura AI can automatically extract data from your PDF documents, saving you considerable time.
 
 ## What You Can Do
 

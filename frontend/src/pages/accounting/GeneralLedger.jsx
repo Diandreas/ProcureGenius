@@ -4,7 +4,6 @@ import {
   Table, TableHead, TableBody, TableRow, TableCell, TableContainer,
   Paper, Chip, CircularProgress, Alert, Button, Accordion,
   AccordionSummary, AccordionDetails, useMediaQuery, useTheme,
-  Stack, Divider, IconButton,
 } from '@mui/material';
 import { ExpandMore, FilterList } from '@mui/icons-material';
 import { alpha } from '@mui/material/styles';
@@ -50,43 +49,47 @@ export default function GeneralLedger() {
   const [showFilters, setShowFilters] = useState(false);
 
   return (
-    <Box p={isMobile ? 1.5 : 3} sx={{ pb: isMobile ? 10 : 3 }}>
+    <Box p={{ xs: 0.5, sm: 1.5 }}>
       <AccountingNav title={t('accounting:ledger.title')} subtitle={isMobile ? "" : t('accounting:ledger.subtitle')} />
 
-      {/* Mobile Filters Header */}
+      {/* Mobile : barre filtres sur une ligne (période + bouton) */}
       {isMobile && (
-        <Box sx={{ mb: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Typography variant="subtitle2" fontWeight={700}>{t('accounting:common.filters')}</Typography>
-          <IconButton 
-            size="small" 
+        <Box sx={{ mb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Typography variant="body2" color="text.secondary" noWrap sx={{ flex: 1, minWidth: 0 }}>
+            {formatDate(start)} → {formatDate(end)}
+            {accountId && ` · ${accounts.find((a) => a.id === accountId)?.code || ''}`}
+          </Typography>
+          <Button
+            size="small"
+            variant={showFilters ? 'contained' : 'outlined'}
+            startIcon={<FilterList fontSize="small" />}
             onClick={() => setShowFilters(!showFilters)}
-            sx={{ 
-              bgcolor: showFilters ? 'primary.main' : 'transparent',
-              color: showFilters ? 'white' : 'inherit'
-            }}
+            sx={{ minHeight: 40, flexShrink: 0 }}
+            aria-expanded={showFilters}
           >
-            <FilterList fontSize="small" />
-          </IconButton>
+            {t('accounting:common.filters')}
+          </Button>
         </Box>
       )}
 
       {(showFilters || !isMobile) && (
         <Box 
           sx={{ 
-            display: 'flex', 
-            gap: 2, 
-            mb: 3, 
-            flexDirection: isMobile ? 'column' : 'row',
-            p: isMobile ? 2 : 0,
-            bgcolor: isMobile ? 'background.paper' : 'transparent',
-            borderRadius: isMobile ? 3 : 0,
-            boxShadow: isMobile ? neu : 0
+            display: 'flex',
+            gap: isMobile ? 1 : 1.5,
+            mb: 1.5,
+            flexWrap: isMobile ? 'wrap' : 'nowrap',
+            pt: 0.5,
+            p: isMobile ? 1.25 : undefined,
+            border: isMobile ? 1 : 0,
+            borderColor: 'divider',
+            borderRadius: 1.5,
           }}
         >
           <TextField size="small" type="date" label={t('accounting:common.from')} InputLabelProps={{ shrink: true }}
-            value={start} onChange={(e) => setStart(e.target.value)} fullWidth={isMobile} />
+            value={start} onChange={(e) => setStart(e.target.value)} sx={{ flex: isMobile ? '1 1 0' : undefined, minWidth: 0 }} />
           <TextField size="small" type="date" label={t('accounting:common.to')} InputLabelProps={{ shrink: true }}
-            value={end} onChange={(e) => setEnd(e.target.value)} fullWidth={isMobile} />
+            value={end} onChange={(e) => setEnd(e.target.value)} sx={{ flex: isMobile ? '1 1 0' : undefined, minWidth: 0 }} />
           <FormControl size="small" sx={{ minWidth: isMobile ? '100%' : 260 }}>
             <InputLabel>{t('accounting:ledger.accountOptional')}</InputLabel>
             <Select value={accountId} onChange={(e) => setAccountId(e.target.value)} label={t('accounting:ledger.accountOptional')}>
@@ -100,22 +103,83 @@ export default function GeneralLedger() {
         </Box>
       )}
 
-      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+      {error && <Alert severity="error" sx={{ mb: 1.5 }}>{error}</Alert>}
       {data && data.accounts.length === 0 && (
-        <Alert severity="info" sx={{ mb: 2 }}>{t('accounting:ledger.noMovement')}</Alert>
+        <Alert severity="info" sx={{ mb: 1.5 }}>{t('accounting:ledger.noMovement')}</Alert>
       )}
 
-      {data && data.accounts.map((acc) => (
+      {/* Mobile : une carte, comptes repliables, lignes denses sur 2 lignes */}
+      {isMobile && data && data.accounts.length > 0 && (
+        <Paper variant="outlined" sx={{ borderRadius: 1.5, overflow: 'hidden' }}>
+          {data.accounts.map((acc, ai) => {
+            const solde = parseFloat(acc.solde);
+            return (
+              <Accordion
+                key={acc.account_id}
+                defaultExpanded={data.accounts.length === 1}
+                disableGutters
+                elevation={0}
+                square
+                TransitionProps={{ unmountOnExit: true }}
+                sx={{ borderTop: ai ? 1 : 0, borderColor: 'divider', '&:before': { display: 'none' } }}
+              >
+                <AccordionSummary
+                  expandIcon={<ExpandMore fontSize="small" />}
+                  sx={{ px: 1.25, minHeight: 48, '& .MuiAccordionSummary-content': { my: 0.75, minWidth: 0 } }}
+                >
+                  <Box sx={{ minWidth: 0, flex: 1 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
+                      <Typography variant="body2" fontFamily="monospace" fontWeight={700} sx={{ flexShrink: 0 }}>{acc.code}</Typography>
+                      <Typography variant="body2" fontWeight={600} noWrap sx={{ flex: 1, minWidth: 0 }}>{acc.name}</Typography>
+                      <Typography variant="body2" fontWeight={700} noWrap color={solde >= 0 ? 'success.main' : 'error.main'}>
+                        {solde >= 0 ? '+' : ''}{format(solde)}
+                      </Typography>
+                    </Box>
+                    <Typography variant="caption" color="text.secondary" display="block" noWrap>
+                      {t('accounting:common.debit')} {format(parseFloat(acc.total_debit))} · {t('accounting:common.credit')} {format(parseFloat(acc.total_credit))}
+                    </Typography>
+                  </Box>
+                </AccordionSummary>
+                <AccordionDetails sx={{ p: 0 }}>
+                  {acc.movements.map((mv, i) => {
+                    const isDebit = parseFloat(mv.debit) > 0;
+                    return (
+                      <Box key={i} sx={{ borderTop: 1, borderColor: 'divider', px: 1.25, py: 0.75, bgcolor: 'background.default' }}>
+                        <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
+                          <Typography variant="body2" noWrap sx={{ flex: 1, minWidth: 0 }}>{mv.description}</Typography>
+                          <Typography variant="body2" fontWeight={700} noWrap color={isDebit ? 'primary.main' : 'secondary.main'}>
+                            {format(parseFloat(isDebit ? mv.debit : mv.credit))}
+                            <Typography component="span" variant="caption" sx={{ ml: 0.5, fontWeight: 700 }}>
+                              {isDebit ? t('accounting:trialBalance.debitShort') : t('accounting:trialBalance.creditShort')}
+                            </Typography>
+                          </Typography>
+                        </Box>
+                        <Typography variant="caption" color="text.secondary" display="block" noWrap>
+                          {formatDate(mv.date)} · <Box component="span" fontFamily="monospace">{mv.entry_number}</Box> · {mv.journal}
+                          {mv.reference ? ` · ${mv.reference}` : ''}
+                        </Typography>
+                      </Box>
+                    );
+                  })}
+                </AccordionDetails>
+              </Accordion>
+            );
+          })}
+        </Paper>
+      )}
+
+      {!isMobile && data && data.accounts.map((acc) => (
         <Accordion 
           key={acc.account_id} 
           defaultExpanded={data.accounts.length === 1}
           elevation={0}
+          TransitionProps={{ unmountOnExit: true }}
           sx={{
             border: 'none',
             boxShadow: neu,
             bgcolor: 'background.paper',
-            mb: 1.5,
-            borderRadius: '14px !important',
+            mb: 1,
+            borderRadius: '6px !important',
             overflow: 'hidden',
             '&:before': { display: 'none' }
           }}
@@ -165,38 +229,6 @@ export default function GeneralLedger() {
             </Box>
           </AccordionSummary>
           <AccordionDetails sx={{ p: 0 }}>
-            {isMobile ? (
-              <Box sx={{ p: 1.5 }}>
-                {acc.movements.map((mv, i) => (
-                  <Box 
-                    key={i} 
-                    sx={{ 
-                      p: 1.5, 
-                      mb: 1, 
-                      borderRadius: 2, 
-                      bgcolor: i % 2 === 0 ? alpha(theme.palette.action.hover, 0.5) : 'transparent',
-                      border: `1px solid ${theme.palette.divider}`
-                    }}
-                  >
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                      <Typography variant="caption" fontWeight={700}>{formatDate(mv.date)}</Typography>
-                      <Typography variant="caption" fontFamily="monospace" color="text.secondary">{mv.entry_number}</Typography>
-                    </Box>
-                    <Typography variant="body2" fontWeight={600} gutterBottom>{mv.description}</Typography>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 1 }}>
-                      <Chip label={mv.journal} size="small" variant="outlined" sx={{ height: 20, fontSize: '0.65rem' }} />
-                      <Box sx={{ textAlign: 'right' }}>
-                        {parseFloat(mv.debit) > 0 ? (
-                          <Typography variant="body2" color="primary.main" fontWeight={700}>{format(parseFloat(mv.debit))}</Typography>
-                        ) : (
-                          <Typography variant="body2" color="secondary.main" fontWeight={700}>{format(parseFloat(mv.credit))}</Typography>
-                        )}
-                      </Box>
-                    </Box>
-                  </Box>
-                ))}
-              </Box>
-            ) : (
               <TableContainer>
                 <Table size="small">
                   <TableHead>
@@ -225,7 +257,6 @@ export default function GeneralLedger() {
                   </TableBody>
                 </Table>
               </TableContainer>
-            )}
           </AccordionDetails>
         </Accordion>
       ))}

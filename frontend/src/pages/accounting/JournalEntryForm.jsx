@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import {
   Box, Typography, Button, TextField, MenuItem, Select, FormControl,
   InputLabel, Table, TableHead, TableBody, TableRow, TableCell,
-  Paper, IconButton, Alert, CircularProgress, Card, CardContent, Divider, Chip,
-  Stack, useMediaQuery, useTheme,
+  Paper, IconButton, Alert, CircularProgress, Card, CardContent, Chip,
+  useMediaQuery, useTheme,
 } from '@mui/material';
 import { Add, Delete, Save, CheckCircle } from '@mui/icons-material';
 import AccountingTooltip from '../../components/accounting/AccountingTooltip';
@@ -99,47 +99,48 @@ export default function JournalEntryForm() {
   };
 
   return (
-    <Box p={{ xs: 2, sm: 3 }} maxWidth={960}>
+    <Box p={{ xs: 0.5, sm: 1.5 }} maxWidth={960}>
       <AccountingNav title={t('accounting:entryForm.title')} subtitle={t('accounting:entryForm.subtitle')} />
 
       {/* En-tête */}
-      <Card elevation={0} sx={{ border: 'none', borderRadius: 3, boxShadow: neu, mb: 3 }}>
-        <CardContent>
-          <Box display="flex" gap={2} flexWrap="wrap">
-            <FormControl required sx={{ flex: '1 1 200px' }}>
+      <Card elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, mb: { xs: 1.5, sm: 2 } }}>
+        <CardContent sx={{ p: { xs: 1.25, sm: 2 }, '&:last-child': { pb: { xs: 1.25, sm: 2 } } }}>
+          <Box display="flex" gap={{ xs: 1, sm: 1.5 }} flexWrap="wrap">
+            <FormControl size="small" sx={{ flex: { xs: '1 1 0', sm: '1 1 200px' }, minWidth: 0 }}>
               <InputLabel>{t('accounting:entryForm.journalField')}</InputLabel>
               <Select value={form.journal} onChange={(e) => setForm((f) => ({ ...f, journal: e.target.value }))} label={t('accounting:entryForm.journalField')}>
                 {journals.map((j) => <MenuItem key={j.id} value={j.id}>{j.code} — {j.name}</MenuItem>)}
               </Select>
             </FormControl>
-            <TextField label={t('accounting:entryForm.dateField')} type="date" value={form.date}
+            <TextField size="small" label={t('accounting:entryForm.dateField')} type="date" value={form.date}
               onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))}
-              InputLabelProps={{ shrink: true }} sx={{ flex: '1 1 150px' }} />
-            <TextField label={t('accounting:entryForm.descriptionField')} value={form.description}
+              InputLabelProps={{ shrink: true }} sx={{ flex: { xs: '0 0 150px', sm: '1 1 150px' } }} />
+            <TextField size="small" label={t('accounting:entryForm.descriptionField')} value={form.description}
               onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-              sx={{ flex: '1 1 100%' }} />
-            <TextField label={t('accounting:common.reference')} value={form.reference}
+              sx={{ flex: { xs: '1 1 100%', md: '2 1 300px' } }} />
+            <TextField size="small" label={t('accounting:common.reference')} value={form.reference}
               onChange={(e) => setForm((f) => ({ ...f, reference: e.target.value }))}
-              sx={{ flex: '1 1 180px' }} />
+              sx={{ flex: { xs: '1 1 100%', md: '1 1 180px' } }} />
           </Box>
         </CardContent>
       </Card>
 
       {/* Lignes */}
-      <Typography variant="subtitle1" fontWeight={600} mb={1}>{t('accounting:entryDetail.lines')}</Typography>
+      <Box display="flex" alignItems="center" justifyContent="space-between" mb={0.5}>
+        <Typography variant="subtitle2" fontWeight={600}>{t('accounting:entryDetail.lines')}</Typography>
+        <Button startIcon={<Add />} onClick={addLine} size="small" sx={{ minHeight: 36 }}>{t('accounting:entryForm.addLine')}</Button>
+      </Box>
       {isMobile ? (
-        /* ── Vue mobile : éditeur en cartes ── */
-        <Stack spacing={1.5} mb={2}>
+        /* ── Vue mobile : éditeur dense, une ligne d'écriture = 2 lignes de champs ── */
+        <Paper variant="outlined" sx={{ borderRadius: 1.5, mb: 1.5, overflow: 'hidden' }}>
           {lines.map((line, i) => (
-            <Card key={i} elevation={0} sx={{ border: 'none', borderRadius: 2.5, bgcolor: 'background.paper', boxShadow: neu }}>
-              <CardContent sx={{ p: 1.75, '&:last-child': { pb: 1.75 } }}>
-                <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
-                  <Typography variant="caption" color="text.secondary" fontWeight={600}>{t('accounting:entryForm.lineNumber', { number: i + 1 })}</Typography>
-                  {lines.length > 2 && (
-                    <IconButton size="small" color="error" onClick={() => removeLine(i)}><Delete fontSize="small" /></IconButton>
-                  )}
-                </Box>
-                <FormControl fullWidth size="small" sx={{ mb: 1.25 }}>
+            <Box key={i} sx={{ borderTop: i ? 1 : 0, borderColor: 'divider', p: 1, display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+              <Box display="flex" alignItems="center" gap={0.5}>
+                <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ width: 18, flexShrink: 0 }}
+                  aria-label={t('accounting:entryForm.lineNumber', { number: i + 1 })}>
+                  {i + 1}
+                </Typography>
+                <FormControl fullWidth size="small" sx={{ minWidth: 0 }}>
                   <Select value={line.account} onChange={(e) => setLine(i, 'account', e.target.value)}
                     displayEmpty
                     renderValue={(v) => {
@@ -150,21 +151,29 @@ export default function JournalEntryForm() {
                     {accounts.map((a) => <MenuItem key={a.id} value={a.id}>{a.code} — {a.name}</MenuItem>)}
                   </Select>
                 </FormControl>
+                {lines.length > 2 && (
+                  <IconButton color="error" onClick={() => removeLine(i)} sx={{ width: 40, height: 40, flexShrink: 0 }}
+                    aria-label={t('accounting:common.delete')}>
+                    <Delete fontSize="small" />
+                  </IconButton>
+                )}
+              </Box>
+              <Box display="flex" gap={0.75} pl="22px">
                 <TextField value={line.description} onChange={(e) => setLine(i, 'description', e.target.value)}
-                  size="small" fullWidth placeholder={t('accounting:entryForm.lineDescription')} sx={{ mb: 1.25 }} />
-                <Box display="flex" gap={1.5}>
-                  <TextField label={t('accounting:common.debit')} value={line.debit} onChange={(e) => setLine(i, 'debit', e.target.value)}
-                    size="small" type="number" fullWidth inputProps={{ min: 0, step: '0.01' }} placeholder="0.00" />
-                  <TextField label={t('accounting:common.credit')} value={line.credit} onChange={(e) => setLine(i, 'credit', e.target.value)}
-                    size="small" type="number" fullWidth inputProps={{ min: 0, step: '0.01' }} placeholder="0.00" />
-                </Box>
-              </CardContent>
-            </Card>
+                  size="small" placeholder={t('accounting:entryForm.lineDescriptionShort')} sx={{ flex: '1 1 0', minWidth: 0 }} />
+                <TextField label={t('accounting:common.debit')} value={line.debit} onChange={(e) => setLine(i, 'debit', e.target.value)}
+                  size="small" type="number" inputProps={{ min: 0, step: '0.01', inputMode: 'decimal' }} placeholder="0.00"
+                  sx={{ flex: '0 0 84px' }} />
+                <TextField label={t('accounting:common.credit')} value={line.credit} onChange={(e) => setLine(i, 'credit', e.target.value)}
+                  size="small" type="number" inputProps={{ min: 0, step: '0.01', inputMode: 'decimal' }} placeholder="0.00"
+                  sx={{ flex: '0 0 84px' }} />
+              </Box>
+            </Box>
           ))}
-        </Stack>
+        </Paper>
       ) : (
         /* ── Vue desktop : tableau ── */
-        <Paper elevation={0} sx={{ border: 'none', borderRadius: 3, boxShadow: neu, mb: 2, overflowX: 'auto' }}>
+        <Paper elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, mb: 1.5, overflowX: 'auto' }}>
           <Table size="small" sx={{ minWidth: 680 }}>
             <TableHead>
               <TableRow sx={{ bgcolor: 'action.hover' }}>
@@ -215,22 +224,19 @@ export default function JournalEntryForm() {
         </Paper>
       )}
 
-      <Button startIcon={<Add />} onClick={addLine} size="small" sx={{ mb: 3 }}>{t('accounting:entryForm.addLine')}</Button>
-
-      {/* Totaux */}
-      <Box display="flex" justifyContent={{ xs: 'stretch', sm: 'flex-end' }} mb={3}>
-        <Box sx={{ borderRadius: 3, boxShadow: neu, bgcolor: 'background.paper', p: 2, width: { xs: '100%', sm: 'auto' }, minWidth: { sm: 260 } }}>
-          <Box display="flex" justifyContent="space-between" mb={0.5}>
-            <Typography variant="body2">{t('accounting:common.totalDebit')}</Typography>
-            <Typography variant="body2" fontWeight={600} color="primary.main">{format(totalDebit)}</Typography>
-          </Box>
-          <Box display="flex" justifyContent="space-between" mb={1}>
-            <Typography variant="body2">{t('accounting:common.totalCredit')}</Typography>
-            <Typography variant="body2" fontWeight={600} color="secondary.main">{format(totalCredit)}</Typography>
-          </Box>
-          <Divider />
-          <Box display="flex" justifyContent="space-between" mt={1} alignItems="center">
-            <Typography variant="body2">{t('accounting:entryForm.difference')}</Typography>
+      {/* Totaux : une ligne compacte */}
+      <Box display="flex" justifyContent={{ xs: 'stretch', sm: 'flex-end' }} mb={1.5}>
+        <Box sx={{ borderRadius: 1.5, border: 1, borderColor: 'divider', bgcolor: 'background.paper', px: 1.5, py: 0.75,
+          width: { xs: '100%', sm: 'auto' }, display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 }, flexWrap: 'wrap' }}>
+          <Typography variant="body2" noWrap>
+            <Box component="span" color="text.secondary">{isMobile ? t('accounting:common.debit') : t('accounting:common.totalDebit')} </Box>
+            <Box component="span" fontWeight={600} color="primary.main">{format(totalDebit)}</Box>
+          </Typography>
+          <Typography variant="body2" noWrap>
+            <Box component="span" color="text.secondary">{isMobile ? t('accounting:common.credit') : t('accounting:common.totalCredit')} </Box>
+            <Box component="span" fontWeight={600} color="secondary.main">{format(totalCredit)}</Box>
+          </Typography>
+          <Box ml="auto" title={t('accounting:entryForm.difference')}>
             {isBalanced ? (
               <Chip label={`${t('accounting:entryForm.balanced')} `} color="success" size="small" />
             ) : (
@@ -241,12 +247,12 @@ export default function JournalEntryForm() {
       </Box>
 
       {!isBalanced && totalDebit > 0 && (
-        <Alert severity="warning" sx={{ mb: 2 }}>
+        <Alert severity="warning" sx={{ mb: 1.5, py: 0 }}>
           {t('accounting:entryForm.mustBalance', { amount: format(Math.abs(diff)) })}
         </Alert>
       )}
 
-      <Box display="flex" gap={1.5} flexWrap="wrap">
+      <Box display="flex" gap={1} flexWrap="wrap" sx={{ '& > *': { flex: { xs: '1 1 0', sm: '0 0 auto' } } }}>
         <Button variant="outlined" onClick={() => navigate('/accounting/entries')}>{t('accounting:common.cancel')}</Button>
         <Button variant="outlined" startIcon={<Save />} onClick={() => handleSave(false)} disabled={saving}>
           {isMobile ? t('accounting:status.draft') : t('accounting:entryForm.saveDraft')}

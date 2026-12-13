@@ -3,10 +3,8 @@ import {
   Box,
   Container,
   Typography,
-  Grid,
-  Card,
-  CardContent,
-  CardActionArea,
+  ButtonBase,
+  Collapse,
   alpha,
   Button,
   Chip,
@@ -25,6 +23,8 @@ import {
   LiveHelp,
   Keyboard,
   Support,
+  ExpandMore,
+  ChevronRight,
 } from '@mui/icons-material';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import SearchBar from '../components/help/SearchBar';
@@ -55,6 +55,7 @@ const Help = () => {
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
   const [selectedCategory, setSelectedCategory] = useState(null);
+  const [expanded, setExpanded] = useState({});
 
   // Gérer le filtre par catégorie depuis l'URL
   useEffect(() => {
@@ -67,15 +68,11 @@ const Help = () => {
   // Si un article est sélectionné, afficher l'ArticleView
   if (articleId) {
     return (
-      <Container maxWidth="lg" sx={{ py: 4 }}>
+      <Container maxWidth="lg" sx={{ py: { xs: 1.5, md: 3 }, px: { xs: 1.5, sm: 3 } }}>
         <ArticleView articleId={articleId} />
       </Container>
     );
   }
-
-  const handleCategoryClick = (categoryId) => {
-    setSelectedCategory(categoryId === selectedCategory ? null : categoryId);
-  };
 
   const handleArticleClick = (articleId) => {
     navigate(`/help/${articleId}`);
@@ -105,79 +102,91 @@ const Help = () => {
     ? documentationCategories().filter((cat) => cat.id === selectedCategory)
     : documentationCategories();
 
+  const quickActions = [
+    { key: 'tutorial', icon: <School fontSize="small" />, label: t('help:quickActions.tutorial', 'Tutoriel interactif') },
+    { key: 'faq', icon: <LiveHelp fontSize="small" />, label: t('help:quickActions.faq', 'FAQ') },
+    { key: 'shortcuts', icon: <Keyboard fontSize="small" />, label: t('help:quickActions.shortcuts', 'Raccourcis clavier') },
+    { key: 'support', icon: <Support fontSize="small" />, label: t('help:quickActions.support', 'Contacter le support') },
+  ];
+
+  const isExpanded = (categoryId) =>
+    expanded[categoryId] ?? (selectedCategory === categoryId);
+
+  const toggleCategory = (categoryId) => {
+    setExpanded((prev) => ({ ...prev, [categoryId]: !isExpanded(categoryId) }));
+  };
+
+  const borderColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)';
+
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
+    <Container maxWidth="lg" sx={{ py: { xs: 1, md: 2 }, px: { xs: 1.5, sm: 3 } }}>
       {/* En-tête */}
-      <Box sx={{ mb: 4, textAlign: 'center' }}>
+      <Box sx={{ mb: { xs: 1, md: 2 }, textAlign: 'center' }}>
         <Typography
-          variant="h3"
+          variant="h5"
           component="h1"
           fontWeight={700}
-          gutterBottom
           sx={{
             color: theme.palette.primary.main,
+            fontSize: { xs: '1.15rem', md: '1.6rem' },
+            mb: 0.5,
           }}
         >
           {t('help:title', 'Centre d\'aide ProcureGenius')}
         </Typography>
-        <Typography variant="h6" color="text.secondary" sx={{ mb: 4 }}>
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          sx={{ mb: { xs: 1.25, md: 2 }, display: { xs: 'none', sm: 'block' } }}
+        >
           {t('help:subtitle', 'Trouvez rapidement les réponses à vos questions')}
         </Typography>
 
         {/* Barre de recherche */}
-        <Box sx={{ maxWidth: 600, mx: 'auto', mb: 3 }}>
+        <Box sx={{ maxWidth: 600, mx: 'auto', mb: { xs: 1, md: 1.5 } }}>
           <SearchBar autoFocus={false} />
         </Box>
 
         {/* Actions rapides */}
         <Box
           sx={{
-            display: 'flex',
-            gap: 2,
+            display: { xs: 'grid', sm: 'flex' },
+            gridTemplateColumns: '1fr 1fr',
+            gap: 1,
             justifyContent: 'center',
             flexWrap: 'wrap',
-            mt: 3,
+            maxWidth: { xs: 'none', sm: 'none' },
           }}
         >
-          <Button
-            variant="outlined"
-            startIcon={<School />}
-            onClick={() => handleQuickAction('tutorial')}
-            size="small"
-          >
-            {t('help:quickActions.tutorial', 'Tutoriel interactif')}
-          </Button>
-          <Button
-            variant="outlined"
-            startIcon={<LiveHelp />}
-            onClick={() => handleQuickAction('faq')}
-            size="small"
-          >
-            {t('help:quickActions.faq', 'FAQ')}
-          </Button>
-          <Button
-            variant="outlined"
-            startIcon={<Keyboard />}
-            onClick={() => handleQuickAction('shortcuts')}
-            size="small"
-          >
-            {t('help:quickActions.shortcuts', 'Raccourcis clavier')}
-          </Button>
-          <Button
-            variant="outlined"
-            startIcon={<Support />}
-            onClick={() => handleQuickAction('support')}
-            size="small"
-          >
-            {t('help:quickActions.support', 'Contacter le support')}
-          </Button>
+          {quickActions.map((action) => (
+            <Button
+              key={action.key}
+              variant="outlined"
+              startIcon={action.icon}
+              onClick={() => handleQuickAction(action.key)}
+              size="small"
+              sx={{
+                minHeight: 36,
+                justifyContent: { xs: 'flex-start', sm: 'center' },
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                fontSize: { xs: '0.78rem', sm: '0.8125rem' },
+              }}
+            >
+              <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {action.label}
+              </Box>
+            </Button>
+          ))}
         </Box>
       </Box>
 
       {/* Filtre de catégorie */}
       {selectedCategory && (
-        <Box sx={{ mb: 3 }}>
+        <Box sx={{ mb: 1.5 }}>
           <Chip
+            size="small"
             label={
               documentationCategories().find((c) => c.id === selectedCategory)?.title ||
               selectedCategory
@@ -188,173 +197,186 @@ const Help = () => {
         </Box>
       )}
 
-      {/* Catégories et articles */}
-      <Box>
-        {displayedCategories.map((category) => {
+      {/* Catégories et articles (groupes repliables) */}
+      <Box
+        sx={{
+          border: 1,
+          borderColor,
+          borderRadius: 1.5,
+          overflow: 'hidden',
+          bgcolor: isDark ? 'rgba(255,255,255,0.02)' : '#fff',
+        }}
+      >
+        {displayedCategories.map((category, idx) => {
           const IconComponent = iconMap[category.icon] || Lightbulb;
           const articles = getArticlesByCategory(category.id);
+          const open = isExpanded(category.id);
 
           return (
-            <Box key={category.id} sx={{ mb: 4 }}>
+            <Box
+              key={category.id}
+              sx={{ borderTop: idx === 0 ? 0 : 1, borderColor }}
+            >
               {/* En-tête de catégorie */}
-              <Card
-                elevation={0}
+              <ButtonBase
+                onClick={() => toggleCategory(category.id)}
+                aria-expanded={open}
                 sx={{
-                  mb: 2,
-                  border: 1,
-                  borderColor: alpha(category.color, 0.2),
-                  borderRadius: 1.5,
-                  background: alpha(category.color, 0.04),
-                  cursor: selectedCategory ? 'default' : 'pointer',
-                  transition: 'all 0.3s',
-                  '&:hover': selectedCategory
-                    ? {}
-                    : {
-                        borderColor: category.color,
-                        transform: 'translateY(-2px)',
-                        boxShadow: 3,
-                      },
+                  width: '100%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1.25,
+                  px: { xs: 1.25, md: 2 },
+                  py: { xs: 0.5, md: 0.75 },
+                  minHeight: { xs: 40, md: 44 },
+                  textAlign: 'left',
+                  bgcolor: open ? alpha(category.color, 0.05) : 'transparent',
+                  '&:hover': { bgcolor: alpha(category.color, 0.06) },
                 }}
-                onClick={() => !selectedCategory && handleCategoryClick(category.id)}
               >
-                <CardContent>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                    <Box
+                <Box
+                  sx={{
+                    width: { xs: 26, md: 30 },
+                    height: { xs: 26, md: 30 },
+                    flexShrink: 0,
+                    borderRadius: 1,
+                    backgroundColor: alpha(category.color, 0.1),
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <IconComponent sx={{ fontSize: { xs: 16, md: 18 }, color: category.color }} />
+                </Box>
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Typography variant="subtitle2" fontWeight={600} color={category.color} noWrap>
+                    {category.title}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary" noWrap component="div" sx={{ display: { xs: 'none', sm: 'block' } }}>
+                    {category.description}
+                  </Typography>
+                </Box>
+                <Chip
+                  label={`${articles.length} ${articles.length > 1 ? 'articles' : 'article'}`}
+                  size="small"
+                  sx={{
+                    height: 20,
+                    fontSize: '0.7rem',
+                    backgroundColor: alpha(category.color, 0.12),
+                    color: category.color,
+                    fontWeight: 500,
+                    flexShrink: 0,
+                  }}
+                />
+                <ExpandMore
+                  fontSize="small"
+                  sx={{
+                    color: 'text.secondary',
+                    transition: 'transform 0.2s',
+                    transform: open ? 'rotate(180deg)' : 'none',
+                    flexShrink: 0,
+                  }}
+                />
+              </ButtonBase>
+
+              {/* Liste des articles */}
+              <Collapse in={open} timeout="auto" unmountOnExit>
+                <Box
+                  sx={{
+                    display: 'grid',
+                    gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+                    borderTop: 1,
+                    borderColor,
+                  }}
+                >
+                  {articles.map((article) => (
+                    <ButtonBase
+                      key={article.id}
+                      onClick={() => handleArticleClick(article.id)}
                       sx={{
-                        width: 48,
-                        height: 48,
-                        borderRadius: 1.5,
-                        backgroundColor: alpha(category.color, 0.1),
                         display: 'flex',
                         alignItems: 'center',
-                        justifyContent: 'center',
+                        gap: 1,
+                        textAlign: 'left',
+                        px: { xs: 1.25, md: 2 },
+                        py: 0.5,
+                        minHeight: 40,
+                        borderBottom: 1,
+                        borderColor,
+                        '&:hover': { bgcolor: alpha(category.color, 0.05) },
                       }}
                     >
-                      <IconComponent sx={{ fontSize: 28, color: category.color }} />
-                    </Box>
-                    <Box sx={{ flex: 1 }}>
-                      <Typography variant="h6" fontWeight={600} color={category.color}>
-                        {category.title}
-                      </Typography>
-                      <Typography variant="body2" color="text.secondary">
-                        {category.description}
-                      </Typography>
-                    </Box>
-                    <Chip
-                      label={`${articles.length} ${articles.length > 1 ? 'articles' : 'article'}`}
-                      size="small"
-                      sx={{
-                        backgroundColor: alpha(category.color, 0.15),
-                        color: category.color,
-                        fontWeight: 500,
-                      }}
-                    />
-                  </Box>
-                </CardContent>
-              </Card>
-
-              {/* Liste des articles (toujours affichée ou seulement si catégorie sélectionnée) */}
-              <Grid container spacing={2}>
-                {articles.map((article) => (
-                  <Grid item xs={12} sm={6} md={4} key={article.id}>
-                    <Card
-                      elevation={0}
-                      sx={{
-                        height: '100%',
-                        border: 1,
-                        borderRadius: 1.5,
-                        borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)',
-                        bgcolor: isDark ? 'rgba(255,255,255,0.02)' : '#fff',
-                        transition: 'all 0.2s',
-                        '&:hover': {
-                          borderColor: category.color,
-                          boxShadow: 2,
-                          transform: 'translateY(-2px)',
-                        },
-                      }}
-                    >
-                      <CardActionArea
-                        onClick={() => handleArticleClick(article.id)}
-                        sx={{ height: '100%', p: 2 }}
-                      >
-                        <CardContent sx={{ p: 0 }}>
-                          <Typography
-                            variant="subtitle1"
-                            fontWeight={600}
-                            gutterBottom
-                            sx={{ color: category.color }}
-                          >
-                            {article.title}
-                          </Typography>
-                          <Typography
-                            variant="body2"
-                            color="text.secondary"
-                            sx={{
-                              display: '-webkit-box',
-                              WebkitLineClamp: 3,
-                              WebkitBoxOrient: 'vertical',
-                              overflow: 'hidden',
-                              lineHeight: 1.6,
-                            }}
-                          >
-                            {article.content
-                              .substring(0, 120)
-                              .replace(/[#*\n]/g, '')
-                              .trim()}
-                            ...
-                          </Typography>
-                        </CardContent>
-                      </CardActionArea>
-                    </Card>
-                  </Grid>
-                ))}
-              </Grid>
+                      <Box sx={{ flex: 1, minWidth: 0, pl: { xs: 0, md: 5.5 } }}>
+                        <Typography variant="body2" fontWeight={600} noWrap>
+                          {article.title}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary" noWrap component="div">
+                          {article.content
+                            .substring(0, 120)
+                            .replace(/[#*\n]/g, ' ')
+                            .replace(/\s+/g, ' ')
+                            .trim()}
+                          ...
+                        </Typography>
+                      </Box>
+                      <ChevronRight fontSize="small" sx={{ color: 'text.disabled', flexShrink: 0 }} />
+                    </ButtonBase>
+                  ))}
+                </Box>
+              </Collapse>
             </Box>
           );
         })}
       </Box>
 
       {/* Besoin d'aide supplémentaire */}
-      <Card
-        elevation={0}
+      <Box
         sx={{
-          mt: 6,
-          p: 4,
-          textAlign: 'center',
+          mt: { xs: 1, md: 2 },
+          px: { xs: 1.25, md: 2 },
+          py: 1,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1.5,
+          flexWrap: 'wrap',
           background: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(37,99,235,0.02)',
           border: 1,
           borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(37,99,235,0.1)',
-          borderRadius: 3,
+          borderRadius: 1.5,
         }}
       >
-        <Typography variant="h5" fontWeight={600} gutterBottom>
-          {t('help:needMoreHelp.title', 'Besoin d\'aide supplémentaire ?')}
-        </Typography>
-        <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
-          {t(
-            'help:needMoreHelp.description',
-            'Notre équipe de support est là pour vous aider'
-          )}
-        </Typography>
-        <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', flexWrap: 'wrap' }}>
+        <Box sx={{ flex: '1 1 220px', minWidth: 0 }}>
+          <Typography variant="subtitle2" fontWeight={600}>
+            {t('help:needMoreHelp.title', 'Besoin d\'aide supplémentaire ?')}
+          </Typography>
+          <Typography variant="caption" color="text.secondary" component="div">
+            {t(
+              'help:needMoreHelp.description',
+              'Notre équipe de support est là pour vous aider'
+            )}
+          </Typography>
+        </Box>
+        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
           <Button
             variant="contained"
-            size="large"
+            size="small"
             startIcon={<Support />}
+            sx={{ minHeight: 36 }}
             onClick={() => window.open('mailto:report.makeitreal@gmail.com', '_blank')}
           >
             {t('help:needMoreHelp.contact', 'Contacter le support')}
           </Button>
           <Button
             variant="outlined"
-            size="large"
+            size="small"
             startIcon={<School />}
+            sx={{ minHeight: 36 }}
             onClick={() => window.dispatchEvent(new CustomEvent('start-tutorial'))}
           >
             {t('help:needMoreHelp.startTutorial', 'Lancer le tutoriel')}
           </Button>
         </Box>
-      </Card>
+      </Box>
     </Container>
   );
 };

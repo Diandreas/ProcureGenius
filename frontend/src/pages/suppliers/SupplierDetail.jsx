@@ -61,6 +61,9 @@ import { useSnackbar } from 'notistack';
 import { useTranslation } from 'react-i18next';
 import { suppliersAPI } from '../../services/api';
 import { offlineData } from '../../services/offline/entities';
+import { isOffline } from '../../services/offline';
+import useOnline from '../../hooks/useOnline';
+import OfflineBadge from '../../components/mobile/OfflineBadge';
 import reportsAPI from '../../services/reportsAPI';
 import { getStatusColor, getStatusLabel, formatDate, parseRating } from '../../utils/formatters';
 import useCurrency from '../../hooks/useCurrency';
@@ -75,12 +78,14 @@ import useSwipeTabs from '../../hooks/useSwipeTabs';
 
 const IS_NATIVE = isNativePlatform();
 import { NeumorphicPanel, neuShadows } from '../../components/neumorphic/NeumorphicList';
+import { printPdfBlob } from '../../services/pdfPrint';
 
 function SupplierDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { enqueueSnackbar } = useSnackbar();
-  const { t } = useTranslation(['suppliers', 'common']);
+  const { t } = useTranslation(['suppliers', 'common', 'offline']);
+  const online = useOnline();
   const { format: formatCurrency } = useCurrency();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -97,9 +102,15 @@ function SupplierDetail() {
   const { setHeaderConfig } = useHeader();
 
   useEffect(() => {
+    setStatistics(null);
     fetchSupplier();
     fetchStatistics();
   }, [id]);
+
+  // Statistiques : chargees au retour du reseau si elles manquent
+  useEffect(() => {
+    if (online && supplier && !statistics) fetchStatistics();
+  }, [online]);
 
   // Global Header Integration
   useEffect(() => {
@@ -150,6 +161,8 @@ function SupplierDetail() {
   };
 
   const fetchStatistics = async () => {
+    // Hors ligne : pas d'appel (statistiques calculees par le serveur)
+    if (isOffline()) return;
     try {
       const response = await suppliersAPI.getStatistics(id);
       setStatistics(response.data);
@@ -161,8 +174,13 @@ function SupplierDetail() {
   const handleDelete = async () => {
     if (window.confirm(t('suppliers:messages.deleteConfirmation', { name: supplier.name }))) {
       try {
-        await suppliersAPI.delete(id);
-        enqueueSnackbar(t('suppliers:messages.supplierDeleted'), { variant: 'success' });
+        const wasOffline = isOffline();
+        await offlineData.suppliers.delete(id);
+        if (wasOffline) {
+          enqueueSnackbar(t('offline:deletedOffline'), { variant: 'info' });
+        } else {
+          enqueueSnackbar(t('suppliers:messages.supplierDeleted'), { variant: 'success' });
+        }
         navigate('/suppliers');
       } catch (error) {
         enqueueSnackbar(t('suppliers:messages.deleteError'), { variant: 'error' });
@@ -233,17 +251,8 @@ function SupplierDetail() {
         pdfViewer.preview(generatedPdfBlob, fname, t('suppliers:report.supplierViewerTitle', { name: supplier.name }));
         return;
       }
-      const pdfUrl = URL.createObjectURL(generatedPdfBlob);
-      const printWindow = window.open(pdfUrl, '_blank');
-      if (printWindow) {
-        printWindow.onload = () => {
-          printWindow.print();
-          setTimeout(() => URL.revokeObjectURL(pdfUrl), 100);
-        };
-        enqueueSnackbar(t('suppliers:messages.printWindowOpened', 'Fenêtre d\'impression ouverte'), { variant: 'success' });
-      } else {
-        enqueueSnackbar(t('suppliers:messages.cannotOpenPrintWindow', 'Impossible d\'ouvrir la fenêtre d\'impression'), { variant: 'error' });
-      }
+      // Impression sans popup (cadre cache sur ordinateur, visionneuse sur mobile)
+      printPdfBlob(generatedPdfBlob);
     }
     setPdfDialogOpen(false);
     setGeneratedPdfBlob(null);
@@ -281,10 +290,8 @@ function SupplierDetail() {
 
   return (
     <Box sx={{
-      p: { xs: 0, sm: 2, md: 3 },
-      pb: { xs: 12, sm: 2, md: 3 }, // Space for mobile nav
-      bgcolor: 'background.default',
-      minHeight: '100vh'
+      p: 0,
+      bgcolor: 'background.default'
     }}>
       {/* Header - Simple back button on desktop */}
       <Box sx={{ mb: isMobile ? 1 : 2, display: { xs: 'none', md: 'block' } }}>
@@ -295,6 +302,7 @@ function SupplierDetail() {
           <Typography variant="h4" fontWeight="bold">
             {supplier.name}
           </Typography>
+          <OfflineBadge record={supplier} />
         </Box>
       </Box>
 
@@ -309,13 +317,13 @@ function SupplierDetail() {
             startIcon={<Add />}
             onClick={() => navigate(`/purchase-orders/new?supplier=${id}`)}
             sx={{
-              borderRadius: 1.5,
+              borderRadius: 1,
               textTransform: 'none',
               fontWeight: 600,
               py: 1,
               bgcolor: 'primary.main',
               boxShadow: 'none',
-              '&:hover': { bgcolor: 'primary.dark', boxShadow: '6px 6px 16px #cdd4e0, -6px -6px 16px #ffffff' }
+              '&:hover': { bgcolor: 'primary.dark', boxShadow: '0 1px 2px rgba(15,23,42,0.04), 0 0 0 1px rgba(15,23,42,0.07)' }
             }}
           >
             {t('suppliers:actions.newPurchaseOrder')}
@@ -327,37 +335,42 @@ function SupplierDetail() {
             startIcon={<Inventory2 />}
             onClick={() => navigate(`/products/new?supplier=${id}`)}
             sx={{
-              borderRadius: 1.5,
+              borderRadius: 1,
               textTransform: 'none',
               fontWeight: 600,
               py: 1,
               bgcolor: 'success.main',
               boxShadow: 'none',
-              '&:hover': { bgcolor: 'success.dark', boxShadow: '6px 6px 16px #cdd4e0, -6px -6px 16px #ffffff' }
+              '&:hover': { bgcolor: 'success.dark', boxShadow: '0 1px 2px rgba(15,23,42,0.04), 0 0 0 1px rgba(15,23,42,0.07)' }
             }}
           >
             {t('suppliers:actions.addProducts')}
           </Button>
           {!isMobile && (
+            <Tooltip title={online ? '' : t('offline:unavailable')}>
+            <Box component="span" sx={{ display: 'flex', flex: 1 }}>
             <Button
               fullWidth
               variant="contained"
               size="small"
               startIcon={<Assessment />}
+              disabled={!online}
               onClick={() => handleGenerateReport('pdf')}
               sx={{
-                borderRadius: 1.5,
+                borderRadius: 1,
                 textTransform: 'none',
                 fontWeight: 600,
                 py: 1,
                 bgcolor: 'warning.main',
                 color: 'white',
                 boxShadow: 'none',
-                '&:hover': { bgcolor: 'warning.dark', boxShadow: '6px 6px 16px #cdd4e0, -6px -6px 16px #ffffff' }
+                '&:hover': { bgcolor: 'warning.dark', boxShadow: '0 1px 2px rgba(15,23,42,0.04), 0 0 0 1px rgba(15,23,42,0.07)' }
               }}
             >
               {t('suppliers:actions.generateReport')}
             </Button>
+            </Box>
+            </Tooltip>
           )}
         </Stack>
       </Box>
@@ -369,7 +382,7 @@ function SupplierDetail() {
             display: 'flex',
             gap: isMobile ? 0.5 : 1,
             p: isMobile ? 0.5 : 0.75,
-            borderRadius: 3,
+            borderRadius: 1.5,
             boxShadow: th => neuShadows.shadowInset(th),
             bgcolor: 'background.default',
             overflowX: 'auto',
@@ -399,7 +412,7 @@ function SupplierDetail() {
                     py: isMobile ? 1 : 1.1,
                     border: 'none',
                     cursor: 'pointer',
-                    borderRadius: 2.25,
+                    borderRadius: 1.5,
                     fontFamily: 'inherit',
                     fontSize: '0.82rem',
                     fontWeight: selected ? 700 : 500,
@@ -432,14 +445,19 @@ function SupplierDetail() {
               {/* Hero fournisseur */}
               <NeumorphicPanel accent="primary.main" sx={{ mb: isMobile ? 1.5 : 2.5, p: { xs: 2, sm: 2.5 } }}>
                 <Box sx={{ display: 'flex', gap: 2 }}>
-                  <Avatar sx={{ width: { xs: 60, sm: 84 }, height: { xs: 60, sm: 84 }, bgcolor: 'primary.main', borderRadius: 3, fontSize: { xs: '1.6rem', sm: '2.2rem' }, fontWeight: 800, flexShrink: 0 }}>
+                  <Avatar sx={{ width: { xs: 60, sm: 84 }, height: { xs: 60, sm: 84 }, bgcolor: 'primary.main', borderRadius: 1.5, fontSize: { xs: '1.6rem', sm: '2.2rem' }, fontWeight: 800, flexShrink: 0 }}>
                     {supplier.name?.charAt(0)?.toUpperCase() || '?'}
                   </Avatar>
                   <Box sx={{ flex: 1, minWidth: 0 }}>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 1 }}>
-                      <Typography sx={{ fontWeight: 800, fontSize: { xs: '1.05rem', sm: '1.4rem' }, lineHeight: 1.2, overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {supplier.name}
-                      </Typography>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0 }}>
+                        <Typography sx={{ fontWeight: 800, fontSize: { xs: '1.05rem', sm: '1.4rem' }, lineHeight: 1.2, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {supplier.name}
+                        </Typography>
+                        <Box sx={{ display: { xs: 'flex', md: 'none' }, flexShrink: 0 }}>
+                          <OfflineBadge record={supplier} compact />
+                        </Box>
+                      </Box>
                       {/* Actions mobile */}
                       <Stack direction="row" spacing={0.5} sx={{ display: { xs: 'flex', md: 'none' }, flexShrink: 0 }}>
                         <IconButton size="small" onClick={() => setPdfDialogOpen(true)} sx={{ color: 'success.main' }}><PictureAsPdf fontSize="small" /></IconButton>
@@ -480,7 +498,7 @@ function SupplierDetail() {
                     const FIcon = f.icon;
                     return (
                       <Grid item xs={12} sm={f.full ? 12 : 6} key={i}>
-                        <Box sx={{ display: 'flex', gap: 1.25, alignItems: 'flex-start', p: 1.25, borderRadius: 2, boxShadow: th => neuShadows.shadowInset(th) }}>
+                        <Box sx={{ display: 'flex', gap: 1.25, alignItems: 'flex-start', p: 1.25, borderRadius: 1.5, boxShadow: th => neuShadows.shadowInset(th) }}>
                           <FIcon sx={{ fontSize: 18, color: 'primary.main', mt: 0.25, flexShrink: 0 }} />
                           <Box sx={{ minWidth: 0 }}>
                             <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.68rem', fontWeight: 600 }}>{f.label}</Typography>
@@ -507,7 +525,7 @@ function SupplierDetail() {
                       { label: t('suppliers:labels.averageValue'), value: formatCurrency(statistics.financial_stats.average_order_value || 0), color: 'info.main' },
                     ].map((s, i) => (
                       <Grid item xs={4} key={i}>
-                        <Box sx={{ p: 1.5, borderRadius: 2, textAlign: 'center', boxShadow: th => neuShadows.shadowInset(th) }}>
+                        <Box sx={{ p: 1.5, borderRadius: 1.5, textAlign: 'center', boxShadow: th => neuShadows.shadowInset(th) }}>
                           <Typography sx={{ fontWeight: 800, fontSize: { xs: '0.9rem', sm: '1.1rem' }, color: s.color, lineHeight: 1.1 }}>{s.value}</Typography>
                           <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.65rem' }}>{s.label}</Typography>
                         </Box>
@@ -515,6 +533,11 @@ function SupplierDetail() {
                     ))}
                   </Grid>
                 </NeumorphicPanel>
+              )}
+              {!statistics && !online && (
+                <Typography variant="caption" color="text.disabled" sx={{ display: 'block', px: 0.5 }}>
+                  {t('suppliers:labels.performance', 'Performance')} — {t('offline:unavailable')}
+                </Typography>
               )}
             </Grid>
 
@@ -533,7 +556,7 @@ function SupplierDetail() {
                       { label: t('suppliers:labels.quality'), score: supplier.rating_details.quality_score, weight: supplier.rating_details.weights.quality_weight },
                       { label: t('suppliers:labels.payment'), score: supplier.rating_details.payment_score, weight: supplier.rating_details.weights.payment_weight },
                     ].map((r, i) => (
-                      <Box key={i} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 1.25, borderRadius: 2, boxShadow: th => neuShadows.shadowInset(th) }}>
+                      <Box key={i} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 1.25, borderRadius: 1.5, boxShadow: th => neuShadows.shadowInset(th) }}>
                         <Box>
                           <Typography sx={{ fontWeight: 600, fontSize: '0.82rem' }}>{r.label}</Typography>
                           <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.65rem' }}>{Math.round(r.weight * 100)}% {t('suppliers:labels.ofScore', 'du score')}</Typography>
@@ -618,7 +641,7 @@ function SupplierDetail() {
                       key={po.id}
                       onClick={() => navigate(`/purchase-orders/${po.id}`)}
                       sx={{
-                        p: 1.5, borderRadius: 2, cursor: 'pointer',
+                        p: 1.5, borderRadius: 1.5, cursor: 'pointer',
                         boxShadow: th => neuShadows.shadowRaisedSm(th),
                         display: 'flex', alignItems: 'center', gap: 1.5,
                         transition: 'transform 0.15s',
@@ -642,7 +665,7 @@ function SupplierDetail() {
                 </Box>
               </>
             ) : (
-              <Alert severity="info" sx={{ borderRadius: 2 }}>{t('suppliers:labels.noOrders')}</Alert>
+              <Alert severity="info" sx={{ borderRadius: 1.5 }}>{!statistics && !online ? t('offline:unavailable') : t('suppliers:labels.noOrders')}</Alert>
             )}
           </NeumorphicPanel>
         </Box>
@@ -668,7 +691,7 @@ function SupplierDetail() {
                     <Box
                       key={p.product_reference || i}
                       sx={{
-                        p: 1.5, borderRadius: 2,
+                        p: 1.5, borderRadius: 1.5,
                         boxShadow: th => neuShadows.shadowRaisedSm(th),
                         display: 'flex', alignItems: 'center', gap: 1.5,
                       }}
@@ -690,7 +713,7 @@ function SupplierDetail() {
                 </Box>
               </>
             ) : (
-              <Alert severity="info" sx={{ borderRadius: 2 }}>{t('suppliers:labels.noProducts')}</Alert>
+              <Alert severity="info" sx={{ borderRadius: 1.5 }}>{!statistics && !online ? t('offline:unavailable') : t('suppliers:labels.noProducts')}</Alert>
             )}
           </NeumorphicPanel>
         </Box>

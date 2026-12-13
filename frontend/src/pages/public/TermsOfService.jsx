@@ -82,7 +82,7 @@ export default function TermsOfService() {
                   sx={{
                     mb: 4,
                     p: { xs: 2.5, md: 3.5 },
-                    borderRadius: 3,
+                    borderRadius: 2,
                     bgcolor: cardBg,
                     border: `1px solid ${borderColor}`,
                     position: 'relative',
@@ -120,7 +120,7 @@ export default function TermsOfService() {
           {/* Pied de page légal */}
           <Box sx={{
             mt: 6, p: 3,
-            borderRadius: 3,
+            borderRadius: 2,
             bgcolor: isDark ? 'rgba(37,99,235,0.08)' : '#eff6ff',
             border: `1px solid ${isDark ? 'rgba(37,99,235,0.2)' : '#bfdbfe'}`,
             textAlign: 'center',

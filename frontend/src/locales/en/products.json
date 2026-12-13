@@ -397,6 +397,8 @@
     "lotsCreated_one": "{{count}} initial batch created",
     "lotsCreated_other": "{{count}} initial batches created",
     "lotsCreateError": "Error creating initial batches",
+    "lotsOfflineWarning_one": "Product saved offline: the initial batch could not be created. Add it from the product page once you are back online.",
+    "lotsOfflineWarning_other": "Product saved offline: the {{count}} initial batches could not be created. Add them from the product page once you are back online.",
     "stepOf": "Step {{current}}/{{total}}",
     "generalInfoSubtitle": "Type, name and description",
     "pricingSubtitle": "Selling price, cost and category",

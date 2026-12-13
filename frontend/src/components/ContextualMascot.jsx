@@ -132,7 +132,7 @@ function ContextualMascot({
                         zIndex: 1000,
                         maxWidth: 320,
                         p: 2,
-                        borderRadius: 3,
+                        borderRadius: 2,
                         background: '#2563eb',
                         color: 'white',
                         boxShadow: '0 8px 32px rgba(37, 99, 235, 0.4)',

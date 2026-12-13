@@ -107,7 +107,7 @@ const NotificationsCenter = ({ open, onClose, notifications = [], onMarkRead }) 
                       ? 'transparent'
                       : alpha(getTypeColor(notif.type), 0.08),
                     border: notif.is_read ? `1px solid ${theme.palette.divider}` : `2px solid ${getTypeColor(notif.type)}`,
-                    borderRadius: 2,
+                    borderRadius: 1.5,
                     transition: 'all 0.2s',
                     '&:hover': {
                       boxShadow: isDark ? '0 4px 12px rgba(0,0,0,0.3)' : '0 4px 12px rgba(0,0,0,0.1)',

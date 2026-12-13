@@ -155,7 +155,7 @@
   },
   "pwa": {
     "install": {
-      "title": "ProcureGenius installieren",
+      "title": "Procura installieren",
       "description": "Installieren Sie die App für schnellen Zugriff und ein besseres Erlebnis, auch offline.",
       "descriptionIOS": "Um die App auf Ihrem iPhone zu installieren, tippen Sie auf die Teilen-Schaltfläche und dann auf \"Zum Home-Bildschirm\"",
       "button": "Installieren",
@@ -264,5 +264,12 @@
     "tip4": " Mit E-Sourcing vergleichen Sie Lieferantenangebote",
     "tip5": " Importieren Sie Ihre Daten ganz einfach aus anderen Systemen",
     "clickForTip": "Klicken Sie für einen Tipp!"
+  },
+  "festive": {
+    "christmasTitle": "Frohe Festtage!",
+    "christmasText": "Das ganze Procura-Team wünscht Ihnen schöne Feiertage.",
+    "newYearTitle": "Frohes neues Jahr {{year}}!",
+    "newYearText": "Vielen Dank für Ihr Vertrauen. Das ganze Procura-Team wünscht Ihnen ein erfolgreiches Jahr.",
+    "hide": "Festtagsdekoration ausblenden"
   }
 }

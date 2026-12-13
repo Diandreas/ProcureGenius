@@ -13,11 +13,19 @@ import json
 
 User = get_user_model()
 
+def _org_invoices(request):
+    """Factures de l'organisation de l'utilisateur uniquement (jamais celles d'une autre)."""
+    org = getattr(request.user, 'organization', None)
+    if org is None:
+        return Invoice.objects.none()
+    return Invoice.objects.filter(organization=org)
+
+
 @login_required
 def invoice_list(request):
     """Liste des factures avec recherche et filtres"""
     search_form = InvoiceSearchForm(request.GET)
-    invoices = Invoice.objects.all().order_by('-created_at')
+    invoices = _org_invoices(request).all().order_by('-created_at')
     
     if search_form.is_valid():
         if search_form.cleaned_data.get('search'):
@@ -51,7 +59,7 @@ def invoice_list(request):
 @login_required
 def invoice_detail(request, pk):
     """Détail d'une facture"""
-    invoice = get_object_or_404(Invoice, pk=pk)
+    invoice = get_object_or_404(_org_invoices(request), pk=pk)
     items = invoice.items.all()
     
     context = {
@@ -162,7 +170,7 @@ def invoice_create(request):
 @login_required
 def invoice_edit(request, pk):
     """Modification d'une facture avec ses éléments"""
-    invoice = get_object_or_404(Invoice, pk=pk)
+    invoice = get_object_or_404(_org_invoices(request), pk=pk)
     
     # Vérifier si la facture peut être modifiée
     if not invoice.can_be_edited():
@@ -212,7 +220,7 @@ def invoice_edit(request, pk):
 @login_required
 def invoice_delete(request, pk):
     """Suppression d'une facture"""
-    invoice = get_object_or_404(Invoice, pk=pk)
+    invoice = get_object_or_404(_org_invoices(request), pk=pk)
     
     if request.method == 'POST':
         invoice_number = invoice.invoice_number
@@ -228,7 +236,7 @@ def invoice_delete(request, pk):
 @login_required
 def invoice_print(request, pk, template='standard'):
     """Impression d'une facture"""
-    invoice = get_object_or_404(Invoice, pk=pk)
+    invoice = get_object_or_404(_org_invoices(request), pk=pk)
     
     # Template mapping
     template_map = {
@@ -249,7 +257,7 @@ def invoice_print(request, pk, template='standard'):
 @login_required
 def invoice_print_latest(request):
     """Impression de la dernière facture"""
-    latest_invoice = Invoice.objects.order_by('-created_at').first()
+    latest_invoice = _org_invoices(request).order_by('-created_at').first()
     if latest_invoice:
         return redirect('invoicing:invoice_print', pk=latest_invoice.pk)
     else:
@@ -260,7 +268,7 @@ def invoice_print_latest(request):
 def invoice_print_template(request, template):
     """Impression avec un modèle spécifique"""
     # Cette vue peut être utilisée pour imprimer plusieurs factures avec le même modèle
-    invoices = Invoice.objects.filter(status='sent')[:5]  # Exemple
+    invoices = _org_invoices(request).filter(status='sent')[:5]  # Exemple
     
     context = {
         'invoices': invoices,
@@ -272,7 +280,7 @@ def invoice_print_template(request, template):
 @login_required
 def invoice_item_add(request, invoice_pk):
     """Ajouter un item à une facture"""
-    invoice = get_object_or_404(Invoice, pk=invoice_pk)
+    invoice = get_object_or_404(_org_invoices(request), pk=invoice_pk)
     
     # Vérifier si la facture peut être modifiée
     if not invoice.can_be_edited():
@@ -312,7 +320,7 @@ def invoice_item_add(request, invoice_pk):
 @login_required
 def invoice_item_edit(request, pk):
     """Modifier un item de facture"""
-    item = get_object_or_404(InvoiceItem, pk=pk)
+    item = get_object_or_404(InvoiceItem, pk=pk, invoice__organization=getattr(request.user, "organization", None))
     invoice = item.invoice
     
     # Vérifier si la facture peut être modifiée
@@ -346,7 +354,7 @@ def invoice_item_edit(request, pk):
 @login_required
 def invoice_item_delete(request, pk):
     """Supprimer un item de facture"""
-    item = get_object_or_404(InvoiceItem, pk=pk)
+    item = get_object_or_404(InvoiceItem, pk=pk, invoice__organization=getattr(request.user, "organization", None))
     invoice = item.invoice
     
     # Vérifier si la facture peut être modifiée
@@ -386,7 +394,7 @@ def invoice_bulk_action(request):
         messages.warning(request, 'Aucune facture sélectionnée.')
         return redirect('invoicing:invoice_list')
     
-    invoices = Invoice.objects.filter(pk__in=invoice_ids)
+    invoices = _org_invoices(request).filter(pk__in=invoice_ids)
     
     if action == 'send':
         invoices.update(status='sent')
@@ -408,14 +416,14 @@ def invoice_bulk_action(request):
 def api_invoice_stats(request):
     """API pour les statistiques des factures"""
     stats = {
-        'total': Invoice.objects.count(),
-        'draft': Invoice.objects.filter(status='draft').count(),
-        'sent': Invoice.objects.filter(status='sent').count(),
-        'paid': Invoice.objects.filter(status='paid').count(),
-        'overdue': Invoice.objects.filter(status='overdue').count(),
-        'cancelled': Invoice.objects.filter(status='cancelled').count(),
-        'total_amount': Invoice.objects.aggregate(Sum('total_amount'))['total_amount__sum'] or 0,
-        'this_month': Invoice.objects.filter(
+        'total': _org_invoices(request).count(),
+        'draft': _org_invoices(request).filter(status='draft').count(),
+        'sent': _org_invoices(request).filter(status='sent').count(),
+        'paid': _org_invoices(request).filter(status='paid').count(),
+        'overdue': _org_invoices(request).filter(status='overdue').count(),
+        'cancelled': _org_invoices(request).filter(status='cancelled').count(),
+        'total_amount': _org_invoices(request).aggregate(Sum('total_amount'))['total_amount__sum'] or 0,
+        'this_month': _org_invoices(request).filter(
             created_at__month=timezone.now().month,
             created_at__year=timezone.now().year
         ).count(),

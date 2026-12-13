@@ -6,6 +6,10 @@ from django.db.models import Q, Sum, Count, F
 from django.db import models
 from django.utils import timezone
 from datetime import timedelta
+import logging
+from django.http import Http404
+
+logger = logging.getLogger(__name__)
 
 from apps.suppliers.models import Supplier, SupplierCategory, SupplierProduct
 from apps.purchase_orders.models import PurchaseOrder, PurchaseOrderItem
@@ -1542,6 +1546,16 @@ class InvoiceViewSet(IdempotentCreateMixin, OrganizationFilterMixin, viewsets.Mo
         """Envoyer une facture par email"""
         invoice = self.get_object()
 
+        # « Marquer comme envoyée » (facture remise en main propre / imprimée) :
+        # aucun e-mail n'est envoyé, seul le statut change.
+        mark_only = str(request.data.get('mark_only', '')).lower() in ('1', 'true', 'yes')
+        if mark_only:
+            if invoice.status == 'draft':
+                invoice.status = 'sent'
+                invoice.save(update_fields=['status'])
+            serializer = self.get_serializer(invoice)
+            return Response({'invoice': serializer.data, 'message': 'marked_sent'})
+
         # Permettre l'envoi même si la facture est déjà envoyée (pour relances)
         # if invoice.status != 'draft':
         #     return Response(
@@ -1702,20 +1716,52 @@ class InvoiceViewSet(IdempotentCreateMixin, OrganizationFilterMixin, viewsets.Mo
                 'payment_status': invoice.get_payment_status(),
             })
 
-        # POST — ajouter un paiement
-        data = request.data.copy()
-        data['invoice'] = str(invoice.id)
-        serializer = PaymentSerializer(data=data)
-        if serializer.is_valid():
-            serializer.save(created_by=request.user)
+        # POST — ajouter un paiement.
+        # Avec un en-tête Idempotency-Key (paiement saisi hors ligne puis rejoué,
+        # ou double appui sur « Enregistrer »), le même paiement n'est jamais
+        # enregistré deux fois : on renvoie celui déjà créé.
+        from django.db import IntegrityError, transaction
+        from apps.core.models import IdempotencyKey
+
+        def payment_response(payment_data, http_status, replay=False):
             invoice.refresh_from_db()
             return Response({
-                'payment': serializer.data,
+                'payment': payment_data,
                 'balance_due': round(float(invoice.get_balance_due()), 2),
                 'payment_status': invoice.get_payment_status(),
                 'invoice_status': invoice.status,
-            }, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            }, status=http_status, headers={'Idempotent-Replay': 'true'} if replay else None)
+
+        def replay(done):
+            payment = invoice.payments.filter(pk=done.object_id).first()
+            return payment_response(PaymentSerializer(payment).data if payment else {'id': done.object_id, 'deleted': True},
+                                    status.HTTP_200_OK, replay=True)
+
+        key = (request.headers.get('Idempotency-Key') or '').strip()[:64]
+        if key:
+            done = IdempotencyKey.objects.filter(user=request.user, key=key).first()
+            if done:
+                return replay(done)
+
+        data = request.data.copy()
+        data['invoice'] = str(invoice.id)
+        serializer = PaymentSerializer(data=data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            with transaction.atomic():
+                payment = serializer.save(created_by=request.user)
+                if key:
+                    IdempotencyKey.objects.create(
+                        user=request.user, key=key, scope='invoice-payment', object_id=str(payment.pk),
+                    )
+        except IntegrityError:
+            # Deux envois identiques en même temps : le second a perdu la course
+            done = IdempotencyKey.objects.filter(user=request.user, key=key).first() if key else None
+            if done:
+                return replay(done)
+            raise
+        return payment_response(serializer.data, status.HTTP_201_CREATED)
 
     @action(detail=True, methods=['delete'], url_path='payments/(?P<payment_id>[^/.]+)')
     def delete_payment(self, request, pk=None, payment_id=None):
@@ -1748,7 +1794,12 @@ class InvoiceViewSet(IdempotentCreateMixin, OrganizationFilterMixin, viewsets.Mo
             from django.http import HttpResponse
 
             invoice = self.get_object()
-            template_type = request.query_params.get('template') or None  # None = modèle des Paramètres
+            # Sans paramètre : modèle choisi dans Paramètres > Impression.
+            # Liste fermée : un nom inconnu (ou forgé) ne doit jamais atteindre le
+            # chemin du gabarit — avant, il provoquait une erreur 500.
+            template_type = request.query_params.get('template') or None
+            if template_type not in (None, 'classic', 'modern', 'minimal', 'professional', 'bold', 'compact', 'elegant'):
+                template_type = None
 
             # Langue : priorité au paramètre explicite, sinon préférence de
             # l'utilisateur, sinon langue active de la requête (LocaleMiddleware).
@@ -1763,7 +1814,6 @@ class InvoiceViewSet(IdempotentCreateMixin, OrganizationFilterMixin, viewsets.Mo
             # Générer le PDF avec WeasyPrint
             from .services.pdf_generator_weasy import generate_invoice_pdf_weasy
             pdf_buffer = generate_invoice_pdf_weasy(invoice, template_type, language=language)
-            print(f"✓ PDF généré avec WeasyPrint (template: {template_type}, langue: {language})")
 
             # Créer la réponse HTTP avec le PDF
             response = HttpResponse(
@@ -1778,14 +1828,20 @@ class InvoiceViewSet(IdempotentCreateMixin, OrganizationFilterMixin, viewsets.Mo
 
             return response
 
-        except ImportError as e:
+        except Http404:
+            raise
+        except (ImportError, OSError) as e:
+            # WeasyPrint absent ou bibliothèques système (Pango/Cairo) manquantes :
+            # code explicite, l'app bascule sur le PDF généré sur l'appareil.
+            logger.exception('PDF facture : moteur indisponible')
             return Response(
-                {'error': 'PDF generation service not available', 'details': str(e)},
+                {'error': 'PDF generation service not available', 'code': 'pdf_engine_unavailable', 'details': str(e)},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE
             )
         except Exception as e:
+            logger.exception('PDF facture : échec de génération')
             return Response(
-                {'error': f'Error generating PDF: {str(e)}'},
+                {'error': f'Error generating PDF: {str(e)}', 'code': 'pdf_generation_failed'},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
 

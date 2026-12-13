@@ -70,7 +70,7 @@ export default function ProductMargins() {
 
       {data?.hint && (
         <Alert
-          severity="info" icon={<Info />} sx={{ mb: 3 }}
+          severity="info" icon={<Info />} sx={{ mb: 2 }}
           action={
             <Typography
               variant="button" sx={{ cursor: 'pointer', whiteSpace: 'nowrap' }}
@@ -90,7 +90,7 @@ export default function ProductMargins() {
 
       {summary && (
         <>
-          <Grid container spacing={2} mb={3}>
+          <Grid container spacing={2} mb={2}>
             <Grid item xs={6} md={3}>
               <SummaryCard icon={<ShoppingCart />} color="#6366f1"
                 label={t('products:marginsPage.revenue')} value={format(summary.total_revenue)}

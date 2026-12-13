@@ -30,10 +30,10 @@ export const shadowBlurs = {
 
 // Border radius standards
 export const neumorphicRadius = {
-  small: '8px',
-  medium: '12px',
-  large: '20px',
-  xlarge: '24px',
+  small: '4px',
+  medium: '6px',
+  large: '6px',
+  xlarge: '8px',
   round: '50%',
 };
 

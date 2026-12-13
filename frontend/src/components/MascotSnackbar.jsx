@@ -60,7 +60,7 @@ function MascotSnackbar({
                     alignItems: 'center',
                     gap: 1.5,
                     pr: 2,
-                    borderRadius: 2,
+                    borderRadius: 1.5,
                     boxShadow: 3,
                     '& .MuiAlert-icon': {
                         display: 'none', // Cacher l'icône par défaut

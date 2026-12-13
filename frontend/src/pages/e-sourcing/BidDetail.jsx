@@ -116,7 +116,7 @@ function BidDetail() {
 
   if (loading || !bid) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', py: 2.5 }}>
         <CircularProgress />
       </Box>
     );
@@ -157,7 +157,7 @@ function BidDetail() {
               color: 'grey.main',
               width: 36,
               height: 36,
-              borderRadius: 2,
+              borderRadius: 1,
               '&:hover': {
                 bgcolor: 'grey.main',
                 color: 'white',
@@ -194,7 +194,7 @@ function BidDetail() {
                 color: 'primary.main',
                 width: 36,
                 height: 36,
-                borderRadius: 2,
+                borderRadius: 1,
                 '&:hover': {
                   bgcolor: 'primary.main',
                   color: 'white',
@@ -215,7 +215,7 @@ function BidDetail() {
           {/* En-tête - Style mobile app */}
           <Grid item xs={12}>
             <Card sx={{
-              borderRadius: isMobile ? 2.5 : 2,
+              borderRadius: 1.5,
               boxShadow: isMobile ? '0 2px 12px rgba(0,0,0,0.08)' : '0 2px 8px rgba(0,0,0,0.1)',
               backdropFilter: isMobile ? 'blur(10px)' : 'none',
               border: isMobile ? '1px solid rgba(0,0,0,0.05)' : 'none',
@@ -275,7 +275,7 @@ function BidDetail() {
           {/* Détails de la soumission */}
           <Grid item xs={12} md={8}>
             <Card sx={{
-              borderRadius: isMobile ? 2.5 : 2,
+              borderRadius: 1.5,
               boxShadow: isMobile ? '0 2px 12px rgba(0,0,0,0.08)' : '0 2px 8px rgba(0,0,0,0.1)',
               backdropFilter: isMobile ? 'blur(10px)' : 'none',
               border: isMobile ? '1px solid rgba(0,0,0,0.05)' : 'none',
@@ -391,7 +391,7 @@ function BidDetail() {
           {/* Évaluation */}
           <Grid item xs={12} md={4}>
             <Card sx={{
-              borderRadius: isMobile ? 2.5 : 2,
+              borderRadius: 1.5,
               boxShadow: isMobile ? '0 2px 12px rgba(0,0,0,0.08)' : '0 2px 8px rgba(0,0,0,0.1)',
               backdropFilter: isMobile ? 'blur(10px)' : 'none',
               border: isMobile ? '1px solid rgba(0,0,0,0.05)' : 'none',
@@ -450,7 +450,7 @@ function BidDetail() {
                 </Box>
 
                 {bid.evaluation_score && (
-                  <Box sx={{ mt: 3, p: 2, bgcolor: 'primary.50', borderRadius: 2 }}>
+                  <Box sx={{ mt: 2, p: 2, bgcolor: 'primary.50', borderRadius: 1.5 }}>
                     <Typography variant="body2" color="text.secondary">
                       {t('eSourcing:bidDetail.currentScore')}
                     </Typography>

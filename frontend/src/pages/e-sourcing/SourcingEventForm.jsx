@@ -137,7 +137,7 @@ function SourcingEventForm() {
 
   if (isEditMode && loading) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', py: 2.5 }}>
         <CircularProgress />
       </Box>
     );
@@ -185,7 +185,7 @@ function SourcingEventForm() {
           <Divider sx={{ my: 3 }} />
 
           <form onSubmit={handleSubmit}>
-            <Grid container spacing={3}>
+            <Grid container spacing={2}>
               {/* Informations générales */}
               <Grid item xs={12}>
                 <Typography variant="h6" gutterBottom>

@@ -1,6 +1,6 @@
 {
   "title": "Hilfe-Center",
-  "subtitle": "Finden Sie Antworten und lernen Sie, ProcureGenius zu nutzen",
+  "subtitle": "Finden Sie Antworten und lernen Sie, Procura zu nutzen",
   "quickActions": {
     "tutorial": "Interaktives Tutorial",
     "faq": "FAQ",
@@ -69,7 +69,7 @@
     "all": "Alle",
     "gettingStarted": {
       "title": "Erste Schritte",
-      "description": "Ihre ersten Schritte mit ProcureGenius"
+      "description": "Ihre ersten Schritte mit Procura"
     },
     "suppliers": {
       "title": "Lieferanten",
@@ -123,7 +123,7 @@
     },
     "youtube": {
       "title": "Video-Tutorials",
-      "description": "Lernen Sie ProcureGenius mit unseren Video-Tutorials kennen",
+      "description": "Lernen Sie Procura mit unseren Video-Tutorials kennen",
       "placeholder": "Fügen Sie hier die URL Ihres YouTube-Tutorials ein...",
       "button": "Öffnen",
       "note": "Hinweis: Mit dieser Funktion können Sie das YouTube-Video Ihrer Wahl direkt öffnen"

@@ -256,8 +256,8 @@
                 <td class="item-ref">{{ item.product_reference|default:"-" }}</td>
                 <td class="item-desc">{{ item.description|default:"-" }}{% if item.detailed_description %}<div class="item-details">{{ item.detailed_description|linebreaksbr }}</div>{% endif %}</td>
                 <td class="t-center">{{ item.quantity|default:0 }}</td>
-                <td class="t-right">{{ item.unit_price|default:0|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
-                <td class="t-right">{{ item.quantity|default:0|mul:item.unit_price|default:0|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
+                <td class="t-right">{{ item.unit_price|default:0|money:organization.currency }}</td>
+                <td class="t-right">{{ item.quantity|default:0|mul:item.unit_price|default:0|money:organization.currency }}</td>
             </tr>
             {% empty %}
             <tr><td colspan="5" style="text-align:center; padding:18px; color:#9ca3af;">{% if language == 'en' %}No items{% else %}Aucun article{% endif %}</td></tr>
@@ -271,35 +271,35 @@
         <div class="totals-box">
             <table class="totals">
                 <tr>
-                    <td class="k">{% if language == 'en' %}Subtotal{% else %}Sous-total{% endif %}</td>
-                    <td class="v">{{ subtotal|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
+                    <td class="k">{% trans "Subtotal" %}</td>
+                    <td class="v">{{ subtotal|money:organization.currency }}</td>
                 </tr>
                 {% if discount_amount > 0 %}
                 <tr class="discount">
-                    <td class="k">{% if language == 'en' %}Discount{% else %}Remise{% endif %}{% if discount_type == "percent" %} ({{ discount_value|floatformat:"-2" }}%){% endif %}</td>
-                    <td class="v">−{{ discount_amount|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
+                    <td class="k">{% trans "Discount" %}{% if discount_type == "percent" %} ({{ discount_value|floatformat:"-2" }}%){% endif %}</td>
+                    <td class="v">−{{ discount_amount|money:organization.currency }}</td>
                 </tr>
                 {% endif %}
                 {% if vat_breakdown %}{# Ventilation de la TVA par taux (obligatoire en Allemagne) #}
                 {% for g in vat_breakdown %}
                 <tr>
                     <td class="k">{{ vat_labels.net }} {{ g.rate_label }} %</td>
-                    <td class="v">{{ g.base|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
+                    <td class="v">{{ g.base|money:organization.currency }}</td>
                 </tr>
                 <tr>
                     <td class="k">{{ vat_labels.vat }} {{ g.rate_label }} %</td>
-                    <td class="v">{{ g.vat|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
+                    <td class="v">{{ g.vat|money:organization.currency }}</td>
                 </tr>
                 {% endfor %}
                 {% elif tax_amount > 0 %}
                 <tr>
-                    <td class="k">{% if language == 'en' %}Taxes{% else %}Taxes{% endif %}</td>
-                    <td class="v">{{ tax_amount|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
+                    <td class="k">{% trans "Taxes" %}</td>
+                    <td class="v">{{ tax_amount|money:organization.currency }}</td>
                 </tr>
                 {% endif %}
                 <tr class="grand">
-                    <td class="k">{% if language == 'en' %}Total Due{% else %}Total à payer{% endif %}</td>
-                    <td class="v">{{ total_amount|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
+                    <td class="k">{% trans "Total Due" %}</td>
+                    <td class="v">{{ total_amount|money:organization.currency }}</td>
                 </tr>
                 {% if vat_exempt_mention %}
                 <tr><td colspan="2" style="text-align: right; font-style: italic; font-weight: normal; font-size: 9pt; padding-top: 6px;">{{ vat_exempt_mention }}</td></tr>

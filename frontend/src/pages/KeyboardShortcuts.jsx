@@ -106,68 +106,77 @@ const KeyboardShortcuts = () => {
         backgroundColor: alpha(theme.palette.text.primary, 0.08),
         border: `1px solid ${alpha(theme.palette.text.primary, 0.2)}`,
         color: 'text.primary',
-        height: 28,
-        fontSize: '0.75rem',
+        height: 22,
+        fontSize: '0.7rem',
         borderRadius: 1,
+        '& .MuiChip-label': { px: 0.75 },
       }}
     />
   );
 
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
+    <Container maxWidth="lg" sx={{ py: { xs: 1, md: 2 }, px: { xs: 1.5, sm: 3 } }}>
       {/* En-tête */}
-      <Box sx={{ mb: 4 }}>
+      <Box sx={{ mb: { xs: 1, md: 1.5 } }}>
         <Button
           startIcon={<ArrowBack />}
           onClick={() => navigate('/help')}
-          sx={{ mb: 2 }}
+          size="small"
+          sx={{ mb: { xs: 0.25, md: 0.5 }, minHeight: 36, ml: -1 }}
         >
           {t('help:shortcuts.backToHelp', 'Retour à l\'aide')}
         </Button>
 
-        <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mb: 0.5 }}>
           <KeyboardIcon
             sx={{
-              fontSize: 40,
-              mr: 2,
+              fontSize: { xs: 22, md: 28 },
               color: theme.palette.primary.main,
             }}
           />
-          <Typography variant="h4" component="h1" fontWeight={700}>
+          <Typography
+            variant="h5"
+            component="h1"
+            fontWeight={700}
+            sx={{ fontSize: { xs: '1.15rem', md: '1.5rem' }, mr: 'auto' }}
+          >
             {t('help:shortcuts.title', 'Raccourcis clavier')}
           </Typography>
+
+          {/* Indication plateforme */}
+          <Box
+            sx={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              px: 1,
+              py: 0.25,
+              backgroundColor: alpha(theme.palette.info.main, 0.1),
+              borderRadius: 1,
+              border: `1px solid ${alpha(theme.palette.info.main, 0.3)}`,
+            }}
+          >
+            <Typography variant="caption" color="info.main" fontWeight={500}>
+              {isMac
+                ? t('help:shortcuts.macDetected', 'Raccourcis pour Mac détectés')
+                : t('help:shortcuts.windowsDetected', 'Raccourcis pour Windows détectés')}
+            </Typography>
+          </Box>
         </Box>
 
-        <Typography variant="body1" color="text.secondary" sx={{ mb: 2 }}>
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          sx={{ display: { xs: 'none', sm: 'block' } }}
+        >
           {t(
             'help:shortcuts.subtitle',
             'Gagnez du temps en utilisant les raccourcis clavier'
           )}
         </Typography>
-
-        {/* Indication plateforme */}
-        <Box
-          sx={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 1,
-            px: 2,
-            py: 1,
-            backgroundColor: alpha(theme.palette.info.main, 0.1),
-            borderRadius: 2,
-            border: `1px solid ${alpha(theme.palette.info.main, 0.3)}`,
-          }}
-        >
-          <Typography variant="body2" color="info.main" fontWeight={500}>
-            {isMac
-              ? t('help:shortcuts.macDetected', 'Raccourcis pour Mac détectés')
-              : t('help:shortcuts.windowsDetected', 'Raccourcis pour Windows détectés')}
-          </Typography>
-        </Box>
       </Box>
 
       {/* Grille des raccourcis */}
-      <Grid container spacing={3}>
+      <Grid container spacing={{ xs: 1, md: 1.5 }}>
         {shortcutsData.map((category, index) => {
           const IconComponent = category.icon;
           return (
@@ -176,39 +185,38 @@ const KeyboardShortcuts = () => {
                 elevation={0}
                 sx={{
                   height: '100%',
-                  border: 2,
+                  border: 1,
                   borderColor: alpha(category.color, 0.3),
-                  transition: 'all 0.2s',
+                  borderRadius: 1.5,
+                  transition: 'border-color 0.2s',
                   '&:hover': {
                     borderColor: category.color,
-                    boxShadow: `0 4px 20px ${alpha(category.color, 0.15)}`,
                   },
                 }}
               >
-                <CardContent>
+                <CardContent sx={{ px: { xs: 1.25, md: 1.5 }, py: 1, '&:last-child': { pb: 1 } }}>
                   {/* En-tête de catégorie */}
-                  <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.25 }}>
                     <Box
                       sx={{
-                        width: 40,
-                        height: 40,
-                        borderRadius: 2,
+                        width: 24,
+                        height: 24,
+                        borderRadius: 1,
                         backgroundColor: alpha(category.color, 0.15),
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        mr: 2,
                       }}
                     >
-                      <IconComponent sx={{ color: category.color, fontSize: 24 }} />
+                      <IconComponent sx={{ color: category.color, fontSize: 16 }} />
                     </Box>
-                    <Typography variant="h6" fontWeight={600} color={category.color}>
+                    <Typography variant="subtitle2" fontWeight={600} color={category.color}>
                       {category.category}
                     </Typography>
                   </Box>
 
                   {/* Liste des raccourcis */}
-                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                     {category.shortcuts.map((shortcut, idx) => (
                       <Box
                         key={idx}
@@ -216,7 +224,8 @@ const KeyboardShortcuts = () => {
                           display: 'flex',
                           justifyContent: 'space-between',
                           alignItems: 'center',
-                          pb: idx < category.shortcuts.length - 1 ? 2 : 0,
+                          gap: 1,
+                          py: 0.4,
                           borderBottom:
                             idx < category.shortcuts.length - 1
                               ? `1px solid ${theme.palette.divider}`
@@ -225,11 +234,11 @@ const KeyboardShortcuts = () => {
                       >
                         <Typography
                           variant="body2"
-                          sx={{ flex: 1, color: 'text.primary' }}
+                          sx={{ flex: 1, color: 'text.primary', fontSize: { xs: '0.8rem', md: '0.875rem' } }}
                         >
                           {shortcut.description}
                         </Typography>
-                        <Box sx={{ display: 'flex', gap: 0.5 }}>
+                        <Box sx={{ display: 'flex', gap: 0.5, flexShrink: 0 }}>
                           {(isMac ? shortcut.macKeys : shortcut.keys).map((key, keyIdx) => (
                             <KeyChip key={keyIdx} keyName={key} />
                           ))}
@@ -247,17 +256,18 @@ const KeyboardShortcuts = () => {
       {/* Conseil */}
       <Box
         sx={{
-          mt: 4,
-          p: 3,
+          mt: { xs: 1, md: 1.5 },
+          px: { xs: 1.25, md: 1.5 },
+          py: 0.75,
           backgroundColor: alpha(theme.palette.primary.main, 0.05),
-          borderRadius: 2,
+          borderRadius: 1.5,
           border: `1px solid ${alpha(theme.palette.primary.main, 0.2)}`,
         }}
       >
-        <Typography variant="subtitle1" fontWeight={600} gutterBottom color="primary">
-          {t('help:shortcuts.tipTitle', 'Conseil')}
-        </Typography>
         <Typography variant="body2" color="text.secondary">
+          <Box component="span" sx={{ fontWeight: 600, color: 'primary.main', mr: 0.75 }}>
+            {t('help:shortcuts.tipTitle', 'Conseil')}
+          </Box>
           {t(
             'help:shortcuts.tipContent',
             'Utilisez Ctrl+/ (Cmd+/ sur Mac) à tout moment pour afficher l\'aide contextuelle et les raccourcis disponibles sur la page actuelle.'
@@ -266,16 +276,19 @@ const KeyboardShortcuts = () => {
       </Box>
 
       {/* Imprimer */}
-      <Box sx={{ mt: 4, textAlign: 'center' }}>
+      <Box sx={{ mt: { xs: 1, md: 1.5 }, display: 'flex', gap: 1, justifyContent: 'center', flexWrap: 'wrap' }}>
         <Button
           variant="outlined"
+          size="small"
+          sx={{ minHeight: 36 }}
           onClick={() => window.print()}
-          sx={{ mr: 2 }}
         >
           {t('help:shortcuts.print', 'Imprimer cette page')}
         </Button>
         <Button
           variant="contained"
+          size="small"
+          sx={{ minHeight: 36 }}
           onClick={() => navigate('/help')}
         >
           {t('help:shortcuts.backToHelp', 'Retour à l\'aide')}

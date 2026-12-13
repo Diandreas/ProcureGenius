@@ -85,7 +85,7 @@ function Settings() {
     size: isMobile ? 'small' : 'medium',
     sx: {
       '& .MuiOutlinedInput-root': {
-        borderRadius: 2,
+        borderRadius: 1,
         transition: 'all 0.2s ease-in-out',
         '&:hover': {
           '& .MuiOutlinedInput-notchedOutline': {
@@ -107,7 +107,7 @@ function Settings() {
   const getFormControlProps = () => ({
     size: isMobile ? 'small' : 'medium',
     sx: {
-      borderRadius: 2,
+      borderRadius: 1.5,
       '& .MuiOutlinedInput-notchedOutline': {
         transition: 'all 0.2s ease-in-out',
       },
@@ -283,7 +283,7 @@ function Settings() {
       </Box>
 
       <Card sx={{
-        borderRadius: 3,
+        borderRadius: 1.5,
         background: 'rgba(255, 255, 255, 0.9)',
         backdropFilter: 'blur(12px)',
         border: '1px solid rgba(255, 255, 255, 0.3)',
@@ -679,7 +679,7 @@ function Settings() {
                       type="color"
                       value={settings.headerBackground}
                       onChange={(e) => handleSettingChange('headerBackground', e.target.value)}
-                      style={{ width: 50, height: 30, border: 'none', borderRadius: 4 }}
+                      style={{ width: 50, height: 30, border: 'none', borderRadius: 1.5 }}
                     />
                     <Typography variant="caption">{settings.headerBackground}</Typography>
                   </Box>
@@ -691,7 +691,7 @@ function Settings() {
                       type="color"
                       value={settings.headerTextColor}
                       onChange={(e) => handleSettingChange('headerTextColor', e.target.value)}
-                      style={{ width: 50, height: 30, border: 'none', borderRadius: 4 }}
+                      style={{ width: 50, height: 30, border: 'none', borderRadius: 1.5 }}
                     />
                     <Typography variant="caption">{settings.headerTextColor}</Typography>
                   </Box>
@@ -1181,7 +1181,7 @@ function Settings() {
           <Typography variant="h6" gutterBottom>
             {t('settings:data.importSection.title')}
           </Typography>
-          <Alert severity="info" sx={{ mb: 3 }}>
+          <Alert severity="info" sx={{ mb: 2 }}>
             {t('settings:legacySettings.importInfo')}
           </Alert>
 
@@ -1190,7 +1190,7 @@ function Settings() {
               <Card
                 sx={{
                   cursor: 'pointer',
-                  borderRadius: 3,
+                  borderRadius: 1.5,
                   background: 'rgba(255, 255, 255, 0.9)',
                   backdropFilter: 'blur(12px)',
                   border: '1px solid rgba(255, 255, 255, 0.3)',
@@ -1207,7 +1207,7 @@ function Settings() {
                   setOpenImportDialog(true);
                 }}
               >
-                <CardContent sx={{ textAlign: 'center', py: 4 }}>
+                <CardContent sx={{ textAlign: 'center', py: 2.5 }}>
                   <Business sx={{ fontSize: 48, color: 'primary.main', mb: 2 }} />
                   <Typography variant="h6" gutterBottom>
                     {t('settings:legacySettings.importClients')}
@@ -1239,7 +1239,7 @@ function Settings() {
                   setOpenImportDialog(true);
                 }}
               >
-                <CardContent sx={{ textAlign: 'center', py: 4 }}>
+                <CardContent sx={{ textAlign: 'center', py: 2.5 }}>
                   <Storage sx={{ fontSize: 48, color: 'success.main', mb: 2 }} />
                   <Typography variant="h6" gutterBottom>
                     {t('settings:legacySettings.importProducts')}
@@ -1271,7 +1271,7 @@ function Settings() {
                   setOpenImportDialog(true);
                 }}
               >
-                <CardContent sx={{ textAlign: 'center', py: 4 }}>
+                <CardContent sx={{ textAlign: 'center', py: 2.5 }}>
                   <Email sx={{ fontSize: 48, color: 'info.main', mb: 2 }} />
                   <Typography variant="h6" gutterBottom>
                     {t('settings:legacySettings.phoneContacts')}
@@ -1352,7 +1352,7 @@ function Settings() {
         </TabPanel>
 
         <CardContent>
-          <Divider sx={{ mb: 3 }} />
+          <Divider sx={{ mb: 2 }} />
           <Box display="flex" justifyContent="flex-end" gap={2}>
             <Button variant="outlined">
               {t('settings:buttons.reset')}

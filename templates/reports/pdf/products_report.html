@@ -1,54 +1,54 @@
 {% extends "reports/pdf/base_report.html" %}
+{% load invoice_filters %}
 
 {% block title %}Rapport des Produits{% endblock %}
 
-{% block report_title %}📦 Rapport des Produits{% endblock %}
-{% block report_subtitle %}
-    {% if date_start or date_end %}
-        Période: {% if date_start %}{{ date_start|date:"d/m/Y" }}{% else %}Début{% endif %} - {% if date_end %}{{ date_end|date:"d/m/Y" }}{% else %}Aujourd'hui{% endif %}
-    {% endif %}
-    • {{ total_count }} produit(s) • Généré le {{ generated_at|date:"d/m/Y à H:i" }}
-{% endblock %}
+{% block report_title %}Rapport des Produits{% endblock %}
+{% block report_subtitle %}{% if date_start or date_end %}Période: {% if date_start %}{{ date_start|date:"d/m/Y" }}{% else %}Début{% endif %} - {% if date_end %}{{ date_end|date:"d/m/Y" }}{% else %}Aujourd'hui{% endif %}<span class="sep">·</span>{% endif %}{{ total_count|num }} produit(s)<span class="sep">·</span>Généré le {{ generated_at|date:"d/m/Y à H:i" }}{% endblock %}
 
 {% block content %}
 
-<div class="stats-grid" style="margin-bottom: 15px;">
-    <div class="stat-card primary">
+<div class="stats-grid">
+    <div class="stat-card">
         <div class="label">Total Produits</div>
-        <div class="value">{{ total_count }}</div>
-        <div class="subvalue">{{ active_count }} actifs ({{ active_percentage|floatformat:0 }}%)</div>
+        <div class="value">{{ total_count|num }}</div>
+        <div class="subvalue">{{ active_count|num }} actifs ({{ active_percentage|pct:0 }})</div>
     </div>
-    <div class="stat-card success">
+    <div class="stat-card">
         <div class="label">Valeur Stock</div>
-        <div class="value">{{ stock_value|floatformat:2 }}</div>
-        <div class="subvalue">{{ organization.currency|default:"CAD" }}</div>
+        <div class="value">{{ stock_value|money:organization.currency }}</div>
     </div>
-    <div class="stat-card warning">
+    <div class="stat-card">
         <div class="label">Marge Moyenne</div>
-        <div class="value">{{ avg_margin|floatformat:1 }}%</div>
+        <div class="value">{{ avg_margin|pct }}</div>
         <div class="subvalue">Rentabilité</div>
     </div>
-    <div class="stat-card {% if rotation_rate >= 3 %}success{% else %}warning{% endif %}">
+    <div class="stat-card">
         <div class="label">Taux Rotation</div>
-        <div class="value">{{ rotation_rate|floatformat:1 }}</div>
+        <div class="value">{{ rotation_rate|num:1 }}</div>
         <div class="subvalue">Par an</div>
     </div>
 </div>
 
 {% if top_products %}
-<div class="section" style="margin-bottom: 15px;">
-    <h2 class="section-title">🏆 Top 10 Produits (CA)</h2>
-    <table style="font-size: 10px;">
+<div class="section">
+    <h2 class="section-title">Top 10 Produits (CA)</h2>
+    <table>
         <thead>
-            <tr><th style="width: 45%;">Produit</th><th class="text-center" style="width: 15%;">Qté</th><th class="text-right" style="width: 25%;">CA</th><th class="text-right" style="width: 15%;">%</th></tr>
+            <tr>
+                <th style="width: 45%;">Produit</th>
+                <th class="text-right" style="width: 15%;">Qté</th>
+                <th class="text-right" style="width: 25%;">CA</th>
+                <th class="text-right" style="width: 15%;">%</th>
+            </tr>
         </thead>
         <tbody>
             {% for product in top_products|slice:":10" %}
             <tr>
                 <td><strong>{{ product.name|truncatewords:5 }}</strong></td>
-                <td class="text-center">{{ product.quantity_sold }}</td>
-                <td class="text-right">{{ product.revenue|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
-                <td class="text-right">{{ product.percentage|floatformat:1 }}%</td>
+                <td class="text-right">{{ product.quantity_sold|num }}</td>
+                <td class="text-right">{{ product.revenue|money:organization.currency }}</td>
+                <td class="text-right">{{ product.percentage|pct }}</td>
             </tr>
             {% endfor %}
         </tbody>
@@ -56,76 +56,69 @@
 </div>
 {% endif %}
 
-<div class="section" style="margin-bottom: 15px;">
-    <h2 class="section-title">📊 État du Stock (Physiques)</h2>
-    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: 11px;">
-        <div style="background: #ffebee; padding: 8px; border-radius: 4px;">
-            <div style="font-weight: bold; color: #c62828;">🔴 Ruptures</div>
-            <div style="font-size: 14px; font-weight: bold;">{{ out_of_stock_count }}</div>
+<div class="section">
+    <h2 class="section-title">État du Stock (Physiques)</h2>
+    <div class="stats-grid cols-3">
+        <div class="stat-card plain">
+            <div class="label">Ruptures</div>
+            <div class="value small">{{ out_of_stock_count|num }}</div>
         </div>
-        <div style="background: #fff3e0; padding: 8px; border-radius: 4px;">
-            <div style="font-weight: bold; color: #ef6c00;">⚠️ Stock Bas</div>
-            <div style="font-size: 14px; font-weight: bold;">{{ low_stock_count }}</div>
+        <div class="stat-card plain">
+            <div class="label">Stock Bas</div>
+            <div class="value small">{{ low_stock_count|num }}</div>
         </div>
-        <div style="background: #f5f5f5; padding: 8px; border-radius: 4px;">
-            <div style="font-weight: bold; color: #666;">💤 Sans Vente</div>
-            <div style="font-size: 14px; font-weight: bold;">{{ no_sales_count }}</div>
+        <div class="stat-card plain">
+            <div class="label">Sans Vente</div>
+            <div class="value small">{{ no_sales_count|num }}</div>
         </div>
     </div>
 </div>
 
 {% if out_of_stock_count > 0 or low_stock_count > 0 or dormant_stock_value > 0 %}
-<div class="section" style="margin-bottom: 15px;">
-    <h2 class="section-title">⚠️ Alertes Stock</h2>
-    <div style="font-size: 10px;">
-        {% if out_of_stock_count > 0 %}
-        <div style="background: #ffebee; padding: 8px; margin-bottom: 5px; border-left: 3px solid #c62828; border-radius: 3px;">
-            <strong style="color: #c62828;">🔴 {{ out_of_stock_count }} produit(s) en rupture</strong>
-            <div style="color: #666; margin-top: 3px;">→ Réapprovisionnement urgent</div>
-        </div>
-        {% endif %}
-        {% if low_stock_count > 0 %}
-        <div style="background: #fff3e0; padding: 8px; margin-bottom: 5px; border-left: 3px solid #ef6c00; border-radius: 3px;">
-            <strong style="color: #ef6c00;">⚠️ {{ low_stock_count }} produit(s) en stock bas</strong>
-            <div style="color: #666; margin-top: 3px;">→ Commander prochainement</div>
-        </div>
-        {% endif %}
-        {% if dormant_stock_value > 0 %}
-        <div style="background: #f5f5f5; padding: 8px; border-left: 3px solid #666; border-radius: 3px;">
-            <strong style="color: #666;">💤 Stock dormant: {{ dormant_stock_value|floatformat:2 }} {{ organization.currency|default:"CAD" }}</strong>
-            <div style="color: #666; margin-top: 3px;">→ {{ no_sales_count }} produits sans vente (180j+)</div>
-        </div>
-        {% endif %}
+<div class="section">
+    <h2 class="section-title">Alertes Stock</h2>
+    {% if out_of_stock_count > 0 %}
+    <div class="note danger">
+        <div class="note-title">{{ out_of_stock_count|num }} produit(s) en rupture</div>
+        <div class="note-text">Réapprovisionnement urgent</div>
     </div>
+    {% endif %}
+    {% if low_stock_count > 0 %}
+    <div class="note warning">
+        <div class="note-title">{{ low_stock_count|num }} produit(s) en stock bas</div>
+        <div class="note-text">Commander prochainement</div>
+    </div>
+    {% endif %}
+    {% if dormant_stock_value > 0 %}
+    <div class="note">
+        <div class="note-title">Stock dormant: {{ dormant_stock_value|money:organization.currency }}</div>
+        <div class="note-text">{{ no_sales_count|num }} produits sans vente (180j+)</div>
+    </div>
+    {% endif %}
 </div>
 {% endif %}
 
-<!-- LISTE DES PRODUITS (ESSENTIEL - GARDÉ) -->
-<div class="section" style="margin-bottom: 15px;">
-    <h2 class="section-title">📋 Liste des Produits</h2>
-    <table style="font-size: 10px;">
+<div class="section">
+    <h2 class="section-title">Liste des Produits</h2>
+    <table>
         <thead>
             <tr>
                 <th>Nom</th>
-                <th>Référence</th>
-                <th class="text-center">Type</th>
-                <th class="text-right">Prix</th>
-                <th class="text-right">Stock</th>
-                <th class="text-center">Statut</th>
+                <th style="width: 12%;">Référence</th>
+                <th style="width: 17%;">Type</th>
+                <th class="text-right" style="width: 13%;">Prix</th>
+                <th class="text-right" style="width: 10%;">Stock</th>
+                <th class="text-center" style="width: 11%;">Statut</th>
             </tr>
         </thead>
         <tbody>
             {% for product in products %}
             <tr>
                 <td><strong>{{ product.name|truncatewords:4 }}</strong></td>
-                <td>{{ product.reference|default:"-" }}</td>
-                <td class="text-center">{{ product.get_product_type_display|default:"-" }}</td>
-                <td class="text-right">{{ product.price|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
-                <td class="text-right">
-                    {% if product.product_type == 'physical' %}
-                        {{ product.stock_quantity }}
-                    {% else %}-{% endif %}
-                </td>
+                <td class="num">{{ product.reference|default:"-" }}</td>
+                <td class="num">{{ product.get_product_type_display|default:"-" }}</td>
+                <td class="text-right">{{ product.price|money:organization.currency }}</td>
+                <td class="text-right">{% if product.product_type == 'physical' %}{{ product.stock_quantity|num }}{% else %}-{% endif %}</td>
                 <td class="text-center">
                     {% if product.is_active %}<span class="badge success">Actif</span>
                     {% else %}<span class="badge info">Inactif</span>{% endif %}
@@ -133,21 +126,21 @@
             </tr>
             {% empty %}
             <tr>
-                <td colspan="6" style="text-align: center; color: #999;">Aucun produit</td>
+                <td colspan="6" class="empty">Aucun produit</td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
 </div>
 
-<div class="highlight-box" style="font-size: 10px;">
-    <strong style="font-size: 11px;">📝 Résumé Exécutif</strong>
-    <div style="margin-top: 6px; line-height: 1.5;">
-        <strong>{{ total_count }} produits</strong> ({{ active_count }} actifs).
-        Valeur stock: <strong>{{ stock_value|floatformat:2 }} {{ organization.currency|default:"CAD" }}</strong>.
-        Marge moyenne: <strong>{{ avg_margin|floatformat:1 }}%</strong>.
-        {% if out_of_stock_count > 0 %}⚠️ {{ out_of_stock_count }} ruptures.{% endif %}
-        {% if low_stock_count > 0 %}⚠️ {{ low_stock_count }} en stock bas.{% endif %}
+<div class="highlight-box">
+    <div class="box-title">Résumé Exécutif</div>
+    <div>
+        <strong>{{ total_count|num }} produits</strong> ({{ active_count|num }} actifs).
+        Valeur stock: <strong>{{ stock_value|money:organization.currency }}</strong>.
+        Marge moyenne: <strong>{{ avg_margin|pct }}</strong>.
+        {% if out_of_stock_count > 0 %}{{ out_of_stock_count|num }} ruptures.{% endif %}
+        {% if low_stock_count > 0 %}{{ low_stock_count|num }} en stock bas.{% endif %}
     </div>
 </div>
 

@@ -78,6 +78,12 @@ const api = axios.create({
   },
 });
 
+// Le module hors ligne s'abonne ici pour savoir, a chaque requete, si le
+// serveur repond (evite un import circulaire api <-> offline).
+const networkWatchers = new Set();
+export const onApiNetworkResult = (cb) => { networkWatchers.add(cb); return () => networkWatchers.delete(cb); };
+const reportNetwork = (ok) => networkWatchers.forEach((cb) => { try { cb(ok); } catch { /* ignore */ } });
+
 // Request interceptor to add auth token
 api.interceptors.request.use(
   (config) => {
@@ -89,6 +95,14 @@ api.interceptors.request.use(
     const langue = localStorage.getItem('appLanguage');
     if (langue && !config.headers['Accept-Language']) {
       config.headers['Accept-Language'] = langue;
+    }
+    // Wifi sans internet, 3G saturee : sans delai maximal, une requete peut
+    // tourner indefiniment et le formulaire ne bascule jamais en mode hors
+    // ligne. Delai de 20 s pour les echanges courants ; les traitements longs
+    // (IA, PDF, imports, rapports, fichiers) gardent leur propre duree.
+    const long = /\/(ai|ai-|assistant|import|export|pdf|report|migration|ocr|scan|analy|generate|email|send)/i.test(config.url || '');
+    if (!config.timeout && !long && !(config.data instanceof FormData) && config.responseType !== 'blob') {
+      config.timeout = 20000;
     }
     // Pour FormData, ne pas définir Content-Type - le navigateur le fera automatiquement avec la boundary
     if (config.data instanceof FormData) {
@@ -108,6 +122,7 @@ api.interceptors.request.use(
 // Response interceptor to handle errors
 api.interceptors.response.use(
   (response) => {
+    reportNetwork(true);
     // Réglages de l'organisation enregistrés : la devise affichée partout se met à jour
     const { method, url = '' } = response.config || {};
     if (method && method !== 'get' && /organization\/settings|settings\/all/.test(url)) {
@@ -116,10 +131,14 @@ api.interceptors.response.use(
     return response;
   },
   (error) => {
+    // Pas de reponse (reseau coupe, delai depasse) : le serveur est peut-etre
+    // injoignable -> verification immediate de la connexion.
+    if (!error.response && !axios.isCancel(error)) reportNetwork(false);
+    else if (error.response) reportNetwork(true);
     if (error.response?.status === 401) {
-      // Redirect to login if unauthorized
+      // Redirect to login if unauthorized. Les donnees hors ligne (et les envois
+      // en attente) restent rangees sous l'utilisateur, pour son retour.
       localStorage.removeItem('authToken');
-      localStorage.removeItem('procura_offline_scope'); // donnees hors ligne : utilisateur oublie
       window.location.href = '/login';
     }
     return Promise.reject(error);
@@ -131,7 +150,8 @@ export const authAPI = {
   login: (credentials) => api.post('/auth/token/', credentials),
   logout: () => {
     localStorage.removeItem('authToken');
-    // Les donnees hors ligne restent rangees sous l'utilisateur, pour son retour
+    // Les donnees hors ligne restent rangees sous l'utilisateur, pour son retour.
+    // La cle d'utilisateur est reecrite a chaque connexion (rememberOfflineUser).
     localStorage.removeItem('procura_offline_scope');
     return Promise.resolve();
   },
@@ -188,12 +208,14 @@ export const invoicesAPI = {
   update: (id, data) => api.patch(`/invoices/${id}/`, data),
   delete: (id) => api.delete(`/invoices/${id}/`),
   addItem: (id, item) => api.post(`/invoices/${id}/add_item/`, item),
+  // Change seulement le statut (aucun e-mail) ; l'envoi par e-mail = sendEmail
+  markSent: (id) => api.post(`/invoices/${id}/send/`, { mark_only: true }),
   send: (id, data) => api.post(`/invoices/${id}/send/`, data),
   sendEmail: (id, data) => api.post(`/invoices/${id}/send/`, data),
   markPaid: (id, data) => api.post(`/invoices/${id}/mark_paid/`, data),
   convertQuote: (id) => api.post(`/invoices/${id}/convert-to-invoice/`),
   getPayments: (id) => api.get(`/invoices/${id}/payments/`),
-  addPayment: (id, data) => api.post(`/invoices/${id}/payments/`, data),
+  addPayment: (id, data, config) => api.post(`/invoices/${id}/payments/`, data, config),
   deletePayment: (invoiceId, paymentId) => api.delete(`/invoices/${invoiceId}/payments/${paymentId}/`),
 };
 

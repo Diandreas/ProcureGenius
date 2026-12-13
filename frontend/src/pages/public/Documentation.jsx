@@ -19,15 +19,15 @@ export default function Documentation() {
         </Typography>
 
         <Box sx={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-          <Box sx={{ flex: 1, minWidth: 300, bgcolor: 'white', p: 4, borderRadius: 4, boxShadow: '0 4px 20px rgba(0,0,0,0.05)' }}>
+          <Box sx={{ flex: 1, minWidth: 300, bgcolor: 'white', p: 4, borderRadius: 2, boxShadow: '0 4px 20px rgba(0,0,0,0.05)' }}>
             <Typography variant="h5" fontWeight="bold" mb={2}>{t('public:documentation.quickStart.title')}</Typography>
             <Typography color="text.secondary">{t('public:documentation.quickStart.desc')}</Typography>
           </Box>
-          <Box sx={{ flex: 1, minWidth: 300, bgcolor: 'white', p: 4, borderRadius: 4, boxShadow: '0 4px 20px rgba(0,0,0,0.05)' }}>
+          <Box sx={{ flex: 1, minWidth: 300, bgcolor: 'white', p: 4, borderRadius: 2, boxShadow: '0 4px 20px rgba(0,0,0,0.05)' }}>
             <Typography variant="h5" fontWeight="bold" mb={2}>{t('public:documentation.aiManual.title')}</Typography>
             <Typography color="text.secondary">{t('public:documentation.aiManual.desc')}</Typography>
           </Box>
-          <Box sx={{ flex: 1, minWidth: 300, bgcolor: 'white', p: 4, borderRadius: 4, boxShadow: '0 4px 20px rgba(0,0,0,0.05)' }}>
+          <Box sx={{ flex: 1, minWidth: 300, bgcolor: 'white', p: 4, borderRadius: 2, boxShadow: '0 4px 20px rgba(0,0,0,0.05)' }}>
             <Typography variant="h5" fontWeight="bold" mb={2}>{t('public:documentation.apiReference.title')}</Typography>
             <Typography color="text.secondary">{t('public:documentation.apiReference.desc')}</Typography>
           </Box>

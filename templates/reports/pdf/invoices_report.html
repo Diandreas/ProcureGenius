@@ -3,76 +3,64 @@
 
 {% block title %}Rapport des Factures{% endblock %}
 
-{% block report_title %}📋 Rapport des Factures{% endblock %}
-{% block report_subtitle %}
-    {% if date_start or date_end %}
-        Période: {% if date_start %}{{ date_start|date:"d/m/Y" }}{% else %}Début{% endif %} - {% if date_end %}{{ date_end|date:"d/m/Y" }}{% else %}Aujourd'hui{% endif %}
-    {% endif %}
-    • {{ total_count }} facture(s) • Généré le {{ generated_at|date:"d/m/Y à H:i" }}
-{% endblock %}
+{% block report_title %}Rapport des Factures{% endblock %}
+{% block report_subtitle %}{% if date_start or date_end %}Période: {% if date_start %}{{ date_start|date:"d/m/Y" }}{% else %}Début{% endif %} - {% if date_end %}{{ date_end|date:"d/m/Y" }}{% else %}Aujourd'hui{% endif %}<span class="sep">·</span>{% endif %}{{ total_count|num }} facture(s)<span class="sep">·</span>Généré le {{ generated_at|date:"d/m/Y à H:i" }}{% endblock %}
 
 {% block content %}
 
-<!-- === SECTION 1: VUE D'ENSEMBLE (NOUVELLES STATS) === -->
-<div class="stats-grid" style="margin-bottom: 15px;">
-    <div class="stat-card primary">
+<!-- Vue d'ensemble -->
+<div class="stats-grid">
+    <div class="stat-card">
         <div class="label">Factures</div>
-        <div class="value">{{ total_count }}</div>
-        <div class="subvalue">
-            {% if evolution_percentage > 0 %}+{% endif %}{{ evolution_percentage|floatformat:1 }}% vs mois dernier
-        </div>
+        <div class="value">{{ total_count|num }}</div>
+        <div class="subvalue">{% if evolution_percentage > 0 %}+{% endif %}{{ evolution_percentage|pct }} vs mois dernier</div>
     </div>
-    
-    <div class="stat-card success">
+    <div class="stat-card">
         <div class="label">CA Total</div>
-        <div class="value">{{ total_amount|floatformat:2 }}</div>
-        <div class="subvalue">{{ organization.currency|default:"CAD" }}</div>
+        <div class="value">{{ total_amount|money:organization.currency }}</div>
     </div>
-    
-    <div class="stat-card warning">
+    <div class="stat-card">
         <div class="label">Panier Moyen</div>
-        <div class="value">{{ avg_amount|floatformat:2 }}</div>
-        <div class="subvalue">{{ organization.currency|default:"CAD" }}</div>
+        <div class="value">{{ avg_amount|money:organization.currency }}</div>
     </div>
-    
-    <div class="stat-card {% if payment_rate >= 70 %}success{% else %}danger{% endif %}">
+    <div class="stat-card{% if payment_rate < 70 %} danger{% endif %}">
         <div class="label">Taux Paiement</div>
-        <div class="value">{{ payment_rate|floatformat:1 }}%</div>
-        <div class="subvalue">{{ paid_amount|floatformat:2 }} {{ organization.currency|default:"CAD" }}</div>
+        <div class="value">{{ payment_rate|pct }}</div>
+        <div class="subvalue">{{ paid_amount|money:organization.currency }}</div>
     </div>
 </div>
 
-<!-- === SECTION 2: RÉPARTITION FINANCIÈRE (NOUVELLE) === -->
-<div class="section" style="margin-bottom: 15px;">
-    <h2 class="section-title">💰 Répartition Financière</h2>
-    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: 11px;">
-        <div style="background: #e8f5e9; padding: 8px; border-radius: 4px;">
-            <div style="font-weight: bold; color: #2e7d32;">✓ Payé</div>
-            <div style="font-size: 14px; font-weight: bold;">{{ paid_amount|floatformat:2 }} {{ organization.currency|default:"CAD" }}</div>
-            <div style="color: #666;">{{ payment_rate|floatformat:1 }}% du total</div>
+<!-- Répartition financière -->
+<div class="section">
+    <h2 class="section-title">Répartition Financière</h2>
+    <div class="stats-grid cols-3">
+        <div class="stat-card plain">
+            <div class="label">Payé</div>
+            <div class="value small">{{ paid_amount|money:organization.currency }}</div>
+            <div class="subvalue">{{ payment_rate|pct }} du total</div>
         </div>
-        <div style="background: #fff3e0; padding: 8px; border-radius: 4px;">
-            <div style="font-weight: bold; color: #ef6c00;">⏳ En attente</div>
-            <div style="font-size: 14px; font-weight: bold;">{{ pending_amount|floatformat:2 }} {{ organization.currency|default:"CAD" }}</div>
-            <div style="color: #666;">{{ by_status|length }} facture(s)</div>
+        <div class="stat-card plain">
+            <div class="label">En attente</div>
+            <div class="value small">{{ pending_amount|money:organization.currency }}</div>
+            <div class="subvalue">{{ by_status|length }} facture(s)</div>
         </div>
-        <div style="background: #ffebee; padding: 8px; border-radius: 4px;">
-            <div style="font-weight: bold; color: #c62828;">⚠️ En retard</div>
-            <div style="font-size: 14px; font-weight: bold;">{{ overdue_amount|floatformat:2 }} {{ organization.currency|default:"CAD" }}</div>
-            <div style="color: #666;">{{ overdue_rate|floatformat:1 }}% du total</div>
+        <div class="stat-card plain">
+            <div class="label">En retard</div>
+            <div class="value small">{{ overdue_amount|money:organization.currency }}</div>
+            <div class="subvalue">{{ overdue_rate|pct }} du total</div>
         </div>
     </div>
 </div>
 
-<!-- === SECTION 3: TOP 5 CLIENTS (NOUVELLE) === -->
+<!-- Top 5 clients -->
 {% if top_clients %}
-<div class="section" style="margin-bottom: 15px;">
-    <h2 class="section-title">👑 Top 5 Clients (CA)</h2>
-    <table style="font-size: 10px;">
+<div class="section">
+    <h2 class="section-title">Top 5 Clients (CA)</h2>
+    <table>
         <thead>
             <tr>
                 <th style="width: 50%;">Client</th>
-                <th class="text-center" style="width: 15%;">Factures</th>
+                <th class="text-right" style="width: 15%;">Factures</th>
                 <th class="text-right" style="width: 20%;">CA</th>
                 <th class="text-right" style="width: 15%;">% Total</th>
             </tr>
@@ -81,38 +69,38 @@
             {% for client in top_clients|slice:":5" %}
             <tr>
                 <td><strong>{{ client.name|truncatewords:5 }}</strong></td>
-                <td class="text-center">{{ client.count }}</td>
-                <td class="text-right">{{ client.total|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
-                <td class="text-right">{{ client.percentage|floatformat:1 }}%</td>
+                <td class="text-right">{{ client.count|num }}</td>
+                <td class="text-right">{{ client.total|money:organization.currency }}</td>
+                <td class="text-right">{{ client.percentage|pct }}</td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
-    <div style="background: #f5f5f5; padding: 6px; margin-top: 8px; font-size: 10px; border-radius: 3px;">
-        <strong>Analyse Pareto:</strong> Les {{ pareto_count }} meilleurs clients (20%) représentent 
-        <strong>{{ pareto_percentage|floatformat:1 }}%</strong> du CA total
+    <div class="table-note">
+        <strong>Analyse Pareto:</strong> Les {{ pareto_count|num }} meilleurs clients (20%) représentent
+        <strong>{{ pareto_percentage|pct }}</strong> du CA total
     </div>
 </div>
 {% endif %}
 
-<!-- === SECTION 4: ÉVOLUTION MENSUELLE (NOUVELLE) === -->
+<!-- Évolution mensuelle -->
 {% if monthly_evolution %}
-<div class="section" style="margin-bottom: 15px;">
-    <h2 class="section-title">📈 Évolution (6 derniers mois)</h2>
-    <table style="font-size: 10px;">
+<div class="section">
+    <h2 class="section-title">Évolution (6 derniers mois)</h2>
+    <table>
         <thead>
             <tr>
-                <th>Mois</th>
-                <th class="text-center">Factures</th>
-                <th class="text-right">CA</th>
+                <th style="width: 50%;">Mois</th>
+                <th class="text-right" style="width: 20%;">Factures</th>
+                <th class="text-right" style="width: 30%;">CA</th>
             </tr>
         </thead>
         <tbody>
             {% for month in monthly_evolution %}
             <tr>
-                <td><strong>{{ month.month }}</strong></td>
-                <td class="text-center">{{ month.count }}</td>
-                <td class="text-right">{{ month.total|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
+                <td>{{ month.month }}</td>
+                <td class="text-right">{{ month.count|num }}</td>
+                <td class="text-right">{{ month.total|money:organization.currency }}</td>
             </tr>
             {% endfor %}
         </tbody>
@@ -120,46 +108,42 @@
 </div>
 {% endif %}
 
-<!-- === SECTION 5: ALERTES (NOUVELLE) === -->
+<!-- Alertes -->
 {% if overdue_count > 0 or due_soon_count > 0 or due_30_days > 0 %}
-<div class="section" style="margin-bottom: 15px;">
-    <h2 class="section-title">⚠️ Alertes & Actions Requises</h2>
-    <div style="font-size: 10px;">
-        {% if overdue_count > 0 %}
-        <div style="background: #ffebee; padding: 8px; margin-bottom: 5px; border-left: 3px solid #c62828; border-radius: 3px;">
-            <strong style="color: #c62828;">⚠️ {{ overdue_count }} facture(s) en retard</strong> ({{ overdue_amount|floatformat:2 }} {{ organization.currency|default:"CAD" }})
-            <div style="color: #666; margin-top: 3px;">→ Action immédiate requise: relances clients</div>
-        </div>
-        {% endif %}
-        
-        {% if due_soon_count > 0 %}
-        <div style="background: #fff3e0; padding: 8px; margin-bottom: 5px; border-left: 3px solid #ef6c00; border-radius: 3px;">
-            <strong style="color: #ef6c00;">📅 {{ due_soon_count }} facture(s) échéance < 7 jours</strong>
-            <div style="color: #666; margin-top: 3px;">→ Préparer les relances préventives</div>
-        </div>
-        {% endif %}
-        
-        {% if due_30_days > 0 %}
-        <div style="background: #ffebee; padding: 8px; border-left: 3px solid #c62828; border-radius: 3px;">
-            <strong style="color: #c62828;">🔴 {{ due_30_days }} facture(s) > 30 jours sans paiement</strong>
-            <div style="color: #666; margin-top: 3px;">→ Envisager procédures de recouvrement</div>
-        </div>
-        {% endif %}
+<div class="section">
+    <h2 class="section-title">Alertes &amp; Actions Requises</h2>
+    {% if overdue_count > 0 %}
+    <div class="note danger">
+        <div class="note-title">{{ overdue_count|num }} facture(s) en retard ({{ overdue_amount|money:organization.currency }})</div>
+        <div class="note-text">Action immédiate requise: relances clients</div>
     </div>
+    {% endif %}
+    {% if due_soon_count > 0 %}
+    <div class="note warning">
+        <div class="note-title">{{ due_soon_count|num }} facture(s) échéance &lt; 7 jours</div>
+        <div class="note-text">Préparer les relances préventives</div>
+    </div>
+    {% endif %}
+    {% if due_30_days > 0 %}
+    <div class="note danger">
+        <div class="note-title">{{ due_30_days|num }} facture(s) &gt; 30 jours sans paiement</div>
+        <div class="note-text">Envisager procédures de recouvrement</div>
+    </div>
+    {% endif %}
 </div>
 {% endif %}
 
-<!-- === SECTION 6: RÉPARTITION PAR STATUT (EXISTANTE - GARDÉE) === -->
+<!-- Répartition par statut -->
 {% if by_status %}
-<div class="section" style="margin-bottom: 15px;">
-    <h2 class="section-title">📊 Répartition par Statut</h2>
-    <table style="font-size: 10px;">
+<div class="section">
+    <h2 class="section-title">Répartition par Statut</h2>
+    <table>
         <thead>
             <tr>
-                <th>Statut</th>
-                <th class="text-center">Nombre</th>
-                <th class="text-right">Montant Total</th>
-                <th class="text-right">% du Total</th>
+                <th style="width: 40%;">Statut</th>
+                <th class="text-right" style="width: 15%;">Nombre</th>
+                <th class="text-right" style="width: 25%;">Montant Total</th>
+                <th class="text-right" style="width: 20%;">% du Total</th>
             </tr>
         </thead>
         <tbody>
@@ -173,9 +157,9 @@
                     {% elif stat.status == 'cancelled' %}<span class="badge danger">Annulée</span>
                     {% else %}{{ stat.status }}{% endif %}
                 </td>
-                <td class="text-center">{{ stat.count }}</td>
-                <td class="text-right">{{ stat.total|default:0|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
-                <td class="text-right">{{ stat.percentage|floatformat:1 }}%</td>
+                <td class="text-right">{{ stat.count|num }}</td>
+                <td class="text-right">{{ stat.total|default:0|money:organization.currency }}</td>
+                <td class="text-right">{{ stat.percentage|pct }}</td>
             </tr>
             {% endfor %}
         </tbody>
@@ -183,47 +167,27 @@
 </div>
 {% endif %}
 
-<!-- === SECTION 7: LISTE DES FACTURES (EXISTANTE - GARDÉE + ESSENTIELLE) === -->
-<div class="section" style="margin-bottom: 15px;">
-    <h2 class="section-title">📋 Liste des Factures</h2>
-    <table style="font-size: 10px;">
+<!-- Liste des factures -->
+<div class="section">
+    <h2 class="section-title">Liste des Factures</h2>
+    <table>
         <thead>
             <tr>
-                <th>N° Facture</th>
+                <th style="width: 15%;">N° Facture</th>
                 <th>Client</th>
-                <th>Date d'émission</th>
-                <th>Date d'échéance</th>
-                <th>Statut</th>
-                <th class="text-right">Montant</th>
+                <th style="width: 13%;">Date d'émission</th>
+                <th style="width: 13%;">Date d'échéance</th>
+                <th style="width: 12%;">Statut</th>
+                <th class="text-right" style="width: 16%;">Montant</th>
             </tr>
         </thead>
         <tbody>
             {% for invoice in invoices %}
             <tr>
-                <td><strong>{{ invoice.invoice_number|default:"-" }}</strong></td>
-                <td>
-                    {% if invoice.client %}
-                        {{ invoice.client.name|truncatewords:4|default:"-" }}
-                    {% else %}
-                        -
-                    {% endif %}
-                </td>
-                <td>
-                    {% if invoice.created_at %}
-                        {{ invoice.created_at|date:"d/m/Y" }}
-                    {% elif invoice.issue_date %}
-                        {{ invoice.issue_date|date:"d/m/Y" }}
-                    {% else %}
-                        -
-                    {% endif %}
-                </td>
-                <td>
-                    {% if invoice.due_date %}
-                        {{ invoice.due_date|date:"d/m/Y" }}
-                    {% else %}
-                        -
-                    {% endif %}
-                </td>
+                <td class="num"><strong>{{ invoice.invoice_number|default:"-" }}</strong></td>
+                <td>{% if invoice.client %}{{ invoice.client.name|truncatewords:4|default:"-" }}{% else %}-{% endif %}</td>
+                <td class="num">{% if invoice.created_at %}{{ invoice.created_at|date:"d/m/Y" }}{% elif invoice.issue_date %}{{ invoice.issue_date|date:"d/m/Y" }}{% else %}-{% endif %}</td>
+                <td class="num">{% if invoice.due_date %}{{ invoice.due_date|date:"d/m/Y" }}{% else %}-{% endif %}</td>
                 <td>
                     {% if invoice.status == 'draft' %}<span class="badge info">Brouillon</span>
                     {% elif invoice.status == 'sent' %}<span class="badge warning">Envoyée</span>
@@ -232,33 +196,33 @@
                     {% elif invoice.status == 'cancelled' %}<span class="badge danger">Annulée</span>
                     {% else %}{{ invoice.status|default:"-" }}{% endif %}
                 </td>
-                <td class="text-right">{{ invoice.total_amount|default:0|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
+                <td class="text-right">{{ invoice.total_amount|default:0|money:organization.currency }}</td>
             </tr>
             {% empty %}
             <tr>
-                <td colspan="6" style="text-align: center; color: #999;">Aucune facture dans cette sélection</td>
+                <td colspan="6" class="empty">Aucune facture dans cette sélection</td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
 </div>
 
-<!-- === SECTION 8: RÉSUMÉ EXÉCUTIF === -->
-<div class="highlight-box" style="font-size: 10px; page-break-inside: avoid;">
-    <strong style="font-size: 11px;">📝 Résumé Exécutif</strong>
-    <div style="margin-top: 6px; line-height: 1.5;">
-        Ce rapport couvre <strong>{{ total_count }} facture(s)</strong> pour un CA total de 
-        <strong>{{ total_amount|floatformat:2 }} {{ organization.currency|default:"CAD" }}</strong>.
+<!-- Résumé exécutif -->
+<div class="highlight-box">
+    <div class="box-title">Résumé Exécutif</div>
+    <div>
+        Ce rapport couvre <strong>{{ total_count|num }} facture(s)</strong> pour un CA total de
+        <strong>{{ total_amount|money:organization.currency }}</strong>.
         <br>
-        <strong>Performance:</strong> Taux de paiement de {{ payment_rate|floatformat:1 }}% 
-        ({{ paid_amount|floatformat:2 }} {{ organization.currency|default:"CAD" }} payés).
+        <strong>Performance:</strong> Taux de paiement de {{ payment_rate|pct }}
+        ({{ paid_amount|money:organization.currency }} payés).
         {% if overdue_amount > 0 %}
-        ⚠️ <strong>{{ overdue_amount|floatformat:2 }} {{ organization.currency|default:"CAD" }}</strong> en retard à recouvrer.
+        <strong>{{ overdue_amount|money:organization.currency }}</strong> en retard à recouvrer.
         {% endif %}
         <br>
-        <strong>Concentration:</strong> Les {{ pareto_count }} meilleurs clients (20%) représentent {{ pareto_percentage|floatformat:1 }}% du CA.
+        <strong>Concentration:</strong> Les {{ pareto_count|num }} meilleurs clients (20%) représentent {{ pareto_percentage|pct }} du CA.
         {% if date_start or date_end %}
-        <br>Période couverte: 
+        <br>Période couverte:
         {% if date_start %}du {{ date_start|date:"d/m/Y" }}{% endif %}
         {% if date_end %}au {{ date_end|date:"d/m/Y" }}{% endif %}.
         {% endif %}

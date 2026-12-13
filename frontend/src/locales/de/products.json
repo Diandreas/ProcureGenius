@@ -397,6 +397,8 @@
     "lotsCreated_one": "{{count}} Anfangscharge angelegt",
     "lotsCreated_other": "{{count}} Anfangschargen angelegt",
     "lotsCreateError": "Fehler beim Anlegen der Anfangschargen",
+    "lotsOfflineWarning_one": "Produkt offline gespeichert: Die Anfangscharge konnte nicht angelegt werden. Fügen Sie sie auf der Produktseite hinzu, sobald Sie wieder online sind.",
+    "lotsOfflineWarning_other": "Produkt offline gespeichert: Die {{count}} Anfangschargen konnten nicht angelegt werden. Fügen Sie sie auf der Produktseite hinzu, sobald Sie wieder online sind.",
     "stepOf": "Schritt {{current}}/{{total}}",
     "generalInfoSubtitle": "Typ, Name und Beschreibung",
     "pricingSubtitle": "Verkaufspreis, Kosten und Kategorie",

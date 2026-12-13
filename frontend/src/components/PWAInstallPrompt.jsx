@@ -152,16 +152,7 @@ function PWAInstallPrompt() {
     );
   }
 
-  // Notification hors ligne
-  if (isOffline) {
-    return (
-      <Snackbar open={true} anchorOrigin={{ vertical: 'top', horizontal: 'center' }}>
-        <Alert severity="warning" icon={<WifiOff />}>
-          {t('common:pwa.prompt.offline')}
-        </Alert>
-      </Snackbar>
-    );
-  }
+  // Hors ligne : signale par la pastille d'etat (OfflineBanner), pas ici.
 
   return null;
 }

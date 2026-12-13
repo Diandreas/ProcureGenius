@@ -73,6 +73,7 @@ import { warehousesAPI } from '../../services/api';
 import { useHeader } from '../../contexts/HeaderContext';
 import useCurrency from '../../hooks/useCurrency';
 import { NeumorphicKpis, NeumorphicSearch, NeumorphicCard } from '../../components/neumorphic/NeumorphicList';
+import OfflineBadge from '../../components/mobile/OfflineBadge';
 import EmptyState from '../../components/EmptyState';
 import LoadingState from '../../components/LoadingState';
 import ErrorState from '../../components/ErrorState';
@@ -81,6 +82,7 @@ import usePdfViewer from '../../hooks/usePdfViewer';
 import PdfViewerDialog from '../../components/pdf/PdfViewerDialog';
 import { isNativePlatform } from '../../utils/platform';
 import PullToRefresh from '../../components/mobile/PullToRefresh';
+import { printPdfBlob } from '../../services/pdfPrint';
 
 const IS_NATIVE = isNativePlatform();
 
@@ -132,7 +134,7 @@ function ProductsHeaderActions() {
         <IconButton
           color="primary"
           onClick={(e) => setAnchorEl(e.currentTarget)}
-          sx={{ border: `1px solid ${alpha(theme.palette.primary.main, 0.25)}`, borderRadius: 2 }}
+          sx={{ border: `1px solid ${alpha(theme.palette.primary.main, 0.25)}`, borderRadius: 1 }}
           aria-label={t('products:actions.more', 'Plus')}
         >
           <MoreVert />
@@ -157,7 +159,7 @@ function ProductsHeaderActions() {
           color="primary"
           onClick={() => navigate('/products/new')}
           sx={{
-            bgcolor: 'primary.main', color: '#fff', borderRadius: 2,
+            bgcolor: 'primary.main', color: '#fff', borderRadius: 1,
             boxShadow: `0 6px 14px ${alpha(theme.palette.primary.main, 0.3)}`,
             '&:hover': { bgcolor: 'primary.dark' },
           }}
@@ -174,7 +176,7 @@ function ProductsHeaderActions() {
       <Button
         variant="outlined" color="primary" startIcon={<QrCodeScanner />}
         onClick={(e) => setStockEl(e.currentTarget)}
-        sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 600, px: 2.5 }}
+        sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600, px: 2.5 }}
       >
         {t('products:stockTools.button', 'Stock')}
       </Button>
@@ -189,21 +191,21 @@ function ProductsHeaderActions() {
       <Button
         variant="outlined" color="primary" startIcon={<TrendingUp />}
         onClick={() => navigate('/products/margins')}
-        sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 600, px: 2.5 }}
+        sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600, px: 2.5 }}
       >
         {t('products:margins', 'Marges & bénéfices')}
       </Button>
       <Button
         variant="outlined" color="primary" startIcon={<LocalShipping />}
         onClick={() => navigate('/products/restock')}
-        sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 600, px: 2.5 }}
+        sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600, px: 2.5 }}
       >
         {t('products:restock.cta', 'Restockage')}
       </Button>
       <Button
         variant="contained" color="primary" startIcon={<Inventory />}
         onClick={() => navigate('/products/new')}
-        sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 600, px: 3, boxShadow: `0 8px 16px ${alpha(theme.palette.primary.main, 0.3)}` }}
+        sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600, px: 3, boxShadow: `0 8px 16px ${alpha(theme.palette.primary.main, 0.3)}` }}
       >
         {t('products:newProduct', 'Nouveau produit')}
       </Button>
@@ -375,14 +377,8 @@ function Products() {
         pdfViewer.preview(generatedPdfBlob, fname, t('products:report.previewTitle', 'Rapport produits'));
         return;
       }
-      const pdfUrl = URL.createObjectURL(generatedPdfBlob);
-      const printWindow = window.open(pdfUrl, '_blank');
-      if (printWindow) {
-        printWindow.onload = () => {
-          printWindow.print();
-          setTimeout(() => URL.revokeObjectURL(pdfUrl), 100);
-        };
-      }
+      // Impression sans popup (cadre cache sur ordinateur, visionneuse sur mobile)
+      printPdfBlob(generatedPdfBlob);
       enqueueSnackbar(t('products:messages.printWindowOpened', 'Fenêtre d\'impression ouverte'), {
         variant: 'success',
       });
@@ -415,6 +411,7 @@ function Products() {
         code={product.sku || product.reference || ''}
         status={{ label: statusLabel, color: accent }}
         title={product.name}
+        badge={product._offline ? <OfflineBadge record={product} compact /> : null}
         subtitle={product.category?.name || ''}
         amount={product.price != null ? formatCurrency(product.price) : null}
         footer={footer}
@@ -422,7 +419,7 @@ function Products() {
         actions={(
           <>
             <IconButton size="small" onClick={(e) => { e.stopPropagation(); navigate(`/products/${product.id}/edit`); }}
-              sx={{ width: 30, height: 30, borderRadius: 2, color: 'text.disabled', '&:hover': { color: 'primary.main', bgcolor: alpha(theme.palette.primary.main, 0.1) } }}>
+              sx={{ width: 30, height: 30, borderRadius: 1, color: 'text.disabled', '&:hover': { color: 'primary.main', bgcolor: alpha(theme.palette.primary.main, 0.1) } }}>
               <Edit sx={{ fontSize: 16 }} />
             </IconButton>
           </>
@@ -461,7 +458,7 @@ function Products() {
 
   return (
     <PullToRefresh onRefresh={handleRefresh}>
-    <Box sx={{ p: { xs: 1.5, sm: 2.5 }, maxWidth: 1280, mx: 'auto' }}>
+    <Box sx={{ maxWidth: 1400, mx: 'auto' }}>
       {/* Mode entrepôt - si disponible */}
       {warehouses.length > 0 && (
         <Box sx={{ mb: 2 }}>
@@ -502,7 +499,7 @@ function Products() {
                 value={categoryFilter}
                 label={t('products:filters.categoryShort', 'Categorie')}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                sx={{ borderRadius: 999, '& fieldset': { border: 'none' }, bgcolor: 'background.paper', boxShadow: theme => theme.palette.mode === 'light' ? 'inset 4px 4px 9px #cdd4e0, inset -4px -4px 9px #ffffff' : 'inset 4px 4px 9px #14191f, inset -4px -4px 9px #283041' }}
+                sx={{ borderRadius: 1, '& fieldset': { border: 'none' }, bgcolor: 'background.paper', boxShadow: theme => theme.palette.mode === 'light' ? 'inset 0 0 0 1px rgba(15,23,42,0.08)' : 'inset 0 0 0 1px rgba(255,255,255,0.08)' }}
               >
                 <MenuItem value="">{t('products:filters.allCategories', 'Toutes')}</MenuItem>
                 {productCategories.map((c) => (
@@ -523,10 +520,10 @@ function Products() {
           onAction={() => navigate('/products/new')}
         />
       ) : (
-        <Grid container spacing={{ xs: 2, sm: 2.5 }}>
+        <Grid container spacing={{ xs: 0.75, sm: 1.5 }}>
           <AnimatePresence mode="popLayout">
             {filteredProducts.map((product, index) => (
-              <Grid item xs={6} sm={6} md={4} lg={3} key={product.id}>
+              <Grid item xs={12} sm={6} md={4} lg={3} key={product.id}>
                 <ProductCard product={product} index={index} />
               </Grid>
             ))}
@@ -551,7 +548,7 @@ function Products() {
             <Typography variant="caption" color="text.secondary" sx={{ mb: 2, display: 'block' }}>
               {t('products:report.periodHelp', 'Filtrer par période - laisser vide pour tout inclure')}
             </Typography>
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 3 }}>
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 2 }}>
               <TextField
                 label={t('products:report.dateStart', 'Date de début')}
                 type="date"
@@ -679,7 +676,7 @@ function Products() {
         </DialogTitle>
         <DialogContent>
           {generatingPdf ? (
-            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 4 }}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 2.5 }}>
               <CircularProgress size={60} sx={{ mb: 2 }} />
               <Typography variant="body1" color="text.secondary">
                 {t('products:labels.generatingLabel', 'Génération du rapport en cours...')}

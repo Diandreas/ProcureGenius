@@ -8,8 +8,9 @@ import seoPrerender from './seo-prerender.mjs'
 // Injecte dans build/service-worker.js la liste des fichiers JS/CSS du build et
 // un identifiant de version : l'app entiere s'ouvre hors ligne, et chaque
 // deploiement installe la nouvelle version du service worker.
-// Exclus : les gros modules rarement utilises hors ligne (lecteur PDF, landing).
-const PRECACHE_SKIP = /^assets\/(pdf\.worker|Landing|Help|Blog)[-.]/;
+// Exclus : les pages publiques rarement utiles hors ligne (landing, aide, blog).
+// Le worker du lecteur PDF est garde : aperçu des factures hors ligne.
+const PRECACHE_SKIP = /^assets\/(Landing|Help|Blog)[-.]/;
 function precacheServiceWorker() {
   let outDir = 'build';
   return {

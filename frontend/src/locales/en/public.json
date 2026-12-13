@@ -182,5 +182,10 @@
       "title": "Ready to take back control?",
       "trial": "30-day free trial — no credit card required"
     }
+  },
+  "compactFooter": {
+    "support": "Support",
+    "privacy": "Privacy",
+    "terms": "Terms"
   }
 }

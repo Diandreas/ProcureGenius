@@ -7,6 +7,16 @@ import IconImage from './IconImage';
 import { Plus, LayoutGrid, Settings, ChevronRight, Lock } from 'lucide-react';
 import { Drawer, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Divider as MuiDivider } from '@mui/material';
 
+// Pages où la tab bar est cachée (formulaires, assistant, pages de détail) :
+// exporté pour que la mise en page n'ajoute pas d'espace vide en bas de ces pages.
+export function isTabBarHidden(path) {
+  if (path.startsWith('/ai-chat')) return true;
+  if (path.endsWith('/new') || path.endsWith('/edit') || path.includes('/edit/')) return true;
+  if (path.includes('/wizard')) return true;
+  const mainPaths = ['/dashboard', '/suppliers', '/purchase-orders', '/invoices', '/products', '/clients', '/e-sourcing', '/contracts'];
+  return mainPaths.some((mainPath) => path.startsWith(mainPath + '/') && path !== mainPath);
+}
+
 function MobileBottomNav({ enabledModules = ['dashboard'], isAiLocked = false, onAiLockedClick }) {
   const { t } = useTranslation(['navigation']);
   const navigate = useNavigate();
@@ -16,30 +26,7 @@ function MobileBottomNav({ enabledModules = ['dashboard'], isAiLocked = false, o
   const [notificationsCount, setNotificationsCount] = useState(0);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
 
-  // Pages où cacher la tab bar pour une meilleure UX
-  const shouldHideTabBar = () => {
-    const path = location.pathname;
-
-    // AI Chat - expérience immersive
-    if (path.startsWith('/ai-chat')) return true;
-
-    // Formulaires de création/édition - éviter perte de données
-    if (path.endsWith('/new')) return true;
-    if (path.endsWith('/edit')) return true;
-    if (path.includes('/edit/')) return true;
-
-    // Wizards et processus multi-étapes
-    if (path.includes('/wizard')) return true;
-
-    // Pages de détail (ex: /suppliers/123) - titre dans top navbar
-    const mainPaths = ['/dashboard', '/suppliers', '/purchase-orders', '/invoices', '/products', '/clients', '/e-sourcing', '/contracts'];
-    const isDetailPage = mainPaths.some(mainPath =>
-      path.startsWith(mainPath + '/') && path !== mainPath
-    );
-    if (isDetailPage) return true;
-
-    return false;
-  };
+  const shouldHideTabBar = () => isTabBarHidden(location.pathname);
 
   // IMPORTANT: Tous les hooks DOIVENT être appelés AVANT tout return conditionnel
   // Récupérer le count de notifications au chargement et toutes les 30 secondes
@@ -107,26 +94,17 @@ function MobileBottomNav({ enabledModules = ['dashboard'], isAiLocked = false, o
   const NavIcon = ({ src, IconComponent, alt, isSelected }) => (
     <Box
       sx={{
-        width: 32,
-        height: 32,
-        borderRadius: '10px',
-        backgroundColor: isDark ? bgColor : theme.palette.background.paper,
-        // Ombres neumorphiques douces
-        boxShadow: isSelected
-          ? (isDark
-              ? 'inset 2px 2px 5px rgba(0,0,0,0.3), inset -2px -2px 5px rgba(255,255,255,0.1)'
-              : 'inset 2px 2px 5px rgba(0,0,0,0.1), inset -2px -2px 5px rgba(255,255,255,0.7)')
-          : (isDark
-              ? '3px 3px 6px rgba(0,0,0,0.4), -2px -2px 6px rgba(255,255,255,0.05)'
-              : '3px 3px 6px rgba(0,0,0,0.08), -2px -2px 6px rgba(255,255,255,0.9)'),
+        width: 40,
+        height: 26,
+        borderRadius: '6px',
+        // Onglet actif : pastille teintée (style Material 3), sinon transparent
+        backgroundColor: isSelected ? alpha(theme.palette.primary.main, isDark ? 0.22 : 0.12) : 'transparent',
+        boxShadow: 'none',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-        transform: isSelected ? 'scale(1.05)' : 'scale(1)',
-        '&:hover': {
-          transform: 'scale(1.08)',
-        }
+        transform: 'none',
       }}
     >
       {IconComponent ? (
@@ -158,22 +136,22 @@ function MobileBottomNav({ enabledModules = ['dashboard'], isAiLocked = false, o
       sx={{
         // Barre flottante : détachée du bas et des bords, centrée et arrondie
         position: 'fixed',
-        bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))',
-        left: 12,
-        right: 12,
+        bottom: 'calc(6px + env(safe-area-inset-bottom, 0px))',
+        left: 8,
+        right: 8,
         mx: 'auto',
         maxWidth: 460,
         display: { xs: 'block', md: 'none' },
         zIndex: 1000,
-        borderRadius: 999,
+        borderRadius: '10px',
         overflow: 'hidden',
         bgcolor: isDark ? alpha(theme.palette.background.paper, 0.98) : theme.palette.background.paper,
         backdropFilter: 'blur(20px)',
         border: 'none',
         // Ombre neumorphique (effet flottant)
         boxShadow: isDark
-          ? '6px 6px 16px rgba(0,0,0,0.55), -6px -6px 16px rgba(255,255,255,0.04)'
-          : '6px 6px 16px #cdd4e0, -6px -6px 16px #ffffff',
+          ? '0 4px 16px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.06)'
+          : '0 4px 16px rgba(15,23,42,0.08), 0 0 0 1px rgba(15,23,42,0.07)',
       }}
       elevation={0}
     >
@@ -181,8 +159,8 @@ function MobileBottomNav({ enabledModules = ['dashboard'], isAiLocked = false, o
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        px: 1,
-        py: 0.75,
+        px: 0.5,
+        py: 0.25,
         maxWidth: 460,
         mx: 'auto',
       }}>
@@ -265,9 +243,9 @@ function MobileBottomNav({ enabledModules = ['dashboard'], isAiLocked = false, o
             <Box
               sx={{
                 position: 'relative',
-                width: 52,
-                height: 52,
-                borderRadius: '16px',
+                width: 44,
+                height: 44,
+                borderRadius: '8px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -280,16 +258,11 @@ function MobileBottomNav({ enabledModules = ['dashboard'], isAiLocked = false, o
                 boxShadow: isAIActive
                   ? `0 6px 20px ${alpha(theme.palette.primary.main, 0.45)}, 0 2px 8px ${alpha(theme.palette.primary.main, 0.3)}`
                   : (isDark
-                      ? '4px 4px 10px rgba(0,0,0,0.5), -3px -3px 10px rgba(255,255,255,0.08)'
-                      : '5px 5px 12px rgba(0,0,0,0.1), -3px -3px 10px rgba(255,255,255,1)'),
-                transform: isAIActive ? 'translateY(-6px) scale(1.05)' : 'translateY(0)',
+                      ? '0 0 0 1px rgba(255,255,255,0.08)'
+                      : '0 0 0 1px rgba(15,23,42,0.08)'),
+                transform: 'none',
                 '&:hover': {
-                  transform: isAIActive ? 'translateY(-7px) scale(1.08)' : 'translateY(-2px) scale(1.03)',
-                  boxShadow: isAIActive
-                    ? `0 8px 24px ${alpha(theme.palette.primary.main, 0.5)}`
-                    : (isDark
-                        ? '6px 6px 14px rgba(0,0,0,0.6), -4px -4px 12px rgba(255,255,255,0.1)'
-                        : '6px 6px 16px rgba(0,0,0,0.12), -4px -4px 12px rgba(255,255,255,1)'),
+                  transform: 'none',
                 }
               }}
             >
@@ -298,8 +271,8 @@ function MobileBottomNav({ enabledModules = ['dashboard'], isAiLocked = false, o
                 src={aiItem.icon}
                 alt={t('navigation:menu.aiAssistant')}
                 sx={{
-                  width: 28,
-                  height: 28,
+                  width: 24,
+                  height: 24,
                   objectFit: 'contain',
                   filter: isAIActive && !isDark ? 'brightness(0) invert(1) drop-shadow(0 0 4px rgba(255,255,255,0.5))' : 'none',
                   transition: 'filter 0.3s ease',
@@ -421,7 +394,7 @@ function MobileBottomNav({ enabledModules = ['dashboard'], isAiLocked = false, o
             <ListItem key={item.value} disablePadding>
               <ListItemButton
                 onClick={() => { navigate(item.value); setMoreMenuOpen(false); }}
-                sx={{ borderRadius: 2, py: 1.2 }}
+                sx={{ borderRadius: 1, py: 1.2 }}
               >
                 <ListItemIcon sx={{ minWidth: 40 }}>
                   <Box component="img" src={item.icon} alt={item.label} sx={{ width: 24, height: 24, objectFit: 'contain' }} />
@@ -434,7 +407,7 @@ function MobileBottomNav({ enabledModules = ['dashboard'], isAiLocked = false, o
           {/* Items standards toujours présents */}
           <MuiDivider sx={{ my: 1 }} />
           <ListItem disablePadding>
-            <ListItemButton onClick={() => { navigate('/settings'); setMoreMenuOpen(false); }} sx={{ borderRadius: 2, py: 1.2 }}>
+            <ListItemButton onClick={() => { navigate('/settings'); setMoreMenuOpen(false); }} sx={{ borderRadius: 1, py: 1.2 }}>
               <ListItemIcon sx={{ minWidth: 40 }}>
                 <Settings size={22} color={theme.palette.text.secondary} />
               </ListItemIcon>

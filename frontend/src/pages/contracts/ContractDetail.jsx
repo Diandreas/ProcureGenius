@@ -484,7 +484,7 @@ function ContractDetail() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
     >
-    <Box sx={{ p: { xs: 1.5, sm: 2, md: 3 } }}>
+    <Box>
       {/* Back button */}
       <Box sx={{ mb: 2 }}>
         <Button
@@ -497,12 +497,12 @@ function ContractDetail() {
         </Button>
       </Box>
 
-      <Grid container spacing={3}>
+      <Grid container spacing={2}>
         {/* En-tête hero */}
         <Grid item xs={12}>
           <Card
             sx={{
-              borderRadius: 3,
+              borderRadius: 1.5,
               overflow: 'hidden',
               border: `1px solid ${alpha(statusColor, 0.25)}`,
               boxShadow: `0 4px 24px ${alpha(statusColor, 0.1)}`,
@@ -524,7 +524,7 @@ function ContractDetail() {
                       width: 52, height: 52,
                       bgcolor: alpha(statusColor, 0.12),
                       color: statusColor,
-                      borderRadius: 2,
+                      borderRadius: 1.5,
                       border: `2px solid ${alpha(statusColor, 0.2)}`,
                       flexShrink: 0,
                     }}
@@ -554,7 +554,7 @@ function ContractDetail() {
                       size="small"
                       startIcon={<Edit />}
                       onClick={() => navigate(`/contracts/${id}/edit`)}
-                      sx={{ borderRadius: 2, textTransform: 'none' }}
+                      sx={{ borderRadius: 1, textTransform: 'none' }}
                     >
                       {t('contracts:detail.actions.edit')}
                     </Button>
@@ -563,7 +563,7 @@ function ContractDetail() {
                       size="small"
                       startIcon={<CheckCircle />}
                       onClick={handleApprove}
-                      sx={{ borderRadius: 2, textTransform: 'none' }}
+                      sx={{ borderRadius: 1, textTransform: 'none' }}
                     >
                       {t('contracts:detail.actions.approve')}
                     </Button>
@@ -576,7 +576,7 @@ function ContractDetail() {
                     size="small"
                     startIcon={<PlayArrow />}
                     onClick={handleActivate}
-                    sx={{ borderRadius: 2, textTransform: 'none', bgcolor: '#10b981', '&:hover': { bgcolor: '#059669' } }}
+                    sx={{ borderRadius: 1, textTransform: 'none', bgcolor: '#10b981', '&:hover': { bgcolor: '#059669' } }}
                   >
                     {t('contracts:detail.actions.activate')}
                   </Button>
@@ -589,7 +589,7 @@ function ContractDetail() {
                       size="small"
                       startIcon={<Receipt />}
                       onClick={handleGenerateInvoice}
-                      sx={{ borderRadius: 2, textTransform: 'none' }}
+                      sx={{ borderRadius: 1, textTransform: 'none' }}
                     >
                       {t('contracts:detail.actions.generateInvoice')}
                     </Button>
@@ -598,7 +598,7 @@ function ContractDetail() {
                       size="small"
                       startIcon={<Autorenew />}
                       onClick={handleRenew}
-                      sx={{ borderRadius: 2, textTransform: 'none' }}
+                      sx={{ borderRadius: 1, textTransform: 'none' }}
                     >
                       {t('contracts:detail.actions.renew')}
                     </Button>
@@ -608,7 +608,7 @@ function ContractDetail() {
                       color="error"
                       startIcon={<Stop />}
                       onClick={handleTerminate}
-                      sx={{ borderRadius: 2, textTransform: 'none' }}
+                      sx={{ borderRadius: 1, textTransform: 'none' }}
                     >
                       {t('contracts:detail.actions.terminate')}
                     </Button>
@@ -624,7 +624,7 @@ function ContractDetail() {
                   startIcon={<PictureAsPdf />}
                   onClick={handleDirectExportPDF}
                   disabled={generating}
-                  sx={{ borderRadius: 2, textTransform: 'none' }}
+                  sx={{ borderRadius: 1, textTransform: 'none' }}
                 >
                   PDF
                 </Button>
@@ -635,7 +635,7 @@ function ContractDetail() {
                   startIcon={<Description />}
                   onClick={handleDirectExportWord}
                   disabled={generating}
-                  sx={{ borderRadius: 2, textTransform: 'none' }}
+                  sx={{ borderRadius: 1, textTransform: 'none' }}
                 >
                   Word
                 </Button>
@@ -648,7 +648,7 @@ function ContractDetail() {
                     setEmailRecipient(currentContract.supplier_email || '');
                     setEmailDialogOpen(true);
                   }}
-                  sx={{ borderRadius: 2, textTransform: 'none' }}
+                  sx={{ borderRadius: 1, textTransform: 'none' }}
                 >
                   {t('contracts:detail.actions.send')}
                 </Button>
@@ -659,7 +659,7 @@ function ContractDetail() {
                   color="primary"
                   startIcon={<Receipt />}
                   onClick={() => navigate(`/invoices/new?contractId=${id}`)}
-                  sx={{ borderRadius: 2, textTransform: 'none' }}
+                  sx={{ borderRadius: 1, textTransform: 'none' }}
                 >
                   {t('contracts:detail.actions.createInvoice', 'Créer facture')}
                 </Button>
@@ -670,7 +670,7 @@ function ContractDetail() {
                   color="secondary"
                   startIcon={<Psychology />}
                   onClick={() => setExtractDialogOpen(true)}
-                  sx={{ borderRadius: 2, textTransform: 'none' }}
+                  sx={{ borderRadius: 1, textTransform: 'none' }}
                 >
                   {t('contracts:detail.actions.extractClauses', 'Analyser IA')}
                 </Button>
@@ -691,7 +691,7 @@ function ContractDetail() {
                     <Chip label={t('contracts:detail.articlesCount', { count: currentContract.sections.length })} size="small" color="primary" variant="outlined" />
                   </Typography>
                   {currentContract.sections.map((section, idx) => (
-                    <Accordion key={section.id || idx} defaultExpanded={idx === 0} sx={{ boxShadow: 'none', '&:before': { display: 'none' }, border: '1px solid', borderColor: 'divider', borderRadius: '8px !important', mb: 1 }}>
+                    <Accordion key={section.id || idx} defaultExpanded={idx === 0} sx={{ boxShadow: 'none', '&:before': { display: 'none' }, border: '1px solid', borderColor: 'divider', borderRadius: '6px !important', mb: 1 }}>
                       <AccordionSummary expandIcon={<ExpandMore />}>
                         <Chip label={t('contracts:wizard.editor.article', { order: section.order })} size="small" sx={{ mr: 1.5, fontWeight: 700, minWidth: 55 }} />
                         <Typography variant="subtitle2" fontWeight={600}>{section.title}</Typography>
@@ -727,14 +727,14 @@ function ContractDetail() {
                   {currentContract.contract_body && (
                     <Box
                       className="ql-editor-view"
-                      sx={{ typography: 'body1', '& p': { mb: 2 }, '& ul, & ol': { mb: 2, pl: 3 }, '& h2': { mt: 3, mb: 1.5 } }}
+                      sx={{ typography: 'body1', '& p': { mb: 2 }, '& ul, & ol': { mb: 2, pl: 3 }, '& h2': { mt: 2, mb: 1.5 } }}
                       dangerouslySetInnerHTML={{ __html: currentContract.contract_body }}
                     />
                   )}
 
                   {currentContract.terms_and_conditions && (
                     <>
-                      <Typography variant="h6" gutterBottom sx={{ mt: 3 }}>
+                      <Typography variant="h6" gutterBottom sx={{ mt: 2 }}>
                         {t('contracts:detail.sections.terms')}
                       </Typography>
                       <Box
@@ -747,7 +747,7 @@ function ContractDetail() {
 
                   {currentContract.payment_terms && (
                     <>
-                      <Typography variant="h6" gutterBottom sx={{ mt: 3 }}>
+                      <Typography variant="h6" gutterBottom sx={{ mt: 2 }}>
                         {t('contracts:detail.sections.paymentTerms')}
                       </Typography>
                       <Box
@@ -765,7 +765,7 @@ function ContractDetail() {
 
         {/* Informations clés */}
         <Grid item xs={12} md={4}>
-          <Card sx={{ borderRadius: 2, border: `1px solid ${alpha(statusColor, 0.15)}` }}>
+          <Card sx={{ borderRadius: 1.5, border: `1px solid ${alpha(statusColor, 0.15)}` }}>
             <CardContent>
               <Typography variant="subtitle1" fontWeight={700} gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <Description sx={{ fontSize: 18, color: statusColor }} />
@@ -774,7 +774,7 @@ function ContractDetail() {
 
               {/* Valeur totale mise en avant */}
               {currentContract.total_value > 0 && (
-                <Box sx={{ bgcolor: alpha(statusColor, 0.08), borderRadius: 2, p: 1.5, mb: 2, textAlign: 'center', border: `1px solid ${alpha(statusColor, 0.15)}` }}>
+                <Box sx={{ bgcolor: alpha(statusColor, 0.08), borderRadius: 1.5, p: 1.5, mb: 2, textAlign: 'center', border: `1px solid ${alpha(statusColor, 0.15)}` }}>
                   <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.25 }}>
                     {t('contracts:detail.sections.totalValue', 'Valeur totale')}
                   </Typography>
@@ -821,7 +821,7 @@ function ContractDetail() {
               </Stack>
 
               {currentContract.auto_renewal && (
-                <Alert severity="info" sx={{ mt: 2, borderRadius: 2, py: 0.5 }}>
+                <Alert severity="info" sx={{ mt: 2, borderRadius: 1.5, py: 0.5 }}>
                   {t('contracts:detail.sections.autoRenewal', 'Renouvellement automatique')}
                 </Alert>
               )}
@@ -830,7 +830,7 @@ function ContractDetail() {
 
           {/* Risque */}
           {currentContract.risk_level && (
-            <Card sx={{ mt: 2, borderRadius: 2 }}>
+            <Card sx={{ mt: 2, borderRadius: 1.5 }}>
               <CardContent sx={{ py: 1.5, '&:last-child': { pb: 1.5 } }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <Typography variant="caption" color="text.secondary">
@@ -843,7 +843,7 @@ function ContractDetail() {
           )}
 
           {/* Documents & Signatures */}
-          <Card sx={{ mt: 2, borderRadius: 2, border: `1px solid ${alpha(statusColor, 0.15)}` }}>
+          <Card sx={{ mt: 2, borderRadius: 1.5, border: `1px solid ${alpha(statusColor, 0.15)}` }}>
             <CardContent>
               <Typography variant="subtitle1" fontWeight={700} gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <Description sx={{ fontSize: 18, color: statusColor }} />
@@ -854,7 +854,7 @@ function ContractDetail() {
               <Box sx={{
                 border: '2px dashed',
                 borderColor: currentContract.signed_pdf_url ? 'success.light' : 'divider',
-                borderRadius: 2,
+                borderRadius: 1.5,
                 p: 2,
                 textAlign: 'center',
                 bgcolor: currentContract.signed_pdf_url ? alpha('#10b981', 0.04) : 'grey.50',
@@ -873,7 +873,7 @@ function ContractDetail() {
                         startIcon={<Download />}
                         href={currentContract.signed_pdf_url}
                         target="_blank"
-                        sx={{ borderRadius: 1.5, textTransform: 'none' }}
+                        sx={{ borderRadius: 1, textTransform: 'none' }}
                       >
                         {t('common:buttons.download', 'Télécharger')}
                       </Button>
@@ -881,7 +881,7 @@ function ContractDetail() {
                         size="small"
                         variant="text"
                         component="label"
-                        sx={{ borderRadius: 1.5, textTransform: 'none' }}
+                        sx={{ borderRadius: 1, textTransform: 'none' }}
                       >
                         {t('contracts:wizard.signatures.replace')}
                         <input
@@ -931,7 +931,7 @@ function ContractDetail() {
                       variant="outlined"
                       component="label"
                       startIcon={<Description />}
-                      sx={{ borderRadius: 1.5, textTransform: 'none' }}
+                      sx={{ borderRadius: 1, textTransform: 'none' }}
                     >
                       {t('contracts:wizard.signatures.browse')}
                       <input
@@ -1285,8 +1285,8 @@ function ContractDetail() {
                 <Box sx={{ p: 0, bgcolor: 'background.paper', borderRadius: 1 }}>
                   <Box sx={{ 
                     '.ql-editor': { minHeight: 400, fontSize: '1rem', fontFamily: 'inherit' },
-                    '.ql-container': { borderRadius: '0 0 8px 8px', borderColor: 'divider' },
-                    '.ql-toolbar': { borderRadius: '8px 8px 0 0', borderColor: 'divider' }
+                    '.ql-container': { borderRadius: '0 0 6px 6px', borderColor: 'divider' },
+                    '.ql-toolbar': { borderRadius: '6px 6px 0 0', borderColor: 'divider' }
                   }}>
                     <ReactQuill
                       theme="snow"
