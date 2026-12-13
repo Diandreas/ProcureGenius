@@ -40,6 +40,18 @@ export async function hideSplash() {
     const { SplashScreen } = await import('@capacitor/splash-screen');
     await SplashScreen.hide();
   } catch { /* ignore */ }
+  confirmLiveUpdate();
+}
+
+// Mises à jour à distance (Capgo, auto-hébergé sur procura.mirlab.cloud) :
+// l'interface React s'est affichée, donc cette version des écrans fonctionne.
+// Sans cet appel dans les 15 s, le plugin revient tout seul à la version
+// précédente au prochain lancement (retour arrière automatique).
+async function confirmLiveUpdate() {
+  try {
+    const { CapacitorUpdater } = await import('@capgo/capacitor-updater');
+    await CapacitorUpdater.notifyAppReady();
+  } catch { /* plugin absent (ancienne app) */ }
 }
 
 // Mode hors ligne (natif et navigateur) : detection fiable de la connectivite

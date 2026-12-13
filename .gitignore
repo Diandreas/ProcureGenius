@@ -244,3 +244,6 @@ memory/
 
 # Config MCP locale (contient des tokens API — ne pas committer)
 .mcp.json
+
+# Paquets de mise à jour à distance de l'app mobile (générés)
+/app-update/

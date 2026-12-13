@@ -1,4 +1,5 @@
 from django.urls import path, include
+from apps.core import app_updates
 from . import views_stock
 from rest_framework.routers import DefaultRouter
 from apps.accounts.auth_api_views import ThrottledObtainAuthToken
@@ -116,6 +117,9 @@ urlpatterns = [
 
     # Subscriptions - Plans, quotas, billing
     path('subscriptions/', include('apps.subscriptions.urls')),
+
+    # Mises à jour à distance des écrans de l'app mobile (public, appelé par le plugin Capgo)
+    path('app-updates/check/', app_updates.check_update, name='app_updates_check'),
 
     # Core - Currencies and system utilities
     path('core/', include('apps.core.api_urls')),
