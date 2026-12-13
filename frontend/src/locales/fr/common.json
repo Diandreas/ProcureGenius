@@ -186,14 +186,24 @@
   "featureGate": {
     "defaultTitle": "Fonctionnalité Business",
     "defaultDescription": "Cette fonctionnalité est incluse dans le plan Business. Passez à Business pour y accéder — essai 30 jours offert, sans carte.",
-    "discover": "Découvrir Business"
+    "discover": "Découvrir Business",
+    "badge": "Inclus dans la formule Business",
+    "shortDescription": "Cette fonctionnalité est incluse dans la formule Business.",
+    "back": "Plus tard"
   },
   "upgradeLock": {
     "unlockModule": "Débloquez {{moduleName}}",
     "premiumFeature": "Fonctionnalité premium",
     "description": "Ce module n'est pas inclus dans votre formule actuelle. Passez à un plan supérieur pour en profiter — essai 30 jours offert, sans carte.",
     "seePlans": "Voir les formules",
-    "later": "Plus tard"
+    "later": "Plus tard",
+    "badge": "Formule supérieure",
+    "shortDescription": "Ce module n'est pas inclus dans votre formule actuelle.",
+    "benefits": {
+      "trial": "Essai gratuit de 30 jours",
+      "noCard": "Sans carte bancaire",
+      "dataKept": "Vos données sont conservées"
+    }
   },
   "priceHistory": {
     "lastPurchase": "Dernier achat :",

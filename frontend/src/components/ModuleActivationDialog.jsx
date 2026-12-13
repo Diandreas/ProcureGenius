@@ -1,16 +1,10 @@
 import React from 'react';
 import {
     Dialog,
-    DialogTitle,
     DialogContent,
-    DialogActions,
     Button,
     Typography,
     Box,
-    List,
-    ListItem,
-    ListItemIcon,
-    ListItemText,
 } from '@mui/material';
 import {
     CheckCircle,
@@ -21,10 +15,17 @@ import {
     People,
     CompareArrows,
     Gavel,
+    InfoOutlined,
     Dashboard as DashboardIcon,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
-import Mascot from './Mascot';
+import {
+    useSheetDialogProps,
+    SheetHandle,
+    CheckList,
+    BRAND_BLUE,
+    SOFT_BLUE,
+} from './common/UpsellContent';
 
 // Icônes des modules ; nom, description et fonctionnalités dans
 // locales/<langue>/subscription.json (modules.items.<id>).
@@ -39,8 +40,11 @@ const MODULE_ICONS = {
     contracts: <Gavel />,
 };
 
+const buttonSx = { minHeight: 44, textTransform: 'none', fontWeight: 600, borderRadius: '8px' };
+
 function ModuleActivationDialog({ open, moduleId, onClose, onActivate }) {
     const { t } = useTranslation(['subscription', 'common']);
+    const { isMobile, dialogProps } = useSheetDialogProps('xs');
     const known = Boolean(MODULE_ICONS[moduleId]);
     const base = `subscription:modules.items.${moduleId}`;
     const features = known ? t(`${base}.features`, { returnObjects: true }) : [];
@@ -57,79 +61,78 @@ function ModuleActivationDialog({ open, moduleId, onClose, onActivate }) {
     };
 
     return (
-        <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-            <DialogTitle>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                    <Box sx={{ color: 'primary.main', fontSize: 40 }}>
+        <Dialog open={open} onClose={onClose} {...dialogProps}>
+            {isMobile && <SheetHandle />}
+            <DialogContent sx={{ px: { xs: 2.5, sm: 3 }, pt: { xs: 1.5, sm: 3 }, pb: { xs: 2.5, sm: 3 } }}>
+                {/* En-tête : icône du module dans une tuile bleu doux */}
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
+                    <Box sx={{
+                        width: 44, height: 44, flexShrink: 0, borderRadius: '8px',
+                        bgcolor: SOFT_BLUE, color: BRAND_BLUE,
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        '& svg': { fontSize: 24 },
+                    }}>
                         {moduleInfo.icon}
                     </Box>
-                    <Box>
-                        <Typography variant="h6">
+                    <Box sx={{ minWidth: 0 }}>
+                        <Typography component="h2" sx={{ fontSize: { xs: 17, sm: 18 }, fontWeight: 700, lineHeight: 1.3 }}>
                             {t('subscription:modules.activate', { module: moduleInfo.name })}
                         </Typography>
-                        <Typography variant="caption" color="text.secondary">
+                        <Typography variant="caption" color="text.secondary" sx={{ fontSize: 12 }}>
                             {t('subscription:modules.currentlyDisabled')}
                         </Typography>
                     </Box>
                 </Box>
-            </DialogTitle>
 
-            <DialogContent>
-                <Box sx={{ textAlign: 'center', mb: 3 }}>
-                    <Mascot pose="thinking" animation="float" size={80} />
-                </Box>
-
-                <Typography variant="body1" gutterBottom sx={{ mb: 2 }}>
+                <Typography variant="body2" color="text.secondary" sx={{ fontSize: 14, lineHeight: 1.55 }}>
                     {moduleInfo.description}
                 </Typography>
 
                 {moduleInfo.features.length > 0 && (
-                    <>
-                        <Typography variant="subtitle2" gutterBottom sx={{ mt: 2, mb: 1 }}>
+                    <Box sx={{
+                        mt: 2, p: 2, borderRadius: '8px',
+                        border: '1px solid', borderColor: 'divider', bgcolor: 'grey.50',
+                    }}>
+                        <Typography sx={{ fontSize: 12, fontWeight: 600, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 0.4, mb: 1.25 }}>
                             {t('subscription:modules.includedFeatures')}
                         </Typography>
-                        <List dense>
-                            {moduleInfo.features.map((feature, index) => (
-                                <ListItem key={index}>
-                                    <ListItemIcon sx={{ minWidth: 36 }}>
-                                        <CheckCircle color="success" fontSize="small" />
-                                    </ListItemIcon>
-                                    <ListItemText primary={feature} />
-                                </ListItem>
-                            ))}
-                        </List>
-                    </>
+                        <CheckList items={moduleInfo.features} dense />
+                    </Box>
                 )}
 
-                <Box sx={{
-                    mt: 3,
-                    p: 2,
-                    bgcolor: 'info.lighter',
-                    borderRadius: 1,
-                    border: '1px solid',
-                    borderColor: 'info.light'
-                }}>
-                    <Typography variant="body2" color="info.main">
+                <Box sx={{ mt: 2, display: 'flex', alignItems: 'flex-start', gap: 1, color: 'text.secondary' }}>
+                    <InfoOutlined sx={{ fontSize: 16, mt: '2px', color: BRAND_BLUE }} />
+                    <Typography variant="body2" sx={{ fontSize: 13, lineHeight: 1.5 }}>
                         {t('subscription:modules.canDisableLater')}
                     </Typography>
                 </Box>
-            </DialogContent>
 
-            <DialogActions sx={{ px: 3, pb: 2 }}>
-                <Button onClick={onClose} color="inherit">
-                    {t('common:buttons.cancel')}
-                </Button>
-                <Button
-                    onClick={() => onActivate(moduleId)}
-                    variant="contained"
-                    startIcon={<CheckCircle />}
-                >
-                    {t('subscription:modules.activateNow')}
-                </Button>
-            </DialogActions>
+                <Box sx={{
+                    mt: 2.5, display: 'flex', gap: 1,
+                    flexDirection: { xs: 'column', sm: 'row-reverse' },
+                }}>
+                    <Button
+                        fullWidth
+                        onClick={() => onActivate(moduleId)}
+                        variant="contained"
+                        disableElevation
+                        startIcon={<CheckCircle />}
+                        sx={{ ...buttonSx, bgcolor: BRAND_BLUE, '&:hover': { bgcolor: '#1d4ed8' } }}
+                    >
+                        {t('subscription:modules.activateNow')}
+                    </Button>
+                    <Button
+                        fullWidth
+                        onClick={onClose}
+                        color="inherit"
+                        sx={{ ...buttonSx, color: 'text.secondary', fontWeight: 500 }}
+                    >
+                        {t('common:buttons.cancel')}
+                    </Button>
+                </Box>
+            </DialogContent>
         </Dialog>
     );
 }
 
 export default ModuleActivationDialog;
-

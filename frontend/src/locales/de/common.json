@@ -186,14 +186,24 @@
   "featureGate": {
     "defaultTitle": "Business-Funktion",
     "defaultDescription": "Diese Funktion ist im Business-Tarif enthalten. Wechseln Sie zu Business, um darauf zuzugreifen – 30 Tage kostenlos testen, keine Karte erforderlich.",
-    "discover": "Business entdecken"
+    "discover": "Business entdecken",
+    "badge": "Im Business-Tarif enthalten",
+    "shortDescription": "Diese Funktion ist im Business-Tarif enthalten.",
+    "back": "Später"
   },
   "upgradeLock": {
     "unlockModule": "{{moduleName}} freischalten",
     "premiumFeature": "Premium-Funktion",
     "description": "Dieses Modul ist in Ihrem aktuellen Tarif nicht enthalten. Wechseln Sie zu einem höheren Tarif, um es zu nutzen – 30 Tage kostenlos testen, keine Karte erforderlich.",
     "seePlans": "Tarife ansehen",
-    "later": "Später"
+    "later": "Später",
+    "badge": "Höherer Tarif",
+    "shortDescription": "Dieses Modul ist in Ihrem aktuellen Tarif nicht enthalten.",
+    "benefits": {
+      "trial": "30 Tage kostenlos testen",
+      "noCard": "Keine Kreditkarte erforderlich",
+      "dataKept": "Ihre Daten bleiben erhalten"
+    }
   },
   "priceHistory": {
     "lastPurchase": "Letzter Einkauf:",

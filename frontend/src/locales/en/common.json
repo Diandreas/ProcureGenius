@@ -186,14 +186,24 @@
   "featureGate": {
     "defaultTitle": "Business feature",
     "defaultDescription": "This feature is included in the Business plan. Upgrade to Business to access it — 30-day free trial, no card required.",
-    "discover": "Discover Business"
+    "discover": "Discover Business",
+    "badge": "Included in the Business plan",
+    "shortDescription": "This feature is included in the Business plan.",
+    "back": "Later"
   },
   "upgradeLock": {
     "unlockModule": "Unlock {{moduleName}}",
     "premiumFeature": "Premium feature",
     "description": "This module isn't included in your current plan. Upgrade to a higher plan to use it — 30-day free trial, no card required.",
     "seePlans": "See plans",
-    "later": "Later"
+    "later": "Later",
+    "badge": "Higher plan",
+    "shortDescription": "This module isn't included in your current plan.",
+    "benefits": {
+      "trial": "30-day free trial",
+      "noCard": "No credit card required",
+      "dataKept": "Your data is kept"
+    }
   },
   "priceHistory": {
     "lastPurchase": "Last purchase:",
