@@ -1,37 +1,40 @@
 {% extends "reports/pdf/base_report.html" %}
+{% load i18n %}
 {% load invoice_filters %}
 
-{% block title %}Rapport Fournisseur - {{ supplier.name }}{% endblock %}
+{% block title %}{% blocktrans with name=supplier.name %}Supplier Report - {{ name }}{% endblocktrans %}{% endblock %}
 
-{% block report_title %}Rapport Fournisseur{% endblock %}
-{% block report_subtitle %}{{ supplier.name }}<span class="sep">·</span>Généré le {{ generated_at|date:"d/m/Y à H:i" }}{% endblock %}
+{% block report_title %}{% trans "Supplier Report" %}{% endblock %}
+{% block report_subtitle %}{# Translators: PHP-style date format used for numeric dates in PDF reports (fr: d/m/Y, de: d.m.Y) #}
+{% trans "m/d/Y" as date_fmt %}{{ supplier.name }}<span class="sep">·</span>{% blocktrans with date=generated_at|date:date_fmt time=generated_at|time:"TIME_FORMAT" %}Generated on {{ date }} at {{ time }}{% endblocktrans %}{% endblock %}
 
 {% block content %}
+{% trans "m/d/Y" as date_fmt %}
 <!-- Informations du fournisseur -->
 <div class="info-grid">
     <div class="info-box">
-        <h3>Informations Générales</h3>
+        <h3>{% trans "General Information" %}</h3>
         <div class="content">
             <strong>{{ supplier.name }}</strong>
-            {% if supplier.contact_person %}<div><span class="label">Contact:</span> <span class="value">{{ supplier.contact_person }}</span></div>{% endif %}
-            {% if supplier.email %}<div><span class="label">Email:</span> <span class="value">{{ supplier.email }}</span></div>{% endif %}
-            {% if supplier.phone %}<div><span class="label">Téléphone:</span> <span class="value">{{ supplier.phone }}</span></div>{% endif %}
-            {% if supplier.city %}<div><span class="label">Ville:</span> <span class="value">{{ supplier.city }}{% if supplier.province %}, {{ supplier.province }}{% endif %}</span></div>{% endif %}
+            {% if supplier.contact_person %}<div><span class="label">{% trans "Contact" %}:</span> <span class="value">{{ supplier.contact_person }}</span></div>{% endif %}
+            {% if supplier.email %}<div><span class="label">{% trans "Email" %}:</span> <span class="value">{{ supplier.email }}</span></div>{% endif %}
+            {% if supplier.phone %}<div><span class="label">{% trans "Phone" %}:</span> <span class="value">{{ supplier.phone }}</span></div>{% endif %}
+            {% if supplier.city %}<div><span class="label">{% trans "City" %}:</span> <span class="value">{{ supplier.city }}{% if supplier.province %}, {{ supplier.province }}{% endif %}</span></div>{% endif %}
         </div>
     </div>
 
     <div class="info-box">
-        <h3>Statut &amp; Évaluation</h3>
+        <h3>{% trans "Status & Rating" %}</h3>
         <div class="content">
-            <div><span class="label">Statut:</span>
+            <div><span class="label">{% trans "Status" %}:</span>
                 {% if supplier.status == 'active' %}
-                    <span class="badge success">Actif</span>
+                    <span class="badge success">{% trans "Active" %}</span>
                 {% else %}
-                    <span class="badge warning">Inactif</span>
+                    <span class="badge warning">{% trans "Inactive" %}</span>
                 {% endif %}
             </div>
-            {% if supplier.rating %}<div><span class="label">Note:</span> <span class="value">{{ supplier.rating|num:1 }} / 5</span></div>{% endif %}
-            {% if supplier.is_local %}<div><span class="badge info">Fournisseur Local</span></div>{% endif %}
+            {% if supplier.rating %}<div><span class="label">{% trans "Rating" %}:</span> <span class="value">{{ supplier.rating|num:1 }} / 5</span></div>{% endif %}
+            {% if supplier.is_local %}<div><span class="badge info">{% trans "Local Supplier" %}</span></div>{% endif %}
         </div>
     </div>
 </div>
@@ -39,42 +42,42 @@
 <!-- Statistiques financières -->
 <div class="stats-grid cols-3">
     <div class="stat-card">
-        <div class="label">Total Dépensé</div>
+        <div class="label">{% trans "Total Spent" %}</div>
         <div class="value">{{ total_spent|money:organization.currency }}</div>
     </div>
     <div class="stat-card">
-        <div class="label">Nombre de Commandes</div>
+        <div class="label">{% trans "Number of Orders" %}</div>
         <div class="value">{{ total_orders|num }}</div>
-        <div class="subvalue">Bons de commande</div>
+        <div class="subvalue">{% trans "Purchase Orders" %}</div>
     </div>
     <div class="stat-card">
-        <div class="label">Valeur Moyenne</div>
+        <div class="label">{% trans "Average Value" %}</div>
         <div class="value">{{ avg_order_value|money:organization.currency }}</div>
-        <div class="subvalue">Par commande</div>
+        <div class="subvalue">{% trans "Per Order" %}</div>
     </div>
 </div>
 
 <!-- Commandes par statut -->
 {% if po_by_status %}
 <div class="section">
-    <h2 class="section-title">Répartition des Commandes par Statut</h2>
+    <h2 class="section-title">{% trans "Orders by Status" %}</h2>
     <table>
         <thead>
             <tr>
-                <th style="width: 50%;">Statut</th>
-                <th class="text-right" style="width: 20%;">Nombre</th>
-                <th class="text-right" style="width: 30%;">Montant Total</th>
+                <th style="width: 50%;">{% trans "Status" %}</th>
+                <th class="text-right" style="width: 20%;">{% trans "Count" %}</th>
+                <th class="text-right" style="width: 30%;">{% trans "Total Amount" %}</th>
             </tr>
         </thead>
         <tbody>
             {% for stat in po_by_status %}
             <tr>
                 <td>
-                    {% if stat.status == 'draft' %}<span class="badge info">Brouillon</span>
-                    {% elif stat.status == 'sent' %}<span class="badge warning">Envoyé</span>
-                    {% elif stat.status == 'approved' %}<span class="badge success">Approuvé</span>
-                    {% elif stat.status == 'received' %}<span class="badge success">Reçu</span>
-                    {% elif stat.status == 'cancelled' %}<span class="badge danger">Annulé</span>
+                    {% if stat.status == 'draft' %}<span class="badge info">{% trans "Brouillon" %}</span>
+                    {% elif stat.status == 'sent' %}<span class="badge warning">{% trans "Envoyé" %}</span>
+                    {% elif stat.status == 'approved' %}<span class="badge success">{% trans "Approuvé" %}</span>
+                    {% elif stat.status == 'received' %}<span class="badge success">{% trans "Reçu" %}</span>
+                    {% elif stat.status == 'cancelled' %}<span class="badge danger">{% trans "Annulé" %}</span>
                     {% else %}{{ stat.status }}{% endif %}
                 </td>
                 <td class="text-right">{{ stat.count|num }}</td>
@@ -89,14 +92,14 @@
 <!-- Top produits/services -->
 {% if top_products %}
 <div class="section">
-    <h2 class="section-title">Produits/Services les Plus Achetés</h2>
+    <h2 class="section-title">{% trans "Most Purchased Products/Services" %}</h2>
     <table>
         <thead>
             <tr>
-                <th style="width: 18%;">Référence</th>
-                <th>Description</th>
-                <th class="text-right" style="width: 16%;">Quantité Totale</th>
-                <th class="text-right" style="width: 18%;">Valeur Totale</th>
+                <th style="width: 18%;">{% trans "Reference" %}</th>
+                <th>{% trans "Description" %}</th>
+                <th class="text-right" style="width: 16%;">{% trans "Total Quantity" %}</th>
+                <th class="text-right" style="width: 18%;">{% trans "Total Value" %}</th>
             </tr>
         </thead>
         <tbody>
@@ -116,27 +119,27 @@
 <!-- Activité récente -->
 {% if recent_activity %}
 <div class="section">
-    <h2 class="section-title">Activité Récente (6 derniers mois)</h2>
+    <h2 class="section-title">{% trans "Recent Activity (last 6 months)" %}</h2>
     <table>
         <thead>
             <tr>
-                <th style="width: 28%;">N° Bon de Commande</th>
-                <th style="width: 20%;">Date</th>
-                <th>Statut</th>
-                <th class="text-right" style="width: 22%;">Montant</th>
+                <th style="width: 28%;">{% trans "Purchase Order No." %}</th>
+                <th style="width: 20%;">{% trans "Date" %}</th>
+                <th>{% trans "Status" %}</th>
+                <th class="text-right" style="width: 22%;">{% trans "Amount" %}</th>
             </tr>
         </thead>
         <tbody>
             {% for po in recent_activity %}
             <tr>
                 <td class="num"><strong>{{ po.po_number }}</strong></td>
-                <td class="num">{{ po.created_at|date:"d/m/Y" }}</td>
+                <td class="num">{{ po.created_at|date:date_fmt }}</td>
                 <td>
-                    {% if po.status == 'draft' %}<span class="badge info">Brouillon</span>
-                    {% elif po.status == 'sent' %}<span class="badge warning">Envoyé</span>
-                    {% elif po.status == 'approved' %}<span class="badge success">Approuvé</span>
-                    {% elif po.status == 'received' %}<span class="badge success">Reçu</span>
-                    {% elif po.status == 'cancelled' %}<span class="badge danger">Annulé</span>
+                    {% if po.status == 'draft' %}<span class="badge info">{% trans "Brouillon" %}</span>
+                    {% elif po.status == 'sent' %}<span class="badge warning">{% trans "Envoyé" %}</span>
+                    {% elif po.status == 'approved' %}<span class="badge success">{% trans "Approuvé" %}</span>
+                    {% elif po.status == 'received' %}<span class="badge success">{% trans "Reçu" %}</span>
+                    {% elif po.status == 'cancelled' %}<span class="badge danger">{% trans "Annulé" %}</span>
                     {% else %}{{ po.status }}{% endif %}
                 </td>
                 <td class="text-right">{{ po.total_amount|money:organization.currency }}</td>
@@ -150,7 +153,7 @@
 <!-- Notes -->
 {% if supplier.notes %}
 <div class="highlight-box">
-    <div class="box-title">Notes</div>
+    <div class="box-title">{% trans "Notes" %}</div>
     <div>{{ supplier.notes|linebreaksbr }}</div>
 </div>
 {% endif %}

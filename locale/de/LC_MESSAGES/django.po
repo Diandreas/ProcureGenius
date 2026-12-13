@@ -1,6 +1,5 @@
 # German translations for ProcureGenius
 # This file is distributed under the same license as the ProcureGenius package.
-
 msgid ""
 msgstr ""
 "Project-Id-Version: ProcureGenius 1.0\n"
@@ -15,7 +14,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-# --- PDF documents (invoices, quotes, purchase orders) and invoice e-mails ---
+# --- PDF documents (invoices, quotes, purchase orders) and invoice e-mails
+# ---
 #: templates/invoicing/pdf_templates/invoice_classic.html:418
 #: templates/invoicing/pdf_templates/invoice_minimal.html:473
 #: templates/invoicing/pdf_templates/invoice_modern.html:464
@@ -480,7 +480,9 @@ msgstr "Die PDF-Datei Ihrer Bestellung ist dieser E-Mail beigefügt."
 #: apps/api/services/email_service.py:265
 #: apps/api/services/email_service.py:649
 msgid "This is an automatic email, please do not reply directly."
-msgstr "Dies ist eine automatisch generierte E-Mail, bitte antworten Sie nicht direkt darauf."
+msgstr ""
+"Dies ist eine automatisch generierte E-Mail, bitte antworten Sie nicht "
+"direkt darauf."
 
 #: templates/invoicing/pdf_templates/invoice_professional.html:315
 msgid "This quote is valid until the date indicated above."
@@ -907,7 +909,6 @@ msgstr "Rabatt angewendet"
 msgid "No discount"
 msgstr "Kein Rabatt"
 
-
 # --- Model choice labels (French source strings) shown in PDF documents ---
 #: apps/invoicing/models.py:455
 msgid "Devis"
@@ -980,3 +981,452 @@ msgstr "Dringend"
 #: apps/purchase_orders/models.py:36
 msgid "Priorité"
 msgstr "Priorität"
+
+msgid "m/d/Y"
+msgstr "d.m.Y"
+
+msgid "Generated on %(date)s at %(time)s"
+msgstr "Erstellt am %(date)s um %(time)s"
+
+msgid "General Information"
+msgstr "Allgemeine Informationen"
+
+msgid "Business Information"
+msgstr "Geschäftsinformationen"
+
+msgid "Contact"
+msgstr "Kontakt"
+
+msgid "Average Value"
+msgstr "Durchschnittswert"
+
+msgid "Count"
+msgstr "Anzahl"
+
+msgid "Type"
+msgstr "Typ"
+
+msgid "Invoice No."
+msgstr "Rechnungsnr."
+
+msgid "Purchase Order No."
+msgstr "Bestellnr."
+
+msgid "Client Report - %(name)s"
+msgstr "Kundenbericht - %(name)s"
+
+msgid "Client Report"
+msgstr "Kundenbericht"
+
+msgid "Tax ID"
+msgstr "Steuernummer"
+
+msgid "Client Since"
+msgstr "Kunde seit"
+
+msgid "Total Invoiced"
+msgstr "Gesamt fakturiert"
+
+msgid "Number of Invoices"
+msgstr "Anzahl Rechnungen"
+
+msgid "Invoices Issued"
+msgstr "Ausgestellte Rechnungen"
+
+msgid "Per Invoice"
+msgstr "Pro Rechnung"
+
+msgid "Invoices by Status"
+msgstr "Rechnungen nach Status"
+
+msgid "Recent Invoices"
+msgstr "Neueste Rechnungen"
+
+msgid "Business Relationship Summary"
+msgstr "Zusammenfassung der Geschäftsbeziehung"
+
+msgid ""
+"This client has generated total revenue of <strong>%(total)s</strong> from a"
+" total of <strong>%(invoices)s</strong> invoice, with an average value of "
+"<strong>%(average)s</strong> per invoice."
+msgid_plural ""
+"This client has generated total revenue of <strong>%(total)s</strong> from a"
+" total of <strong>%(invoices)s</strong> invoices, with an average value of "
+"<strong>%(average)s</strong> per invoice."
+msgstr[0] ""
+"Dieser Kunde hat einen Gesamtumsatz von <strong>%(total)s</strong> aus "
+"insgesamt <strong>%(invoices)s</strong> Rechnung erzielt, bei einem "
+"Durchschnittswert von <strong>%(average)s</strong> pro Rechnung."
+msgstr[1] ""
+"Dieser Kunde hat einen Gesamtumsatz von <strong>%(total)s</strong> aus "
+"insgesamt <strong>%(invoices)s</strong> Rechnungen erzielt, bei einem "
+"Durchschnittswert von <strong>%(average)s</strong> pro Rechnung."
+
+msgid "Product Report - %(name)s"
+msgstr "Produktbericht - %(name)s"
+
+msgid "Product Report"
+msgstr "Produktbericht"
+
+msgid "Physical"
+msgstr "Physisch"
+
+msgid "Service"
+msgstr "Dienstleistung"
+
+msgid "Selling Price"
+msgstr "Verkaufspreis"
+
+msgid "Cost Price"
+msgstr "Selbstkosten"
+
+msgid "Current Stock"
+msgstr "Aktueller Bestand"
+
+msgid "%(qty)s unit"
+msgid_plural "%(qty)s units"
+msgstr[0] "%(qty)s Einheit"
+msgstr[1] "%(qty)s Einheiten"
+
+msgid "Total Sold"
+msgstr "Gesamt verkauft"
+
+msgid "Units"
+msgstr "Einheiten"
+
+msgid "Revenue Generated"
+msgstr "Erzielter Umsatz"
+
+msgid "Total Purchased"
+msgstr "Gesamt eingekauft"
+
+msgid "Supplier Reference"
+msgstr "Lieferantenreferenz"
+
+msgid "Supplier Price"
+msgstr "Lieferantenpreis"
+
+msgid "Lead Time (days)"
+msgstr "Lieferzeit (Tage)"
+
+msgid "Preferred"
+msgstr "Bevorzugt"
+
+msgid "Yes"
+msgstr "Ja"
+
+msgid "No associated suppliers"
+msgstr "Keine zugeordneten Lieferanten"
+
+msgid "Recent Sales (last 15)"
+msgstr "Neueste Verkäufe (letzte 15)"
+
+msgid "No sales recorded"
+msgstr "Keine Verkäufe erfasst"
+
+msgid "Recent Purchases (last 15)"
+msgstr "Neueste Einkäufe (letzte 15)"
+
+msgid "No purchases recorded"
+msgstr "Keine Einkäufe erfasst"
+
+msgid "Product Performance Summary"
+msgstr "Zusammenfassung der Produktleistung"
+
+msgid ""
+"This product has generated total revenue of <strong>%(revenue)s</strong> "
+"with <strong>%(sold)s</strong> unit sold."
+msgid_plural ""
+"This product has generated total revenue of <strong>%(revenue)s</strong> "
+"with <strong>%(sold)s</strong> units sold."
+msgstr[0] ""
+"Dieses Produkt hat einen Gesamtumsatz von <strong>%(revenue)s</strong> bei "
+"<strong>%(sold)s</strong> verkaufter Einheit erzielt."
+msgstr[1] ""
+"Dieses Produkt hat einen Gesamtumsatz von <strong>%(revenue)s</strong> bei "
+"<strong>%(sold)s</strong> verkauften Einheiten erzielt."
+
+msgid "Current stock is <strong>%(stock)s</strong> unit."
+msgid_plural "Current stock is <strong>%(stock)s</strong> units."
+msgstr[0] "Der aktuelle Bestand beträgt <strong>%(stock)s</strong> Einheit."
+msgstr[1] "Der aktuelle Bestand beträgt <strong>%(stock)s</strong> Einheiten."
+
+msgid "Supplier Report - %(name)s"
+msgstr "Lieferantenbericht - %(name)s"
+
+msgid "Supplier Report"
+msgstr "Lieferantenbericht"
+
+msgid "Status & Rating"
+msgstr "Status & Bewertung"
+
+msgid "Rating"
+msgstr "Bewertung"
+
+msgid "Total Spent"
+msgstr "Gesamtausgaben"
+
+msgid "Number of Orders"
+msgstr "Anzahl Bestellungen"
+
+msgid "Per Order"
+msgstr "Pro Bestellung"
+
+msgid "Orders by Status"
+msgstr "Bestellungen nach Status"
+
+msgid "Most Purchased Products/Services"
+msgstr "Meistgekaufte Produkte/Dienstleistungen"
+
+msgid "Total Quantity"
+msgstr "Gesamtmenge"
+
+msgid "Total Value"
+msgstr "Gesamtwert"
+
+msgid "Recent Activity (last 6 months)"
+msgstr "Letzte Aktivitäten (letzte 6 Monate)"
+
+msgid "Contract %(number)s"
+msgstr "Vertrag %(number)s"
+
+msgid "Ref.: %(number)s"
+msgstr "Ref.: %(number)s"
+
+msgid "Date: %(date)s"
+msgstr "Datum: %(date)s"
+
+msgid ""
+"This contract constitutes the entire agreement between the parties. Any "
+"amendment must be made by way of a written addendum signed by both parties."
+msgstr ""
+"Dieser Vertrag stellt die gesamte Vereinbarung zwischen den Parteien dar. "
+"Jede Änderung bedarf eines schriftlichen, von beiden Parteien "
+"unterzeichneten Nachtrags."
+
+msgid "Our Organization"
+msgstr "Unsere Organisation"
+
+msgid "Counterparty"
+msgstr "Vertragspartner"
+
+msgid "Start Date"
+msgstr "Beginn"
+
+msgid "End Date"
+msgstr "Ende"
+
+msgid "Purpose of the Contract"
+msgstr "Vertragsgegenstand"
+
+msgid "Terms and Conditions"
+msgstr "Bedingungen und Modalitäten"
+
+msgid "Contracted Items and Services"
+msgstr "Vertragsartikel und -leistungen"
+
+msgid "Product / Service"
+msgstr "Produkt / Dienstleistung"
+
+msgid "Contract Price"
+msgstr "Vertragspreis"
+
+msgid "Min. Quantity"
+msgstr "Mindestmenge"
+
+msgid "Additional Provisions"
+msgstr "Ergänzende Bestimmungen"
+
+msgid ""
+"The undersigned declare that they have read, understood and accepted all the"
+" terms and conditions of this contract. Done in two (2) original copies."
+msgstr ""
+"Die Unterzeichnenden erklären, sämtliche Bestimmungen und Bedingungen dieses"
+" Vertrags gelesen, verstanden und angenommen zu haben. Ausgefertigt in zwei "
+"(2) Originalexemplaren."
+
+msgid "For the Organization"
+msgstr "Für die Organisation"
+
+msgid "For the Counterparty"
+msgstr "Für den Vertragspartner"
+
+msgid "Full name:"
+msgstr "Vor- und Nachname:"
+
+msgid "Position:"
+msgstr "Funktion:"
+
+msgid "Date:"
+msgstr "Datum:"
+
+msgid "Signature and Stamp"
+msgstr "Unterschrift und Stempel"
+
+msgid "Contract No. %(number)s"
+msgstr "Vertrag Nr. %(number)s"
+
+msgid ""
+"Any addendum or amendment must be made in writing, dated and signed by both "
+"parties in order to be valid."
+msgstr ""
+"Nachträge oder Änderungen bedürfen zu ihrer Wirksamkeit der Schriftform "
+"sowie der Datierung und Unterzeichnung durch beide Parteien."
+
+msgid "Payment Contract %(number)s"
+msgstr "Zahlungsvereinbarung %(number)s"
+
+msgid "PAYMENT CONTRACT"
+msgstr "ZAHLUNGSVEREINBARUNG"
+
+msgid "Debtor Party"
+msgstr "Schuldner"
+
+msgid "Creditor Party"
+msgstr "Gläubiger"
+
+msgid "Organization"
+msgstr "Organisation"
+
+msgid "Payment Commitment"
+msgstr "Zahlungsverpflichtung"
+
+msgid ""
+"It is hereby agreed that the Debtor Party formally and irrevocably "
+"undertakes to pay the Creditor Party the sum stipulated below in respect of:"
+" <strong>%(title)s</strong>."
+msgstr ""
+"Mit dem vorliegenden Dokument wird vereinbart, dass sich der Schuldner "
+"ausdrücklich und unwiderruflich verpflichtet, dem Gläubiger den nachstehend "
+"festgelegten Betrag zu zahlen, und zwar für: <strong>%(title)s</strong>."
+
+msgid "AMOUNT: %(amount)s"
+msgstr "BETRAG: %(amount)s"
+
+msgid "Due Dates and Terms"
+msgstr "Fälligkeiten und Modalitäten"
+
+msgid "Cash on receipt of invoice."
+msgstr "Zahlbar sofort nach Erhalt der Rechnung."
+
+msgid "Description of Goods/Services"
+msgstr "Beschreibung der Ware/Dienstleistung"
+
+msgid "Specific Clauses"
+msgstr "Besondere Bestimmungen"
+
+msgid "General Terms and Conditions"
+msgstr "Allgemeine Bedingungen"
+
+msgid "The Debtor Party"
+msgstr "Der Schuldner"
+
+msgid "The Creditor Party"
+msgstr "Der Gläubiger"
+
+msgid "On behalf of: %(name)s"
+msgstr "Für: %(name)s"
+
+msgid "Read and approved"
+msgstr "Gelesen und genehmigt"
+
+msgid "Quote for %(title)s"
+msgstr "Angebot für %(title)s"
+
+msgid "QUOTE No. %(number)s"
+msgstr "ANGEBOT NR. %(number)s"
+
+msgid "Valid for 30 days"
+msgstr "30 Tage gültig"
+
+msgid "From: Supplier"
+msgstr "Von: Lieferant"
+
+msgid "To: Client"
+msgstr "An: Kunde"
+
+msgid "Unspecified"
+msgstr "Nicht angegeben"
+
+msgid ""
+"Thank you for your interest in our services. Please find below our priced "
+"proposal for: <strong>%(title)s</strong>."
+msgstr ""
+"Vielen Dank für Ihr Interesse an unseren Leistungen. Nachstehend erhalten "
+"Sie unser Preisangebot für: <strong>%(title)s</strong>."
+
+msgid "Estimated Products / Services"
+msgstr "Voraussichtliche Produkte / Leistungen"
+
+msgid "Item"
+msgstr "Bezeichnung"
+
+msgid "Estimated Total: %(total)s"
+msgstr "Voraussichtlicher Gesamtbetrag: %(total)s"
+
+msgid "Payment terms:"
+msgstr "Zahlungsbedingungen:"
+
+msgid "Approved and Accepted (The Client)"
+msgstr "Einverstanden (Der Kunde)"
+
+msgid "Date and Signature:"
+msgstr "Datum und Unterschrift:"
+
+msgid "The Supplier"
+msgstr "Der Lieferant"
+
+msgid "Payment Receipt %(number)s"
+msgstr "Zahlungsquittung %(number)s"
+
+msgid "CONTRACT / PAYMENT RECEIPT"
+msgstr "VERTRAGS- / ZAHLUNGSQUITTUNG"
+
+msgid "Receipt No.: REC-%(number)s"
+msgstr "Quittung Nr.: REC-%(number)s"
+
+msgid "Issue date: %(date)s"
+msgstr "Ausstellungsdatum: %(date)s"
+
+msgid "Issued To"
+msgstr "Ausgestellt für"
+
+msgid "By the Supplier"
+msgstr "Vom Lieferanten"
+
+msgid ""
+"This document certifies receipt of payment or validates the provisions "
+"relating to the contract referred to below."
+msgstr ""
+"Dieses Dokument bestätigt den Zahlungseingang bzw. die Gültigkeit der "
+"Bestimmungen des nachstehend genannten Vertrags."
+
+msgid "Original contract:"
+msgstr "Ursprünglicher Vertrag:"
+
+msgid "%(title)s (Ref.: %(number)s)"
+msgstr "%(title)s (Ref.: %(number)s)"
+
+msgid "Contract date:"
+msgstr "Vertragsdatum:"
+
+msgid "Agreed terms:"
+msgstr "Vereinbarte Modalitäten:"
+
+msgid "Cash"
+msgstr "Barzahlung"
+
+msgid "TOTAL AMOUNT RECEIVED / COMMITTED"
+msgstr "GESAMTBETRAG ERHALTEN / ZUGESAGT"
+
+msgid "Valid and Certified"
+msgstr "Gültig und bestätigt"
+
+msgid "Additional Details (AI-generated)"
+msgstr "Zusätzliche Angaben (KI-generiert)"
+
+msgid "The Beneficiary / Supplier"
+msgstr "Der Begünstigte / Lieferant"
+
+msgid "Received with thanks (Signature and Stamp)"
+msgstr "Betrag dankend erhalten (Unterschrift und Stempel)"

@@ -1,10 +1,12 @@
 {% extends "reports/pdf/base_report.html" %}
+{% load i18n %}
 {% load invoice_filters %}
 
-{% block title %}Contrat de Paiement {{ contract.contract_number }}{% endblock %}
+{% block title %}{% blocktrans with number=contract.contract_number %}Payment Contract {{ number }}{% endblocktrans %}{% endblock %}
 
-{% block report_title %}CONTRAT DE PAIEMENT{% endblock %}
-{% block report_subtitle %}Réf : {{ contract.contract_number }}<span class="sep">·</span>Date : {% now "d/m/Y" %}{% endblock %}
+{% block report_title %}{% trans "PAYMENT CONTRACT" %}{% endblock %}
+{% block report_subtitle %}{# Translators: PHP-style date format used for numeric dates in PDF reports (fr: d/m/Y, de: d.m.Y) #}
+{% trans "m/d/Y" as date_fmt %}{% blocktrans with number=contract.contract_number %}Ref.: {{ number }}{% endblocktrans %}<span class="sep">·</span>{% blocktrans with date=generated_at|date:date_fmt %}Date: {{ date }}{% endblocktrans %}{% endblock %}
 
 {% block extra_styles %}
 <style>
@@ -59,47 +61,47 @@
 <div class="contract-meta">
     <div class="info-grid">
         <div class="info-box">
-            <h3>Partie Débitrice</h3>
+            <h3>{% trans "Debtor Party" %}</h3>
             <div class="content">
-                <strong>{% if organization %}{{ organization.name }}{% else %}Organisation{% endif %}</strong>
+                <strong>{% if organization %}{{ organization.name }}{% else %}{% trans "Organization" %}{% endif %}</strong>
                 {% if organization.address %}
-                <span class="label">Adresse:</span> <span class="value">{{ organization.address|striptags }}</span>
+                <span class="label">{% trans "Address" %}:</span> <span class="value">{{ organization.address|striptags }}</span>
                 {% endif %}
             </div>
         </div>
         <div class="info-box">
-            <h3>Partie Créancière</h3>
+            <h3>{% trans "Creditor Party" %}</h3>
             <div class="content">
                 <strong>{{ contract.supplier.name }}</strong>
-                <span class="label">Contact:</span> <span class="value">{{ contract.supplier.contact_email|default:contract.supplier.email }}</span>
+                <span class="label">{% trans "Contact" %}:</span> <span class="value">{{ contract.supplier.contact_email|default:contract.supplier.email }}</span>
             </div>
         </div>
     </div>
 </div>
 
 <div class="payment-body">
-    <h2>1. Engagement de Paiement</h2>
-    <p>Il est convenu par le présent document que la Partie Débitrice s'engage formellement et irrévocablement à payer à la Partie Créancière la somme stipulée ci-dessous au titre de : <strong>{{ contract.title }}</strong>.</p>
+    <h2>1. {% trans "Payment Commitment" %}</h2>
+    <p>{% blocktrans with title=contract.title %}It is hereby agreed that the Debtor Party formally and irrevocably undertakes to pay the Creditor Party the sum stipulated below in respect of: <strong>{{ title }}</strong>.{% endblocktrans %}</p>
     
     <div class="amount-display">
-        MONTANT : {{ contract.total_value|money:contract.currency }}
+        {% blocktrans with amount=contract.total_value|money:contract.currency %}AMOUNT: {{ amount }}{% endblocktrans %}
     </div>
 
-    <h2>2. Échéances et Modalités</h2>
-    <p>{{ contract.payment_terms|default:"Au comptant à réception de la facture."|linebreaksbr }}</p>
+    <h2>2. {% trans "Due Dates and Terms" %}</h2>
+    <p>{% trans "Cash on receipt of invoice." as default_terms %}{{ contract.payment_terms|default:default_terms|linebreaksbr }}</p>
 
-    <h2>3. Description du Bien/Service</h2>
+    <h2>3. {% trans "Description of Goods/Services" %}</h2>
     <p>{{ contract.description|linebreaksbr }}</p>
 
     {% if generated_content %}
-    <h2>4. Clauses Spécifiques</h2>
+    <h2>4. {% trans "Specific Clauses" %}</h2>
     <div>
         {{ generated_content|safe }}
     </div>
     {% endif %}
 
     {% if contract.terms_and_conditions %}
-    <h2>5. Conditions Générales</h2>
+    <h2>5. {% trans "General Terms and Conditions" %}</h2>
     <div style="font-size: 8.5pt; color: #5b6573;">
         {{ contract.terms_and_conditions|safe }}
     </div>
@@ -108,16 +110,16 @@
 
 <div class="signatures">
     <div class="signature-box">
-        <p>La Partie Débitrice</p>
-        <p style="font-size: 9pt; font-weight: normal;">Pour : {% if organization %}{{ organization.name }}{% endif %}</p>
+        <p>{% trans "The Debtor Party" %}</p>
+        <p style="font-size: 9pt; font-weight: normal;">{% blocktrans with name=organization.name|default:"" %}On behalf of: {{ name }}{% endblocktrans %}</p>
         <p style="height: 60px;"></p>
-        <p style="font-size: 8pt; font-style: italic;">Lu et approuvé</p>
+        <p style="font-size: 8pt; font-style: italic;">{% trans "Read and approved" %}</p>
     </div>
     <div class="signature-box">
-        <p>La Partie Créancière</p>
-        <p style="font-size: 9pt; font-weight: normal;">Pour : {{ contract.supplier.name }}</p>
+        <p>{% trans "The Creditor Party" %}</p>
+        <p style="font-size: 9pt; font-weight: normal;">{% blocktrans with name=contract.supplier.name %}On behalf of: {{ name }}{% endblocktrans %}</p>
         <p style="height: 60px;"></p>
-        <p style="font-size: 8pt; font-style: italic;">Lu et approuvé</p>
+        <p style="font-size: 8pt; font-style: italic;">{% trans "Read and approved" %}</p>
     </div>
 </div>
 {% endblock %}

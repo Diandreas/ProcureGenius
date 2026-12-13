@@ -1,13 +1,14 @@
 {% extends "reports/pdf/base_report.html" %}
+{% load i18n %}
 {% load invoice_filters %}
 
-{% block title %}Contrat {{ contract.contract_number }}{% endblock %}
+{% block title %}{% blocktrans with number=contract.contract_number %}Contract {{ number }}{% endblocktrans %}{% endblock %}
 
 {% block report_title %}{{ contract.title|upper }}{% endblock %}
 {% block report_subtitle %}
     {{ contract.get_contract_type_display }}
     <br>
-    Réf. : {{ contract.contract_number }}<span class="sep">·</span>Date : {{ contract.created_at|date:"d F Y" }}
+    {% blocktrans with number=contract.contract_number %}Ref.: {{ number }}{% endblocktrans %}<span class="sep">·</span>{% blocktrans with date=contract.created_at|date:"DATE_FORMAT" %}Date: {{ date }}{% endblocktrans %}
 {% endblock %}
 
 {% block extra_styles %}
@@ -229,46 +230,48 @@
 {% endblock %}
 
 {% block content %}
+{# Translators: PHP-style date format used for numeric dates in PDF reports (fr: d/m/Y, de: d.m.Y) #}
+{% trans "m/d/Y" as date_fmt %}
 {# Notice intégralité #}
 <div class="contract-notice">
-    Ce contrat constitue l'intégralité de l'accord entre les parties. Toute modification doit faire l'objet d'un avenant écrit signé par les deux parties.
+    {% trans "This contract constitutes the entire agreement between the parties. Any amendment must be made by way of a written addendum signed by both parties." %}
 </div>
 
 {# Tableau récapitulatif #}
 <table class="contract-summary-table">
     <tr>
-        <td>Notre organisation</td>
+        <td>{% trans "Our Organization" %}</td>
         <td>{% if organization %}{{ organization.name }}{% else %}—{% endif %}</td>
     </tr>
     <tr>
-        <td>Contrepartie</td>
+        <td>{% trans "Counterparty" %}</td>
         <td>{{ contract.counterpart_display }}</td>
     </tr>
     <tr>
-        <td>Type</td>
+        <td>{% trans "Type" %}</td>
         <td>{{ contract.get_contract_type_display }}</td>
     </tr>
     {% if contract.start_date %}
     <tr>
-        <td>Date de début</td>
-        <td>{{ contract.start_date|date:"d/m/Y" }}</td>
+        <td>{% trans "Start Date" %}</td>
+        <td>{{ contract.start_date|date:date_fmt }}</td>
     </tr>
     {% endif %}
     {% if contract.end_date %}
     <tr>
-        <td>Date de fin</td>
-        <td>{{ contract.end_date|date:"d/m/Y" }}</td>
+        <td>{% trans "End Date" %}</td>
+        <td>{{ contract.end_date|date:date_fmt }}</td>
     </tr>
     {% endif %}
     {% if contract.total_value %}
     <tr>
-        <td>Montant total</td>
+        <td>{% trans "Total Amount" %}</td>
         <td><strong>{{ contract.total_value|money:contract.currency }}</strong></td>
     </tr>
     {% endif %}
     {% if contract.payment_terms %}
     <tr>
-        <td>Conditions de paiement</td>
+        <td>{% trans "Payment Terms" %}</td>
         <td>{{ contract.payment_terms }}</td>
     </tr>
     {% endif %}
@@ -293,7 +296,7 @@
     {# Fallback minimal #}
     {% if contract.description %}
     <div class="contract-article">
-        <h2>Objet du contrat</h2>
+        <h2>{% trans "Purpose of the Contract" %}</h2>
         <div class="contract-article-body">
             <p>{{ contract.description|linebreaksbr }}</p>
         </div>
@@ -302,7 +305,7 @@
 
     {% if contract.terms_and_conditions %}
     <div class="contract-article">
-        <h2>Conditions et Modalités</h2>
+        <h2>{% trans "Terms and Conditions" %}</h2>
         <div class="contract-article-body">
             {{ contract.terms_and_conditions|safe }}
         </div>
@@ -313,13 +316,13 @@
 {# Articles/Produits liés #}
 {% if contract.items.exists %}
 <div class="contract-article">
-    <h2>Articles et Prestations</h2>
+    <h2>{% trans "Contracted Items and Services" %}</h2>
     <table>
         <thead>
             <tr>
-                <th>Produit / Service</th>
-                <th class="text-right">Prix Contractuel</th>
-                <th class="text-right">Quantité Min.</th>
+                <th>{% trans "Product / Service" %}</th>
+                <th class="text-right">{% trans "Contract Price" %}</th>
+                <th class="text-right">{% trans "Min. Quantity" %}</th>
             </tr>
         </thead>
         <tbody>
@@ -338,7 +341,7 @@
 {# Contenu généré supplémentaire #}
 {% if generated_content %}
 <div class="contract-article">
-    <h2>Dispositions Complémentaires</h2>
+    <h2>{% trans "Additional Provisions" %}</h2>
     <div class="contract-article-body">
         {{ generated_content|safe }}
     </div>
@@ -348,44 +351,46 @@
 {# Bloc de signatures — toujours affiché #}
 <div class="signatures-section">
     <div class="signatures-intro">
-        Les soussignés déclarent avoir lu, compris et accepté l'ensemble des termes et conditions du présent contrat.
-        Fait en deux (2) exemplaires originaux.
+        {% blocktrans trimmed %}
+        The undersigned declare that they have read, understood and accepted all the terms and conditions of this contract.
+        Done in two (2) original copies.
+        {% endblocktrans %}
     </div>
     <div class="signatures-grid">
         <div class="signature-block">
-            <h4>Pour l'Organisation</h4>
+            <h4>{% trans "For the Organization" %}</h4>
             <div class="sig-line">
                 <strong>{% if organization %}{{ organization.name }}{% else %}________________{% endif %}</strong>
             </div>
             {% if organization.address %}
             <div class="sig-line">{{ organization.address|striptags|truncatewords:12 }}</div>
             {% endif %}
-            <div class="sig-underline">Nom & Prénom : {% if contract.signed_by_us_name %}{{ contract.signed_by_us_name }}{% endif %}</div>
-            <div class="sig-underline">Qualité : ___________________________</div>
-            <div class="sig-underline">Date : {% if contract.signed_by_us_at %}{{ contract.signed_by_us_at|date:"d/m/Y" }}{% endif %}</div>
+            <div class="sig-underline">{% trans "Full name:" %} {% if contract.signed_by_us_name %}{{ contract.signed_by_us_name }}{% endif %}</div>
+            <div class="sig-underline">{% trans "Position:" %} ___________________________</div>
+            <div class="sig-underline">{% trans "Date:" %} {% if contract.signed_by_us_at %}{{ contract.signed_by_us_at|date:date_fmt }}{% endif %}</div>
             <div class="sig-space"></div>
-            <div style="font-size: 8pt; font-style: italic; color: #94a3b8; text-align: center;">Signature et Cachet</div>
+            <div style="font-size: 8pt; font-style: italic; color: #94a3b8; text-align: center;">{% trans "Signature and Stamp" %}</div>
         </div>
         <div class="signature-block">
-            <h4>Pour la Contrepartie</h4>
+            <h4>{% trans "For the Counterparty" %}</h4>
             <div class="sig-line">
                 <strong>{{ contract.counterpart_display }}</strong>
             </div>
             {% if contract.supplier and contract.supplier.address %}
             <div class="sig-line">{{ contract.supplier.address|default:"" }}</div>
             {% endif %}
-            <div class="sig-underline">Nom & Prénom : {% if contract.signed_by_counterpart_name %}{{ contract.signed_by_counterpart_name }}{% endif %}</div>
-            <div class="sig-underline">Qualité : ___________________________</div>
-            <div class="sig-underline">Date : {% if contract.signed_by_counterpart_at %}{{ contract.signed_by_counterpart_at|date:"d/m/Y" }}{% endif %}</div>
+            <div class="sig-underline">{% trans "Full name:" %} {% if contract.signed_by_counterpart_name %}{{ contract.signed_by_counterpart_name }}{% endif %}</div>
+            <div class="sig-underline">{% trans "Position:" %} ___________________________</div>
+            <div class="sig-underline">{% trans "Date:" %} {% if contract.signed_by_counterpart_at %}{{ contract.signed_by_counterpart_at|date:date_fmt }}{% endif %}</div>
             <div class="sig-space"></div>
-            <div style="font-size: 8pt; font-style: italic; color: #94a3b8; text-align: center;">Signature et Cachet</div>
+            <div style="font-size: 8pt; font-style: italic; color: #94a3b8; text-align: center;">{% trans "Signature and Stamp" %}</div>
         </div>
     </div>
 </div>
 
 <div class="contract-footer-notice">
-    {{ contract.counterpart_display }}<span class="sep">·</span>Contrat N° {{ contract.contract_number }}
+    {{ contract.counterpart_display }}<span class="sep">·</span>{% blocktrans with number=contract.contract_number %}Contract No. {{ number }}{% endblocktrans %}
     <br>
-    Tout avenant ou modification devra être établi par écrit, daté et signé des deux parties pour être valide.
+    {% trans "Any addendum or amendment must be made in writing, dated and signed by both parties in order to be valid." %}
 </div>
 {% endblock %}
