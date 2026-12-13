@@ -207,5 +207,36 @@
     "message": "Sorry, the page you are looking for doesn't exist or has been moved.",
     "home": "Back to home",
     "support": "Contact support"
+  },
+  "accountDeletion": {
+    "badge": "Personal data",
+    "title": "Delete your Procura account",
+    "intro": "You can delete your Procura account and its associated data at any time, directly from the app (web or Android).",
+    "done": "Your account has been deleted. Thank you for using Procura.",
+    "howTitle": "How to delete your account in the app",
+    "howSteps": [
+      "Sign in to Procura (Android app or website).",
+      "Open Settings > Account > Profile & Security.",
+      "In the “Danger zone”, choose Delete my account.",
+      "Enter your password (unless you sign in with Google), type DELETE and confirm."
+    ],
+    "howNoAccess": "No longer have access to your account? Send a request through the support form below: we will verify that you own the account before deleting it.",
+    "deletedTitle": "Data that is deleted",
+    "deletedItems": [
+      "Your user account: name, email address, phone, password, preferences and login sessions.",
+      "If you are the only member of your company: the company and all its data (invoices, purchase orders, products, clients, suppliers, accounting entries, subscription, settings and documents).",
+      "If other members use the company: only your account is deleted or anonymized; company data stays available to the other members."
+    ],
+    "keptTitle": "Data that may be kept",
+    "keptItems": [
+      "Invoices and accounting records may have to be kept by the business owner to meet legal retention requirements: export them before deleting.",
+      "In a company with several members, documents you created stay attached to the company under an anonymized account.",
+      "Technical backups are purged within 30 days at most."
+    ],
+    "irreversible": "Deletion is permanent and irreversible.",
+    "contactTitle": "Need help?",
+    "contactText": "For any question or deletion request, contact us:",
+    "contactButton": "Support form",
+    "emailText": "By email (personal data):"
   }
 }

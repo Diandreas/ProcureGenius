@@ -36,6 +36,10 @@
     "terms": {
       "title": "Terms of service — Procura",
       "description": "The terms of service of the Procura business management software."
+    },
+    "accountDeletion": {
+      "title": "Delete your account — Procura",
+      "description": "How to delete your Procura account and data: steps in the app, data deleted and kept, contact."
     }
   }
 }

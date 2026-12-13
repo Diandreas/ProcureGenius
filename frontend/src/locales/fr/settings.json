@@ -762,5 +762,19 @@
     },
     "countryRates": "Taux de TVA en vigueur ({{country}}) :",
     "countryRatesHint": "Cliquez sur un taux pour en faire le taux par défaut. Les autres restent proposés sur chaque ligne."
+  },
+  "deleteAccount": {
+    "title": "Zone de danger",
+    "heading": "Supprimer mon compte",
+    "scopeOrganization": "Vous êtes le seul membre actif de votre entreprise : la suppression efface votre compte ET toute l'entreprise avec ses données (factures, bons de commande, produits, clients, fournisseurs, comptabilité, abonnement, paramètres).",
+    "scopeUser": "D'autres membres utilisent votre entreprise : seul votre compte personnel sera supprimé (ou anonymisé). Les données de l'entreprise restent accessibles aux autres membres.",
+    "irreversible": "Cette action est définitive et ne peut pas être annulée. Pensez à exporter vos données avant (Paramètres > Données).",
+    "passwordLabel": "Mot de passe actuel",
+    "googleNoPassword": "Vous vous connectez avec Google : aucun mot de passe n’est demandé, tapez simplement le mot de confirmation.",
+    "confirmLabel": "Tapez {{word}} pour confirmer",
+    "confirmWord": "SUPPRIMER",
+    "button": "Supprimer définitivement mon compte",
+    "wrongPassword": "Mot de passe incorrect.",
+    "genericError": "La suppression a échoué. Réessayez ou contactez le support."
   }
 }

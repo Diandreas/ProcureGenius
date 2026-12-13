@@ -51,6 +51,7 @@ const Support          = React.lazy(() => import('./pages/Support'));
 const PublicSupport    = React.lazy(() => import('./pages/public/Support'));
 const Documentation    = React.lazy(() => import('./pages/public/Documentation'));
 const PrivacyPolicy    = React.lazy(() => import('./pages/public/PrivacyPolicy'));
+const AccountDeletion  = React.lazy(() => import('./pages/public/AccountDeletion'));
 const TermsOfService   = React.lazy(() => import('./pages/public/TermsOfService'));
 const Blog             = React.lazy(() => import('./pages/public/Blog'));
 const BlogPost         = React.lazy(() => import('./pages/public/BlogPost'));
@@ -953,6 +954,7 @@ function App() {
                           <Route path="/blog" element={<Blog />} />
                           <Route path="/blog/:slug" element={<BlogPost />} />
                           <Route path="/privacy" element={<PrivacyPolicy />} />
+                          <Route path="/account-deletion" element={<AccountDeletion />} />
                           <Route path="/help" element={<Help />} />
                           <Route path="/help/:articleId" element={<Help />} />
                           <Route path="/help/faq" element={<FAQ />} />
@@ -965,6 +967,7 @@ function App() {
                               <Route path="documentation" element={<Documentation />} />
                               <Route path="support" element={<PublicSupport />} />
                               <Route path="privacy" element={<PrivacyPolicy />} />
+                              <Route path="account-deletion" element={<AccountDeletion />} />
                               <Route path="terms" element={<TermsOfService />} />
                               <Route path="blog" element={<Blog />} />
                               <Route path="blog/:slug" element={<BlogPost />} />

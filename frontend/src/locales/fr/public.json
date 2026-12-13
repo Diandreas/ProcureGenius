@@ -207,5 +207,36 @@
     "message": "Désolé, la page que vous recherchez n'existe pas ou a été déplacée.",
     "home": "Retour à l'accueil",
     "support": "Contacter le support"
+  },
+  "accountDeletion": {
+    "badge": "Données personnelles",
+    "title": "Supprimer votre compte Procura",
+    "intro": "Vous pouvez supprimer à tout moment votre compte Procura et les données associées, directement depuis l’application (web ou Android).",
+    "done": "Votre compte a bien été supprimé. Merci d’avoir utilisé Procura.",
+    "howTitle": "Comment supprimer votre compte dans l’application",
+    "howSteps": [
+      "Connectez-vous à Procura (application Android ou site web).",
+      "Ouvrez Paramètres > Compte > Profil & Sécurité.",
+      "Dans la « Zone de danger », choisissez Supprimer mon compte.",
+      "Saisissez votre mot de passe (sauf connexion Google), tapez SUPPRIMER puis validez."
+    ],
+    "howNoAccess": "Vous n’avez plus accès à votre compte ? Faites la demande via le formulaire de support ci-dessous : nous vérifierons que vous êtes bien le titulaire du compte avant de le supprimer.",
+    "deletedTitle": "Données supprimées",
+    "deletedItems": [
+      "Votre compte utilisateur : nom, adresse e-mail, téléphone, mot de passe, préférences et sessions de connexion.",
+      "Si vous êtes le seul membre de votre entreprise : l’entreprise et toutes ses données (factures, bons de commande, produits, clients, fournisseurs, écritures comptables, abonnement, paramètres et documents).",
+      "Si d’autres membres utilisent l’entreprise : seul votre compte est supprimé ou anonymisé ; les données de l’entreprise restent à la disposition des autres membres."
+    ],
+    "keptTitle": "Données pouvant être conservées",
+    "keptItems": [
+      "Les factures et pièces comptables peuvent devoir être conservées par le chef d’entreprise pour respecter les obligations légales de conservation : exportez-les avant la suppression.",
+      "Dans une entreprise à plusieurs membres, les documents que vous avez créés restent rattachés à l’entreprise, sous un compte anonymisé.",
+      "Les sauvegardes techniques sont purgées sous 30 jours maximum."
+    ],
+    "irreversible": "La suppression est définitive et irréversible.",
+    "contactTitle": "Besoin d’aide ?",
+    "contactText": "Pour toute question ou demande de suppression, contactez-nous :",
+    "contactButton": "Formulaire de support",
+    "emailText": "Par e-mail (données personnelles) :"
   }
 }

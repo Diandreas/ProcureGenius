@@ -762,5 +762,19 @@
     },
     "countryRates": "Geltende Umsatzsteuersätze ({{country}}):",
     "countryRatesHint": "Klicken Sie auf einen Satz, um ihn als Standardsatz festzulegen. Die anderen Sätze stehen auf jeder Zeile zur Auswahl."
+  },
+  "deleteAccount": {
+    "title": "Gefahrenzone",
+    "heading": "Mein Konto löschen",
+    "scopeOrganization": "Sie sind das einzige aktive Mitglied Ihres Unternehmens: Beim Löschen werden Ihr Konto UND das gesamte Unternehmen mit allen Daten entfernt (Rechnungen, Bestellungen, Produkte, Kunden, Lieferanten, Buchhaltung, Abonnement, Einstellungen).",
+    "scopeUser": "Weitere Mitglieder nutzen Ihr Unternehmen: Nur Ihr persönliches Konto wird gelöscht (oder anonymisiert). Die Unternehmensdaten bleiben für die anderen Mitglieder verfügbar.",
+    "irreversible": "Diese Aktion ist endgültig und kann nicht rückgängig gemacht werden. Exportieren Sie Ihre Daten vorher (Einstellungen > Daten).",
+    "passwordLabel": "Aktuelles Passwort",
+    "googleNoPassword": "Sie melden sich mit Google an: Es ist kein Passwort nötig, geben Sie einfach das Bestätigungswort ein.",
+    "confirmLabel": "Geben Sie {{word}} zur Bestätigung ein",
+    "confirmWord": "LÖSCHEN",
+    "button": "Mein Konto endgültig löschen",
+    "wrongPassword": "Falsches Passwort.",
+    "genericError": "Das Löschen ist fehlgeschlagen. Versuchen Sie es erneut oder kontaktieren Sie den Support."
   }
 }

@@ -90,6 +90,7 @@ import { applyQuoteLabel } from '../../utils/quoteLabel';
 import { printConfigurationsAPI } from '../../services/printConfigurationsAPI';
 import ModulesManager from '../../components/settings/ModulesManager';
 import PushNotificationSettings from '../../components/settings/PushNotificationSettings';
+import DeleteAccountSection from '../../components/settings/DeleteAccountSection';
 import LoadingState from '../../components/LoadingState';
 import ErrorState from '../../components/ErrorState';
 
@@ -1607,6 +1608,9 @@ const ProfileSection = ({ settings, onUpdate }) => {
           </Stack>
         </Grid>
       </Grid>
+
+      {/* Zone de danger : suppression du compte */}
+      <DeleteAccountSection />
     </Box>
   );
 };
