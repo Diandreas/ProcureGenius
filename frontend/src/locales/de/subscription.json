@@ -99,7 +99,10 @@
       "keep": "Abonnement behalten",
       "cancelling": "Wird gekündigt…",
       "confirm": "Kündigung bestätigen"
-    }
+    },
+    "paidUntilMobileMoney": "Mit Mobile Money bezahlt bis {{date}}.",
+    "renew": "Verlängern",
+    "securePaymentMobileMoney": "Sichere Zahlung per Mobile Money (Orange Money, MTN MoMo) oder Bankkarte. Ihr Konto wird aktiviert, sobald die Zahlung bestätigt ist."
   },
   "seats": {
     "title": "Plätze verwalten",
@@ -164,7 +167,9 @@
   "pastDue": {
     "message": "Die Zahlung Ihres Abonnements ist fehlgeschlagen. Aktualisieren Sie Ihre Zahlungsmethode, um den Zugriff zu behalten.",
     "opening": "Wird geöffnet…",
-    "updatePayment": "Zahlung aktualisieren"
+    "updatePayment": "Zahlung aktualisieren",
+    "messageMobileMoney": "Ihr mit Mobile Money bezahlter Zeitraum ist abgelaufen. Verlängern Sie, um Ihren Tarif zu behalten.",
+    "renew": "Verlängern"
   },
   "modules": {
     "activate": "{{module}} aktivieren",
@@ -262,5 +267,39 @@
       "subtitle": "Unser Team antwortet in weniger als 2 Stunden, Montag bis Samstag, 8 bis 20 Uhr (WAT).",
       "email": "E-Mail senden"
     }
+  },
+  "payment": {
+    "chooseTitle": "Zahlungsmethode wählen",
+    "chooseSubtitle": "{{plan}} · {{amount}}",
+    "mobileMoney": "Mobile Money (Orange Money, MTN MoMo)",
+    "mobileMoneyHint": "Bezahlen Sie mit Ihrem Telefon auf der sicheren Fapshi-Seite. Ihr Tarif wird aktiviert, sobald die Zahlung bestätigt ist.",
+    "mobileMoneyNoAutoRenew": "Keine automatische Abbuchung: Sie verlängern selbst am Ende des Zeitraums.",
+    "card": "Bankkarte",
+    "cardHint": "Visa, Mastercard. Automatische Verlängerung, jederzeit kündbar.",
+    "recommended": "Empfohlen",
+    "unavailable": "Derzeit ist keine Zahlungsmethode verfügbar. Bitte wenden Sie sich an den Support.",
+    "mobileMoneyError": "Die Mobile-Money-Zahlung konnte nicht gestartet werden. Bitte erneut versuchen.",
+    "planChanged": "Ihr Tarif wurde geändert."
+  },
+  "success": {
+    "checking": "Ihre Zahlung wird geprüft…",
+    "activatedChip": "Abonnement aktiviert!",
+    "welcome": "Willkommen bei {{plan}}!",
+    "defaultPlan": "Ihrem neuen Tarif",
+    "activeText": "Ihr Abonnement ist jetzt aktiv. Sie haben Zugriff auf alle Funktionen Ihres Tarifs.",
+    "reference": "Referenz: {{ref}}",
+    "goDashboard": "Zum Dashboard",
+    "pendingTitle": "Zahlung wird bestätigt",
+    "pendingText": "Wir warten auf die Bestätigung Ihrer Zahlung. Diese Seite aktualisiert sich automatisch.",
+    "pendingTextMobileMoney": "Bestätigen Sie die Zahlung auf Ihrem Telefon, falls noch nicht geschehen. Diese Seite aktualisiert sich automatisch.",
+    "stillPendingText": "Die Bestätigung dauert länger als erwartet. Falls Ihnen der Betrag abgebucht wurde, wird Ihr Abonnement in wenigen Minuten automatisch aktiviert.",
+    "failedTitle": "Zahlung nicht abgeschlossen",
+    "failedText": "Der Anbieter hat die Zahlung nicht bestätigt (unzureichendes Guthaben, abgelehnt oder Zeitüberschreitung). Sie können es erneut versuchen.",
+    "expiredTitle": "Zahlungslink abgelaufen",
+    "expiredText": "Dieser Zahlungslink ist nicht mehr gültig. Starten Sie die Zahlung erneut über die Tarifseite.",
+    "errorTitle": "Prüfung nicht möglich",
+    "errorText": "Wir können Ihre Zahlung derzeit nicht bestätigen. Falls Ihnen der Betrag abgebucht wurde, wird Ihr Abonnement automatisch aktiviert.",
+    "checkAgain": "Erneut prüfen",
+    "retryPayment": "Zahlung erneut versuchen"
   }
 }

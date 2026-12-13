@@ -19,6 +19,11 @@ def _ts_to_datetime(ts):
 logger = logging.getLogger(__name__)
 
 stripe.api_key = getattr(settings, 'STRIPE_SECRET_KEY', '')
+# Version d'API figée explicitement (celle de stripe==7.14). Les webhooks, eux,
+# arrivent dans la version de l'endpoint : les lectures ci-dessous tolèrent
+# aussi le format « basil » (2025-03-31+), cf. _invoice_subscription_id.
+STRIPE_API_VERSION = '2023-10-16'
+stripe.api_version = STRIPE_API_VERSION
 
 # Devises sans centimes chez Stripe : le montant est déjà en unités entières
 # (3 500 FCFA = 3500, alors que 9 € = 900). Les diviser par 100 enregistrait
@@ -37,6 +42,69 @@ def montant_stripe(montant, devise):
 
 class StripeNotConfigured(ValueError):
     """Levée quand aucune clé Stripe n'est configurée (mode local / paiement off)."""
+
+
+class StripeWebhookInvalid(Exception):
+    """Webhook rejeté (signature ou JSON invalide) : 400, Stripe ne rejoue pas."""
+
+
+def _id_of(value):
+    """Id d'un champ Stripe qui peut être un id (str) ou un objet développé (expand)."""
+    if not value:
+        return ''
+    if isinstance(value, str):
+        return value
+    try:
+        return value.get('id') or ''
+    except AttributeError:
+        return str(getattr(value, 'id', '') or '')
+
+
+def _invoice_subscription_id(invoice):
+    """Abonnement d'une facture, ancien format (invoice.subscription) ou
+    format 2025-03-31+ (invoice.parent.subscription_details.subscription)."""
+    sub_id = _id_of(invoice.get('subscription'))
+    if sub_id:
+        return sub_id
+    parent = invoice.get('parent') or {}
+    details = parent.get('subscription_details') or {}
+    return _id_of(details.get('subscription'))
+
+
+def _invoice_payment_intent(invoice):
+    """payment_intent d'une facture (absent du format 2025-03-31+)."""
+    pi = _id_of(invoice.get('payment_intent'))
+    if pi:
+        return pi
+    try:
+        for p in ((invoice.get('payments') or {}).get('data') or []):
+            pi = _id_of(((p.get('payment') or {}).get('payment_intent')))
+            if pi:
+                return pi
+    except Exception:
+        pass
+    return ''
+
+
+def _subscription_period(stripe_sub):
+    """(début, fin) de période d'un abonnement Stripe en datetime aware, ou
+    (None, None). Ancien format : à la racine ; 2025-03-31+ : sur les lignes."""
+    start = stripe_sub.get('current_period_start')
+    end = stripe_sub.get('current_period_end')
+    if not (start and end):
+        items = ((stripe_sub.get('items') or {}).get('data') or [])
+        if items:
+            start = start or items[0].get('current_period_start')
+            end = end or items[0].get('current_period_end')
+    return (
+        _ts_to_datetime(start) if start else None,
+        _ts_to_datetime(end) if end else None,
+    )
+
+
+def _minute_bucket():
+    """Fenêtre d'une minute pour les clés d'idempotence (double clic)."""
+    return int(timezone.now().timestamp() // 60)
 
 
 class StripeService:
@@ -60,18 +128,21 @@ class StripeService:
     def get_or_create_customer(organization, user):
         """Get existing Stripe customer or create one."""
         from .models import Subscription
-        try:
-            sub = organization.subscription
-            if sub.stripe_customer_id:
-                return sub.stripe_customer_id
-        except Exception:
-            pass
+        sub = Subscription.objects.filter(organization=organization).first()
+        if sub and sub.stripe_customer_id:
+            return sub.stripe_customer_id
 
         customer = stripe.Customer.create(
             email=user.email,
             name=organization.name,
             metadata={'organization_id': str(organization.id)},
+            idempotency_key=f"customer-{organization.id}-{_minute_bucket()}",
         )
+        # Enregistré tout de suite : sinon chaque checkout abandonné créait un
+        # nouveau client Stripe (l'id n'était connu qu'au webhook).
+        if sub:
+            sub.stripe_customer_id = customer.id
+            sub.save(update_fields=['stripe_customer_id', 'updated_at'])
         return customer.id
 
     @staticmethod
@@ -101,6 +172,9 @@ class StripeService:
             line_items.append({'price': seat_price_id, 'quantity': extra_seats})
 
         session = stripe.checkout.Session.create(
+            idempotency_key=(
+                f"checkout-{organization.id}-{plan.code}-{billing_period}-{extra_seats}-{_minute_bucket()}"
+            ),
             customer=customer_id,
             payment_method_types=['card'],
             line_items=line_items,
@@ -112,6 +186,7 @@ class StripeService:
                 'plan_code': plan.code,
                 'billing_period': billing_period,
                 'extra_seats': str(extra_seats),
+                'price_id': price_id,
             },
             subscription_data={
                 'metadata': {
@@ -219,6 +294,7 @@ class StripeService:
 
         stripe.Subscription.modify(
             sub.stripe_subscription_id,
+            idempotency_key=f"change-plan-{sub.stripe_subscription_id}-{new_price_id}-{_minute_bucket()}",
             items=[{'id': plan_item['id'], 'price': new_price_id}],
             proration_behavior='create_prorations',
             cancel_at_period_end=False,
@@ -228,6 +304,7 @@ class StripeService:
         sub.plan = new_plan
         sub.billing_period = period
         sub.stripe_price_id = new_price_id
+        sub.cancelled_at = None  # cancel_at_period_end=False ci-dessus
         sub.save()
         return sub
 
@@ -239,21 +316,23 @@ class StripeService:
           fin de période, puis se termine — comportement attendu in-app).
         - immediately=True : suppression immédiate.
         No-op si pas d'abonnement Stripe (essai/gratuit géré côté local).
+
+        Une erreur Stripe est PROPAGÉE : l'avaler laissait l'app afficher
+        « annulé » pendant que Stripe continuait de prélever.
         """
-        StripeService._ensure_configured()
-        try:
-            sub = organization.subscription
-        except Exception:
-            sub = None
+        from .models import Subscription
+        sub = Subscription.objects.filter(organization=organization).first()
         if not sub or not sub.stripe_subscription_id:
             return sub
+        StripeService._ensure_configured()
         try:
             if immediately:
                 stripe.Subscription.delete(sub.stripe_subscription_id)
             else:
                 stripe.Subscription.modify(sub.stripe_subscription_id, cancel_at_period_end=True)
-        except Exception as e:
-            logger.warning(f"Stripe cancel failed for {sub.stripe_subscription_id}: {e}")
+        except Exception:
+            logger.exception("Annulation Stripe impossible pour %s", sub.stripe_subscription_id)
+            raise
         return sub
 
     @staticmethod
@@ -280,7 +359,8 @@ class StripeService:
             )
         except stripe.error.InvalidRequestError as e:
             # Client introuvable / portail non configuré → traiter comme "rien à gérer"
-            raise ValueError(f"Facturation indisponible : {e.user_message or str(e)}")
+            logger.warning(f"Stripe portal unavailable for customer {customer_id}: {e}")
+            raise ValueError("Facturation indisponible pour le moment. Réessayez plus tard ou contactez le support.")
         return session
 
     @staticmethod
@@ -296,41 +376,55 @@ class StripeService:
             event = stripe.Webhook.construct_event(payload, sig_header, webhook_secret)
         except stripe.error.SignatureVerificationError as e:
             logger.error(f"Stripe webhook signature error: {e}")
-            raise
+            raise StripeWebhookInvalid("Signature invalide") from e
+        except ValueError as e:
+            logger.error(f"Stripe webhook payload invalide: {e}")
+            raise StripeWebhookInvalid("Payload invalide") from e
 
         event_type = event['type']
 
         # Idempotence : Stripe rejoue les événements (retries, incidents réseau).
         # cache.add est atomique -> un event id déjà vu est ignoré sans retraiter
         # (sinon : paiements dupliqués dans l'historique, MRR faussé).
+        # Le verrou est posé avant le traitement (deux livraisons simultanées ne
+        # traitent pas deux fois) mais RETIRÉ si le traitement échoue : sinon le
+        # rejeu de Stripe était ignoré comme doublon et l'événement perdu.
         event_id = event.get('id')
-        if event_id and not cache.add(f"stripe_evt_{event_id}", 1, timeout=3 * 24 * 3600):
+        cache_key = f"stripe_evt_{event_id}" if event_id else None
+        if cache_key and not cache.add(cache_key, 1, timeout=3 * 24 * 3600):
             logger.info(f"Stripe webhook déjà traité, ignoré : {event_id} ({event_type})")
             return event_type
 
         logger.info(f"Stripe webhook received: {event_type}")
 
-        if event_type == 'checkout.session.completed':
-            StripeService._handle_checkout_completed(event['data']['object'])
-        elif event_type == 'invoice.payment_succeeded':
-            StripeService._handle_payment_succeeded(event['data']['object'])
-        elif event_type == 'invoice.payment_failed':
-            StripeService._handle_payment_failed(event['data']['object'])
-        elif event_type == 'customer.subscription.deleted':
-            StripeService._handle_subscription_deleted(event['data']['object'])
-        elif event_type == 'customer.subscription.updated':
-            StripeService._handle_subscription_updated(event['data']['object'])
+        try:
+            obj = event['data']['object']
+            if event_type == 'checkout.session.completed':
+                StripeService._handle_checkout_completed(obj)
+            elif event_type == 'invoice.payment_succeeded':
+                StripeService._handle_payment_succeeded(obj)
+            elif event_type == 'invoice.payment_failed':
+                StripeService._handle_payment_failed(obj)
+            elif event_type == 'customer.subscription.deleted':
+                StripeService._handle_subscription_deleted(obj)
+            elif event_type == 'customer.subscription.updated':
+                StripeService._handle_subscription_updated(obj)
+        except Exception:
+            if cache_key:
+                cache.delete(cache_key)
+            raise
 
         return event_type
 
     @staticmethod
     def _handle_checkout_completed(session):
-        from .models import Subscription, SubscriptionPlan, SubscriptionPayment
+        from .models import SubscriptionPlan
         from apps.accounts.models import Organization
 
-        org_id = session.get('metadata', {}).get('organization_id')
-        plan_code = session.get('metadata', {}).get('plan_code')
-        billing_period = session.get('metadata', {}).get('billing_period', 'monthly')
+        metadata = session.get('metadata') or {}
+        org_id = metadata.get('organization_id')
+        plan_code = metadata.get('plan_code')
+        billing_period = metadata.get('billing_period', 'monthly')
 
         if not org_id or not plan_code:
             logger.error("Missing metadata in checkout.session.completed")
@@ -343,10 +437,15 @@ class StripeService:
             logger.error(f"Stripe checkout: could not find org/plan: {e}")
             return
 
-        stripe_sub_id = session.get('subscription', '')
-        customer_id = session.get('customer', '')
+        # `subscription`/`customer` sont des objets quand la session a été lue
+        # avec expand (confirm-session) : on n'en garde que l'id.
+        stripe_sub_obj = session.get('subscription')
+        stripe_sub_id = _id_of(stripe_sub_obj)
+        customer_id = _id_of(session.get('customer'))
         devise = (session.get('currency') or 'eur').upper()
         amount = montant_stripe(session.get('amount_total', 0), devise)
+        if billing_period not in ('monthly', 'yearly'):
+            billing_period = 'monthly'
 
         # Determine period dates from Stripe subscription
         period_start = timezone.now()
@@ -354,42 +453,28 @@ class StripeService:
 
         if stripe_sub_id:
             try:
-                stripe_sub = stripe.Subscription.retrieve(stripe_sub_id)
-                period_start = _ts_to_datetime(stripe_sub['current_period_start'])
-                period_end = _ts_to_datetime(stripe_sub['current_period_end'])
-            except Exception:
-                pass
+                stripe_sub = (
+                    stripe_sub_obj if not isinstance(stripe_sub_obj, str)
+                    else stripe.Subscription.retrieve(stripe_sub_id)
+                )
+                start, end = _subscription_period(stripe_sub)
+                if start and end:
+                    period_start, period_end = start, end
+            except Exception as e:
+                logger.warning(f"Stripe checkout: période introuvable pour {stripe_sub_id}: {e}")
 
-        sub, _ = Subscription.objects.get_or_create(
-            organization=organization,
-            defaults={
-                'plan': plan,
-                'status': 'active',
-                'billing_period': billing_period,
-                'current_period_start': period_start,
-                'current_period_end': period_end,
-            }
-        )
-        sub.plan = plan
-        sub.status = 'active'
-        sub.billing_period = billing_period
-        sub.payment_method = 'stripe'
-        sub.stripe_customer_id = customer_id
-        sub.stripe_subscription_id = stripe_sub_id
-        sub.stripe_price_id = session.get('metadata', {}).get('price_id', '')
-        # Sièges supplémentaires payés (depuis la metadata du checkout).
+        price_id = metadata.get('price_id') or (
+            plan.stripe_price_id_yearly if billing_period == 'yearly' else plan.stripe_price_id_monthly
+        ) or ''
         try:
-            sub.extra_seats = int(session.get('metadata', {}).get('extra_seats', 0) or 0)
+            extra_seats = int(metadata.get('extra_seats', 0) or 0)
         except (TypeError, ValueError):
-            sub.extra_seats = 0
-        sub.current_period_start = period_start
-        sub.current_period_end = period_end
-        sub.save()
+            extra_seats = 0
 
         # Récupère le lien de la facture PDF Stripe (nécessite un appel API : le
         # checkout.session ne porte que l'id de la facture, pas ses liens).
         invoice_pdf_url, invoice_hosted_url = '', ''
-        invoice_id = session.get('invoice')
+        invoice_id = _id_of(session.get('invoice'))
         if invoice_id:
             try:
                 stripe_invoice = stripe.Invoice.retrieve(invoice_id)
@@ -401,36 +486,40 @@ class StripeService:
         # Historique de paiement, dédupliqué sur la facture Stripe : l'événement
         # invoice.payment_succeeded porte la MÊME facture — sans clé commune, le
         # premier règlement était compté deux fois (webhook + confirm-session).
-        txn_id = invoice_id or session.get('id') or ''
-        payment_defaults = dict(
+        from .billing import activate_paid_period
+        sub, _payment, created = activate_paid_period(
+            organization, plan, billing_period,
+            provider='stripe',
             amount=amount,
             currency=devise,
-            status='completed',
-            payment_method='stripe',
-            stripe_payment_intent_id=session.get('payment_intent') or '',
+            transaction_id=invoice_id or session.get('id') or '',
+            period_start=period_start,
+            period_end=period_end,
+            extra_seats=extra_seats,
+            subscription_fields={
+                'stripe_customer_id': customer_id,
+                'stripe_subscription_id': stripe_sub_id,
+                'stripe_price_id': price_id,
+            },
+            payment_fields={'stripe_payment_intent_id': _id_of(session.get('payment_intent'))},
             invoice_pdf_url=invoice_pdf_url,
             invoice_hosted_url=invoice_hosted_url,
+            send_receipt=False,
         )
-        created = True
-        if txn_id:
-            _, created = SubscriptionPayment.objects.get_or_create(
-                subscription=sub, transaction_id=txn_id, defaults=payment_defaults,
-            )
-        else:
-            SubscriptionPayment.objects.create(subscription=sub, **payment_defaults)
 
         # Reçu par email — seulement pour un NOUVEAU paiement (dedup txn_id :
         # confirm-session ET le webhook appellent tous deux ce chemin pour le
-        # premier règlement, un seul des deux doit envoyer le reçu).
+        # premier règlement, un seul des deux doit envoyer le reçu), dans la
+        # devise réellement payée (et non « EUR » en dur).
         if created:
-            StripeService._send_receipt_email(sub, amount, 'EUR', invoice_pdf_url, invoice_hosted_url)
+            StripeService._send_receipt_email(sub, amount, devise, invoice_pdf_url, invoice_hosted_url)
 
         logger.info(f"Subscription activated: org={org_id} plan={plan_code}")
 
     @staticmethod
     def _handle_payment_succeeded(invoice):
         from .models import Subscription, SubscriptionPayment
-        stripe_sub_id = invoice.get('subscription')
+        stripe_sub_id = _invoice_subscription_id(invoice)
         if not stripe_sub_id:
             return
         try:
@@ -438,8 +527,10 @@ class StripeService:
             sub.status = 'active'
             # Refresh period
             stripe_sub = stripe.Subscription.retrieve(stripe_sub_id)
-            sub.current_period_start = _ts_to_datetime(stripe_sub['current_period_start'])
-            sub.current_period_end = _ts_to_datetime(stripe_sub['current_period_end'])
+            start, end = _subscription_period(stripe_sub)
+            if start and end:
+                sub.current_period_start = start
+                sub.current_period_end = end
             sub.save()
             # Dédupliqué sur l'id de facture Stripe (retries webhook + recouvrement
             # avec checkout.session.completed pour le premier règlement).
@@ -451,7 +542,9 @@ class StripeService:
                 currency=invoice.get('currency', 'eur').upper(),
                 status='completed',
                 payment_method='stripe',
-                stripe_payment_intent_id=invoice.get('payment_intent') or '',
+                stripe_payment_intent_id=_invoice_payment_intent(invoice),
+                period_start=sub.current_period_start,
+                period_end=sub.current_period_end,
                 invoice_pdf_url=invoice_pdf_url,
                 invoice_hosted_url=invoice_hosted_url,
             )
@@ -477,16 +570,8 @@ class StripeService:
     def _send_receipt_email(sub, amount, currency, invoice_pdf_url='', invoice_hosted_url=''):
         """Envoie le reçu de paiement à l'admin de l'organisation (best-effort,
         ne doit jamais faire échouer le traitement du webhook)."""
-        try:
-            from apps.core.email_utils import send_subscription_receipt_email
-            admin = sub.organization.users.filter(role='admin', is_active=True).first()
-            if admin and admin.email:
-                send_subscription_receipt_email(
-                    admin, sub.organization, sub.plan.name, amount, currency,
-                    invoice_pdf_url=invoice_pdf_url, invoice_hosted_url=invoice_hosted_url,
-                )
-        except Exception as e:
-            logger.warning(f"Receipt email failed for subscription {sub.id}: {e}")
+        from .billing import send_receipt_email
+        send_receipt_email(sub, amount, currency, invoice_pdf_url, invoice_hosted_url)
 
     @staticmethod
     def _handle_payment_failed(invoice):
@@ -497,7 +582,7 @@ class StripeService:
         prévenu — churn involontaire garanti.
         """
         from .models import Subscription, SubscriptionPayment
-        stripe_sub_id = invoice.get('subscription')
+        stripe_sub_id = _invoice_subscription_id(invoice)
         if not stripe_sub_id:
             return
         try:
@@ -521,7 +606,7 @@ class StripeService:
                     currency=invoice.get('currency', 'eur').upper(),
                     status='failed',
                     payment_method='stripe',
-                    stripe_payment_intent_id=invoice.get('payment_intent') or '',
+                    stripe_payment_intent_id=_invoice_payment_intent(invoice),
                 ),
             )
 
@@ -582,27 +667,45 @@ class StripeService:
         try:
             sub = Subscription.objects.get(stripe_subscription_id=stripe_sub_id)
             stripe_status = stripe_sub.get('status')
+            # - trialing -> active : on n'utilise pas les essais Stripe ; 'trial'
+            #   exposait un client payant à expire_trials (trial_ends_at passé).
+            # - canceled -> inchangé : customer.subscription.deleted ramène au
+            #   plan gratuit ; 'cancelled' bloquait toute l'app en attendant.
+            # - incomplete_expired : premier paiement jamais abouti -> gratuit.
             status_map = {
                 'active': 'active',
+                'trialing': 'active',
                 'past_due': 'past_due',
-                'canceled': 'cancelled',
                 'unpaid': 'past_due',
-                'trialing': 'trial',
+                'paused': 'past_due',
             }
+            if stripe_status == 'incomplete_expired':
+                sub.stripe_subscription_id = ''
+                sub.stripe_price_id = ''
+                sub.extra_seats = 0
+                sub.save()
+                sub.downgrade_to_free()
+                logger.info(f"Abonnement Stripe jamais payé (incomplete_expired) : {stripe_sub_id}")
+                return
             sub.status = status_map.get(stripe_status, sub.status)
 
             # Synchronise les dates de période (source de vérité : Stripe).
             try:
-                if stripe_sub.get('current_period_start'):
-                    sub.current_period_start = _ts_to_datetime(stripe_sub['current_period_start'])
-                if stripe_sub.get('current_period_end'):
-                    sub.current_period_end = _ts_to_datetime(stripe_sub['current_period_end'])
+                start, end = _subscription_period(stripe_sub)
+                if start:
+                    sub.current_period_start = start
+                if end:
+                    sub.current_period_end = end
             except Exception as e:
                 logger.warning(f"Period sync failed for {stripe_sub_id}: {e}")
 
-            # Annulation programmée depuis le portail Stripe -> tracée localement.
-            if stripe_sub.get('cancel_at_period_end') and not sub.cancelled_at:
-                sub.cancelled_at = timezone.now()
+            # Annulation programmée depuis le portail Stripe -> tracée localement,
+            # et effacée si elle est retirée (réactivation depuis le portail).
+            if stripe_sub.get('cancel_at_period_end'):
+                if not sub.cancelled_at:
+                    sub.cancelled_at = timezone.now()
+            elif stripe_status in ('active', 'trialing', 'past_due') and sub.cancelled_at:
+                sub.cancelled_at = None
 
             items = (stripe_sub.get('items') or {}).get('data') or []
             all_seat_price_ids = set()

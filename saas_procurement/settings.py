@@ -415,6 +415,21 @@ STRIPE_SECRET_KEY = os.getenv('STRIPE_SECRET_KEY', '')
 STRIPE_PUBLISHABLE_KEY = os.getenv('STRIPE_PUBLISHABLE_KEY', '')
 STRIPE_WEBHOOK_SECRET = os.getenv('STRIPE_WEBHOOK_SECRET', '')
 
+# Mobile Money (Orange Money / MTN MoMo, XAF) via Fapshi. Clés du service
+# Fapshi (dashboard.fapshi.com) : uniquement dans le .env du serveur, jamais
+# dans le front. Sans FAPSHI_API_USER/FAPSHI_API_KEY, l'option est masquée.
+FAPSHI_API_USER = os.getenv('FAPSHI_API_USER', '')
+FAPSHI_API_KEY = os.getenv('FAPSHI_API_KEY', '')
+# 'sandbox' (https://sandbox.fapshi.com, sans argent réel) ou 'live' (https://live.fapshi.com).
+FAPSHI_ENV = os.getenv('FAPSHI_ENV', 'sandbox').strip().lower()
+# Secret de webhook défini sur le service Fapshi : envoyé tel quel dans l'en-tête x-wh-secret.
+FAPSHI_WEBHOOK_SECRET = os.getenv('FAPSHI_WEBHOOK_SECRET', '')
+# Jours d'accès conservés après la fin d'une période payée par Mobile Money
+# (pas de prélèvement automatique) avant le retour au plan gratuit.
+FAPSHI_GRACE_DAYS = int(os.getenv('FAPSHI_GRACE_DAYS', '3'))
+# Jours pendant lesquels un abonnement en retard de paiement (past_due) reste utilisable.
+PAST_DUE_GRACE_DAYS = int(os.getenv('PAST_DUE_GRACE_DAYS', '7'))
+
 # Durée de l'essai gratuit (sans carte bancaire) offert à l'inscription, en jours.
 TRIAL_PERIOD_DAYS = int(os.getenv('TRIAL_PERIOD_DAYS', '30'))
 # Plan dont les fonctionnalités sont débloquées pendant l'essai gratuit.

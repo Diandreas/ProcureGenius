@@ -584,7 +584,10 @@
     "unlimited": "Illimité",
     "portal": "Portail",
     "stripeManaged": "Votre facturation est gérée par Stripe : factures, moyen de paiement et annulation depuis le portail.",
-    "trialOffer": "1 mois d'essai offert sur Pro et Business, sans carte. La facturation s'active dès votre première souscription payante."
+    "trialOffer": "1 mois d'essai offert sur Pro et Business, sans carte. La facturation s'active dès votre première souscription payante.",
+    "paidUntil": "Payé jusqu'au {{date}}.",
+    "renewMobileMoney": "Renouveler (Mobile Money)",
+    "mobileMoneyManaged": "Abonnement payé par Mobile Money jusqu'au {{date}}. Pas de prélèvement automatique : renouvelez depuis la page des formules avant cette date."
   },
   "modulesManager": {
     "modules": {

@@ -7,6 +7,7 @@
 // Ne rend rien si l'abonnement n'est pas en past_due (silencieux sinon).
 
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Box, Typography, Button, alpha, useTheme } from '@mui/material';
 import { WarningAmber } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
@@ -15,7 +16,11 @@ import subscriptionAPI from '../services/subscriptionAPI';
 export default function PastDueBanner() {
   const theme = useTheme();
   const { t } = useTranslation(['subscription', 'common']);
+  const navigate = useNavigate();
   const [isPastDue, setIsPastDue] = useState(false);
+  // Sans abonnement Stripe (période Mobile Money échue) : pas de portail,
+  // on renvoie vers les formules pour renouveler.
+  const [hasStripe, setHasStripe] = useState(false);
   const [opening, setOpening] = useState(false);
 
   useEffect(() => {
@@ -23,7 +28,10 @@ export default function PastDueBanner() {
     (async () => {
       try {
         const data = await subscriptionAPI.getStatus();
-        if (alive) setIsPastDue(data?.subscription?.status === 'past_due');
+        if (alive) {
+          setIsPastDue(data?.subscription?.status === 'past_due');
+          setHasStripe(Boolean(data?.subscription?.has_stripe_subscription));
+        }
       } catch {
         /* silencieux : pas de bannière si offline/erreur */
       }
@@ -34,6 +42,10 @@ export default function PastDueBanner() {
   if (!isPastDue) return null;
 
   const handleManage = async () => {
+    if (!hasStripe) {
+      navigate('/subscription/plans');
+      return;
+    }
     setOpening(true);
     try {
       await subscriptionAPI.openStripePortal();
@@ -58,7 +70,7 @@ export default function PastDueBanner() {
     >
       <WarningAmber sx={{ fontSize: 18, color: 'error.main' }} />
       <Typography variant="body2" sx={{ color: 'error.dark', fontWeight: 600 }}>
-        {t('subscription:pastDue.message')}
+        {hasStripe ? t('subscription:pastDue.message') : t('subscription:pastDue.messageMobileMoney')}
       </Typography>
       <Button
         size="small"
@@ -68,7 +80,9 @@ export default function PastDueBanner() {
         onClick={handleManage}
         sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, whiteSpace: 'nowrap' }}
       >
-        {opening ? t('subscription:pastDue.opening') : t('subscription:pastDue.updatePayment')}
+        {opening
+          ? t('subscription:pastDue.opening')
+          : hasStripe ? t('subscription:pastDue.updatePayment') : t('subscription:pastDue.renew')}
       </Button>
     </Box>
   );

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  Container, Grid, Box, Typography, Button, Chip,
+  Container, Grid, Box, Typography, Button,
   Table, TableBody, TableCell, TableHead, TableRow,
   useTheme, useMediaQuery,
 } from '@mui/material';
@@ -9,11 +9,12 @@ import {
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation, Trans } from 'react-i18next';
-import subscriptionAPI from '../services/subscriptionAPI';
 import { PLAN_CHOISI_KEY, avecPrixSiege, nomDevise } from '../data/pricingPlans';
 import usePlansTarifs, { traduirePlan } from '../hooks/usePlansTarifs';
 import usePageMeta from '../hooks/usePageMeta';
 import { usePricingCurrency, memeMonnaie, formatPriceCurrency } from '../utils/visitorCurrency';
+import usePaiementFormule from '../hooks/usePaiementFormule';
+import PaymentMethodDialog from '../components/subscription/PaymentMethodDialog';
 
 // ── Direction artistique : éditorial premium, dans la charte Procura ──────────
 // Charte : bleu #2563eb (primaire) + doré #f59e0b (accent) + ardoise.
@@ -64,10 +65,9 @@ const Pricing = () => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [choixPeriode, setBilling] = useState('monthly');
-  const [loading, setLoading] = useState(null);
   const { currency, formatPrice } = usePricingCurrency();
   // Prix lus dans Stripe (via le serveur) ; l'annuel n'existe que si Stripe en a un.
-  const { plans: plansTarifs, annuelDisponible, siege } = usePlansTarifs();
+  const { plans: plansTarifs, annuelDisponible, siege, moyensPaiement } = usePlansTarifs();
   const PLANS = plansTarifs.map((p) => traduirePlan(t, p));
   const billing = annuelDisponible ? choixPeriode : 'monthly';
   const deviseFacturation = siege.devise;
@@ -78,13 +78,29 @@ const Pricing = () => {
 
   usePageMeta({ page: 'pricing', path: '/pricing' });
 
+  // Paiement : Mobile Money (Orange Money, MTN MoMo) et/ou carte.
+  const { payer, dialogProps, planEnCours } = usePaiementFormule({
+    moyensPaiement,
+    onError: (err, methode) => {
+      // Déjà abonné par carte : le changement de formule se fait in-app (sans nouveau paiement).
+      if (err?.response?.status === 409 && err?.response?.data?.use_change_plan) {
+        navigate('/subscription/plans');
+        return;
+      }
+      console.error('Checkout error:', err);
+      alert(err?.code === 'no_payment_method'
+        ? t('subscription:payment.unavailable')
+        : (err?.response?.data?.error || t(methode === 'mobile_money' ? 'subscription:payment.mobileMoneyError' : 'subscription:pricing.checkoutError')));
+    },
+  });
+
   const getPrice = (plan) => {
     if (plan.priceMonthly === null) return null;
     if (plan.priceMonthly === 0) return 0;
     return billing === 'monthly' ? plan.priceMonthly : plan.priceYearly;
   };
 
-  const handleCTA = async (plan) => {
+  const handleCTA = (plan) => {
     const token = localStorage.getItem('authToken') || localStorage.getItem('access_token');
     if (plan.code === 'free' || (!token && plan.code !== 'enterprise')) {
       // Visiteur sans compte : on l'envoie créer son compte (pas vers la
@@ -97,15 +113,7 @@ const Pricing = () => {
       window.open(`https://wa.me/237693427913?text=${encodeURIComponent(t('subscription:enterpriseWhatsappMessage'))}`, '_blank');
       return;
     }
-    setLoading(plan.code);
-    try {
-      await subscriptionAPI.createStripeCheckout(plan.code, billing);
-    } catch (err) {
-      console.error('Stripe checkout error:', err);
-      alert(t('subscription:pricing.checkoutError'));
-    } finally {
-      setLoading(null);
-    }
+    payer(plan, billing);
   };
 
   return (
@@ -238,7 +246,7 @@ const Pricing = () => {
                 <Button
                   fullWidth
                   disableElevation
-                  disabled={loading === plan.code}
+                  disabled={planEnCours === plan.code}
                   onClick={() => handleCTA(plan)}
                   endIcon={plan.code === 'enterprise' ? <WhatsApp sx={{ fontSize: 16 }} /> : <NorthEast sx={{ fontSize: 15 }} />}
                   sx={{
@@ -249,7 +257,7 @@ const Pricing = () => {
                       : { bgcolor: BLUE, color: '#fff', '&:hover': { bgcolor: '#1d4ed8' } }),
                   }}
                 >
-                  {loading === plan.code ? t('subscription:redirecting') : plan.cta}
+                  {planEnCours === plan.code ? t('subscription:redirecting') : plan.cta}
                 </Button>
 
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.1 }}>
@@ -364,6 +372,17 @@ const Pricing = () => {
           </Button>
         </Box>
       </Container>
+
+      <PaymentMethodDialog
+        {...dialogProps}
+        amountLabel={(() => {
+          const p = PLANS.find((x) => x.code === dialogProps.planCode);
+          const yearly = dialogProps.periode === 'yearly';
+          const price = p ? (yearly ? p.priceYearly : p.priceMonthly) : null;
+          if (!p || !price) return '';
+          return `${facture(price, p.currency)} ${yearly ? t('subscription:price.perYear') : t('subscription:price.perMonth')}`;
+        })()}
+      />
     </Box>
   );
 };

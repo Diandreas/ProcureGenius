@@ -99,7 +99,10 @@
       "keep": "Garder mon abonnement",
       "cancelling": "Annulation…",
       "confirm": "Confirmer l'annulation"
-    }
+    },
+    "paidUntilMobileMoney": "Payé par Mobile Money jusqu'au {{date}}.",
+    "renew": "Renouveler",
+    "securePaymentMobileMoney": "Paiement sécurisé par Mobile Money (Orange Money, MTN MoMo) ou par carte bancaire. Votre compte est activé dès la confirmation du paiement."
   },
   "seats": {
     "title": "Gérer les sièges",
@@ -164,7 +167,9 @@
   "pastDue": {
     "message": "Le paiement de votre abonnement a échoué. Mettez à jour votre moyen de paiement pour conserver l'accès.",
     "opening": "Ouverture…",
-    "updatePayment": "Mettre à jour le paiement"
+    "updatePayment": "Mettre à jour le paiement",
+    "messageMobileMoney": "Votre période payée par Mobile Money est terminée. Renouvelez pour conserver l'accès à votre formule.",
+    "renew": "Renouveler"
   },
   "modules": {
     "activate": "Activer {{module}}",
@@ -262,5 +267,39 @@
       "subtitle": "Notre équipe répond en moins de 2 h, du lundi au samedi, de 8 h à 20 h (WAT).",
       "email": "Écrire un email"
     }
+  },
+  "payment": {
+    "chooseTitle": "Choisir le moyen de paiement",
+    "chooseSubtitle": "{{plan}} · {{amount}}",
+    "mobileMoney": "Mobile Money (Orange Money, MTN MoMo)",
+    "mobileMoneyHint": "Payez depuis votre téléphone sur la page sécurisée Fapshi. Votre formule est activée dès la confirmation du paiement.",
+    "mobileMoneyNoAutoRenew": "Sans prélèvement automatique : vous renouvelez vous-même à la fin de la période.",
+    "card": "Carte bancaire",
+    "cardHint": "Visa, Mastercard. Renouvellement automatique, résiliable à tout moment.",
+    "recommended": "Recommandé",
+    "unavailable": "Aucun moyen de paiement n'est disponible pour le moment. Contactez le support.",
+    "mobileMoneyError": "Impossible de lancer le paiement Mobile Money. Réessayez.",
+    "planChanged": "Votre formule a été modifiée."
+  },
+  "success": {
+    "checking": "Vérification de votre paiement…",
+    "activatedChip": "Abonnement activé !",
+    "welcome": "Bienvenue sur {{plan}} !",
+    "defaultPlan": "votre nouvelle formule",
+    "activeText": "Votre abonnement est maintenant actif. Vous avez accès à toutes les fonctionnalités de votre formule.",
+    "reference": "Référence : {{ref}}",
+    "goDashboard": "Aller au tableau de bord",
+    "pendingTitle": "Paiement en cours de confirmation",
+    "pendingText": "Nous attendons la confirmation de votre paiement. Cette page se met à jour automatiquement.",
+    "pendingTextMobileMoney": "Validez le paiement sur votre téléphone si ce n'est pas déjà fait. Cette page se met à jour automatiquement.",
+    "stillPendingText": "La confirmation prend plus de temps que prévu. Si vous avez été débité, votre abonnement sera activé automatiquement dans quelques minutes.",
+    "failedTitle": "Paiement non abouti",
+    "failedText": "L'opérateur n'a pas confirmé le paiement (solde insuffisant, refus ou délai dépassé). Vous pouvez réessayer.",
+    "expiredTitle": "Lien de paiement expiré",
+    "expiredText": "Ce lien de paiement n'est plus valable. Relancez le paiement depuis la page des formules.",
+    "errorTitle": "Vérification impossible",
+    "errorText": "Nous n'arrivons pas à confirmer votre paiement pour le moment. S'il a été débité, votre abonnement sera activé automatiquement.",
+    "checkAgain": "Vérifier à nouveau",
+    "retryPayment": "Réessayer le paiement"
   }
 }

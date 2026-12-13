@@ -99,7 +99,10 @@
       "keep": "Keep my subscription",
       "cancelling": "Cancelling…",
       "confirm": "Confirm cancellation"
-    }
+    },
+    "paidUntilMobileMoney": "Paid with Mobile Money until {{date}}.",
+    "renew": "Renew",
+    "securePaymentMobileMoney": "Secure payment with Mobile Money (Orange Money, MTN MoMo) or bank card. Your account is activated as soon as the payment is confirmed."
   },
   "seats": {
     "title": "Manage seats",
@@ -164,7 +167,9 @@
   "pastDue": {
     "message": "Your subscription payment failed. Update your payment method to keep access.",
     "opening": "Opening…",
-    "updatePayment": "Update payment"
+    "updatePayment": "Update payment",
+    "messageMobileMoney": "Your Mobile Money period has ended. Renew to keep access to your plan.",
+    "renew": "Renew"
   },
   "modules": {
     "activate": "Enable {{module}}",
@@ -262,5 +267,39 @@
       "subtitle": "Our team replies in under 2 hours, Monday to Saturday, 8 am to 8 pm (WAT).",
       "email": "Send an email"
     }
+  },
+  "payment": {
+    "chooseTitle": "Choose a payment method",
+    "chooseSubtitle": "{{plan}} · {{amount}}",
+    "mobileMoney": "Mobile Money (Orange Money, MTN MoMo)",
+    "mobileMoneyHint": "Pay from your phone on the secure Fapshi page. Your plan is activated as soon as the payment is confirmed.",
+    "mobileMoneyNoAutoRenew": "No automatic charge: you renew yourself at the end of the period.",
+    "card": "Bank card",
+    "cardHint": "Visa, Mastercard. Renews automatically, cancel anytime.",
+    "recommended": "Recommended",
+    "unavailable": "No payment method is available right now. Please contact support.",
+    "mobileMoneyError": "Could not start the Mobile Money payment. Please try again.",
+    "planChanged": "Your plan has been changed."
+  },
+  "success": {
+    "checking": "Checking your payment…",
+    "activatedChip": "Subscription activated!",
+    "welcome": "Welcome to {{plan}}!",
+    "defaultPlan": "your new plan",
+    "activeText": "Your subscription is now active. You have access to every feature of your plan.",
+    "reference": "Reference: {{ref}}",
+    "goDashboard": "Go to dashboard",
+    "pendingTitle": "Confirming your payment",
+    "pendingText": "We are waiting for your payment to be confirmed. This page updates automatically.",
+    "pendingTextMobileMoney": "Approve the payment on your phone if you have not done so yet. This page updates automatically.",
+    "stillPendingText": "Confirmation is taking longer than expected. If you were charged, your subscription will be activated automatically within a few minutes.",
+    "failedTitle": "Payment not completed",
+    "failedText": "The operator did not confirm the payment (insufficient balance, declined or timed out). You can try again.",
+    "expiredTitle": "Payment link expired",
+    "expiredText": "This payment link is no longer valid. Start the payment again from the plans page.",
+    "errorTitle": "Could not verify",
+    "errorText": "We cannot confirm your payment right now. If you were charged, your subscription will be activated automatically.",
+    "checkAgain": "Check again",
+    "retryPayment": "Try paying again"
   }
 }

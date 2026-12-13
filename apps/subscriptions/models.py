@@ -298,17 +298,30 @@ class Subscription(models.Model):
         verbose_name=_("Date d'annulation")
     )
 
+    # Début du retard de paiement (statut past_due) : l'accès reste ouvert
+    # pendant PAST_DUE_GRACE_DAYS jours, le temps que Stripe relance la carte
+    # ou que le client renouvelle par Mobile Money. Tenu à jour par save().
+    past_due_since = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name=_("En retard de paiement depuis")
+    )
+
     # Paiement
     payment_method = models.CharField(
         max_length=50,
         choices=[
             ('stripe', 'Stripe'),
+            ('fapshi', _('Mobile Money (Fapshi)')),
             ('paypal', 'PayPal'),
             ('credit_card', _('Carte de crédit')),
             ('bank_transfer', _('Virement bancaire')),
             ('manual', _('Manuel (admin)')),
         ],
-        default='stripe',
+        # 'manual' et non 'stripe' : un essai ou un plan gratuit n'a pas de
+        # moyen de paiement ; l'ancien défaut faisait croire au front que
+        # chaque abonnement était géré par Stripe.
+        default='manual',
         verbose_name=_("Méthode de paiement")
     )
 
@@ -385,6 +398,16 @@ class Subscription(models.Model):
                 self.current_period_end = timezone.now() + timedelta(days=days)
                 self.status = 'active'
 
+        # Suivi du retard de paiement (délai de grâce, cf. is_active_or_trial).
+        if self.status == 'past_due':
+            if not self.past_due_since:
+                self.past_due_since = timezone.now()
+        else:
+            self.past_due_since = None
+        update_fields = kwargs.get('update_fields')
+        if update_fields is not None and 'status' in update_fields and 'past_due_since' not in update_fields:
+            kwargs['update_fields'] = list(update_fields) + ['past_due_since']
+
         super().save(*args, **kwargs)
 
         # Synchroniser subscription_type ET les modules débloqués dans Organization.
@@ -415,8 +438,36 @@ class Subscription(models.Model):
 
     @property
     def is_active_or_trial(self):
-        """Vérifie si actif ou en essai"""
-        return self.status in ['trial', 'active']
+        """Vérifie si actif ou en essai.
+
+        Un abonnement en retard de paiement (past_due) reste utilisable pendant
+        PAST_DUE_GRACE_DAYS jours : bloquer toute l'application dès le premier
+        échec de carte, alors que Stripe relance pendant plusieurs jours,
+        coupait des clients qui allaient payer.
+        """
+        if self.status in ['trial', 'active']:
+            return True
+        if self.status == 'past_due':
+            from django.conf import settings
+            grace = getattr(settings, 'PAST_DUE_GRACE_DAYS', 7)
+            since = self.past_due_since or timezone.now()
+            return timezone.now() < since + timedelta(days=grace)
+        return False
+
+    @property
+    def has_stripe_subscription(self):
+        """Abonnement récurrent actif chez Stripe (portail, changement proratisé)."""
+        return bool(self.stripe_subscription_id)
+
+    @property
+    def has_paid_mobile_money_period(self):
+        """Période payée par Mobile Money (Fapshi) encore en cours."""
+        return bool(
+            self.payment_method == 'fapshi'
+            and self.plan_id and self.plan.price_monthly and self.plan.price_monthly > 0
+            and self.status in ('active', 'past_due')
+            and self.current_period_end and self.current_period_end > timezone.now()
+        )
 
     def check_quota(self, quota_type):
         """
@@ -710,4 +761,102 @@ class SubscriptionPayment(models.Model):
         ordering = ['-created_at']
 
     def __str__(self):
-        return f"{self.subscription.organization.name} - {self.amount}€ - {self.status}"
+        return f"{self.subscription.organization.name} - {self.amount} {self.currency} - {self.status}"
+
+
+class FapshiPayment(models.Model):
+    """
+    Paiement Mobile Money (Orange Money / MTN MoMo) via Fapshi pour un abonnement.
+
+    Créé AVANT l'appel à Fapshi avec un external_id unique, puis complété avec le
+    transId renvoyé. Le statut n'est jamais pris dans le corps d'un webhook ni
+    dans l'URL de retour : il vient toujours de GET /payment-status/{transId}.
+    activated_at + subscription_payment (OneToOne) garantissent qu'un paiement
+    n'active (ou ne prolonge) l'abonnement qu'une seule fois.
+    """
+
+    STATUS_CREATED = 'CREATED'
+    STATUS_PENDING = 'PENDING'
+    STATUS_SUCCESSFUL = 'SUCCESSFUL'
+    STATUS_FAILED = 'FAILED'
+    STATUS_EXPIRED = 'EXPIRED'
+    STATUS_ERROR = 'ERROR'  # local : l'appel initiate-pay a échoué
+
+    STATUS_CHOICES = [
+        (STATUS_CREATED, _('Créé')),
+        (STATUS_PENDING, _('En cours')),
+        (STATUS_SUCCESSFUL, _('Réussi')),
+        (STATUS_FAILED, _('Échoué')),
+        (STATUS_EXPIRED, _('Expiré')),
+        (STATUS_ERROR, _('Erreur à la création')),
+    ]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    organization = models.ForeignKey(
+        'accounts.Organization', on_delete=models.CASCADE,
+        related_name='fapshi_payments', verbose_name=_("Organisation"),
+    )
+    initiated_by = models.ForeignKey(
+        'accounts.CustomUser', on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='+', verbose_name=_("Initié par"),
+    )
+    plan = models.ForeignKey(
+        SubscriptionPlan, on_delete=models.PROTECT,
+        related_name='fapshi_payments', verbose_name=_("Plan"),
+    )
+    billing_period = models.CharField(
+        max_length=10, choices=Subscription.BILLING_PERIOD_CHOICES,
+        default='monthly', verbose_name=_("Période"),
+    )
+    amount = models.PositiveIntegerField(verbose_name=_("Montant (XAF)"))
+    currency = models.CharField(max_length=3, default='XAF', verbose_name=_("Devise"))
+    external_id = models.CharField(
+        max_length=100, unique=True, verbose_name=_("Référence interne (externalId)"),
+    )
+    fapshi_user_id = models.CharField(max_length=100, blank=True, verbose_name=_("userId Fapshi"))
+    trans_id = models.CharField(
+        max_length=64, unique=True, null=True, blank=True,
+        verbose_name=_("Identifiant de transaction Fapshi (transId)"),
+    )
+    status = models.CharField(
+        max_length=12, choices=STATUS_CHOICES, default=STATUS_CREATED,
+        db_index=True, verbose_name=_("Statut"),
+    )
+    medium = models.CharField(
+        max_length=30, blank=True,
+        verbose_name=_("Opérateur (mobile money = MTN, orange money = Orange)"),
+    )
+    financial_trans_id = models.CharField(
+        max_length=100, blank=True, verbose_name=_("Référence opérateur"),
+    )
+    payer_name = models.CharField(max_length=200, blank=True, verbose_name=_("Nom du payeur"))
+    revenue = models.IntegerField(null=True, blank=True, verbose_name=_("Montant net (après frais)"))
+    payment_link = models.URLField(max_length=500, blank=True, verbose_name=_("Lien de paiement"))
+    error_message = models.CharField(max_length=500, blank=True, verbose_name=_("Dernière erreur"))
+    last_checked_at = models.DateTimeField(null=True, blank=True, verbose_name=_("Dernière vérification"))
+    date_confirmed = models.CharField(max_length=40, blank=True, verbose_name=_("Date de confirmation Fapshi"))
+    activated_at = models.DateTimeField(null=True, blank=True, verbose_name=_("Abonnement activé le"))
+    period_start = models.DateTimeField(null=True, blank=True, verbose_name=_("Début de période payée"))
+    period_end = models.DateTimeField(null=True, blank=True, verbose_name=_("Fin de période payée"))
+    subscription_payment = models.OneToOneField(
+        SubscriptionPayment, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='fapshi_payment', verbose_name=_("Paiement d'abonnement"),
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = _("Paiement Mobile Money (Fapshi)")
+        verbose_name_plural = _("Paiements Mobile Money (Fapshi)")
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['organization', 'status'], name='fapshi_org_status_idx'),
+            models.Index(fields=['status', 'created_at'], name='fapshi_status_created_idx'),
+        ]
+
+    def __str__(self):
+        return f"{self.external_id} - {self.amount} {self.currency} - {self.status}"
+
+    @property
+    def is_final(self):
+        return self.status in (self.STATUS_SUCCESSFUL, self.STATUS_EXPIRED, self.STATUS_ERROR)

@@ -2,12 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Box, Typography, Button, Chip, Grid, LinearProgress, CircularProgress,
-  Divider, Stack, Alert,
+  Stack, Alert,
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import {
   WorkspacePremium, AutoAwesome, ReceiptLong, OpenInNew, ArrowForward,
-  CheckCircle, CreditCard,
+  CheckCircle, CreditCard, PhoneIphone,
 } from '@mui/icons-material';
 import { useSnackbar } from 'notistack';
 import { useTranslation } from 'react-i18next';
@@ -77,7 +77,10 @@ export default function BillingPanel() {
   const statusKey = sub?.status || 'active';
   const status = STATUS_META[statusKey] || STATUS_META.active;
   const isTrial = sub?.is_trial || statusKey === 'trial';
-  const hasStripe = !!(sub?.payment_method === 'stripe');
+  // Abonnement récurrent Stripe réel (et non le simple libellé payment_method,
+  // longtemps à 'stripe' par défaut même pour un essai).
+  const hasStripe = Boolean(sub?.has_stripe_subscription);
+  const isMobileMoney = sub?.payment_method === 'fapshi' && planCode !== 'free';
   const quotas = data?.quotas || {};
 
   const fmtDate = (d) => d ? new Date(d).toLocaleDateString(({ en: 'en-US', de: 'de-DE' }[String(i18n.language || 'fr').slice(0, 2)] || 'fr-FR'), { day: '2-digit', month: 'long', year: 'numeric' }) : '—';
@@ -108,7 +111,11 @@ export default function BillingPanel() {
               {sub
                 ? (isTrial
                     ? t('settings:billingPanel.trialEnds', { date: fmtDate(sub.trial_ends_at || sub.current_period_end) })
-                    : `${planCode === 'free' ? t('settings:billingPanel.freePlan') : t('settings:billingPanel.nextRenewal', { date: fmtDate(sub.current_period_end) })}`)
+                    : `${planCode === 'free'
+                      ? t('settings:billingPanel.freePlan')
+                      : (isMobileMoney || sub.cancelled_at)
+                        ? t('settings:billingPanel.paidUntil', { date: fmtDate(sub.current_period_end) })
+                        : t('settings:billingPanel.nextRenewal', { date: fmtDate(sub.current_period_end) })}`)
                 : t('settings:billingPanel.freePlan')}
             </Typography>
           </Grid>
@@ -123,16 +130,29 @@ export default function BillingPanel() {
               >
                 {planCode === 'free' ? t('settings:billingPanel.choosePlan') : t('settings:billingPanel.changePlan')}
               </Button>
-              <Button
-                variant="outlined" fullWidth disabled={portalBusy}
-                startIcon={portalBusy ? <CircularProgress size={16} /> : <CreditCard />}
-                onClick={openPortal}
-                sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2.5,
-                  borderColor: planCode === 'pro' ? 'rgba(255,255,255,0.4)' : undefined,
-                  color: planCode === 'pro' ? '#fff' : undefined }}
-              >
-                {t('settings:billingPanel.manageBilling')}
-              </Button>
+              {hasStripe && (
+                <Button
+                  variant="outlined" fullWidth disabled={portalBusy}
+                  startIcon={portalBusy ? <CircularProgress size={16} /> : <CreditCard />}
+                  onClick={openPortal}
+                  sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2.5,
+                    borderColor: planCode === 'pro' ? 'rgba(255,255,255,0.4)' : undefined,
+                    color: planCode === 'pro' ? '#fff' : undefined }}
+                >
+                  {t('settings:billingPanel.manageBilling')}
+                </Button>
+              )}
+              {isMobileMoney && (
+                <Button
+                  variant="outlined" fullWidth startIcon={<PhoneIphone />}
+                  onClick={() => navigate('/subscription/plans')}
+                  sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2.5,
+                    borderColor: planCode === 'pro' ? 'rgba(255,255,255,0.4)' : undefined,
+                    color: planCode === 'pro' ? '#fff' : undefined }}
+                >
+                  {t('settings:billingPanel.renewMobileMoney')}
+                </Button>
+              )}
             </Stack>
           </Grid>
         </Grid>
@@ -175,8 +195,8 @@ export default function BillingPanel() {
 
       {/* ─── Aide facturation ──────────────────────────────────────────── */}
       <Alert
-        severity={hasStripe ? 'success' : 'info'}
-        icon={hasStripe ? <CheckCircle /> : <ReceiptLong />}
+        severity={hasStripe || isMobileMoney ? 'success' : 'info'}
+        icon={hasStripe || isMobileMoney ? <CheckCircle /> : <ReceiptLong />}
         sx={{ borderRadius: 3 }}
         action={hasStripe ? (
           <Button color="inherit" size="small" endIcon={<OpenInNew sx={{ fontSize: 15 }} />} onClick={openPortal}>
@@ -186,7 +206,9 @@ export default function BillingPanel() {
       >
         {hasStripe
           ? t('settings:billingPanel.stripeManaged')
-          : t('settings:billingPanel.trialOffer')}
+          : isMobileMoney
+            ? t('settings:billingPanel.mobileMoneyManaged', { date: fmtDate(sub?.current_period_end) })
+            : t('settings:billingPanel.trialOffer')}
       </Alert>
     </Box>
   );

@@ -127,6 +127,33 @@ const subscriptionAPI = {
     return response.data;
   },
 
+  // ── Mobile Money (Fapshi : Orange Money, MTN MoMo) ────────────────────────
+
+  /**
+   * Crée un paiement Mobile Money et redirige vers la page de paiement Fapshi.
+   * Le montant est calculé par le serveur à partir de la formule.
+   * @param {string} planCode - Plan code (pro, business)
+   * @param {string} billingPeriod - 'monthly' | 'yearly'
+   */
+  createFapshiCheckout: async (planCode, billingPeriod = 'monthly') => {
+    const response = await api.post('/subscriptions/fapshi/initiate/', {
+      plan_code: planCode,
+      billing_cycle: billingPeriod,
+    });
+    if (response.data.payment_url) {
+      window.location.href = response.data.payment_url;
+    }
+    return response.data;
+  },
+
+  /**
+   * Vérifie (côté serveur, auprès de Fapshi) un paiement Mobile Money par sa référence.
+   */
+  verifyFapshiPayment: async (ref) => {
+    const response = await api.get('/subscriptions/fapshi/verify/', { params: { ref } });
+    return response.data;
+  },
+
   /**
    * Open Stripe customer portal (manage billing, cancel, etc.)
    */

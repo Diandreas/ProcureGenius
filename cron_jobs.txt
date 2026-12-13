@@ -23,6 +23,10 @@
 # la coupure reelle de plusieurs heures a plusieurs jours)
 0 9 * * * cd /chemin/vers/ProcureGenius && python manage.py send_trial_reminders >> /var/log/procuregenius/trial_reminders.log 2>&1
 
+# Mobile Money (Fapshi) : rattrapage des paiements dont le webhook est perdu
+# (Fapshi ne rejoue pas) + fin des périodes payées - Toutes les 10 minutes
+*/10 * * * * cd /chemin/vers/ProcureGenius && python manage.py fapshi_reconcile >> /var/log/procuregenius/fapshi_reconcile.log 2>&1
+
 # --- Facturation ---
 
 # Relances automatiques des factures impayées (dunning, opt-in par organisation

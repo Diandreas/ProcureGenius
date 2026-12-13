@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import {
   Box, Container, Typography, Button, Grid, Chip,
-  Stack, Divider, CircularProgress, ToggleButtonGroup, ToggleButton, Alert,
+  Stack, CircularProgress, ToggleButtonGroup, ToggleButton, Alert,
   Dialog, DialogTitle, DialogContent, DialogActions, TextField,
 } from '@mui/material';
-import { Check, Close, ArrowForward, OpenInNew, Bolt, WarningAmber } from '@mui/icons-material';
+import { Check, Close, ArrowForward, OpenInNew, WarningAmber } from '@mui/icons-material';
 import { alpha } from '@mui/material/styles';
 import { useSnackbar } from 'notistack';
 import { useTranslation, Trans } from 'react-i18next';
@@ -12,6 +12,8 @@ import subscriptionAPI from '../../services/subscriptionAPI';
 import { avecPrixSiege } from '../../data/pricingPlans';
 import usePlansTarifs, { traduirePlan, nomPlan } from '../../hooks/usePlansTarifs';
 import { usePricingCurrency, memeMonnaie, formatPriceCurrency } from '../../utils/visitorCurrency';
+import usePaiementFormule from '../../hooks/usePaiementFormule';
+import PaymentMethodDialog from '../../components/subscription/PaymentMethodDialog';
 
 const BLUE = '#2563eb';
 const NAVY = '#0b1f4d';
@@ -26,7 +28,7 @@ export default function InternalPricing() {
   const [choixPeriode, setBilling] = useState('monthly');
   const { currency, formatPrice } = usePricingCurrency();
   // Prix lus dans Stripe ; l'annuel n'est proposé que si Stripe en a un.
-  const { plans: plansTarifs, annuelDisponible } = usePlansTarifs();
+  const { plans: plansTarifs, annuelDisponible, moyensPaiement } = usePlansTarifs();
   const PLANS = plansTarifs.map((p) => traduirePlan(t, p));
   const billing = annuelDisponible ? choixPeriode : 'monthly';
   const [loading, setLoading] = useState(true);
@@ -54,7 +56,26 @@ export default function InternalPricing() {
   }, []);
 
   const sub = subStatus?.subscription || null;
+  const hasStripeSub = Boolean(sub?.has_stripe_subscription);
+  const paidMobileMoney = Boolean(sub?.has_paid_mobile_money_period);
   const isPaidPlan = current === 'pro' || current === 'business';
+
+  // Paiement d'une formule : Mobile Money (Orange/MTN) et/ou carte.
+  const { payer, dialogProps, planEnCours } = usePaiementFormule({
+    moyensPaiement,
+    onError: (err, methode) => {
+      const data = err?.response?.data || {};
+      if (err?.code === 'no_payment_method') {
+        enqueueSnackbar(t('subscription:payment.unavailable'), { variant: 'error' });
+        return;
+      }
+      if (data.use_change_plan) { loadStatus(); }
+      enqueueSnackbar(
+        data.error || data.detail || t(methode === 'mobile_money' ? 'subscription:payment.mobileMoneyError' : 'subscription:internalPricing.checkoutError'),
+        { variant: 'error' },
+      );
+    },
+  });
   const cancelScheduled = Boolean(sub?.cancelled_at) && sub?.status !== 'cancelled';
   const fmtDate = (d) => d ? new Date(d).toLocaleDateString(({ en: 'en-GB', de: 'de-DE' }[String(i18n.language || 'fr').slice(0, 2)] || 'fr-FR'), { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
 
@@ -77,23 +98,47 @@ export default function InternalPricing() {
   const doChangePlan = async (plan) => {
     if (plan.code === 'free') {
       setBusy('free');
-      try { await subscriptionAPI.startTrial('free'); enqueueSnackbar(t('subscription:internalPricing.freeActivated'), { variant: 'success' }); setCurrent('free'); }
-      catch { enqueueSnackbar(t('subscription:internalPricing.actionFailed'), { variant: 'error' }); }
-      finally { setBusy(null); }
+      try {
+        if (hasStripeSub || paidMobileMoney) {
+          // Abonnement payé : fin à l'échéance (Stripe annule en fin de période,
+          // Mobile Money n'est simplement pas renouvelé), puis plan gratuit.
+          const res = await subscriptionAPI.changePlan({ new_plan_code: 'free' });
+          enqueueSnackbar(res?.message || t('subscription:payment.planChanged'), { variant: 'success' });
+          await loadStatus();
+        } else {
+          await subscriptionAPI.startTrial('free');
+          enqueueSnackbar(t('subscription:internalPricing.freeActivated'), { variant: 'success' });
+          setCurrent('free');
+        }
+      } catch (err) {
+        enqueueSnackbar(err?.response?.data?.error || t('subscription:internalPricing.actionFailed'), { variant: 'error' });
+      } finally { setBusy(null); }
       return;
     }
     if (plan.code === 'enterprise') {
       window.open(`https://wa.me/237693427913?text=${encodeURIComponent(t('subscription:enterpriseWhatsappMessage'))}`, '_blank');
       return;
     }
-    setBusy(plan.code);
-    try {
-      await subscriptionAPI.createStripeCheckout(plan.code, billing); // redirige vers Stripe
-    } catch (err) {
-      const detail = err?.response?.data?.error || err?.response?.data?.detail;
-      enqueueSnackbar(detail || t('subscription:internalPricing.checkoutError'), { variant: 'error' });
-      setBusy(null);
+    if (hasStripeSub) {
+      // Déjà abonné par carte : changement proratisé sur l'abonnement existant
+      // (un nouveau checkout créerait un second abonnement facturé en double).
+      setBusy(plan.code);
+      try {
+        await subscriptionAPI.changePlan({ new_plan_code: plan.code, billing_period: billing });
+        enqueueSnackbar(t('subscription:payment.planChanged'), { variant: 'success' });
+        await loadStatus();
+      } catch (err) {
+        enqueueSnackbar(err?.response?.data?.error || t('subscription:internalPricing.actionFailed'), { variant: 'error' });
+      } finally { setBusy(null); }
+      return;
     }
+    payer(plan, billing);
+  };
+
+  // Renouvellement manuel d'une période Mobile Money (pas de prélèvement automatique).
+  const renewMobileMoney = () => {
+    const plan = PLANS.find((p) => p.code === current);
+    if (plan) payer(plan, sub?.billing_period === 'yearly' && annuelDisponible ? 'yearly' : 'monthly');
   };
 
   const handleCTA = (plan) => {
@@ -133,15 +178,25 @@ export default function InternalPricing() {
             <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
               {cancelScheduled
                 ? t('subscription:internalPricing.activeUntilNotRenewed', { date: fmtDate(sub.current_period_end) })
-                : t('subscription:internalPricing.nextRenewal', { date: fmtDate(sub.current_period_end) })}
+                : sub.payment_method === 'fapshi'
+                  ? t('subscription:internalPricing.paidUntilMobileMoney', { date: fmtDate(sub.current_period_end) })
+                  : t('subscription:internalPricing.nextRenewal', { date: fmtDate(sub.current_period_end) })}
             </Typography>
           </Box>
-          {!cancelScheduled && (
-            <Button variant="outlined" color="inherit" onClick={() => setCancelOpen(true)}
-              sx={{ textTransform: 'none', fontWeight: 600, color: 'text.secondary', borderColor: 'divider' }}>
-              {t('subscription:internalPricing.cancelSubscription')}
-            </Button>
-          )}
+          <Stack direction="row" spacing={1}>
+            {sub.payment_method === 'fapshi' && !sub.is_trial && moyensPaiement.mobile_money && (
+              <Button variant="contained" onClick={renewMobileMoney} disableElevation
+                sx={{ textTransform: 'none', fontWeight: 700, bgcolor: GOLD, color: '#0f172a', '&:hover': { bgcolor: '#d97706' } }}>
+                {t('subscription:internalPricing.renew')}
+              </Button>
+            )}
+            {!cancelScheduled && (
+              <Button variant="outlined" color="inherit" onClick={() => setCancelOpen(true)}
+                sx={{ textTransform: 'none', fontWeight: 600, color: 'text.secondary', borderColor: 'divider' }}>
+                {t('subscription:internalPricing.cancelSubscription')}
+              </Button>
+            )}
+          </Stack>
         </Box>
       )}
 
@@ -215,9 +270,9 @@ export default function InternalPricing() {
 
                 <Button
                   fullWidth disableElevation
-                  disabled={isCurrent || busy === plan.code}
+                  disabled={isCurrent || busy === plan.code || planEnCours === plan.code}
                   onClick={() => handleCTA(plan)}
-                  endIcon={busy === plan.code ? <CircularProgress size={16} color="inherit" /> : (plan.code === 'enterprise' ? <OpenInNew sx={{ fontSize: 16 }} /> : <ArrowForward sx={{ fontSize: 16 }} />)}
+                  endIcon={(busy === plan.code || planEnCours === plan.code) ? <CircularProgress size={16} color="inherit" /> : (plan.code === 'enterprise' ? <OpenInNew sx={{ fontSize: 16 }} /> : <ArrowForward sx={{ fontSize: 16 }} />)}
                   sx={{
                     py: 1.25, mb: 2.5, borderRadius: 2, textTransform: 'none', fontWeight: 700, fontSize: 14.5,
                     ...(featured
@@ -226,7 +281,7 @@ export default function InternalPricing() {
                     '&.Mui-disabled': { bgcolor: alpha('#94a3b8', 0.3), color: featured ? 'rgba(255,255,255,0.6)' : 'text.disabled' },
                   }}
                 >
-                  {isCurrent ? t('subscription:internalPricing.yourPlan') : busy === plan.code ? t('subscription:redirecting') : plan.cta}
+                  {isCurrent ? t('subscription:internalPricing.yourPlan') : (busy === plan.code || planEnCours === plan.code) ? t('subscription:redirecting') : plan.cta}
                 </Button>
 
                 <Stack spacing={1.1} sx={{ flex: 1 }}>
@@ -250,8 +305,21 @@ export default function InternalPricing() {
       </Grid>
 
       <Alert severity="info" sx={{ mt: 4, borderRadius: 2 }}>
-        {t('subscription:internalPricing.securePayment')}
+        {moyensPaiement.mobile_money
+          ? t('subscription:internalPricing.securePaymentMobileMoney')
+          : t('subscription:internalPricing.securePayment')}
       </Alert>
+
+      <PaymentMethodDialog
+        {...dialogProps}
+        amountLabel={(() => {
+          const p = PLANS.find((x) => x.code === dialogProps.planCode);
+          const yearly = dialogProps.periode === 'yearly';
+          const price = p ? (yearly ? p.priceYearly : p.priceMonthly) : null;
+          if (!p || !price) return '';
+          return `${formatPriceCurrency(price, p.currency)} ${yearly ? t('subscription:price.perYear') : t('subscription:price.perMonth')}`;
+        })()}
+      />
 
       {/* Confirmation de downgrade : on liste les privileges perdus. */}
       <Dialog open={Boolean(confirmPlan)} onClose={() => setConfirmPlan(null)} maxWidth="xs" fullWidth>
