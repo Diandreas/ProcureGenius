@@ -759,7 +759,15 @@
       "missingPrice": "Prix non renseigné sur au moins une ligne : utilisez « Modifier… » pour le compléter avant de créer.",
       "statusCancelled": "Annulée",
       "statusConfirmed": "Confirmée",
-      "statusChosen": "Choix : {{label}}"
+      "statusChosen": "Choix : {{label}}",
+      "colUnitPriceHT": "PU HT",
+      "lineTotalHT": "Total HT",
+      "taxGeneric": "TVA",
+      "taxExempt": "TVA non applicable",
+      "newClient": "nouveau client",
+      "newSupplier": "nouveau fournisseur",
+      "city": "Ville",
+      "linesLabel": "Lignes du document"
     },
     "entity": {
       "invoice": "Facture",

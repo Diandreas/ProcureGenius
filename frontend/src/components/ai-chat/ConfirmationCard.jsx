@@ -1,10 +1,12 @@
 import React, { memo, useMemo, useState } from 'react';
 import { Box, Button, Chip, Typography } from '@mui/material';
+import { alpha } from '@mui/material/styles';
 import {
   Receipt, Description, ShoppingCart, Business, Person, Inventory, HelpOutline, CheckCircle, Block,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import useCurrency from '../../hooks/useCurrency';
+import { formatCurrency } from '../../utils/currency';
 import ConfirmationModal from './ConfirmationModal';
 import { decodeConfirmationToken, formatDateShort } from './chatUtils';
 
@@ -34,7 +36,7 @@ const num = (v) => {
  */
 const ConfirmationCard = ({ confirmation, draft, active, busy, onChoose, onLegacyConfirm }) => {
   const { t, i18n } = useTranslation(['aiChat', 'common']);
-  const { format } = useCurrency();
+  const { currency: orgCurrency } = useCurrency();
   const [chosen, setChosen] = useState(null);
   const [editOpen, setEditOpen] = useState(false);
   const lng = i18n.language;
@@ -45,14 +47,36 @@ const ConfirmationCard = ({ confirmation, draft, active, busy, onChoose, onLegac
   const data = useMemo(() => ({ ...params, ...(draft?.draft_data || {}) }), [params, draft]);
   const Icon = ICONS[entityType] || HelpOutline;
 
-  const items = Array.isArray(data.items) ? data.items : [];
-  const taxRate = data.tax_rate ?? params.tax_rate;
-  const subtotal = items.reduce((s, it) => s + num(it.quantity || 1) * num(it.unit_price ?? it.price), 0);
-  const hasTax = taxRate !== undefined && taxRate !== null && taxRate !== '';
-  const tax = hasTax ? subtotal * (num(taxRate) / 100) : 0;
-  const partyName = data.client_name || data.supplier_name || data.name || data.company;
-  const partyLabel = data.supplier_name ? t('aiChat:chat.confirm.supplier') : t('aiChat:chat.confirm.client');
-  const nested = Array.isArray(draft?.nested_previews) ? draft.nested_previews : [];
+  // Récapitulatif chiffré calculé par le backend (lignes, HT, TVA, TTC, devise) ;
+  // à défaut (anciens messages), calcul local à partir des lignes du brouillon.
+  const recap = confirmation?.recap && Array.isArray(confirmation.recap.lines) ? confirmation.recap : null;
+  const cur = recap?.currency || data.currency || orgCurrency;
+  const format = (v) => formatCurrency(v, cur, ['XAF', 'XOF'].includes(cur) ? 0 : 2);
+  const rawItems = Array.isArray(data.items) ? data.items : [];
+  const lines = recap
+    ? recap.lines.map((l) => ({ name: l.designation, q: num(l.quantity), pu: num(l.unit_price), total: num(l.line_total) }))
+    : rawItems.map((it) => {
+      const q = num(it.quantity || 1);
+      const pu = num(it.unit_price ?? it.price);
+      return { name: it.description || it.name || it.product_name, q, pu, total: q * pu };
+    });
+  const localRate = data.tax_rate ?? params.tax_rate;
+  const localHasTax = localRate !== undefined && localRate !== null && localRate !== '';
+  const subtotal = recap ? num(recap.total_ht) : lines.reduce((s, l) => s + l.total, 0);
+  const tax = recap ? recap.tax_amount : (localHasTax ? subtotal * (num(localRate) / 100) : null);
+  const hasTax = tax !== null && tax !== undefined;
+  const ttc = recap ? recap.total_ttc : (hasTax ? subtotal + tax : null);
+  const taxRate = recap ? recap.tax_rate : (localHasTax ? num(localRate) : null);
+  const missingPrice = recap ? !!recap.missing_prices : rawItems.some((it) => !num(it.unit_price ?? it.price));
+  const isSupplierDoc = recap?.party?.role === 'supplier' || (!recap?.party && !!data.supplier_name);
+  const partyName = recap?.party?.name || data.client_name || data.supplier_name || data.name || data.company;
+  const partyLabel = isSupplierDoc ? t('aiChat:chat.confirm.supplier') : t('aiChat:chat.confirm.client');
+  const allNested = Array.isArray(draft?.nested_previews) ? draft.nested_previews : [];
+  const partyIsNew = !!recap?.party?.is_new
+    || allNested.some((n) => n?.status === 'will_be_created' && ['client', 'supplier'].includes(n.entity_type));
+  const isDocument = ['invoice', 'quote', 'purchase_order'].includes(entityType);
+  // Le tiers créé à la volée est signalé sur sa ligne : pas de doublon dans « Sera aussi créé ».
+  const nested = isDocument && partyIsNew ? allNested.filter((n) => !['client', 'supplier'].includes(n?.entity_type)) : allNested;
 
   const options = confirmation?.options?.length
     ? confirmation.options
@@ -120,9 +144,25 @@ const ConfirmationCard = ({ confirmation, draft, active, busy, onChoose, onLegac
       {hasBody && (
       <Box sx={{ px: 1.5, py: 1.25, fontSize: '0.8125rem' }}>
         {isCreation && partyName && (
-          <Row label={partyLabel} value={partyName} />
+          <Row
+            label={isDocument ? partyLabel : ({
+              product: t('aiChat:confirmationModal.fields.productName'),
+              supplier: t('aiChat:chat.confirm.supplier'),
+            }[entityType] || t('aiChat:chat.confirm.client'))}
+            value={(
+              <>
+                {partyName}
+                {isDocument && partyIsNew && (
+                  <Box component="span" sx={{ ml: 0.75, px: 0.625, py: '1px', borderRadius: 0.75, bgcolor: (th) => alpha(th.palette.warning.main, 0.1), color: 'warning.dark', border: 1, borderColor: (th) => alpha(th.palette.warning.main, 0.35), fontSize: '0.7rem', fontWeight: 600, whiteSpace: 'nowrap' }}>
+                    {isSupplierDoc ? t('aiChat:chat.confirm.newSupplier') : t('aiChat:chat.confirm.newClient')}
+                  </Box>
+                )}
+              </>
+            )}
+          />
         )}
         {isCreation && data.email && <Row label={t('aiChat:confirmationModal.fields.email')} value={data.email} />}
+        {isCreation && !isDocument && data.city && <Row label={t('aiChat:chat.confirm.city')} value={data.city} />}
         {isCreation && data.due_date && <Row label={t('aiChat:confirmationModal.fields.dueDate')} value={formatDateShort(data.due_date, lng)} />}
         {isCreation && data.expected_delivery_date && <Row label={t('aiChat:confirmationModal.fields.expectedDeliveryDate')} value={formatDateShort(data.expected_delivery_date, lng)} />}
         {data.reference && entityType === 'product' && <Row label={t('aiChat:confirmationModal.fields.reference')} value={data.reference} />}
@@ -130,41 +170,46 @@ const ConfirmationCard = ({ confirmation, draft, active, busy, onChoose, onLegac
           <Row label={t('aiChat:chat.confirm.price')} value={format(num(data.price ?? data.unit_price))} />
         )}
 
-        {isCreation && items.length > 0 && (
-          <Box sx={{ mt: 1, overflowX: 'auto' }}>
-            <Box component="table" sx={{ width: '100%', borderCollapse: 'collapse', fontVariantNumeric: 'tabular-nums', fontSize: '0.78rem' }}>
+        {isCreation && lines.length > 0 && (
+          <Box sx={{ mt: 1 }}>
+            <Box component="table" aria-label={t('aiChat:chat.confirm.linesLabel')} sx={{ width: '100%', borderCollapse: 'collapse', fontVariantNumeric: 'tabular-nums', fontSize: { xs: '0.75rem', sm: '0.78rem' } }}>
               <thead>
                 <tr>
-                  {[t('aiChat:confirmationModal.colDesignation'), t('aiChat:confirmationModal.colQty'), t('aiChat:confirmationModal.colUnitPrice'), t('aiChat:chat.confirm.lineTotal')].map((h, i) => (
-                    <Box key={h} component="th" sx={{ textAlign: i === 0 ? 'left' : 'right', fontWeight: 600, color: 'text.secondary', py: 0.5, pr: i === 3 ? 0 : 1, borderBottom: 1, borderColor: 'divider', whiteSpace: 'nowrap', fontSize: '0.72rem' }}>
+                  {[t('aiChat:confirmationModal.colDesignation'), t('aiChat:confirmationModal.colQty'), t('aiChat:chat.confirm.colUnitPriceHT'), t('aiChat:chat.confirm.lineTotalHT')].map((h, i) => (
+                    <Box key={h} component="th" scope="col" sx={{ textAlign: i === 0 ? 'left' : 'right', fontWeight: 600, color: 'text.secondary', py: 0.5, pl: i === 0 ? 0 : { xs: 0.75, sm: 1 }, borderBottom: 1, borderColor: 'divider', whiteSpace: 'nowrap', fontSize: '0.7rem' }}>
                       {h}
                     </Box>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {items.map((it, i) => {
-                  const q = num(it.quantity || 1);
-                  const pu = num(it.unit_price ?? it.price);
-                  return (
-                    <tr key={i}>
-                      <Box component="td" sx={{ py: 0.5, pr: 1, borderBottom: 1, borderColor: 'divider', minWidth: 120, fontVariantNumeric: 'normal' }}>
-                        {it.description || it.name || it.product_name || t('aiChat:previewCard.defaultItem')}
-                      </Box>
-                      <Box component="td" sx={{ py: 0.5, pr: 1, textAlign: 'right', borderBottom: 1, borderColor: 'divider', whiteSpace: 'nowrap' }}>{q}</Box>
-                      <Box component="td" sx={{ py: 0.5, pr: 1, textAlign: 'right', borderBottom: 1, borderColor: 'divider', whiteSpace: 'nowrap' }}>{format(pu)}</Box>
-                      <Box component="td" sx={{ py: 0.5, textAlign: 'right', borderBottom: 1, borderColor: 'divider', whiteSpace: 'nowrap' }}>{format(q * pu)}</Box>
-                    </tr>
-                  );
-                })}
+                {lines.map((l, i) => (
+                  <tr key={i}>
+                    <Box component="td" sx={{ py: 0.5, borderBottom: 1, borderColor: 'divider', wordBreak: 'break-word', fontVariantNumeric: 'normal' }}>
+                      {l.name || t('aiChat:previewCard.defaultItem')}
+                    </Box>
+                    <Box component="td" sx={{ py: 0.5, pl: { xs: 0.75, sm: 1 }, textAlign: 'right', borderBottom: 1, borderColor: 'divider', whiteSpace: 'nowrap' }}>{l.q}</Box>
+                    <Box component="td" sx={{ py: 0.5, pl: { xs: 0.75, sm: 1 }, textAlign: 'right', borderBottom: 1, borderColor: 'divider', whiteSpace: 'nowrap' }}>{format(l.pu)}</Box>
+                    <Box component="td" sx={{ py: 0.5, pl: { xs: 0.75, sm: 1 }, textAlign: 'right', borderBottom: 1, borderColor: 'divider', whiteSpace: 'nowrap', fontWeight: 500 }}>{format(l.total)}</Box>
+                  </tr>
+                ))}
               </tbody>
             </Box>
-            <Box sx={{ mt: 0.75, ml: 'auto', maxWidth: 240, fontVariantNumeric: 'tabular-nums' }}>
+            <Box sx={{ mt: 0.75, ml: 'auto', maxWidth: { xs: '100%', sm: 260 }, fontVariantNumeric: 'tabular-nums' }}>
               <Total label={t('aiChat:chat.confirm.subtotal')} value={format(subtotal)} />
-              {hasTax && <Total label={t('aiChat:chat.confirm.tax', { rate: num(taxRate) })} value={format(tax)} />}
-              {hasTax && <Total label={t('aiChat:chat.confirm.total')} value={format(subtotal + tax)} strong />}
+              {hasTax && (
+                <Total
+                  label={recap?.vat_exempt && !num(tax)
+                    ? t('aiChat:chat.confirm.taxExempt')
+                    : (taxRate !== null && taxRate !== undefined
+                      ? t('aiChat:chat.confirm.tax', { rate: new Intl.NumberFormat(lng).format(num(taxRate)) })
+                      : t('aiChat:chat.confirm.taxGeneric'))}
+                  value={format(num(tax))}
+                />
+              )}
+              {hasTax && <Total label={t('aiChat:chat.confirm.total')} value={format(num(ttc))} strong />}
             </Box>
-            {canAct && items.some((it) => !num(it.unit_price ?? it.price)) && (
+            {canAct && missingPrice && (
               <Typography variant="caption" sx={{ display: 'block', mt: 0.75, color: 'warning.dark' }}>
                 {t('aiChat:chat.confirm.missingPrice')}
               </Typography>
@@ -185,7 +230,7 @@ const ConfirmationCard = ({ confirmation, draft, active, busy, onChoose, onLegac
           </Box>
         )}
 
-        {(!isCreation || (!items.length && !partyName)) && details.length > 0 && (
+        {(!isCreation || (!lines.length && !partyName)) && details.length > 0 && (
           <Box component="ul" sx={{ m: 0, pl: 2.25, '& li': { py: 0.125 } }}>
             {details.map((d) => <li key={d}>{d}</li>)}
           </Box>
@@ -245,7 +290,7 @@ const ConfirmationCard = ({ confirmation, draft, active, busy, onChoose, onLegac
 
 const Row = ({ label, value }) => (
   <Box sx={{ display: 'flex', gap: 1, py: 0.25, minWidth: 0 }}>
-    <Box sx={{ color: 'text.secondary', minWidth: 112, flexShrink: 0 }}>{label}</Box>
+    <Box sx={{ color: 'text.secondary', minWidth: { xs: 84, sm: 112 }, flexShrink: 0 }}>{label}</Box>
     <Box sx={{ fontWeight: 500, minWidth: 0, wordBreak: 'break-word' }}>{value}</Box>
   </Box>
 );

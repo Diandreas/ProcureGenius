@@ -5,7 +5,7 @@ import {
   DocumentScanner, Assignment, ChevronRight,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
-import { useModules } from '../../contexts/ModuleContext';
+import useModuleGate from './useModuleGate';
 import ProactiveConversationCard from '../AI/ProactiveConversationCard';
 import { ASSISTANT_AVATAR } from './MessageBubble';
 import { getStoredFirstName } from './chatUtils';
@@ -24,15 +24,10 @@ const ChatEmptyState = ({ onPick, onImport, onPendingImports, proactive = [], on
   const { t } = useTranslation(['aiChat', 'common']);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-  let hasModule = () => true;
-  try {
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    const ctx = useModules();
-    if (ctx?.hasModule) hasModule = ctx.hasModule;
-  } catch { /* hors ModuleProvider (tests) */ }
+  const { allows } = useModuleGate();
 
   const firstName = getStoredFirstName();
-  const starters = STARTERS.filter((s) => !s.module || hasModule(s.module)).slice(0, isMobile ? 4 : 6);
+  const starters = STARTERS.filter((s) => allows(s.module)).slice(0, isMobile ? 4 : 6);
 
   return (
     <Box sx={{ maxWidth: 680, mx: 'auto', width: '100%', pt: { xs: 2, sm: 6 }, pb: 2 }}>

@@ -25,6 +25,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { aiChatAPI } from '../../services/api';
 import useFestive from '../../hooks/useFestive';
+import useModuleGate from '../ai-chat/useModuleGate';
 
 // Context definitions per route
 // `label` reste le libellé français envoyé au backend comme contexte ;
@@ -81,6 +82,18 @@ const DEFAULT_CONTEXT = {
   actions: ['createInvoice', 'activitySummary', 'dailyTip'],
 };
 
+// Module requis par chaque action rapide : une action vers un module
+// désactivé (ou absent du plan) n'est pas proposée.
+const ACTION_MODULES = {
+  analyzeUnpaid: 'invoices', remindClient: 'invoices', optimizeTerms: 'invoices', createInvoice: 'invoices',
+  cashForecast: 'invoices',
+  generateClause: 'contracts', analyzeRisks: 'contracts', contractTemplate: 'contracts',
+  compareSuppliers: 'suppliers', optimizePurchases: 'purchase-orders', paymentTerms: 'purchase-orders',
+  analyzeStock: 'products', restock: 'products', optimizeCatalog: 'products',
+  topClients: 'clients', atRiskClients: 'clients', loyaltyStrategy: 'clients',
+  evaluateSupplier: 'suppliers', negotiatePrices: 'suppliers', reduceRisks: 'suppliers',
+};
+
 function getContext(pathname) {
   const match = Object.keys(PAGE_CONTEXTS).find(key => pathname.startsWith(key));
   return match ? PAGE_CONTEXTS[match] : DEFAULT_CONTEXT;
@@ -89,6 +102,7 @@ function getContext(pathname) {
 export default function ContextualAIPanel() {
   const { t } = useTranslation('aiChat');
   const festive = useFestive();
+  const { allows, filterSuggestions } = useModuleGate();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -102,6 +116,13 @@ export default function ContextualAIPanel() {
 
   const ctx = getContext(location.pathname);
   const ctxKey = `aiChat:contextualPanel.contexts.${ctx.key}`;
+  // Actions rapides limitées aux modules actifs ; si aucune ne reste (page
+  // d'un module désactivé), actions générales.
+  const contextActions = ctx.actions.filter((a) => allows(ACTION_MODULES[a]))
+    .map((a) => ({ id: a, key: ctxKey }));
+  const quickActions = contextActions.length ? contextActions : DEFAULT_CONTEXT.actions
+    .filter((a) => allows(ACTION_MODULES[a]))
+    .map((a) => ({ id: a, key: 'aiChat:contextualPanel.contexts.default' }));
 
   // Masquer sur la page /ai-chat (le chat plein écran y est déjà présent).
   const hidden = location.pathname.startsWith('/ai-chat');
@@ -179,7 +200,7 @@ export default function ContextualAIPanel() {
   const openFullChat = () => { setOpen(false); navigate(conversationId ? `/ai-chat/${conversationId}` : '/ai-chat'); };
   const lastMsg = messages[messages.length - 1];
   const followups = (!loading && !pendingConfirmation && lastMsg?.role === 'assistant' && !lastMsg.error)
-    ? (lastMsg.followups || []).slice(0, 3) : [];
+    ? filterSuggestions(lastMsg.followups).slice(0, 3) : [];
   const avatar = (size) => (
     <Box
       component="img"
@@ -274,15 +295,15 @@ export default function ContextualAIPanel() {
 
           {messages.length === 0 && (
             <Stack spacing={0.75}>
-              {ctx.actions.map((action) => (
+              {quickActions.map(({ id, key }) => (
                 <Button
-                  key={action}
+                  key={id}
                   variant="outlined"
                   endIcon={<ChevronRight sx={{ fontSize: 18, color: 'text.secondary' }} />}
-                  onClick={() => sendMessage(t(`${ctxKey}.actions.${action}.prompt`))}
+                  onClick={() => sendMessage(t(`${key}.actions.${id}.prompt`))}
                   sx={{ ...chipSx, '& .MuiButton-endIcon': { ml: 'auto' } }}
                 >
-                  {t(`${ctxKey}.actions.${action}.label`)}
+                  {t(`${key}.actions.${id}.label`)}
                 </Button>
               ))}
             </Stack>

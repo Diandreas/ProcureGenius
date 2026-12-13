@@ -759,7 +759,15 @@
       "missingPrice": "Mindestens eine Zeile hat keinen Preis: Ergänzen Sie ihn über „Bearbeiten…“, bevor Sie anlegen.",
       "statusCancelled": "Abgebrochen",
       "statusConfirmed": "Bestätigt",
-      "statusChosen": "Auswahl: {{label}}"
+      "statusChosen": "Auswahl: {{label}}",
+      "colUnitPriceHT": "EP netto",
+      "lineTotalHT": "Netto",
+      "taxGeneric": "MwSt.",
+      "taxExempt": "Keine MwSt. (Kleinunternehmer)",
+      "newClient": "neuer Kunde",
+      "newSupplier": "neuer Lieferant",
+      "city": "Ort",
+      "linesLabel": "Positionen"
     },
     "entity": {
       "invoice": "Rechnung",

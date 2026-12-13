@@ -2337,6 +2337,7 @@ class ActionExecutor:
 
     def __init__(self):
         from .services_advanced import AdvancedAIActions
+        from .business_overview import business_overview
         self._advanced = AdvancedAIActions()
 
         self.actions = {
@@ -2390,6 +2391,8 @@ class ActionExecutor:
             'predict_cashflow': self._advanced.predict_cashflow,
             'three_way_match': self._advanced.three_way_match,
             'smart_reminder': self._advanced.smart_reminder,
+            # Synthèse de l'activité (demandes générales « où en suis-je ? »)
+            'business_overview': business_overview,
             # ── Alias pour compatibilité avec les tool calls Mistral ──
             # Ces outils sont déclarés dans _define_tools() (donc visibles par l'IA)
             # mais n'avaient pas de handler dédié -> ils renvoyaient "action non
@@ -2964,6 +2967,31 @@ class ActionExecutor:
 
                 # 2. AJOUTER ITEMS avec création auto des produits
                 items = params.get('items', [])
+
+                # Taux de TVA par défaut d'une ligne (même règle que la carte de
+                # confirmation, cf. services/confirmation.compute_recap) : taux du
+                # document, sinon 0 en franchise, sinon taux de l'organisation.
+                def _default_line_rate():
+                    if params.get('tax_rate') not in (None, ''):
+                        try:
+                            return Decimal(str(params.get('tax_rate')))
+                        except Exception:
+                            pass
+                    try:
+                        st = organization.settings if organization is not None else None
+                    except Exception:
+                        st = None
+                    if st is None or getattr(st, 'vat_exempt_small_business', False):
+                        return Decimal('0')
+                    return Decimal(str(getattr(st, 'default_tax_rate', 0) or 0))
+
+                default_line_rate = _default_line_rate() if items else Decimal('0')
+
+                def _line_discount(item_data):
+                    try:
+                        return Decimal(str(item_data.get('discount_percent') or 0))
+                    except Exception:
+                        return Decimal('0')
                 if items:
                     for item_data in items:
                         product_name = item_data.get('description', '')
@@ -3004,6 +3032,12 @@ class ActionExecutor:
                         if unit_price <= 0 and product is not None and getattr(product, 'price', None):
                             unit_price = Decimal(str(product.price))
 
+                        try:
+                            line_rate = (Decimal(str(item_data['tax_rate']))
+                                         if item_data.get('tax_rate') not in (None, '') else default_line_rate)
+                        except Exception:
+                            line_rate = default_line_rate
+
                         # Créer l'item facture
                         InvoiceItem.objects.create(
                             invoice=invoice,
@@ -3012,7 +3046,9 @@ class ActionExecutor:
                             description=product_name,
                             quantity=item_data.get('quantity', 1),
                             unit_price=unit_price,
-                            unit_of_measure=item_data.get('unit_of_measure', 'unité')
+                            unit_of_measure=item_data.get('unit_of_measure', 'unité'),
+                            tax_rate=line_rate,
+                            discount_percent=_line_discount(item_data),
                         )
 
                     # Recalculer les totaux

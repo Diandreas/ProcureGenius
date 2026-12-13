@@ -87,3 +87,135 @@ def test_build_creation_confirmation_without_similar():
     pending = build_creation_confirmation("create_client", {"name": "Acme"}, "client", similar=None)
     choices = [o.choice for o in pending.options]
     assert choices == ["force_create", "cancel"]
+
+
+# --------------------------------------------------------------- récapitulatif chiffré
+def _invoice_draft(items, currency="EUR", new_client=True, **extra):
+    return {
+        "needs_confirmation": True,
+        "entity_type": "invoice",
+        "matched_client": None if new_client else "Garage Fontaine",
+        "confirm_params": {"items": items},
+        "draft_data": {"client_name": "Garage Fontaine", "items": items, "currency": currency, **extra},
+        "nested_previews": ([{"entity_type": "client", "status": "will_be_created",
+                              "draft_data": {"name": "Garage Fontaine"}}] if new_client else []),
+    }
+
+
+ITEMS = [
+    {"description": "Classeur A4", "quantity": 2, "unit_price": 3.5},
+    {"description": "Agenda", "quantity": 1, "unit_price": 12.9},
+]
+CTX = {"id": 7, "organization_id": 3, "currency": "EUR",
+       "default_tax_rate": 20, "vat_exempt_small_business": False}
+
+
+def test_invoice_recap_totals_with_org_default_rate():
+    pending = build_creation_confirmation("create_invoice", {"client_name": "Garage Fontaine"}, "invoice",
+                                          result=_invoice_draft(ITEMS), lang="fr")
+    fe = pending.to_frontend(issue_token(pending, CTX))
+    recap = fe["recap"]
+    assert recap["currency"] == "EUR"
+    assert recap["party"] == {"role": "client", "name": "Garage Fontaine", "is_new": True}
+    assert [(l["designation"], l["quantity"], l["unit_price"], l["line_total"]) for l in recap["lines"]] == [
+        ("Classeur A4", 2.0, 3.5, 7.0), ("Agenda", 1.0, 12.9, 12.9)]
+    assert recap["total_ht"] == 19.9
+    assert recap["tax_rate"] == 20.0
+    assert recap["tax_amount"] == 3.98
+    assert recap["total_ttc"] == 23.88
+    # details reste une liste de chaînes (rétro-compatible), avec la ligne de totaux
+    assert all(isinstance(d, str) for d in fe["details"])
+    assert fe["details"][-1] == "Total HT : 19,90 € · TVA 20 % : 3,98 € · Total TTC : 23,88 €"
+    assert any("sera créé" in d for d in fe["details"])
+
+
+def test_invoice_recap_signs_resolved_rate_on_lines():
+    pending = build_creation_confirmation("create_invoice", {"client_name": "Garage Fontaine"}, "invoice",
+                                          result=_invoice_draft(ITEMS), lang="fr")
+    token = issue_token(pending, CTX)
+    params = resolve_token(token, "force_create", user_ctx=CTX)["params"]
+    assert [it["tax_rate"] for it in params["items"]] == [20.0, 20.0]
+
+
+def test_recap_line_rate_and_explicit_rate_take_precedence():
+    items = [{"description": "Livre", "quantity": 1, "unit_price": 10, "tax_rate": 5.5},
+             {"description": "Stylo", "quantity": 4, "unit_price": 2.5}]
+    pending = build_creation_confirmation("create_quote", {"client_name": "X", "tax_rate": 10}, "quote",
+                                          result={"needs_confirmation": True, "party_is_new": True,
+                                                  "draft_data": {"client_name": "X", "items": items,
+                                                                 "currency": "EUR"}}, lang="en")
+    recap = pending.to_frontend(issue_token(pending, CTX))["recap"]
+    assert [l["tax_rate"] for l in recap["lines"]] == [5.5, 10.0]
+    assert recap["tax_rate"] is None          # taux mixtes
+    assert recap["tax_amount"] == 1.55        # 0,55 + 1,00
+    assert recap["total_ttc"] == 21.55
+
+
+def test_recap_vat_exempt_org_has_no_vat():
+    ctx = {**CTX, "vat_exempt_small_business": True}
+    pending = build_creation_confirmation("create_invoice", {"client_name": "Garage Fontaine"}, "invoice",
+                                          result=_invoice_draft(ITEMS, new_client=False), lang="de")
+    fe = pending.to_frontend(issue_token(pending, ctx))
+    assert fe["recap"]["tax_amount"] == 0.0 and fe["recap"]["total_ttc"] == 19.9
+    assert fe["recap"]["party"]["is_new"] is False
+    assert fe["details"][-1].startswith("Gesamt netto: 19,90 €")
+
+
+def test_recap_without_user_ctx_leaves_tax_unknown():
+    pending = build_creation_confirmation("create_invoice", {"client_name": "Garage Fontaine"}, "invoice",
+                                          result=_invoice_draft(ITEMS), lang="fr")
+    recap = pending.to_frontend(issue_token(pending))["recap"]
+    assert recap["total_ht"] == 19.9
+    assert recap["tax_amount"] is None and recap["total_ttc"] is None
+
+
+def test_recap_uses_org_settings_when_ctx_has_no_rate():
+    class _Settings:
+        default_tax_rate = 19
+        vat_exempt_small_business = False
+        default_currency = "EUR"
+
+    class _Org:
+        settings = _Settings()
+
+    ctx = {"id": 1, "organization_id": 2, "organization": _Org()}
+    pending = build_creation_confirmation(
+        "create_invoice", {"client_name": "Client"}, "invoice",
+        result={"needs_confirmation": True, "party_is_new": True,
+                "draft_data": {"client_name": "Client", "items": [{"description": "Papier", "quantity": 10,
+                                                                    "unit_price": 4}]}}, lang="fr")
+    recap = pending.to_frontend(issue_token(pending, ctx))["recap"]
+    assert recap["currency"] == "EUR"
+    assert recap["party"]["role"] == "client"
+    assert recap["tax_amount"] == 7.6 and recap["total_ttc"] == 47.6
+
+
+def test_purchase_order_recap_shows_no_vat():
+    """Le BC créé par l'assistant ne porte pas de TVA : la carte n'annonce que le HT."""
+    class _Settings:
+        default_tax_rate = 19
+        vat_exempt_small_business = False
+        default_currency = "EUR"
+
+    class _Org:
+        settings = _Settings()
+
+    ctx = {"id": 1, "organization_id": 2, "organization": _Org()}
+    pending = build_creation_confirmation(
+        "create_purchase_order", {"supplier_name": "Fourn"}, "purchase_order",
+        result={"needs_confirmation": True, "party_is_new": True, "matched_supplier": None,
+                "draft_data": {"supplier_name": "Fourn", "items": [{"description": "Papier", "quantity": 10,
+                                                                     "unit_price": 4}]}}, lang="fr")
+    fe = pending.to_frontend(issue_token(pending, ctx))
+    recap = fe["recap"]
+    assert recap["party"]["role"] == "supplier"
+    assert recap["total_ht"] == 40.0
+    assert recap["tax_amount"] is None and recap["total_ttc"] is None
+    assert not any("TVA" in d for d in fe["details"])
+
+
+def test_non_document_confirmation_has_no_recap():
+    pending = build_creation_confirmation("create_client", {"name": "Acme", "city": "Lyon"}, "client")
+    fe = pending.to_frontend(issue_token(pending, CTX))
+    assert "recap" not in fe
+    assert "Ville : Lyon" in fe["details"]

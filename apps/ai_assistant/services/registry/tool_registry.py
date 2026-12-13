@@ -87,6 +87,14 @@ SUPPLEMENTAL_SCHEMAS: Dict[str, Dict[str, Any]] = {
             "required": [],
         },
     },
+    "business_overview": {
+        "description": "Synthèse de la situation de l'entreprise en un appel : CA du mois en cours (partiel) "
+                       "et du mois précédent (TTC, factures émises), encours clients, factures en retard "
+                       "(nombre et montant), meilleurs clients de l'année, produits en stock bas. "
+                       "À utiliser pour toute demande générale ou de synthèse (« où en suis-je ? », "
+                       "« comprendre ma situation », « résumé de mon activité », « comment va mon entreprise »).",
+        "parameters": {"type": "object", "properties": {}, "required": []},
+    },
     "search_purchase_order": {
         "description": "Recherche des bons de commande par numéro, titre ou fournisseur.",
         "parameters": {

@@ -759,7 +759,15 @@
       "missingPrice": "No price on at least one line: use “Edit…” to complete it before creating.",
       "statusCancelled": "Cancelled",
       "statusConfirmed": "Confirmed",
-      "statusChosen": "Choice: {{label}}"
+      "statusChosen": "Choice: {{label}}",
+      "colUnitPriceHT": "Unit price",
+      "lineTotalHT": "Total excl. tax",
+      "taxGeneric": "VAT",
+      "taxExempt": "VAT not applicable",
+      "newClient": "new client",
+      "newSupplier": "new supplier",
+      "city": "City",
+      "linesLabel": "Document lines"
     },
     "entity": {
       "invoice": "Invoice",

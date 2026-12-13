@@ -122,6 +122,7 @@ _FOLLOWUP_SUGGESTIONS = {
     "get_product_stats": ["Voir l'évolution du stock de ce produit ?"],
     "get_stock_stats": ["Quels produits sont bientôt en rupture ?"],
     "analyze_business": ["Générer un graphique de cette analyse ?"],
+    "business_overview": ["Quelles factures sont en retard ?", "Voir l'évolution du chiffre d'affaires sur 6 mois ?"],
     "predict_cashflow": ["Voir le détail des factures à venir ?"],
     "generate_visualization": ["Comparer sur une autre période ?"],
 
@@ -151,7 +152,7 @@ _FOLLOWUP_SUGGESTIONS = {
 
     # Stock / produits
     "adjust_stock": ["Voir les autres produits en stock bas ?"],
-    "get_stock_alerts": ["Créer un bon de commande de réapprovisionnement ?"],
+    "get_stock_alerts": ["Créer un bon de commande de réapprovisionnement ?", "Ajuster le stock d'un produit ?"],
     "create_product": ["Ajuster le stock initial de ce produit ?"],
     "search_product": ["Voir les statistiques de ce produit ?"],
     "verify_price": ["Mettre à jour le prix ?"],
@@ -200,6 +201,8 @@ _FOLLOWUP_I18N = {
     "Voir le détail des écarts ?": ("See the discrepancies?", "Abweichungen anzeigen?"),
     "Voir les autres produits en stock bas ?": ("See other low-stock products?", "Weitere Produkte mit niedrigem Bestand anzeigen?"),
     "Créer un bon de commande de réapprovisionnement ?": ("Create a restocking purchase order?", "Eine Nachbestellung erstellen?"),
+    "Ajuster le stock d'un produit ?": ("Adjust a product's stock?", "Bestand eines Produkts anpassen?"),
+    "Voir l'évolution du chiffre d'affaires sur 6 mois ?": ("See the revenue trend over 6 months?", "Umsatzentwicklung der letzten 6 Monate anzeigen?"),
     "Ajuster le stock initial de ce produit ?": ("Adjust this product's initial stock?", "Anfangsbestand dieses Produkts anpassen?"),
     "Voir les statistiques de ce produit ?": ("See this product's statistics?", "Statistiken dieses Produkts anzeigen?"),
     "Mettre à jour le prix ?": ("Update the price?", "Preis aktualisieren?"),
@@ -209,6 +212,91 @@ _FOLLOWUP_I18N = {
     "Télécharger ce rapport ?": ("Download this report?", "Diesen Bericht herunterladen?"),
     "Générer un nouveau rapport ?": ("Generate a new report?", "Einen neuen Bericht erstellen?"),
 }
+
+
+# Modules Procura requis par une suggestion (mêmes identifiants que
+# apps.core.modules / tool_registry.required_module_for). Une suggestion n'est
+# proposée que si TOUS ses modules sont activés : pas de « Créer un bon de
+# commande » quand les achats ne font pas partie de l'offre.
+_FOLLOWUP_MODULES = {
+    "Voir les derniers bons de commande de ce fournisseur ?": ("suppliers", "purchase-orders"),
+    "Créer un bon de commande pour ce fournisseur ?": ("suppliers", "purchase-orders"),
+    "Créer un bon de commande de réapprovisionnement ?": ("suppliers", "purchase-orders"),
+    "Envoyer le bon de commande au fournisseur ?": ("purchase-orders",),
+    "Envoyer le bon de commande ?": ("purchase-orders",),
+    "Voir le détail des écarts ?": ("purchase-orders",),
+    "Voir les statistiques de ce fournisseur ?": ("suppliers",),
+    "Voir les statistiques d'un fournisseur en particulier ?": ("suppliers",),
+    "Quelles factures sont en retard ?": ("invoices",),
+    "Voir le détail par client ?": ("invoices",),
+    "Voir le détail des factures à venir ?": ("invoices",),
+    "Envoyer la facture par email ?": ("invoices",),
+    "Ajouter un article ?": ("invoices",),
+    "Envoyer le devis par email ?": ("invoices",),
+    "Envoyer un rappel de paiement ?": ("invoices",),
+    "Envoyer une relance sur ces factures ?": ("invoices",),
+    "Préparer une relance pour ces factures ?": ("invoices",),
+    "Envoyer la facture au client ?": ("invoices",),
+    "Voir l'historique des relances de ce client ?": ("invoices",),
+    "Voir l'historique de facturation de ce client ?": ("invoices",),
+    "Créer une facture pour ce client ?": ("invoices",),
+    "Voir les statistiques d'un client en particulier ?": ("clients",),
+    "Voir les autres produits en stock bas ?": ("products",),
+    "Ajuster le stock d'un produit ?": ("products",),
+    "Ajuster le stock initial de ce produit ?": ("products",),
+    "Voir l'évolution du stock de ce produit ?": ("products",),
+    "Quels produits sont bientôt en rupture ?": ("products",),
+    "Voir les statistiques de ce produit ?": ("products",),
+    "Mettre à jour le prix ?": ("products",),
+    "Voir le plan comptable ?": ("accounting",),
+    "Voir mes dépenses du mois ?": ("accounting",),
+    "Créer une nouvelle écriture ?": ("accounting",),
+}
+
+
+def _followup_allowed(text: str, user_ctx: Optional[Dict[str, Any]]) -> bool:
+    """La suggestion ne mène-t-elle pas vers un module désactivé ?
+
+    Sans information de droits (`modules` absent ou None : tests, démo
+    publique), aucun filtrage — même règle que tool_registry.permission_error.
+    """
+    modules = user_ctx.get("modules") if isinstance(user_ctx, dict) else None
+    if not isinstance(modules, (list, tuple, set)):
+        return True
+    return all(m in modules for m in _FOLLOWUP_MODULES.get(text, ()))
+
+
+# Mention obligatoire en tête d'un brouillon de relance (smart_reminder ne
+# fait que PRÉPARER le texte : rien n'est envoyé).
+DRAFT_LABELS = {
+    "fr": "Brouillon — non envoyé, à relire avant envoi",
+    "en": "Draft — not sent, please review before sending",
+    "de": "Entwurf — nicht versendet, vor dem Versand bitte prüfen",
+}
+_DRAFT_MARKERS = ("non envoy", "pas été envoy", "not sent", "not been sent", "nicht versendet",
+                  "nicht gesendet", "nicht verschickt")
+
+
+def _drafts_generated(tool_results: List[Dict[str, Any]]) -> bool:
+    for tr in tool_results or []:
+        res = tr.get("result")
+        if (tr.get("function") == "smart_reminder" and isinstance(res, dict) and res.get("success")
+                and (res.get("data") or {}).get("drafts_only") and (res.get("data") or {}).get("emails_generated")):
+            return True
+    return False
+
+
+def _with_draft_label(reply: str, tool_results: List[Dict[str, Any]], lang: Optional[str],
+                      at_end: bool = False) -> str:
+    """Garantit que la réponse présente les relances comme des BROUILLONS non
+    envoyés (le modèle recopiait le texte sans le préciser)."""
+    if not reply or not _drafts_generated(tool_results):
+        return reply
+    low = reply.lower()
+    if any(m in low for m in _DRAFT_MARKERS):
+        return reply
+    label = f"**{DRAFT_LABELS.get(lang or 'fr', DRAFT_LABELS['fr'])}**"
+    return f"{reply}\n\n{label}" if at_end else f"{label}\n\n{reply}"
 
 
 def _translate_followup(text: str, lang: str) -> Optional[str]:
@@ -332,12 +420,14 @@ def _assistant_tool_message(content: str, tool_calls: List[Dict[str, Any]]) -> D
 
 
 def _suggested_followups(tool_results: List[Dict[str, Any]], max_count: int = 3,
-                         lang: str = "fr") -> List[str]:
+                         lang: str = "fr", user_ctx: Optional[Dict[str, Any]] = None) -> List[str]:
     """Suggestions de suivi déterministes à partir des outils réellement
     utilisés dans la réponse. Préserve l'ordre d'appel, déduplique, plafonne
     à `max_count`. Retourne une liste vide si aucun outil pertinent.
     Seuls les outils qui ont RÉUSSI comptent (pas de « Envoyer la facture ? »
-    après un échec), et les libellés suivent la langue de réponse."""
+    après un échec), les libellés suivent la langue de réponse, et une
+    suggestion vers un module désactivé (bons de commande, fournisseurs...)
+    n'est jamais proposée."""
     seen = set()
     suggestions: List[str] = []
     for tr in tool_results:
@@ -346,6 +436,8 @@ def _suggested_followups(tool_results: List[Dict[str, Any]], max_count: int = 3,
         if isinstance(res, dict) and not res.get("success", True):
             continue
         for raw in _FOLLOWUP_SUGGESTIONS.get(name, []):
+            if not _followup_allowed(raw, user_ctx):
+                continue
             suggestion = _translate_followup(raw, lang)
             if suggestion and suggestion not in seen:
                 seen.add(suggestion)
@@ -406,6 +498,7 @@ _TOOL_LABELS = {
         "get_stats": "Récupération des statistiques",
         "generate_visualization": "Génération du graphique",
         "analyze_business": "Analyse de l'activité",
+        "business_overview": "Synthèse de votre activité",
         "predict_cashflow": "Prévision de trésorerie",
         "search_entity": "Recherche dans la base",
         "get_account_list": "Lecture du plan comptable",
@@ -422,6 +515,7 @@ _TOOL_LABELS = {
         "get_stats": "Fetching statistics",
         "generate_visualization": "Generating the chart",
         "analyze_business": "Analysing the business",
+        "business_overview": "Business overview",
         "predict_cashflow": "Cash flow forecast",
         "search_entity": "Searching the database",
         "get_account_list": "Reading the chart of accounts",
@@ -438,6 +532,7 @@ _TOOL_LABELS = {
         "get_stats": "Statistiken abrufen",
         "generate_visualization": "Diagramm erstellen",
         "analyze_business": "Geschäftsanalyse",
+        "business_overview": "Geschäftsübersicht",
         "predict_cashflow": "Liquiditätsprognose",
         "search_entity": "Datenbanksuche",
         "get_account_list": "Kontenplan lesen",
@@ -674,7 +769,7 @@ class Orchestrator:
                 return OrchestratorResult(
                     reply=reply, tool_results=tool_results, charts=charts, tokens=total_tokens,
                     success=True, used_tool_calls=used_tool_calls,
-                    suggested_followups=_suggested_followups(tool_results, lang=lang),
+                    suggested_followups=_suggested_followups(tool_results, lang=lang, user_ctx=user_ctx),
                 )
 
             tool_calls = None if is_last else res.get("tool_calls")
@@ -684,10 +779,11 @@ class Orchestrator:
                 if not content or _looks_like_raw_json(content):
                     content = (_deterministic_summary(tool_results, lang) if tool_results
                                else _no_answer(lang))
+                content = _with_draft_label(content, tool_results, lang)
                 return OrchestratorResult(
                     reply=content, tool_results=tool_results, charts=charts, tokens=total_tokens,
                     success=True, used_tool_calls=used_tool_calls,
-                    suggested_followups=_suggested_followups(tool_results, lang=lang),
+                    suggested_followups=_suggested_followups(tool_results, lang=lang, user_ctx=user_ctx),
                 )
 
             used_tool_calls.extend(tool_calls)
@@ -721,7 +817,7 @@ class Orchestrator:
         return OrchestratorResult(
             reply=_deterministic_summary(tool_results, lang), tool_results=tool_results,
             charts=charts, tokens=total_tokens, success=True, used_tool_calls=used_tool_calls,
-            suggested_followups=_suggested_followups(tool_results, lang=lang),
+            suggested_followups=_suggested_followups(tool_results, lang=lang, user_ctx=user_ctx),
         )
 
     # ------------------------------------------------------------ run_stream
@@ -762,7 +858,7 @@ class Orchestrator:
                 "lang": lang,
                 # Pas de suggestions si une confirmation est en attente (l'utilisateur
                 # doit d'abord répondre oui/non, pas poser une nouvelle question).
-                "suggested_followups": [] if pending_action else _suggested_followups(all_tool_results, lang=lang),
+                "suggested_followups": [] if pending_action else _suggested_followups(all_tool_results, lang=lang, user_ctx=user_ctx),
             }
 
         yield {"type": "status", "message": _ui(lang, "analysing")}
@@ -834,6 +930,12 @@ class Orchestrator:
                 )
                 if not call_text:
                     yield {"type": "text_delta", "content": reply}
+                # Texte déjà streamé : la mention « brouillon » manquante est
+                # ajoutée à la fin (le début est déjà affiché).
+                labelled = _with_draft_label(reply, all_tool_results, lang, at_end=True)
+                if labelled != reply:
+                    yield {"type": "text_delta", "content": labelled[len(reply):]}
+                    reply = labelled
                 yield final(reply)
                 return
 
@@ -949,7 +1051,7 @@ class Orchestrator:
 
         return OrchestratorResult(
             reply=reply, tool_results=tool_results, charts=charts, success=result.get("success", False),
-            suggested_followups=_suggested_followups(tool_results, lang=lang) if result.get("success") else [],
+            suggested_followups=_suggested_followups(tool_results, lang=lang, user_ctx=user_ctx) if result.get("success") else [],
         )
 
     # ------------------------------------------------------------- helpers

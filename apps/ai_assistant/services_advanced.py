@@ -16,6 +16,11 @@ from asgiref.sync import sync_to_async
 
 logger = logging.getLogger(__name__)
 
+# En dessous de ce solde (devise de l'organisation), une relance reste au plus
+# « ferme » : pas de mise en demeure ni de menace de contentieux pour une
+# petite somme.
+_SMALL_REMINDER_AMOUNTS = {'default': 150, 'XOF': 100000, 'XAF': 100000, 'GNF': 1500000}
+
 
 class AdvancedAIActions:
     """Actions IA avancées — déléguées depuis ActionExecutor"""
@@ -157,7 +162,11 @@ class AdvancedAIActions:
                 else:
                     try:
                         from apps.core.countries import org_tax_rate
-                        tax_rate = Decimal(str(org_tax_rate(organization, fallback=0) or 0))
+                        if getattr(organization.settings, 'vat_exempt_small_business', False):
+                            # Franchise en base : pas de TVA (comme la carte de confirmation).
+                            tax_rate = Decimal('0')
+                        else:
+                            tax_rate = Decimal(str(org_tax_rate(organization, fallback=0) or 0))
                     except Exception:
                         tax_rate = Decimal('0')
                 subtotal = Decimal('0')
@@ -934,7 +943,10 @@ class AdvancedAIActions:
                 if client_ref:
                     overdue_filter &= Q(client__in=_match_clients(organization, client_ref))
 
-                overdue = Invoice.objects.filter(overdue_filter).select_related('client').order_by('due_date')
+                overdue = (Invoice.objects.filter(overdue_filter).select_related('client')
+                           .prefetch_related('reminder_logs').order_by('due_date'))
+                currency = (user_context.get('currency') or '').upper()
+                small_amount = _SMALL_REMINDER_AMOUNTS.get(currency, _SMALL_REMINDER_AMOUNTS['default'])
 
                 if min_days > 0:
                     cutoff = today - timedelta(days=min_days)
@@ -963,11 +975,22 @@ class AdvancedAIActions:
                         level_name = "Pré-contentieux"
                         tone = "juridique"
 
+                    # Relances RÉELLEMENT envoyées : l'historique d'envoi
+                    # (InvoiceReminderLog réussis), pas le compteur
+                    # `reminder_count`, qui a pu être gonflé (anciens
+                    # brouillons comptés comme envois, données de test).
+                    sent_logs = [log for log in inv.reminder_logs.all() if log.success]
+                    sent_count = len(sent_logs)
+                    last_sent = max((log.sent_at for log in sent_logs), default=None)
+
                     # Pas de mise en demeure ni d'ultimatum sans relance
                     # préalable : les modèles de niveau 3-4 écrivent « malgré
-                    # nos précédentes relances ». Au plus un niveau au-dessus
-                    # du nombre de relances déjà faites.
-                    max_level = min(4, (inv.reminder_count or 0) + 2)
+                    # nos précédentes relances ». Première relance : ton
+                    # amical ou ferme au plus ; ensuite un niveau de plus par
+                    # relance envoyée. Petit montant : jamais au-delà du ton ferme.
+                    max_level = min(4, sent_count + 2)
+                    if float(balance or 0) < small_amount:
+                        max_level = min(max_level, 2)
                     if level > max_level:
                         level = max_level
                         level_name, tone = {1: ("Rappel amical", "poli"), 2: ("Relance ferme", "ferme"),
@@ -983,8 +1006,9 @@ class AdvancedAIActions:
                         'level': level,
                         'level_name': level_name,
                         'tone': tone,
-                        'reminder_count': inv.reminder_count,
-                        'last_reminder': inv.last_reminder_sent_at.strftime('%d/%m/%Y') if inv.last_reminder_sent_at else 'Jamais',
+                        'reminder_count': sent_count,
+                        'previous_reminders_sent': sent_count,
+                        'last_reminder': dj_tz.localtime(last_sent).strftime('%d/%m/%Y') if last_sent else 'Jamais',
                     })
 
                 if not invoices_data:
@@ -1037,12 +1061,18 @@ class AdvancedAIActions:
                     lines = [
                         f"**{len(emails)} brouillon(s) de relance préparé(s) — non envoyés.** "
                         f"Total concerné : {_money(total_overdue, user_context)}. "
-                        "Recopiez dans votre réponse l'objet et le texte de chaque brouillon (3 au plus) : "
-                        "l'utilisateur les copie dans sa messagerie, l'assistant ne peut pas les envoyer "
-                        "(ne proposez pas de les envoyer).\n",
+                        "Commencez votre réponse par la mention « Brouillon — non envoyé, à relire avant envoi » "
+                        "(traduite dans la langue de réponse), puis recopiez l'objet et le texte de chaque "
+                        "brouillon (3 au plus) : l'utilisateur les copie dans sa messagerie, l'assistant ne peut "
+                        "pas les envoyer (ne proposez pas de les envoyer). Le nombre de relances déjà envoyées "
+                        "est indiqué pour chaque facture : s'il vaut 0, ne parlez d'aucune relance précédente.\n",
                     ]
-                    for email in emails:
-                        lines.append(f"---\n**À :** {email['to']}\n**Objet :** {email['subject']}\n\n{email['body']}\n")
+                    for email, inv in zip(emails, invoices_data):
+                        sent = inv['previous_reminders_sent']
+                        history = (f"Relances déjà envoyées : {sent} (dernière le {inv['last_reminder']})"
+                                   if sent else "Relances déjà envoyées : aucune (première relance)")
+                        lines.append(f"---\n**À :** {email['to']}\n**Objet :** {email['subject']}\n"
+                                     f"_{history} — ton : {inv['level_name'].lower()}_\n\n{email['body']}\n")
 
                     return {
                         'success': True,

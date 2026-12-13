@@ -52,8 +52,17 @@ class PendingAction:
     # Lignes de récapitulatif (« Client : … », « Total : … ») affichées sous le
     # résumé. Champ ajouté au contrat `needs_confirmation` (rétro-compatible).
     details: List[str] = field(default_factory=list)
+    # Récapitulatif chiffré d'une facture / d'un devis / d'un bon de commande
+    # (lignes, total HT, TVA, total TTC, devise, tiers). Brut à la construction
+    # (taux de TVA explicites seulement) ; complété avec le taux par défaut de
+    # l'organisation quand le contexte utilisateur est connu (`to_token`).
+    recap: Dict[str, Any] = field(default_factory=dict)
+    _org_defaults: Dict[str, Any] = field(default_factory=dict, repr=False, compare=False)
 
     def to_token(self, max_age: int = DEFAULT_MAX_AGE, user_ctx: Optional[Dict[str, Any]] = None) -> str:  # noqa: ARG002 (TTL appliqué à la lecture)
+        if self.recap and user_ctx is not None:
+            self._org_defaults = _org_tax_defaults(user_ctx)
+            self._sign_line_rates()
         payload = {
             "action": self.action,
             "original_params": self.original_params,
@@ -70,16 +79,52 @@ class PendingAction:
             payload["org"] = org
         return signing.dumps(payload, salt=SALT)
 
+    def computed_recap(self) -> Optional[Dict[str, Any]]:
+        """Récapitulatif chiffré (montants calculés), ou None hors facture/devis/BC."""
+        if not self.recap:
+            return None
+        return compute_recap(self.recap, self._org_defaults)
+
+    def _sign_line_rates(self) -> None:
+        """Reporte le taux de TVA résolu sur les lignes signées (facture / devis)
+        sans taux explicite : le document créé à la confirmation porte ainsi la
+        TVA affichée sur la carte (et non 0 %)."""
+        if self.action not in ("create_invoice", "create_quote"):
+            return
+        recap = self.computed_recap() or {}
+        items = self.original_params.get("items")
+        lines = recap.get("lines") or []
+        if not isinstance(items, list) or len(items) != len(lines):
+            return
+        signed = []
+        for item, line in zip(items, lines):
+            if isinstance(item, dict) and item.get("tax_rate") in (None, "") and line.get("tax_rate") is not None:
+                item = {**item, "tax_rate": line["tax_rate"]}
+            signed.append(item)
+        self.original_params = {**self.original_params, "items": signed}
+
     def to_frontend(self, token: str) -> Dict[str, Any]:
-        """Représentation envoyée au front dans `needs_confirmation`."""
-        return {
+        """Représentation envoyée au front dans `needs_confirmation`.
+
+        `details` reste une liste de chaînes (rétro-compatible) ; pour une
+        facture / un devis / un BC, une ligne de totaux y est ajoutée et le
+        détail structuré est fourni dans `recap` (lignes, HT, TVA, TTC, devise).
+        """
+        details = list(self.details)
+        recap = self.computed_recap()
+        if recap and recap.get("totals_line"):
+            details.append(recap.pop("totals_line"))
+        data = {
             "token": token,
             "action": self.action,
             "entity_type": self.entity_type,
             "summary": self.summary,
-            "details": list(self.details),
+            "details": details,
             "options": [asdict(o) for o in self.options],
         }
+        if recap:
+            data["recap"] = recap
+        return data
 
 
 def _ctx_identity(user_ctx: Optional[Dict[str, Any]]):
@@ -154,6 +199,170 @@ def resolve_token(token: str, choice: str, max_age: int = DEFAULT_MAX_AGE,
     }
 
 
+
+# ------------------------------------------------------------- totaux (recap)
+def _dec(value: Any):
+    from decimal import Decimal, InvalidOperation
+    if value in (None, ""):
+        return None
+    try:
+        d = Decimal(str(value).replace(",", ".").strip())
+    except (InvalidOperation, ValueError, TypeError):
+        return None
+    return d if d.is_finite() else None
+
+
+def _num(value: Any) -> float:
+    return float(value)
+
+
+def _org_tax_defaults(user_ctx: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """Taux de TVA par défaut, régime de franchise et devise de l'organisation.
+
+    Lit d'abord les clés pré-calculées du contexte (sûres en async), puis les
+    réglages de l'organisation (relation déjà chargée par AsyncSafeUserContext ;
+    toute erreur, y compris un accès base interdit en async, est ignorée).
+    """
+    ctx = user_ctx if isinstance(user_ctx, dict) else {}
+    out: Dict[str, Any] = {
+        "default_tax_rate": ctx.get("default_tax_rate"),
+        "vat_exempt": ctx.get("vat_exempt_small_business"),
+        "currency": ctx.get("currency"),
+    }
+    if out["default_tax_rate"] is None or out["vat_exempt"] is None:
+        org = ctx.get("organization")
+        try:
+            st = org.settings if org is not None else None
+        except Exception:  # pas de réglages / accès base impossible ici
+            st = None
+        if st is not None:
+            if out["default_tax_rate"] is None:
+                out["default_tax_rate"] = getattr(st, "default_tax_rate", None)
+            if out["vat_exempt"] is None:
+                out["vat_exempt"] = getattr(st, "vat_exempt_small_business", None)
+            out["currency"] = out["currency"] or getattr(st, "default_currency", None) or None
+    return out
+
+
+def _build_doc_recap(action: str, params: Dict[str, Any], draft: Dict[str, Any],
+                     party: Optional[Dict[str, Any]], lang: str) -> Dict[str, Any]:
+    """Récapitulatif brut (sans taux par défaut) d'une facture / d'un devis / d'un BC."""
+    items = draft.get("items") or params.get("items") or []
+    doc_rate = _dec(params.get("tax_rate"))
+    if doc_rate is None:
+        doc_rate = _dec(draft.get("tax_rate"))
+    lines = []
+    for it in items if isinstance(items, list) else []:
+        if not isinstance(it, dict):
+            continue
+        name = (it.get("description") or it.get("product_name") or it.get("name")
+                or it.get("product_reference") or "")
+        qty = _dec(it.get("quantity"))
+        price = _dec(it.get("unit_price") if it.get("unit_price") not in (None, "") else it.get("price"))
+        rate = _dec(it.get("tax_rate"))
+        disc = _dec(it.get("discount_percent"))
+        lines.append({
+            "designation": str(name)[:120],
+            "quantity": str(qty if qty is not None else 1),
+            "unit_price": str(price) if price is not None else None,
+            "tax_rate": str(rate) if rate is not None else None,
+            "discount_percent": str(disc) if disc is not None else None,
+        })
+    return {
+        "action": action,
+        "lang": lang,
+        "currency": draft.get("currency") or params.get("currency") or None,
+        "doc_tax_rate": str(doc_rate) if doc_rate is not None else None,
+        "discount_percent": str(_dec(params.get("discount_percent")) or "") or None,
+        "party": party,
+        "lines": lines,
+    }
+
+
+def compute_recap(raw: Dict[str, Any], org_defaults: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Montants d'un récapitulatif : quantité × PU HT par ligne, total HT, TVA, TTC.
+
+    Taux de TVA d'une ligne : taux de la ligne, sinon taux du document
+    (paramètre `tax_rate`), sinon taux par défaut de l'organisation (0 si
+    l'organisation relève de la franchise en base) — comme le formulaire de
+    facture et le devis créé par l'assistant. La TVA suit apps/invoicing/vat.py :
+    somme des TVA par ligne (remise globale répartie au prorata), arrondie.
+    """
+    from decimal import Decimal
+    from apps.invoicing.vat import compute_tax_amount, round_amount
+
+    org_defaults = org_defaults or {}
+    lang = raw.get("lang") or "fr"
+    t = _t(lang)
+    currency = raw.get("currency") or org_defaults.get("currency") or None
+    exempt = bool(org_defaults.get("vat_exempt"))
+    fallback = _dec(raw.get("doc_tax_rate"))
+    if fallback is None:
+        fallback = Decimal("0") if exempt else _dec(org_defaults.get("default_tax_rate"))
+    # Bon de commande : le BC créé par l'assistant ne porte pas de TVA (total =
+    # sous-total HT, cf. ActionExecutor.create_purchase_order) ; afficher une
+    # TVA et un TTC ferait annoncer un montant différent du document créé.
+    is_po = raw.get("action") == "create_purchase_order"
+
+    lines_out, vat_items = [], []
+    subtotal = Decimal("0")
+    missing = False
+    for line in raw.get("lines") or []:
+        qty = _dec(line.get("quantity"))
+        qty = qty if qty is not None else Decimal("1")
+        price = _dec(line.get("unit_price"))
+        if price is None or price <= 0:
+            missing = True
+        price = price if price is not None else Decimal("0")
+        disc = _dec(line.get("discount_percent")) or Decimal("0")
+        total = round_amount(qty * price * (Decimal("100") - disc) / Decimal("100"))
+        rate = None if is_po else _dec(line.get("tax_rate"))
+        rate = rate if (rate is not None or is_po) else fallback
+        subtotal += total
+        vat_items.append({"total_price": total, "tax_rate": rate or Decimal("0")})
+        lines_out.append({
+            "designation": line.get("designation") or "",
+            "quantity": _num(qty),
+            "unit_price": _num(price),
+            "line_total": _num(total),
+            "tax_rate": _num(rate) if rate is not None else None,
+        })
+
+    doc_disc = _dec(raw.get("discount_percent")) or Decimal("0")
+    discount = round_amount(subtotal * doc_disc / Decimal("100")) if doc_disc > 0 else Decimal("0")
+    total_ht = subtotal - discount
+    rates = {l["tax_rate"] for l in lines_out}
+    tax_known = None not in rates and bool(lines_out)
+    tax = compute_tax_amount(vat_items, subtotal, discount) if tax_known else None
+    total_ttc = total_ht + tax if tax is not None else None
+    single_rate = next(iter(rates)) if len(rates) == 1 else None
+
+    out: Dict[str, Any] = {
+        "currency": currency,
+        "party": raw.get("party"),
+        "lines": lines_out,
+        "subtotal": _num(subtotal),
+        "discount_amount": _num(discount),
+        "total_ht": _num(total_ht),
+        "tax_rate": single_rate,
+        "tax_amount": _num(tax) if tax is not None else None,
+        "total_ttc": _num(total_ttc) if total_ttc is not None else None,
+        "vat_exempt": exempt,
+        "missing_prices": missing,
+    }
+    if lines_out and currency:
+        from apps.ai_assistant.language import format_money
+        fm = lambda v: format_money(v, currency, lang)  # noqa: E731
+        parts = [t["totals_ht"].format(amount=fm(total_ht))]
+        if tax is not None:
+            rate_txt = (f"{single_rate:g}".replace(".", "," if lang != "en" else ".")
+                        if single_rate is not None else "")
+            parts.append((t["totals_vat_rate"].format(rate=rate_txt) if rate_txt else t["totals_vat"])
+                         + f" {fm(tax)}")
+            parts.append(t["totals_ttc"].format(amount=fm(total_ttc)))
+        out["totals_line"] = " · ".join(parts)
+    return out
+
 # ----------------------------------------------------------------------- helpers
 # Libellés localisés (fr / en / de) des récapitulatifs de confirmation.
 _T = {
@@ -192,6 +401,8 @@ _T = {
         "field": "{field} : {value}",
         "latest": "le plus récent",
         "excl_tax": "HT",
+        "totals_ht": "Total HT : {amount}", "totals_vat_rate": "TVA {rate} % :", "totals_vat": "TVA :",
+        "totals_ttc": "Total TTC : {amount}",
         "labels": {"contact_person": "Contact", "address": "Adresse",
                    "email": "Email", "phone": "Téléphone", "city": "Ville", "price": "Prix",
                    "reference": "Référence"},
@@ -231,6 +442,8 @@ _T = {
         "field": "{field}: {value}",
         "latest": "latest",
         "excl_tax": "excl. tax",
+        "totals_ht": "Total excl. tax: {amount}", "totals_vat_rate": "VAT {rate}%:", "totals_vat": "VAT:",
+        "totals_ttc": "Total incl. tax: {amount}",
         "labels": {"contact_person": "Contact", "address": "Address",
                    "email": "Email", "phone": "Phone", "city": "City", "price": "Price",
                    "reference": "Reference"},
@@ -270,6 +483,8 @@ _T = {
         "field": "{field}: {value}",
         "latest": "das letzte",
         "excl_tax": "netto",
+        "totals_ht": "Gesamt netto: {amount}", "totals_vat_rate": "MwSt. {rate} %:", "totals_vat": "MwSt.:",
+        "totals_ttc": "Gesamt brutto: {amount}",
         "labels": {"contact_person": "Ansprechpartner", "address": "Adresse",
                    "email": "E-Mail", "phone": "Telefon", "city": "Ort", "price": "Preis",
                    "reference": "Referenz"},
@@ -444,6 +659,7 @@ def build_creation_confirmation(action: str, params: Dict[str, Any], entity_type
     noun = t["noun"].get(entity_type, entity_type or "")
     draft = result.get("draft_data") if isinstance(result.get("draft_data"), dict) else {}
     details: List[str] = []
+    recap: Dict[str, Any] = {}
 
     if similar:
         query = (params.get("client_name") or params.get("supplier_name") or params.get("name")
@@ -485,10 +701,14 @@ def build_creation_confirmation(action: str, params: Dict[str, Any], entity_type
             summary = t[action].format(party=party)
             nested_new = any(isinstance(n, dict) and n.get("status") == "will_be_created"
                              for n in (result.get("nested_previews") or []))
+            is_new = not matched and bool(nested_new or result.get("party_is_new"))
             if matched:
                 details.append(t["party_existing"].format(label=label, name=matched))
-            elif nested_new or result.get("party_is_new"):
+            elif is_new:
                 details.append(t["party_new"].format(label=label, name=party))
+            recap = _build_doc_recap(
+                action, params, draft,
+                {"role": "supplier" if is_po else "client", "name": party, "is_new": is_new}, lang)
             details.extend(_item_lines(draft.get("items") or params.get("items"),
                                        draft.get("currency"), lang))
             if draft.get("due_date"):
@@ -514,4 +734,5 @@ def build_creation_confirmation(action: str, params: Dict[str, Any], entity_type
         details=details,
         choices=choices,
         options=options,
+        recap=recap,
     )

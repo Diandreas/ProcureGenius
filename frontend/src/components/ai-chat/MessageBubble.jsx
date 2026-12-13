@@ -10,6 +10,7 @@ import Hint from './Hint';
 import MessageContent from './MessageContent';
 import AgentTimeline from './AgentTimeline';
 import ConfirmationCard from './ConfirmationCard';
+import useModuleGate from './useModuleGate';
 import { copyText, formatTime, markdownToPlain } from './chatUtils';
 
 export const ASSISTANT_AVATAR = '/mascote/head.png';
@@ -46,6 +47,7 @@ const MessageBubble = ({
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const [copied, setCopied] = useState(false);
   const [reasonAnchor, setReasonAnchor] = useState(null);
+  const { filterSuggestions } = useModuleGate();
   const isUser = msg.role === 'user';
   const time = formatTime(msg.created_at, i18n.language);
 
@@ -103,7 +105,7 @@ const MessageBubble = ({
   const draftResult = (msg.action_results || []).map((r) => r?.result).find((r) => r && (r.needs_confirmation || r.requires_confirmation) && (r.draft_data || r.entity_type));
   const showConfirm = !msg.streaming && (confirmation || draftResult);
   const steps = msg.agent_steps || [];
-  const followups = (!msg.streaming && isLast && !showConfirm && Array.isArray(msg.suggested_followups)) ? msg.suggested_followups.slice(0, 3) : [];
+  const followups = (!msg.streaming && isLast && !showConfirm && Array.isArray(msg.suggested_followups)) ? filterSuggestions(msg.suggested_followups).slice(0, 3) : [];
   // Le texte de confirmation brut (« Confirmez-vous la création… ? ») fait doublon avec la carte.
   // Pour une action sensible (envoi, suppression…), la carte reprend le résumé en titre.
   const sameAsSummary = !!confirmation?.summary && !draftResult && !/^create_/.test(confirmation.action || '')
