@@ -73,6 +73,7 @@ import { useModules } from '../contexts/ModuleContext';
 import Mascot from '../components/Mascot';
 import LoadingState from '../components/LoadingState';
 import SubscriptionStatus from '../components/SubscriptionStatus';
+import FestiveBanner from '../components/seasonal/FestiveBanner';
 import DemoInvoiceRestore from '../components/dashboard/DemoInvoiceRestore';
 
 ChartJS.register(
@@ -462,6 +463,8 @@ function DashboardEnhanced() {
           </Stack>
         </Box>
 
+        <FestiveBanner sx={{ mt: 1, mb: 0 }} />
+
         {/* Section tabs — barre neumorphique segmentee (tient sur la largeur).
             Onglet actif : icone + label en relief ; autres : icone seule. */}
         <Box sx={{ py: 1 }}>
@@ -782,6 +785,8 @@ function DashboardEnhanced() {
       }}>
         <SubscriptionStatus compact />
       </Box>
+
+      <FestiveBanner />
 
       {/* Facture préparée dans la démo IA de la page d'accueil, avant l'inscription */}
       <DemoInvoiceRestore />

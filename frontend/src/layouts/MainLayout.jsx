@@ -1,3 +1,4 @@
+import Snowfall from '../components/seasonal/Snowfall';
 import React, { useState, useMemo, useEffect } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -686,6 +687,7 @@ function MainLayout() {
 
   return (
     <AINotificationProvider>
+      <Snowfall />
       <Box sx={{ display: 'flex', minHeight: '100vh' }}>
         {/* Top Bar - Design Premium avec effet Morphism */}
         <AppBar

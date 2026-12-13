@@ -264,5 +264,12 @@
     "tip4": " E-sourcing helps you compare supplier bids",
     "tip5": " Easily import your data from other systems",
     "clickForTip": "Click for a tip!"
+  },
+  "festive": {
+    "christmasTitle": "Happy holidays!",
+    "christmasText": "The whole Procura team wishes you a wonderful holiday season.",
+    "newYearTitle": "Happy New Year {{year}}!",
+    "newYearText": "Thank you for your trust. The whole Procura team wishes you a great year.",
+    "hide": "Hide holiday decorations"
   }
 }

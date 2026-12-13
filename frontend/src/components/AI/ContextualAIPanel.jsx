@@ -28,6 +28,7 @@ import {
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { aiChatAPI } from '../../services/api';
+import useFestive from '../../hooks/useFestive';
 
 // Context definitions per route
 // `label` reste le libellé français envoyé au backend comme contexte ;
@@ -91,6 +92,7 @@ function getContext(pathname) {
 
 export default function ContextualAIPanel() {
   const { t } = useTranslation('aiChat');
+  const festive = useFestive();
   const location = useLocation();
   const navigate = useNavigate();
   const theme = useTheme();
@@ -204,7 +206,7 @@ export default function ContextualAIPanel() {
         >
           <Box
             component="img"
-            src="/mascote/head.png"
+            src={festive ? '/mascote/head_noel.png' : '/mascote/head.png'}
             alt=""
             draggable={false}
             sx={{ width: 50, height: 50, borderRadius: '50%', objectFit: 'cover', display: 'block' }}
