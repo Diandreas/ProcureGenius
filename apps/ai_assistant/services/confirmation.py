@@ -191,6 +191,9 @@ _T = {
         "generic": "Confirmer l'action « {action} » ?",
         "field": "{field} : {value}",
         "latest": "le plus récent",
+        "excl_tax": "HT",
+        "labels": {"email": "Email", "phone": "Téléphone", "city": "Ville", "price": "Prix",
+                   "reference": "Référence"},
     },
     "en": {
         "entity": {"client": "customer", "supplier": "supplier", "product": "product",
@@ -226,6 +229,9 @@ _T = {
         "generic": "Confirm the action \"{action}\"?",
         "field": "{field}: {value}",
         "latest": "latest",
+        "excl_tax": "excl. tax",
+        "labels": {"email": "Email", "phone": "Phone", "city": "City", "price": "Price",
+                   "reference": "Reference"},
     },
     "de": {
         "entity": {"client": "den Kunden", "supplier": "den Lieferanten", "product": "das Produkt",
@@ -261,6 +267,9 @@ _T = {
         "generic": "Aktion „{action}“ bestätigen?",
         "field": "{field}: {value}",
         "latest": "das letzte",
+        "excl_tax": "netto",
+        "labels": {"email": "E-Mail", "phone": "Telefon", "city": "Ort", "price": "Preis",
+                   "reference": "Referenz"},
     },
 }
 
@@ -307,7 +316,8 @@ def _ref(params: Dict[str, Any], lang: str) -> str:
     return _t(lang)["latest"]
 
 
-def _item_lines(items: Any) -> List[str]:
+def _item_lines(items: Any, currency: Optional[str] = None, lang: str = "fr") -> List[str]:
+    """« 2 × Souris sans fil » (+ « — 19,90 € HT » quand le prix est connu)."""
     lines = []
     if isinstance(items, list):
         for it in items[:8]:
@@ -321,7 +331,15 @@ def _item_lines(items: Any) -> List[str]:
                 qty = int(qty) if float(qty).is_integer() else qty
             except (TypeError, ValueError):
                 pass
-            lines.append(f"{qty} × {name}")
+            line = f"{qty} × {name}"
+            try:
+                price = float(it.get("unit_price") or 0)
+            except (TypeError, ValueError):
+                price = 0
+            if price > 0 and currency:
+                from apps.ai_assistant.language import format_money
+                line += f" — {format_money(price, currency, lang)} {_t(lang)['excl_tax']}"
+            lines.append(line)
     return lines
 
 
@@ -453,7 +471,8 @@ def build_creation_confirmation(action: str, params: Dict[str, Any], entity_type
                 details.append(t["party_existing"].format(label=label, name=matched))
             elif nested_new or result.get("party_is_new"):
                 details.append(t["party_new"].format(label=label, name=party))
-            details.extend(_item_lines(draft.get("items") or params.get("items")))
+            details.extend(_item_lines(draft.get("items") or params.get("items"),
+                                       draft.get("currency"), lang))
             if draft.get("due_date"):
                 details.append(t["due"].format(date=draft["due_date"]))
         else:
@@ -461,7 +480,7 @@ def build_creation_confirmation(action: str, params: Dict[str, Any], entity_type
             summary = t["create_entity"].format(entity=t["entity"].get(entity_type, noun), name=name).replace("  ", " ")
             for key in ("email", "phone", "city", "price", "reference"):
                 if params.get(key):
-                    details.append(f"{key} : {params[key]}" if lang == "fr" else f"{key}: {params[key]}")
+                    details.append(t["field"].format(field=t["labels"][key], value=params[key]))
         options = [
             ConfirmationOption(t["create"], "force_create", "primary"),
             ConfirmationOption(t["cancel"], "cancel", "danger"),

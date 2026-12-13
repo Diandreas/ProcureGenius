@@ -62,16 +62,24 @@ class AdvancedAIActions:
                             'message': f"Plusieurs clients correspondent à « {client_name} ».",
                         }
                     matched = candidates[0] if candidates else None
+                    from apps.ai_assistant._services_core import _price_items, _missing_price_result
+                    priced_items, missing = _price_items(organization, params.get('items', []))
+                    if missing:
+                        return _missing_price_result(missing, 'le devis')
+                    confirm = {'use_existing_client_id': str(matched.id)} if matched else {}
+                    if priced_items:
+                        confirm['items'] = priced_items
                     draft = {
                         'success': False,
                         'needs_confirmation': True,
                         'entity_type': 'quote',
-                        'confirm_params': {'use_existing_client_id': str(matched.id)} if matched else {},
+                        'confirm_params': confirm,
                         'matched_client': matched.name if matched else None,
                         'party_is_new': bool(client_name) and not matched and not client_id,
                         'draft_data': {
                             'client_name': matched.name if matched else client_name,
-                            'items': params.get('items', []),
+                            'items': priced_items or params.get('items', []),
+                            'currency': user_context.get('currency') or None,
                             'tax_rate': params.get('tax_rate'),
                         },
                         'message': "Devis préparé, en attente de votre confirmation.",
@@ -955,6 +963,16 @@ class AdvancedAIActions:
                         level_name = "Pré-contentieux"
                         tone = "juridique"
 
+                    # Pas de mise en demeure ni d'ultimatum sans relance
+                    # préalable : les modèles de niveau 3-4 écrivent « malgré
+                    # nos précédentes relances ». Au plus un niveau au-dessus
+                    # du nombre de relances déjà faites.
+                    max_level = min(4, (inv.reminder_count or 0) + 2)
+                    if level > max_level:
+                        level = max_level
+                        level_name, tone = {1: ("Rappel amical", "poli"), 2: ("Relance ferme", "ferme"),
+                                            3: ("Mise en demeure", "formel")}[level]
+
                     invoices_data.append({
                         'invoice_number': inv.invoice_number,
                         'client': inv.client.name if inv.client else 'N/A',
@@ -1018,7 +1036,10 @@ class AdvancedAIActions:
 
                     lines = [
                         f"**{len(emails)} brouillon(s) de relance préparé(s) — non envoyés.** "
-                        f"Total concerné : {_money(total_overdue, user_context)}.\n",
+                        f"Total concerné : {_money(total_overdue, user_context)}. "
+                        "Recopiez dans votre réponse l'objet et le texte de chaque brouillon (3 au plus) : "
+                        "l'utilisateur les copie dans sa messagerie, l'assistant ne peut pas les envoyer "
+                        "(ne proposez pas de les envoyer).\n",
                     ]
                     for email in emails:
                         lines.append(f"---\n**À :** {email['to']}\n**Objet :** {email['subject']}\n\n{email['body']}\n")

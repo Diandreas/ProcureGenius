@@ -660,8 +660,12 @@ class Orchestrator:
 
         for step_index in range(AGENT_MAX_STEPS):
             is_last = step_index == AGENT_MAX_STEPS - 1 or total_tokens >= max_request_tokens
-            res = await _acomplete(self.provider, messages,
-                                   tools=None if is_last else tools, tool_choice="auto")
+            # Dernière étape : outils toujours décrits mais tool_choice="none".
+            # Sans la liste d'outils, Mistral renvoyait quand même un appel
+            # d'outil (l'historique en contient) et la réponse retombait sur
+            # le résumé brut des outils.
+            res = await _acomplete(self.provider, messages, tools=tools,
+                                   tool_choice="none" if is_last else "auto")
             total_tokens += (res.get("usage") or {}).get("total_tokens", 0)
 
             if res.get("circuit_open") or not res.get("success"):
@@ -673,7 +677,7 @@ class Orchestrator:
                     suggested_followups=_suggested_followups(tool_results, lang=lang),
                 )
 
-            tool_calls = res.get("tool_calls")
+            tool_calls = None if is_last else res.get("tool_calls")
             content = clean_ai_text(res.get("content") or "")
 
             if not tool_calls:
@@ -787,7 +791,7 @@ class Orchestrator:
             llm_final = None
 
             for event in self.provider.stream(
-                messages, tools=None if is_last else tools, tool_choice="auto"
+                messages, tools=tools, tool_choice="none" if is_last else "auto"
             ):
                 if event["type"] == "delta":
                     # Emojis retirés À LA SOURCE : le texte streamé est identique
@@ -819,7 +823,7 @@ class Orchestrator:
                 yield final(reply, success=bool(all_tool_results) or bool(llm_final.get("circuit_open")))
                 return
 
-            tool_calls = llm_final.get("tool_calls")
+            tool_calls = None if is_last else llm_final.get("tool_calls")
 
             # Réponse finale : plus aucun outil demandé. Si le texte est vide mais
             # que des données ont été récupérées, résumé déterministe plutôt que rien.
@@ -1148,7 +1152,9 @@ def _truncate_data(data, max_items: int = 20):
         out = {}
         for k, v in data.items():
             if k in ("chart_data", "chart_config"):
-                out[k] = "<chart>"
+                # Rien de recopiable : le modèle écrivait « <chart> » dans sa
+                # réponse. Le graphique est affiché par l'interface.
+                out["chart_displayed_to_user"] = True
             elif isinstance(v, list):
                 out[k] = v[:max_items]
             else:

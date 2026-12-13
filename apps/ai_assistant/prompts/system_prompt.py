@@ -169,7 +169,9 @@ def build_context_block(user_ctx: Optional[Dict[str, Any]], lang: str,
     if il == "fr":
         lines.append("CONTEXTE")
         if org_name:
-            lines.append(f"- Organisation : {org_name}" + (f" (pays : {country})" if country else ""))
+            lines.append(f"- Organisation : {org_name}" + (f" (pays : {country})" if country else "")
+                         + ". C'est la seule à laquelle vous avez accès : pour toute autre entreprise ou "
+                         "organisation, répondez : « Je n'ai accès qu'aux données de " + org_name + ". »")
         if currency:
             example = format_money(1234.5 if currency_decimals(currency) else 1250000, currency, lang)
             dec = "sans décimales" if not currency_decimals(currency) else "avec 2 décimales"
@@ -177,9 +179,9 @@ def build_context_block(user_ctx: Optional[Dict[str, Any]], lang: str,
         lines.append(f"- Aujourd'hui : {human_date(today, 'fr')} ({today.isoformat()})")
         disabled = _disabled_modules(ctx, "fr")
         if disabled:
-            lines.append(f"- Modules non activés pour ce compte : {', '.join(disabled)}. Si l'utilisateur demande "
-                         "ses données de ces modules, dites en une phrase que le module n'est pas activé, sans chiffre "
-                         "(les conseils généraux de gestion, TVA ou comptabilité restent possibles).")
+            lines.append(f"- Modules non activés pour ce compte : {', '.join(disabled)}. Seulement si la demande "
+                         "porte sur ces éléments précis, répondez en une phrase que ce module n'est pas activé "
+                         "(sans chiffre). Cela ne concerne ni les autres sujets ni les conseils généraux.")
         if page_hint:
             lines.append(f"- {page_hint}")
         lines.append(f"- Langue de réponse : {lang_name}. Répondez entièrement en {lang_name}"
@@ -187,7 +189,9 @@ def build_context_block(user_ctx: Optional[Dict[str, Any]], lang: str,
     else:
         lines.append("CONTEXT")
         if org_name:
-            lines.append(f"- Organization: {org_name}" + (f" (country: {country})" if country else ""))
+            lines.append(f"- Organization: {org_name}" + (f" (country: {country})" if country else "")
+                         + ". It is the only one you can access: for any other company or organization, "
+                         "answer: \"I only have access to " + org_name + "'s data.\"")
         if currency:
             example = format_money(1234.5 if currency_decimals(currency) else 1250000, currency, lang)
             dec = "no decimals" if not currency_decimals(currency) else "2 decimals"
@@ -195,9 +199,9 @@ def build_context_block(user_ctx: Optional[Dict[str, Any]], lang: str,
         lines.append(f"- Today: {human_date(today, 'en')} ({today.isoformat()})")
         disabled = _disabled_modules(ctx, "en")
         if disabled:
-            lines.append(f"- Modules not enabled for this account: {', '.join(disabled)}. If the user asks for "
-                         "their data from these modules, say in one sentence that the module is not enabled, without "
-                         "figures (general business, VAT or accounting advice is still fine).")
+            lines.append(f"- Modules not enabled for this account: {', '.join(disabled)}. Only when the request is "
+                         "about these specific items, answer in one sentence that the module is not enabled "
+                         "(no figures). This does not apply to other topics or to general advice.")
         if page_hint:
             lines.append(f"- {page_hint}")
         lines.append(f"- Reply language: {lang_name}. Answer entirely in {lang_name}"

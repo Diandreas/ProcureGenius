@@ -160,28 +160,46 @@ def group_by_time(queryset, date_field: str, group_by: str = 'month'):
         return queryset.annotate(period=TruncMonth(date_field))
 
 
-def generate_revenue_evolution_chart(organization, period: str = 'month', group_by: str = 'month'):
+def generate_revenue_evolution_chart(organization, period: str = 'month', group_by: str = 'month',
+                                     months: Optional[int] = None):
     """
-    Génère un graphe d'évolution du CA
+    Génère un graphe d'évolution du chiffre d'affaires FACTURÉ (TTC).
 
     Args:
         organization: Organisation Django
-        period: Période (today, week, month, quarter, year, all)
+        period: Période (today, week, month, quarter, year, all) si `months` absent
         group_by: Groupement (day, week, month)
+        months: N derniers mois CIVILS, mois en cours compris (ex. 6 -> de
+            juillet au 13 décembre). Les mois sans facture valent 0.
 
-    Returns:
-        Dict formaté pour Recharts
+    Brouillons, devis et factures annulées sont exclus (même définition du CA
+    que get_statistics). Retourne aussi `points` / `total` pour que
+    l'assistant puisse commenter les chiffres du graphe.
     """
     from apps.invoicing.models import Invoice
 
-    start_date, end_date = get_date_range(period)
-
-    invoices_qs = Invoice.objects.filter(
-        created_by__organization=organization
+    invoices_qs = Invoice.objects.filter(organization=organization).exclude(
+        status__in=['draft', 'quote', 'cancelled']
     )
 
-    if start_date:
-        invoices_qs = invoices_qs.filter(created_at__gte=start_date)
+    month_starts = []
+    if months:
+        try:
+            months = max(1, min(int(months), 36))
+        except (TypeError, ValueError):
+            months = 6
+        today = timezone.localdate()
+        y, m = today.year, today.month
+        for _ in range(months):
+            month_starts.append(datetime(y, m, 1, tzinfo=timezone.get_current_timezone()))
+            y, m = (y - 1, 12) if m == 1 else (y, m - 1)
+        month_starts.reverse()
+        invoices_qs = invoices_qs.filter(created_at__gte=month_starts[0])
+        group_by = 'month'
+    else:
+        start_date, _end = get_date_range(period)
+        if start_date:
+            invoices_qs = invoices_qs.filter(created_at__gte=start_date)
 
     # Grouper par période
     invoices_grouped = group_by_time(invoices_qs, 'created_at', group_by)
@@ -192,14 +210,20 @@ def generate_revenue_evolution_chart(organization, period: str = 'month', group_
         count=Count('id')
     ).order_by('period')
 
-    # Formater pour Recharts
-    chart_data = []
+    by_period = {}
     for stat in stats:
-        chart_data.append({
-            'date': stat['period'].strftime('%Y-%m-%d') if stat['period'] else 'N/A',
-            'revenue': float(stat['revenue'] or 0),
-            'count': stat['count']
-        })
+        if stat['period']:
+            key = stat['period'].strftime('%Y-%m-%d')
+            by_period[key] = (float(stat['revenue'] or 0), stat['count'])
+    if month_starts:
+        keys = [d.strftime('%Y-%m-%d') for d in month_starts]
+    else:
+        keys = sorted(by_period)
+
+    chart_data = []
+    for key in keys:
+        revenue, count = by_period.get(key, (0.0, 0))
+        chart_data.append({'date': key, 'revenue': round(revenue, 2), 'count': count})
 
     chart_config = {
         'xAxis': 'date',
@@ -207,18 +231,32 @@ def generate_revenue_evolution_chart(organization, period: str = 'month', group_
             {
                 'dataKey': 'revenue',
                 'stroke': CHART_COLORS['success'],
-                'name': 'Revenus (€)',
+                'name': "CA facturé TTC",
                 'type': 'monotone'
             }
         ]
     }
 
-    return format_for_recharts(
+    if months:
+        title = f"Chiffre d'affaires facturé TTC, {months} derniers mois"
+    else:
+        title = "Chiffre d'affaires facturé TTC"
+    chart = format_for_recharts(
         chart_type='line',
-        chart_title=f'Évolution du CA ({period})',
+        chart_title=title,
         chart_data=chart_data,
         chart_config=chart_config
     )
+    chart['points'] = [
+        {'period': (f"{_MONTHS_FR[int(d['date'][5:7]) - 1]} {d['date'][:4]}" if group_by == 'month' else d['date']),
+         'revenue_ttc': d['revenue'], 'invoices': d['count']}
+        for d in chart_data
+    ]
+    chart['total'] = round(sum(d['revenue'] for d in chart_data), 2)
+    if month_starts:
+        chart['current_month_in_progress'] = True
+    return chart
+
 
 
 def generate_top_clients_chart(organization, period: str = 'month', limit: int = 10):

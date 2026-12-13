@@ -259,3 +259,18 @@ def test_facture_confirmee_reprend_le_prix_du_catalogue(deux_orgs):
     inv = Invoice.objects.get(id=done["data"]["id"])
     assert inv.items.first().unit_price == Decimal("19.90")
     assert Client.objects.filter(organization=ua.organization).count() == 1
+
+
+@pytest.mark.django_db(transaction=True)
+def test_produit_inconnu_sans_prix_pas_de_confirmation(deux_orgs):
+    """Produit absent du catalogue et sans prix : on demande le prix au lieu
+    de proposer une facture à 0."""
+    from apps.ai_assistant._services_core import AsyncSafeUserContext
+    from apps.invoicing.models import Invoice
+    ua, _ = deux_orgs
+    ctx = {**AsyncSafeUserContext.from_user(ua), "modules": None}
+    before = Invoice.objects.count()
+    res = async_to_sync(registry.call)("create_invoice", {
+        "client_name": "Durand", "items": [{"description": "Imprimante laser couleur HP", "quantity": 3}]}, ctx)
+    assert res["error"] == "missing_price" and not res.get("needs_confirmation")
+    assert Invoice.objects.count() == before

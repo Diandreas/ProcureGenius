@@ -40,7 +40,7 @@ class FakeStreamProvider:
 
     def stream(self, messages, tools=None, tool_choice="auto", **kw):
         # Copie défensive : l'orchestrateur mute `messages` entre les appels.
-        self.calls.append({"messages": [dict(m) for m in messages], "tools": tools})
+        self.calls.append({"messages": [dict(m) for m in messages], "tools": tools, "tool_choice": tool_choice})
         script = self._scripts.pop(0) if self._scripts else [_final("", tokens=0)]
         yield from script
 
@@ -204,8 +204,9 @@ def test_max_steps_falls_back_to_deterministic_summary():
     events, final = _run(orch, "Mes factures")
 
     assert len(provider.calls) == AGENT_MAX_STEPS
-    # Dernière itération : outils désactivés (synthèse forcée).
-    assert provider.calls[-1]["tools"] is None
+    # Dernière itération : synthèse forcée (tool_choice="none" ; les outils
+    # restent décrits sinon Mistral renvoie quand même un appel d'outil).
+    assert provider.calls[-1]["tool_choice"] == "none"
     # Réponse de repli déterministe basée sur les résultats d'outils.
     assert "5 factures trouvées" in final["reply"]
 
@@ -248,7 +249,7 @@ def test_per_request_token_cap_forces_synthesis():
     # Deux appels LLM : le 2e a les outils désactivés (plafond atteint).
     assert len(provider.calls) == 2
     assert provider.calls[0]["tools"] is not None
-    assert provider.calls[1]["tools"] is None
+    assert provider.calls[1]["tool_choice"] == "none"
     # Un statut de finalisation a été émis quand le plafond a été franchi.
     assert any(e["type"] == "status" and "Finalisation" in e["message"] for e in events)
     assert final["reply"] == "Réponse finale après plafond."
