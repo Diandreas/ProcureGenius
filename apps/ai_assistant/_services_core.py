@@ -4737,7 +4737,7 @@ Donne un conseil professionnel pour optimiser cette relation fournisseur. Sois s
                 <div class="container">
                     <div class="header">
                         <h1 style="margin: 0; font-size: 28px;">Bon de Commande</h1>
-                        <p style="margin: 10px 0 0 0; opacity: 0.9;">ProcureGenius</p>
+                        <p style="margin: 10px 0 0 0; opacity: 0.9;">Procura</p>
                     </div>
                     <div class="content">
                         <p>Bonjour <strong>{supplier_name}</strong>,</p>
@@ -4747,7 +4747,7 @@ Donne un conseil professionnel pour optimiser cette relation fournisseur. Sois s
                         {items_html}
                         <p>Pour toute question, n'hésitez pas à nous contacter.</p>
                         <div class="footer">
-                            <p><strong>ProcureGenius</strong></p>
+                            <p><strong>Procura</strong></p>
                             <p>Système de gestion des achats</p>
                         </div>
                     </div>
@@ -4775,14 +4775,14 @@ Date de livraison souhaitée: {purchase_order.expected_delivery_date.strftime('%
 Pour toute question, n'hésitez pas à nous contacter.
 
 Cordialement,
-ProcureGenius
+Procura
             """
 
             # Créer et envoyer l'email
             email = EmailMessage(
-                subject=f"Bon de Commande {purchase_order.po_number} - ProcureGenius",
+                subject=f"Bon de Commande {purchase_order.po_number} - Procura",
                 body=text_body,
-                from_email=settings.DEFAULT_FROM_EMAIL if hasattr(settings, 'DEFAULT_FROM_EMAIL') else 'noreply@procuregenius.com',
+                from_email=settings.DEFAULT_FROM_EMAIL if hasattr(settings, 'DEFAULT_FROM_EMAIL') else 'noreply@procura.mirlab.cloud',
                 to=[recipient_email],
             )
             email.content_subtype = "html"

@@ -40,6 +40,7 @@ const ResetPassword  = React.lazy(() => import('./pages/auth/ResetPassword'));
 const OnboardingSetup = React.lazy(() => import('./pages/auth/OnboardingSetup'));
 
 const Landing          = React.lazy(() => import('./pages/Landing'));
+const NotFound         = React.lazy(() => import('./pages/NotFound'));
 const Pricing             = React.lazy(() => import('./pages/Pricing'));
 const SubscriptionSuccess = React.lazy(() => import('./pages/SubscriptionSuccess'));
 const InternalPricing      = React.lazy(() => import('./pages/subscription/InternalPricing'));
@@ -1081,7 +1082,7 @@ function App() {
                         </Route>
 
                         {/* 404 */}
-                        <Route path="*" element={<Navigate to="/" replace />} />
+                        <Route path="*" element={<NotFound />} />
                       </Routes>
                       </React.Suspense>
                       </ErrorBoundary>

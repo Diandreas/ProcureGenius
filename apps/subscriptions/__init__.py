@@ -1,5 +1,5 @@
 """
-Subscriptions app - Gestion des abonnements ProcureGenius
+Subscriptions app - Gestion des abonnements Procura
 Plans: Free, Standard, Premium
 
 Quick imports:

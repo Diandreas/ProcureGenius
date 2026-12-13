@@ -37,11 +37,11 @@
   "privacy": {
     "title": "Datenschutzerklärung",
     "lastUpdated": "Zuletzt aktualisiert: {{date}}",
-    "intro": "Bei ProcureGenius haben die Sicherheit und Vertraulichkeit Ihrer Daten höchste Priorität. Diese Datenschutzerklärung erläutert, welche Informationen wir erheben, wie wir sie verwenden und welche strengen Maßnahmen wir zu ihrem Schutz ergreifen.",
+    "intro": "Bei Procura haben die Sicherheit und Vertraulichkeit Ihrer Daten höchste Priorität. Diese Datenschutzerklärung erläutert, welche Informationen wir erheben, wie wir sie verwenden und welche strengen Maßnahmen wir zu ihrem Schutz ergreifen.",
     "sections": {
       "intro": {
         "title": "1. Einleitung und Geltungsbereich",
-        "content": "Diese Datenschutzerklärung gilt für alle von ProcureGenius angebotenen Dienste, einschließlich der ERP-Plattform, des Finanzverwaltungsmoduls, des Einkaufs- und Lieferantenverwaltungssystems sowie des KI-Assistenten „Copilote“. Mit dem Zugriff auf unsere Dienste bestätigen Sie, diese Erklärung gelesen zu haben, und akzeptieren sie vollständig. ProcureGenius ist der Verantwortliche für die Verarbeitung Ihrer personenbezogenen Daten im Sinne der Datenschutz-Grundverordnung (DSGVO – Verordnung (EU) 2016/679)."
+        "content": "Diese Datenschutzerklärung gilt für alle von Procura angebotenen Dienste, einschließlich der ERP-Plattform, des Finanzverwaltungsmoduls, des Einkaufs- und Lieferantenverwaltungssystems sowie des KI-Assistenten „Copilote“. Mit dem Zugriff auf unsere Dienste bestätigen Sie, diese Erklärung gelesen zu haben, und akzeptieren sie vollständig. Procura ist der Verantwortliche für die Verarbeitung Ihrer personenbezogenen Daten im Sinne der Datenschutz-Grundverordnung (DSGVO – Verordnung (EU) 2016/679)."
       },
       "data": {
         "title": "2. Erhobene Daten",
@@ -61,7 +61,7 @@
       },
       "ai": {
         "title": "4. Künstliche Intelligenz und automatisierte Verarbeitung",
-        "content": "Der KI-Assistent „Copilote“ von ProcureGenius nutzt Ihre Betriebsdaten ausschließlich, um Ihnen innerhalb Ihres Arbeitsbereichs Analysen, Empfehlungen und Automatisierungen bereitzustellen. Ihre vertraulichen Daten werden niemals zum Training öffentlicher KI-Modelle verwendet oder zu Zwecken des maschinellen Lernens an Dritte weitergegeben. Die automatisierte Verarbeitung bleibt unter Ihrer Kontrolle, und Sie haben jederzeit das Recht, ihr zu widersprechen."
+        "content": "Der KI-Assistent „Copilote“ von Procura nutzt Ihre Betriebsdaten ausschließlich, um Ihnen innerhalb Ihres Arbeitsbereichs Analysen, Empfehlungen und Automatisierungen bereitzustellen. Ihre vertraulichen Daten werden niemals zum Training öffentlicher KI-Modelle verwendet oder zu Zwecken des maschinellen Lernens an Dritte weitergegeben. Die automatisierte Verarbeitung bleibt unter Ihrer Kontrolle, und Sie haben jederzeit das Recht, ihr zu widersprechen."
       },
       "security": {
         "title": "5. Sicherheit und Hosting",
@@ -69,7 +69,7 @@
       },
       "rights": {
         "title": "6. Ihre Rechte",
-        "content": "Gemäß DSGVO haben Sie folgende Rechte in Bezug auf Ihre personenbezogenen Daten: Recht auf Auskunft, Recht auf Berichtigung, Recht auf Löschung („Recht auf Vergessenwerden“), Recht auf Einschränkung der Verarbeitung, Recht auf Datenübertragbarkeit, Widerspruchsrecht. Um diese Rechte auszuüben, wenden Sie sich an unseren Datenschutzbeauftragten unter: privacy@procuregenius.com. Wir verpflichten uns, jede Anfrage innerhalb von 30 Tagen zu beantworten."
+        "content": "Gemäß DSGVO haben Sie folgende Rechte in Bezug auf Ihre personenbezogenen Daten: Recht auf Auskunft, Recht auf Berichtigung, Recht auf Löschung („Recht auf Vergessenwerden“), Recht auf Einschränkung der Verarbeitung, Recht auf Datenübertragbarkeit, Widerspruchsrecht. Um diese Rechte auszuüben, wenden Sie sich an unseren Datenschutzbeauftragten unter: report.makeitreal@gmail.com. Wir verpflichten uns, jede Anfrage innerhalb von 30 Tagen zu beantworten."
       },
       "cookies": {
         "title": "7. Cookies und Tracker",
@@ -77,7 +77,7 @@
       },
       "contact": {
         "title": "8. Kontakt und Beschwerden",
-        "content": "Bei Fragen zu dieser Erklärung oder zur Verarbeitung Ihrer personenbezogenen Daten erreichen Sie uns unter: privacy@procuregenius.com. Bei ungelösten Streitigkeiten haben Sie das Recht, Beschwerde bei Ihrer nationalen Datenschutzbehörde einzulegen."
+        "content": "Bei Fragen zu dieser Erklärung oder zur Verarbeitung Ihrer personenbezogenen Daten erreichen Sie uns unter: report.makeitreal@gmail.com. Bei ungelösten Streitigkeiten haben Sie das Recht, Beschwerde bei Ihrer nationalen Datenschutzbehörde einzulegen."
       }
     },
     "gdprBadge": "DSGVO-konform",
@@ -93,39 +93,39 @@
     "sections": {
       "acceptance": {
         "title": "1. Annahme der Bedingungen",
-        "content": "Durch den Zugriff auf die ProcureGenius-Plattform und die Nutzung unserer Dienste erklären Sie sich mit diesen Nutzungsbedingungen einverstanden. Wenn Sie diese Bedingungen nicht akzeptieren, müssen Sie die Nutzung unserer Dienste sofort einstellen. Diese Bedingungen stellen eine rechtsverbindliche Vereinbarung zwischen Ihnen (oder Ihrer Organisation) und ProcureGenius dar."
+        "content": "Durch den Zugriff auf die Procura-Plattform und die Nutzung unserer Dienste erklären Sie sich mit diesen Nutzungsbedingungen einverstanden. Wenn Sie diese Bedingungen nicht akzeptieren, müssen Sie die Nutzung unserer Dienste sofort einstellen. Diese Bedingungen stellen eine rechtsverbindliche Vereinbarung zwischen Ihnen (oder Ihrer Organisation) und Procura dar."
       },
       "services": {
         "title": "2. Beschreibung der Dienste",
-        "content": "ProcureGenius bietet eine SaaS-Plattform für die Unternehmensverwaltung mit: einem vollständigen ERP-Modul (Einkauf, Lager, Lieferanten), einem Finanz- und Buchhaltungssystem, dem KI-Assistenten „Copilote“ für Analysen und Automatisierung, Reporting- und Dashboard-Tools sowie einem Benachrichtigungs- und Warnsystem. Die Dienste sind über Webbrowser und mobile App zugänglich. Wir behalten uns vor, unsere Funktionen weiterzuentwickeln, sofern die Benutzer mit angemessener Frist informiert werden."
+        "content": "Procura bietet eine SaaS-Plattform für die Unternehmensverwaltung mit: einem vollständigen ERP-Modul (Einkauf, Lager, Lieferanten), einem Finanz- und Buchhaltungssystem, dem KI-Assistenten „Copilote“ für Analysen und Automatisierung, Reporting- und Dashboard-Tools sowie einem Benachrichtigungs- und Warnsystem. Die Dienste sind über Webbrowser und mobile App zugänglich. Wir behalten uns vor, unsere Funktionen weiterzuentwickeln, sofern die Benutzer mit angemessener Frist informiert werden."
       },
       "accounts": {
         "title": "3. Benutzerkonten und Verantwortlichkeiten",
-        "content": "Sie allein sind für die Vertraulichkeit Ihrer Anmeldedaten und für alle über Ihr Konto ausgeführten Aktivitäten verantwortlich. Sie verpflichten sich, ProcureGenius unverzüglich über jede unbefugte Nutzung Ihres Kontos zu informieren. Jeder Benutzer muss eine reale Person sein; von mehreren Personen gemeinsam genutzte Konten sind ohne ausdrückliche Genehmigung untersagt. Der Administrator der Organisation ist für die Verwaltung der Zugänge seiner Teammitglieder verantwortlich."
+        "content": "Sie allein sind für die Vertraulichkeit Ihrer Anmeldedaten und für alle über Ihr Konto ausgeführten Aktivitäten verantwortlich. Sie verpflichten sich, Procura unverzüglich über jede unbefugte Nutzung Ihres Kontos zu informieren. Jeder Benutzer muss eine reale Person sein; von mehreren Personen gemeinsam genutzte Konten sind ohne ausdrückliche Genehmigung untersagt. Der Administrator der Organisation ist für die Verwaltung der Zugänge seiner Teammitglieder verantwortlich."
       },
       "usage_rules": {
         "title": "4. Richtlinie zur zulässigen Nutzung",
-        "content": "Mit der Nutzung von ProcureGenius verpflichten Sie sich, Folgendes zu unterlassen: die Plattform für illegale oder betrügerische Zwecke zu nutzen; zu versuchen, auf Daten anderer Organisationen zuzugreifen; Viren, Malware oder anderen schädlichen Code einzuschleusen; unsere Software zurückzuentwickeln oder zu dekompilieren; nicht autorisierte automatisierte Bots oder Skripte einzusetzen. Jeder Verstoß gegen diese Regeln kann zur sofortigen Sperrung Ihres Kontos führen."
+        "content": "Mit der Nutzung von Procura verpflichten Sie sich, Folgendes zu unterlassen: die Plattform für illegale oder betrügerische Zwecke zu nutzen; zu versuchen, auf Daten anderer Organisationen zuzugreifen; Viren, Malware oder anderen schädlichen Code einzuschleusen; unsere Software zurückzuentwickeln oder zu dekompilieren; nicht autorisierte automatisierte Bots oder Skripte einzusetzen. Jeder Verstoß gegen diese Regeln kann zur sofortigen Sperrung Ihres Kontos führen."
       },
       "subscription": {
         "title": "5. Abonnement und Abrechnung",
-        "content": "Der Zugang zu ProcureGenius setzt die Zahlung eines monatlichen oder jährlichen Abonnements gemäß dem gewählten Plan voraus. Die Preise verstehen sich zuzüglich Steuern und der jeweils geltenden MwSt. Die Verlängerung erfolgt automatisch, sofern nicht vor dem Fälligkeitsdatum gekündigt wird. Bei Zahlungsverzug kann der Zugang zu den Diensten nach einer Kulanzfrist von 7 Tagen gesperrt werden. Bei Neuanmeldungen werden Rückerstattungen innerhalb von 14 Tagen nach Abschluss des Abonnements gewährt."
+        "content": "Der Zugang zu Procura setzt die Zahlung eines monatlichen oder jährlichen Abonnements gemäß dem gewählten Plan voraus. Die Preise verstehen sich zuzüglich Steuern und der jeweils geltenden MwSt. Die Verlängerung erfolgt automatisch, sofern nicht vor dem Fälligkeitsdatum gekündigt wird. Bei Zahlungsverzug kann der Zugang zu den Diensten nach einer Kulanzfrist von 7 Tagen gesperrt werden. Bei Neuanmeldungen werden Rückerstattungen innerhalb von 14 Tagen nach Abschluss des Abonnements gewährt."
       },
       "intellectual_property": {
         "title": "6. Geistiges Eigentum",
-        "content": "Alle Bestandteile der ProcureGenius-Plattform (Software, Oberfläche, Marken, Logos, KI-Algorithmen, Dokumentation) sind ausschließliches Eigentum von ProcureGenius und durch das Recht des geistigen Eigentums geschützt. Sie behalten das volle Eigentum an allen Daten, die Sie auf der Plattform importieren oder erstellen. ProcureGenius beansprucht keinerlei Eigentumsrechte an Ihren Geschäftsdaten."
+        "content": "Alle Bestandteile der Procura-Plattform (Software, Oberfläche, Marken, Logos, KI-Algorithmen, Dokumentation) sind ausschließliches Eigentum von Procura und durch das Recht des geistigen Eigentums geschützt. Sie behalten das volle Eigentum an allen Daten, die Sie auf der Plattform importieren oder erstellen. Procura beansprucht keinerlei Eigentumsrechte an Ihren Geschäftsdaten."
       },
       "liability": {
         "title": "7. Haftungsbeschränkung",
-        "content": "ProcureGenius verpflichtet sich zu einer Dienstverfügbarkeit von 99,5 % pro Monat (SLA). Im Falle einer Unterbrechung ist unsere Haftung auf eine anteilige Rückerstattung für den Ausfallzeitraum beschränkt. ProcureGenius haftet nicht für indirekte Schäden, entgangenen Gewinn oder immaterielle Schäden. Die KI-Unterstützung dient nur zur Orientierung; geschäftliche Entscheidungen liegen vollständig in Ihrer Verantwortung."
+        "content": "Procura verpflichtet sich zu einer Dienstverfügbarkeit von 99,5 % pro Monat (SLA). Im Falle einer Unterbrechung ist unsere Haftung auf eine anteilige Rückerstattung für den Ausfallzeitraum beschränkt. Procura haftet nicht für indirekte Schäden, entgangenen Gewinn oder immaterielle Schäden. Die KI-Unterstützung dient nur zur Orientierung; geschäftliche Entscheidungen liegen vollständig in Ihrer Verantwortung."
       },
       "termination": {
         "title": "8. Kündigung",
-        "content": "Sie können Ihr Abonnement jederzeit in Ihren Kontoeinstellungen kündigen. Die Kündigung wird zum Ende des laufenden Abrechnungszeitraums wirksam. ProcureGenius behält sich das Recht vor, Ihren Zugang bei Verstößen gegen diese Bedingungen, Zahlungsverzug oder betrügerischer Nutzung zu kündigen oder zu sperren. Nach der Kündigung bleiben Ihre Daten 90 Tage lang exportierbar und werden danach sicher gelöscht."
+        "content": "Sie können Ihr Abonnement jederzeit in Ihren Kontoeinstellungen kündigen. Die Kündigung wird zum Ende des laufenden Abrechnungszeitraums wirksam. Procura behält sich das Recht vor, Ihren Zugang bei Verstößen gegen diese Bedingungen, Zahlungsverzug oder betrügerischer Nutzung zu kündigen oder zu sperren. Nach der Kündigung bleiben Ihre Daten 90 Tage lang exportierbar und werden danach sicher gelöscht."
       },
       "governing_law": {
         "title": "9. Anwendbares Recht und Gerichtsstand",
-        "content": "Diese Bedingungen unterliegen französischem Recht. Im Streitfall vereinbaren die Parteien, vor jedem gerichtlichen Verfahren eine gütliche Einigung anzustreben. Kommt keine gütliche Einigung zustande, unterliegt jeder Rechtsstreit der ausschließlichen Zuständigkeit der Gerichte in Paris. Bei Fragen zu diesen Bedingungen: legal@procuregenius.com."
+        "content": "Diese Bedingungen unterliegen französischem Recht. Im Streitfall vereinbaren die Parteien, vor jedem gerichtlichen Verfahren eine gütliche Einigung anzustreben. Kommt keine gütliche Einigung zustande, unterliegt jeder Rechtsstreit der ausschließlichen Zuständigkeit der Gerichte in Paris. Bei Fragen zu diesen Bedingungen: report.makeitreal@gmail.com."
       }
     },
     "legalBadge": "Rechtsdokument",

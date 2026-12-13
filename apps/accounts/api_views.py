@@ -846,7 +846,7 @@ def email_config_test(request):
         test_email = request.data.get('test_email', request.user.email)
         
         email = EmailMessage(
-            subject='Test de configuration email - ProcureGenius',
+            subject='Test de configuration email - Procura',
             body=f"""
 Bonjour,
 
@@ -861,7 +861,7 @@ Configuration testée:
 Si vous recevez cet email, votre configuration est correcte !
 
 Cordialement,
-ProcureGenius
+Procura
             """,
             from_email=f"{config.default_from_name} <{config.default_from_email}>",
             to=[test_email],

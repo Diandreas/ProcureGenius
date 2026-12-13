@@ -1,4 +1,4 @@
-Invitation à Soumissionner - ProcureGenius
+Invitation à Soumissionner - Procura
 
 Bonjour {{ supplier_name }},
 
@@ -17,7 +17,7 @@ Code d'accès : {{ access_token }}
 Nous avons hâte de recevoir votre soumission !
 
 Cordialement,
-L'équipe ProcureGenius
+L'équipe Procura
 
 ---
 Cet email a été envoyé automatiquement. Merci de ne pas y répondre.

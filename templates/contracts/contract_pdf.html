@@ -68,7 +68,7 @@
 
 <!-- En-tête -->
 <div class="header">
-    <div class="company-name">ProcureGenius</div>
+    <div class="company-name">Procura</div>
     <div class="contract-number">{{ contract.contract_number }}</div>
     <div class="contract-title">{{ contract.title }}</div>
     <div style="margin-top:0.4rem">
@@ -155,7 +155,7 @@
 
 <!-- Notes de bas de page -->
 <div class="footer-notes">
-    Document généré le {{ contract.updated_at|date:"d/m/Y à H:i" }} via ProcureGenius.
+    Document généré le {{ contract.updated_at|date:"d/m/Y à H:i" }} via Procura.
     {% if contract.template %}Basé sur le modèle: {{ contract.template.name }}.{% endif %}
     Ce document est confidentiel.
 </div>

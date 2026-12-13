@@ -129,7 +129,7 @@ class TokenMonitor:
         if admin_email:
             try:
                 send_mail(
-                    subject=f"[{level}] ProcureGenius - Budget Tokens IA",
+                    subject=f"[{level}] Procura - Budget Tokens IA",
                     message=f"{message}\n\nOrganization ID: {org_id}\nUser ID: {user_id}",
                     from_email=settings.DEFAULT_FROM_EMAIL,
                     recipient_list=[admin_email],

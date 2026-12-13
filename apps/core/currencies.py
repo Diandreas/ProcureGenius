@@ -1,5 +1,5 @@
 """
-Currency configuration for ProcureGenius
+Currency configuration for Procura
 Comprehensive list of 35+ currencies including FCFA and major world currencies
 """
 

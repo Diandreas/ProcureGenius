@@ -132,7 +132,7 @@ const Help = () => {
             mb: 0.5,
           }}
         >
-          {t('help:title', 'Centre d\'aide ProcureGenius')}
+          {t('help:title', 'Centre d\'aide Procura')}
         </Typography>
         <Typography
           variant="body2"

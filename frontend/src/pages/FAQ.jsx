@@ -50,9 +50,9 @@ const FAQ = () => {
       questions: [
         {
           id: 'faq-1',
-          question: 'Qu\'est-ce que ProcureGenius ?',
+          question: 'Qu\'est-ce que Procura ?',
           answer:
-            'ProcureGenius est une solution complète de gestion des achats et de la relation fournisseur. Elle vous permet de gérer vos fournisseurs, bons de commande, factures, produits et clients dans une interface unique et intuitive.',
+            'Procura est une solution complète de gestion des achats et de la relation fournisseur. Elle vous permet de gérer vos fournisseurs, bons de commande, factures, produits et clients dans une interface unique et intuitive.',
         },
         {
           id: 'faq-2',
@@ -62,15 +62,15 @@ const FAQ = () => {
         },
         {
           id: 'faq-3',
-          question: 'Combien coûte ProcureGenius ?',
+          question: 'Combien coûte Procura ?',
           answer:
-            'ProcureGenius propose plusieurs formules adaptées à vos besoins. Consultez notre page Tarifs pour voir les différentes options. Nous offrons également une période d\'essai gratuite pour tester la plateforme.',
+            'Procura propose plusieurs formules adaptées à vos besoins. Consultez notre page Tarifs pour voir les différentes options. Nous offrons également une période d\'essai gratuite pour tester la plateforme.',
         },
         {
           id: 'faq-4',
           question: 'Puis-je importer mes données existantes ?',
           answer:
-            'Oui, ProcureGenius propose plusieurs options d\'import : import Excel pour les données en masse, import de factures PDF via l\'IA, et une API pour des intégrations personnalisées. Notre équipe peut vous accompagner dans la migration de vos données.',
+            'Oui, Procura propose plusieurs options d\'import : import Excel pour les données en masse, import de factures PDF via l\'IA, et une API pour des intégrations personnalisées. Notre équipe peut vous accompagner dans la migration de vos données.',
         },
       ],
     },
@@ -238,13 +238,13 @@ const FAQ = () => {
           id: 'faq-26',
           question: 'Y a-t-il une application mobile ?',
           answer:
-            'ProcureGenius est une application web responsive qui fonctionne parfaitement sur mobile et tablette. Vous pouvez l\'installer comme application (PWA) sur votre téléphone pour un accès rapide.',
+            'Procura est une application web responsive qui fonctionne parfaitement sur mobile et tablette. Vous pouvez l\'installer comme application (PWA) sur votre téléphone pour un accès rapide.',
         },
         {
           id: 'faq-27',
-          question: 'Puis-je intégrer ProcureGenius avec d\'autres outils ?',
+          question: 'Puis-je intégrer Procura avec d\'autres outils ?',
           answer:
-            'Oui, ProcureGenius propose une API REST pour des intégrations personnalisées. Nous proposons également des connecteurs pour les logiciels comptables populaires. Contactez le support pour plus d\'informations.',
+            'Oui, Procura propose une API REST pour des intégrations personnalisées. Nous proposons également des connecteurs pour les logiciels comptables populaires. Contactez le support pour plus d\'informations.',
         },
       ],
     },
@@ -524,7 +524,7 @@ const FAQ = () => {
           variant="contained"
           size="small"
           sx={{ minHeight: 36 }}
-          onClick={() => window.open('mailto:support@procuregenius.com', '_blank')}
+          onClick={() => window.open('mailto:report.makeitreal@gmail.com', '_blank')}
         >
           {t('help:faq.contactSupport', 'Contacter le support')}
         </Button>

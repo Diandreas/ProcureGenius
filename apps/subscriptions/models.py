@@ -1,5 +1,5 @@
 """
-Modèles pour le système d'abonnement ProcureGenius
+Modèles pour le système d'abonnement Procura
 3 plans: Free (gratuit avec pub), Standard (12€/mois), Premium (199€/mois)
 """
 from django.db import models

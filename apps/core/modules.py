@@ -1,5 +1,5 @@
 """
-Module configuration and access control for ProcureGenius
+Module configuration and access control for Procura
 Defines available modules, profile types, and access helpers
 """
 

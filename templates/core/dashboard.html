@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Dashboard - ProcureGenius{% endblock %}
+{% block title %}Dashboard - Procura{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -427,7 +427,7 @@
             <div class="welcome-section">
                 <div class="welcome-text">
                     <h1>Bienvenue, {{ user.first_name|default:user.username }} !</h1>
-                    <p>Voici un aperçu de votre activité ProcureGenius</p>
+                    <p>Voici un aperçu de votre activité Procura</p>
                 </div>
                 <div class="quick-actions">
                     <a href="{% url 'purchase_orders:purchase_order_create' %}" class="btn-modern btn-primary-modern">

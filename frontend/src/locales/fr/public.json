@@ -37,11 +37,11 @@
   "privacy": {
     "title": "Politique de Confidentialité",
     "lastUpdated": "Dernière mise à jour : {{date}}",
-    "intro": "Chez ProcureGenius, la sécurité et la confidentialité de vos données constituent notre première priorité. Cette politique de confidentialité détaille les informations que nous collectons, la manière dont nous les utilisons, et les mesures strictes que nous prenons pour les protéger.",
+    "intro": "Chez Procura, la sécurité et la confidentialité de vos données constituent notre première priorité. Cette politique de confidentialité détaille les informations que nous collectons, la manière dont nous les utilisons, et les mesures strictes que nous prenons pour les protéger.",
     "sections": {
       "intro": {
         "title": "1. Introduction et champ d'application",
-        "content": "La présente politique de confidentialité s'applique à l'ensemble des services proposés par ProcureGenius SAS, incluant la plateforme ERP, le module de gestion financière, le système de gestion des achats et des fournisseurs, ainsi que l'assistant IA « Copilote ». En accédant à nos services, vous reconnaissez avoir pris connaissance de la présente politique et l'acceptez dans son intégralité. ProcureGenius est responsable du traitement de vos données personnelles au sens du Règlement Général sur la Protection des Données (RGPD – Règlement UE 2016/679)."
+        "content": "La présente politique de confidentialité s'applique à l'ensemble des services proposés par Procura, incluant la plateforme ERP, le module de gestion financière, le système de gestion des achats et des fournisseurs, ainsi que l'assistant IA « Copilote ». En accédant à nos services, vous reconnaissez avoir pris connaissance de la présente politique et l'acceptez dans son intégralité. Procura est responsable du traitement de vos données personnelles au sens du Règlement Général sur la Protection des Données (RGPD – Règlement UE 2016/679)."
       },
       "data": {
         "title": "2. Données collectées",
@@ -61,7 +61,7 @@
       },
       "ai": {
         "title": "4. Intelligence Artificielle et traitement automatisé",
-        "content": "L'assistant IA « Copilote » de ProcureGenius utilise vos données opérationnelles uniquement pour vous fournir des analyses, recommandations et automatisations dans le cadre de votre espace de travail. Vos données confidentielles ne sont en aucun cas utilisées pour entraîner des modèles d'IA publics ou partagées avec des tiers à des fins d'apprentissage automatique. Les traitements automatisés restent sous votre contrôle et vous disposez d'un droit d'opposition à tout moment."
+        "content": "L'assistant IA « Copilote » de Procura utilise vos données opérationnelles uniquement pour vous fournir des analyses, recommandations et automatisations dans le cadre de votre espace de travail. Vos données confidentielles ne sont en aucun cas utilisées pour entraîner des modèles d'IA publics ou partagées avec des tiers à des fins d'apprentissage automatique. Les traitements automatisés restent sous votre contrôle et vous disposez d'un droit d'opposition à tout moment."
       },
       "security": {
         "title": "5. Sécurité et hébergement",
@@ -69,7 +69,7 @@
       },
       "rights": {
         "title": "6. Vos droits",
-        "content": "Conformément au RGPD, vous disposez des droits suivants sur vos données personnelles : droit d'accès, droit de rectification, droit à l'effacement (« droit à l'oubli »), droit à la limitation du traitement, droit à la portabilité des données, droit d'opposition. Pour exercer ces droits, contactez notre Délégué à la Protection des Données à l'adresse : privacy@procuregenius.com. Nous nous engageons à répondre à toute demande dans un délai de 30 jours."
+        "content": "Conformément au RGPD, vous disposez des droits suivants sur vos données personnelles : droit d'accès, droit de rectification, droit à l'effacement (« droit à l'oubli »), droit à la limitation du traitement, droit à la portabilité des données, droit d'opposition. Pour exercer ces droits, contactez notre Délégué à la Protection des Données à l'adresse : report.makeitreal@gmail.com. Nous nous engageons à répondre à toute demande dans un délai de 30 jours."
       },
       "cookies": {
         "title": "7. Cookies et traceurs",
@@ -77,7 +77,7 @@
       },
       "contact": {
         "title": "8. Contact et réclamations",
-        "content": "Pour toute question relative à cette politique ou au traitement de vos données personnelles, vous pouvez nous contacter à : privacy@procuregenius.com. En cas de litige non résolu, vous avez le droit d'introduire une réclamation auprès de la CNIL (Commission Nationale de l'Informatique et des Libertés) à l'adresse www.cnil.fr."
+        "content": "Pour toute question relative à cette politique ou au traitement de vos données personnelles, vous pouvez nous contacter à : report.makeitreal@gmail.com. En cas de litige non résolu, vous avez le droit d'introduire une réclamation auprès de la CNIL (Commission Nationale de l'Informatique et des Libertés) à l'adresse www.cnil.fr."
       }
     },
     "gdprBadge": "RGPD conforme",
@@ -93,39 +93,39 @@
     "sections": {
       "acceptance": {
         "title": "1. Acceptation des conditions",
-        "content": "En accédant à la plateforme ProcureGenius et en utilisant nos services, vous acceptez d'être lié par les présentes Conditions Générales d'Utilisation (CGU). Si vous n'acceptez pas ces conditions, vous devez cesser immédiatement d'utiliser nos services. Ces CGU constituent un accord légalement contraignant entre vous (ou votre organisation) et ProcureGenius SAS, société par actions simplifiée au capital de 10 000 €, immatriculée au RCS de Paris."
+        "content": "En accédant à la plateforme Procura et en utilisant nos services, vous acceptez d'être lié par les présentes Conditions Générales d'Utilisation (CGU). Si vous n'acceptez pas ces conditions, vous devez cesser immédiatement d'utiliser nos services. Ces CGU constituent un accord légalement contraignant entre vous (ou votre organisation) et Procura, société par actions simplifiée au capital de 10 000 €, immatriculée au RCS de Paris."
       },
       "services": {
         "title": "2. Description des services",
-        "content": "ProcureGenius propose une plateforme SaaS de gestion d'entreprise intégrant : un module ERP complet (achats, stocks, fournisseurs), un système de gestion financière et comptable, un assistant IA « Copilote » pour l'analyse et l'automatisation, des outils de reporting et de tableaux de bord, ainsi qu'un système de notifications et d'alertes. Les services sont accessibles via navigateur web et application mobile. Nous nous réservons le droit de faire évoluer nos fonctionnalités, sous réserve d'en informer les utilisateurs avec un préavis raisonnable."
+        "content": "Procura propose une plateforme SaaS de gestion d'entreprise intégrant : un module ERP complet (achats, stocks, fournisseurs), un système de gestion financière et comptable, un assistant IA « Copilote » pour l'analyse et l'automatisation, des outils de reporting et de tableaux de bord, ainsi qu'un système de notifications et d'alertes. Les services sont accessibles via navigateur web et application mobile. Nous nous réservons le droit de faire évoluer nos fonctionnalités, sous réserve d'en informer les utilisateurs avec un préavis raisonnable."
       },
       "accounts": {
         "title": "3. Comptes utilisateurs et responsabilités",
-        "content": "Vous êtes seul responsable du maintien de la confidentialité de vos identifiants de connexion et de toutes les activités effectuées depuis votre compte. Vous vous engagez à notifier immédiatement ProcureGenius de toute utilisation non autorisée de votre compte. Chaque utilisateur doit être une personne physique réelle ; les comptes partagés entre plusieurs personnes sont interdits sans autorisation explicite. L'administrateur de l'organisation est responsable de la gestion des accès des membres de son équipe."
+        "content": "Vous êtes seul responsable du maintien de la confidentialité de vos identifiants de connexion et de toutes les activités effectuées depuis votre compte. Vous vous engagez à notifier immédiatement Procura de toute utilisation non autorisée de votre compte. Chaque utilisateur doit être une personne physique réelle ; les comptes partagés entre plusieurs personnes sont interdits sans autorisation explicite. L'administrateur de l'organisation est responsable de la gestion des accès des membres de son équipe."
       },
       "usage_rules": {
         "title": "4. Règles d'utilisation acceptable",
-        "content": "En utilisant ProcureGenius, vous vous engagez à ne pas : utiliser la plateforme à des fins illégales ou frauduleuses ; tenter d'accéder à des données appartenant à d'autres organisations ; introduire des virus, malwares ou tout code malveillant ; procéder à du reverse engineering ou décompiler nos logiciels ; utiliser des robots ou scripts automatisés non autorisés. Tout manquement à ces règles pourra entraîner la suspension immédiate de votre compte."
+        "content": "En utilisant Procura, vous vous engagez à ne pas : utiliser la plateforme à des fins illégales ou frauduleuses ; tenter d'accéder à des données appartenant à d'autres organisations ; introduire des virus, malwares ou tout code malveillant ; procéder à du reverse engineering ou décompiler nos logiciels ; utiliser des robots ou scripts automatisés non autorisés. Tout manquement à ces règles pourra entraîner la suspension immédiate de votre compte."
       },
       "subscription": {
         "title": "5. Abonnement et facturation",
-        "content": "L'accès à ProcureGenius est soumis au paiement d'un abonnement mensuel ou annuel selon la formule choisie. Les tarifs sont indiqués hors taxes et soumis à la TVA applicable. Le renouvellement est automatique sauf résiliation avant la date d'échéance. En cas de non-paiement, l'accès aux services peut être suspendu après un délai de grâce de 7 jours. Les remboursements sont accordés dans un délai de 14 jours suivant la souscription pour les nouvelles inscriptions."
+        "content": "L'accès à Procura est soumis au paiement d'un abonnement mensuel ou annuel selon la formule choisie. Les tarifs sont indiqués hors taxes et soumis à la TVA applicable. Le renouvellement est automatique sauf résiliation avant la date d'échéance. En cas de non-paiement, l'accès aux services peut être suspendu après un délai de grâce de 7 jours. Les remboursements sont accordés dans un délai de 14 jours suivant la souscription pour les nouvelles inscriptions."
       },
       "intellectual_property": {
         "title": "6. Propriété intellectuelle",
-        "content": "L'ensemble des éléments constituant la plateforme ProcureGenius (logiciel, interface, marques, logos, algorithmes IA, documentation) sont la propriété exclusive de ProcureGenius SAS et sont protégés par le droit de la propriété intellectuelle. Vous conservez la pleine propriété de l'ensemble des données que vous importez ou créez sur la plateforme. ProcureGenius ne revendique aucun droit de propriété sur vos données métier."
+        "content": "L'ensemble des éléments constituant la plateforme Procura (logiciel, interface, marques, logos, algorithmes IA, documentation) sont la propriété exclusive de Procura et sont protégés par le droit de la propriété intellectuelle. Vous conservez la pleine propriété de l'ensemble des données que vous importez ou créez sur la plateforme. Procura ne revendique aucun droit de propriété sur vos données métier."
       },
       "liability": {
         "title": "7. Limitation de responsabilité",
-        "content": "ProcureGenius s'engage à maintenir une disponibilité de service de 99,5 % par mois (SLA). En cas d'interruption, notre responsabilité est limitée au remboursement proportionnel de la période d'indisponibilité. ProcureGenius ne saurait être tenu responsable des pertes indirectes, manques à gagner ou préjudices immatériels. L'assistance IA est fournie à titre indicatif ; les décisions métier restent sous votre entière responsabilité."
+        "content": "Procura s'engage à maintenir une disponibilité de service de 99,5 % par mois (SLA). En cas d'interruption, notre responsabilité est limitée au remboursement proportionnel de la période d'indisponibilité. Procura ne saurait être tenu responsable des pertes indirectes, manques à gagner ou préjudices immatériels. L'assistance IA est fournie à titre indicatif ; les décisions métier restent sous votre entière responsabilité."
       },
       "termination": {
         "title": "8. Résiliation",
-        "content": "Vous pouvez résilier votre abonnement à tout moment depuis les paramètres de votre compte. La résiliation prend effet à la fin de la période de facturation en cours. ProcureGenius se réserve le droit de résilier ou suspendre votre accès en cas de violation des présentes CGU, de non-paiement ou d'utilisation frauduleuse. À la résiliation, vos données restent exportables pendant 90 jours, puis sont supprimées de manière sécurisée."
+        "content": "Vous pouvez résilier votre abonnement à tout moment depuis les paramètres de votre compte. La résiliation prend effet à la fin de la période de facturation en cours. Procura se réserve le droit de résilier ou suspendre votre accès en cas de violation des présentes CGU, de non-paiement ou d'utilisation frauduleuse. À la résiliation, vos données restent exportables pendant 90 jours, puis sont supprimées de manière sécurisée."
       },
       "governing_law": {
         "title": "9. Droit applicable et juridiction",
-        "content": "Les présentes CGU sont régies par le droit français. En cas de litige, les parties s'engagent à rechercher une solution amiable avant tout recours judiciaire. À défaut d'accord amiable, tout litige sera soumis à la compétence exclusive des tribunaux de Paris. Pour toute question relative aux présentes CGU : legal@procuregenius.com."
+        "content": "Les présentes CGU sont régies par le droit français. En cas de litige, les parties s'engagent à rechercher une solution amiable avant tout recours judiciaire. À défaut d'accord amiable, tout litige sera soumis à la compétence exclusive des tribunaux de Paris. Pour toute question relative aux présentes CGU : report.makeitreal@gmail.com."
       }
     },
     "legalBadge": "Document légal",

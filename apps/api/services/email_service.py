@@ -82,9 +82,9 @@ class InvoiceEmailService:
 
             # Préparer l'email avec traductions
             if language == 'en':
-                subject = f"Invoice {invoice.invoice_number} - ProcureGenius"
+                subject = f"Invoice {invoice.invoice_number} - Procura"
             else:
-                subject = f"Facture {invoice.invoice_number} - ProcureGenius"
+                subject = f"Facture {invoice.invoice_number} - Procura"
             
             # Utiliser le message personnalisé si fourni, sinon utiliser le template par défaut
             # Note: Le message personnalisé est utilisé tel quel (l'utilisateur peut le traduire)
@@ -127,7 +127,7 @@ class InvoiceEmailService:
                             <div style="white-space: pre-wrap;">{custom_message}</div>
                             <p>{_('The PDF of your invoice is attached to this email.')}</p>
                             <div class="footer">
-                                <p><strong>ProcureGenius</strong></p>
+                                <p><strong>Procura</strong></p>
                                 <p>{_('Procurement and invoice management system')}</p>
                             </div>
                         </div>
@@ -145,7 +145,7 @@ class InvoiceEmailService:
 {pdf_attached}
 
 {regards},
-ProcureGenius
+Procura
                 """
             else:
                 # Corps de l'email HTML par défaut
@@ -225,7 +225,7 @@ ProcureGenius
                 <div class="container">
                     <div class="header">
                         <h1 style="margin: 0; font-size: 28px;">Nouvelle Facture</h1>
-                        <p style="margin: 10px 0 0 0; opacity: 0.9;">ProcureGenius</p>
+                        <p style="margin: 10px 0 0 0; opacity: 0.9;">Procura</p>
                     </div>
 
                     <div class="content">
@@ -259,7 +259,7 @@ ProcureGenius
                         <p>{_('If you have any questions, please do not hesitate to contact us.')}</p>
 
                         <div class="footer">
-                            <p><strong>ProcureGenius</strong></p>
+                            <p><strong>Procura</strong></p>
                             <p>{_('Procurement and invoice management system')}</p>
                             <p style="font-size: 0.8em; color: #999; margin-top: 10px;">
                                 {_('This is an automatic email, please do not reply directly.')}
@@ -299,11 +299,11 @@ ProcureGenius
 {contact_us}
 
 {regards},
-ProcureGenius
+Procura
             """
 
             # Déterminer l'email expéditeur
-            from_email = settings.DEFAULT_FROM_EMAIL if hasattr(settings, 'DEFAULT_FROM_EMAIL') else 'noreply@procuregenius.com'
+            from_email = settings.DEFAULT_FROM_EMAIL if hasattr(settings, 'DEFAULT_FROM_EMAIL') else 'noreply@procura.mirlab.cloud'
             if organization:
                 try:
                     from apps.accounts.models import EmailConfiguration
@@ -477,9 +477,9 @@ class PurchaseOrderEmailService:
 
             # Préparer l'email avec traductions
             if language == 'en':
-                subject = f"Purchase Order {po.po_number} - ProcureGenius"
+                subject = f"Purchase Order {po.po_number} - Procura"
             else:
-                subject = f"Bon de Commande {po.po_number} - ProcureGenius"
+                subject = f"Bon de Commande {po.po_number} - Procura"
 
             # Utiliser le message personnalisé si fourni
             if custom_message:
@@ -520,7 +520,7 @@ class PurchaseOrderEmailService:
                             <div style="white-space: pre-wrap;">{custom_message}</div>
                             <p>{_('The PDF of your purchase order is attached to this email.')}</p>
                             <div class="footer">
-                                <p><strong>ProcureGenius</strong></p>
+                                <p><strong>Procura</strong></p>
                                 <p>{_('Procurement and invoice management system')}</p>
                             </div>
                         </div>
@@ -538,7 +538,7 @@ class PurchaseOrderEmailService:
 {pdf_attached}
 
 {regards},
-ProcureGenius
+Procura
                 """
             else:
                 # Message par défaut
@@ -609,7 +609,7 @@ ProcureGenius
                     <div class="container">
                         <div class="header">
                             <h1 style="margin: 0; font-size: 28px;">{_('New Purchase Order')}</h1>
-                            <p style="margin: 10px 0 0 0; opacity: 0.9;">ProcureGenius</p>
+                            <p style="margin: 10px 0 0 0; opacity: 0.9;">Procura</p>
                         </div>
 
                         <div class="content">
@@ -643,7 +643,7 @@ ProcureGenius
                             <p>{_('If you have any questions, please do not hesitate to contact us.')}</p>
 
                             <div class="footer">
-                                <p><strong>ProcureGenius</strong></p>
+                                <p><strong>Procura</strong></p>
                                 <p>{_('Procurement and invoice management system')}</p>
                                 <p style="font-size: 0.8em; color: #999; margin-top: 10px;">
                                     {_('This is an automatic email, please do not reply directly.')}
@@ -682,11 +682,11 @@ ProcureGenius
 {contact_us}
 
 {regards},
-ProcureGenius
+Procura
                 """
 
             # Déterminer l'email expéditeur
-            from_email = settings.DEFAULT_FROM_EMAIL if hasattr(settings, 'DEFAULT_FROM_EMAIL') else 'noreply@procuregenius.com'
+            from_email = settings.DEFAULT_FROM_EMAIL if hasattr(settings, 'DEFAULT_FROM_EMAIL') else 'noreply@procura.mirlab.cloud'
             if organization:
                 try:
                     from apps.accounts.models import EmailConfiguration
@@ -794,10 +794,10 @@ body{{font-family:Arial,sans-serif;color:#333;line-height:1.6}}
 <p>{greeting},</p>
 <div style="white-space:pre-wrap">{message_text}</div>
 <p><br><strong>Réf. :</strong> {contract.contract_number} — {contract.title}</p>
-<div class="footer"><p><strong>ProcureGenius</strong></p></div>
+<div class="footer"><p><strong>Procura</strong></p></div>
 </div></div></body></html>"""
 
-            from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@procuregenius.com')
+            from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@procura.mirlab.cloud')
             if organization:
                 try:
                     from apps.accounts.models import EmailConfiguration

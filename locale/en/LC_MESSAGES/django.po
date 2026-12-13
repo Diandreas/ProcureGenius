@@ -1,13 +1,13 @@
-# English translations for ProcureGenius
+# English translations for Procura
 # Copyright (C) 2024
-# This file is distributed under the same license as the ProcureGenius package.
+# This file is distributed under the same license as the Procura package.
 msgid ""
 msgstr ""
-"Project-Id-Version: ProcureGenius 1.0\n"
+"Project-Id-Version: Procura 1.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2024-01-01 12:00+0000\n"
 "PO-Revision-Date: 2024-01-01 12:00+0000\n"
-"Last-Translator: ProcureGenius Team\n"
+"Last-Translator: Procura Team\n"
 "Language-Team: English\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
@@ -16,8 +16,8 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 # Navigation et interface générale
-msgid "ProcureGenius"
-msgstr "ProcureGenius"
+msgid "Procura"
+msgstr "Procura"
 
 msgid "Tableau de bord"
 msgstr "Dashboard"

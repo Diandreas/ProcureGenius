@@ -123,11 +123,11 @@ function Settings() {
   });
   const [settings, setSettings] = useState({
     // Paramètres généraux
-    companyName: 'ProcureGenius Inc.',
+    companyName: '',
     companyAddress: '123 Rue Principal, Montréal, QC H1A 1A1',
     companyPhone: '(514) 123-4567',
-    companyEmail: 'contact@procuregenius.com',
-    companyWebsite: 'www.procuregenius.com',
+    companyEmail: '',
+    companyWebsite: '',
     companyLogo: '',
 
     // Paramètres de taxation
@@ -952,7 +952,7 @@ function Settings() {
                 fullWidth
                 label={t('settings:legacySettings.senderEmail')}
                 type="email"
-                placeholder="noreply@procuregenius.com"
+                placeholder="noreply@procura.mirlab.cloud"
               />
             </Grid>
             <Grid item xs={12} md={6}>

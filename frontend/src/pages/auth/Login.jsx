@@ -118,7 +118,7 @@ function Login() {
             boxShadow: `0 4px 16px ${ACCENT}40`,
           }}>
             <Typography sx={{ color: 'white', fontSize: '0.72rem', fontWeight: 700, letterSpacing: 1.5, textTransform: 'uppercase' }}>
-              ProcureGenius
+              Procura
             </Typography>
           </Box>
 

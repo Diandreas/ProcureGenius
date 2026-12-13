@@ -39,7 +39,7 @@ export default function TermsOfService() {
           <Typography sx={{ fontSize: 'inherit', fontWeight: 600, color: 'text.primary', mb: 0.25 }}>
             {t('public:terms.footer.questions')}
           </Typography>
-          {t('public:terms.footer.contactUs')} <strong>legal@procuregenius.com</strong>
+          {t('public:terms.footer.contactUs')} <strong>report.makeitreal@gmail.com</strong>
         </>
       )}
     />

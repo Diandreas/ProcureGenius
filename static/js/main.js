@@ -1,4 +1,4 @@
-// ProcureGenius Main JavaScript
+// Procura Main JavaScript
 
 document.addEventListener('DOMContentLoaded', function() {
     // Auto-hide alerts after 5 seconds

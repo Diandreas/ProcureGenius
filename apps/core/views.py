@@ -128,7 +128,7 @@ def dashboard(request):
     
     context = {
         'user': request.user,
-        'title': 'Tableau de bord - ProcureGenius',
+        'title': 'Tableau de bord - Procura',
         'stats': {
             'total_pos': total_pos,
             'pos_growth': pos_growth,
@@ -165,7 +165,7 @@ def home(request):
     if request.user.is_authenticated:
         return dashboard(request)
     return render(request, 'core/home.html', {
-        'title': 'Bienvenue sur ProcureGenius'
+        'title': 'Bienvenue sur Procura'
     })
 
 

@@ -183,7 +183,7 @@ class QuickBooksService:
 
 
 class QuickBooksImporter:
-    """Importeur de données depuis QuickBooks vers ProcureGenius"""
+    """Importeur de données depuis QuickBooks vers Procura"""
 
     def __init__(self, job: MigrationJob, connection: QuickBooksConnection):
         self.job = job
@@ -193,7 +193,7 @@ class QuickBooksImporter:
         self.skipped_count = 0
 
     def _map_vendor_to_supplier(self, vendor: Dict) -> Dict:
-        """Mappe un vendor QuickBooks vers un fournisseur ProcureGenius"""
+        """Mappe un vendor QuickBooks vers un fournisseur Procura"""
         return {
             'name': vendor.get('DisplayName', ''),
             'email': vendor.get('PrimaryEmailAddr', {}).get('Address', ''),
@@ -205,7 +205,7 @@ class QuickBooksImporter:
         }
 
     def _map_customer_to_client(self, customer: Dict) -> Dict:
-        """Mappe un customer QuickBooks vers un client ProcureGenius"""
+        """Mappe un customer QuickBooks vers un client Procura"""
         return {
             'name': customer.get('DisplayName', ''),
             'email': customer.get('PrimaryEmailAddr', {}).get('Address', ''),
@@ -215,7 +215,7 @@ class QuickBooksImporter:
         }
 
     def _map_item_to_product(self, item: Dict) -> Dict:
-        """Mappe un item QuickBooks vers un produit ProcureGenius"""
+        """Mappe un item QuickBooks vers un produit Procura"""
         return {
             'name': item.get('Name', ''),
             'sku': item.get('Sku', item.get('Id', '')),
