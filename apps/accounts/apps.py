@@ -8,4 +8,5 @@ class AccountsConfig(AppConfig):
     verbose_name = _('Comptes et Authentification')
 
     def ready(self):
-        import apps.accounts.signals
+        import apps.accounts.signals  # noqa: F401
+        import apps.accounts.checks  # noqa: F401

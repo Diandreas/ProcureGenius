@@ -19,6 +19,7 @@ export const PAGES_MULTILINGUES = [
   { cle: 'privacy', chemin: '/privacy' },
   { cle: 'terms', chemin: '/terms' },
   { cle: 'blog', chemin: '/blog' },
+  { cle: 'accountDeletion', chemin: '/account-deletion' },
 ];
 
 /** Pages publiques en français seulement (aucune pour l'instant : le blog existe en fr, en et de). */

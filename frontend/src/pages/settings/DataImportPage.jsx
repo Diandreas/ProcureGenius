@@ -754,7 +754,7 @@ const DataImportPage = () => {
                     </Box>
                 );
 
-            case 2:
+            case 2: {
                 const config = ENTITY_CONFIGS[selectedEntity];
                 const allDestFields = [...config.fields.required, ...config.fields.optional];
                 const mappedRequired = config.fields.required.filter(f => Object.values(fieldMapping).includes(f));
@@ -848,6 +848,7 @@ const DataImportPage = () => {
                         </TableContainer>
                     </Box>
                 );
+            }
 
             case 3:
                 return (

@@ -73,21 +73,27 @@ class SubscriptionSerializer(serializers.ModelSerializer):
     is_trial = serializers.BooleanField(read_only=True)
     trial_days_remaining = serializers.IntegerField(read_only=True)
     is_active_or_trial = serializers.BooleanField(read_only=True)
+    # Abonnement récurrent Stripe (portail, changement de plan proratisé) —
+    # payment_method seul ne suffit pas (anciennes lignes à 'stripe' par défaut).
+    has_stripe_subscription = serializers.BooleanField(read_only=True)
+    # Période payée par Mobile Money en cours (renouvellement manuel).
+    has_paid_mobile_money_period = serializers.BooleanField(read_only=True)
 
     class Meta:
         model = Subscription
         fields = [
             'id', 'plan', 'plan_code', 'status', 'billing_period',
             'started_at', 'trial_ends_at', 'current_period_start',
-            'current_period_end', 'cancelled_at',
+            'current_period_end', 'cancelled_at', 'past_due_since',
             'payment_method', 'paypal_subscription_id',
+            'has_stripe_subscription', 'has_paid_mobile_money_period',
             'is_trial', 'trial_days_remaining', 'is_active_or_trial',
             'invoices_this_month', 'purchase_orders_this_month',
             'ai_requests_this_month',
         ]
         read_only_fields = [
             'id', 'started_at', 'trial_ends_at', 'current_period_start',
-            'current_period_end', 'cancelled_at', 'invoices_this_month',
+            'current_period_end', 'cancelled_at', 'past_due_since', 'invoices_this_month',
             'purchase_orders_this_month', 'ai_requests_this_month',
         ]
 
@@ -161,6 +167,7 @@ class SubscriptionPaymentSerializer(serializers.ModelSerializer):
             'id', 'subscription_info', 'amount', 'currency',
             'status', 'payment_method', 'transaction_id',
             'paypal_order_id', 'period_start', 'period_end',
+            'invoice_pdf_url', 'invoice_hosted_url',
             'created_at', 'notes'
         ]
         read_only_fields = fields

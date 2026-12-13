@@ -73,9 +73,9 @@ function construirePage(gabarit, meta) {
 }
 
 const LIBELLES = {
-  fr: { blog: 'Blog Procura', faq: 'Questions fréquentes', lire: 'À lire aussi', titreListe: 'Blog Procura : facturation, comptabilité et gestion', prefixe: '' },
-  en: { blog: 'Procura blog', faq: 'Frequently asked questions', lire: 'Read next', titreListe: 'Procura blog: invoicing, bookkeeping and small business tips', prefixe: '/en' },
-  de: { blog: 'Procura-Blog', faq: 'Häufig gestellte Fragen', lire: 'Weiterlesen', titreListe: 'Procura-Blog: Rechnungen, Buchhaltung und Tipps für kleine Unternehmen', prefixe: '/de' },
+  fr: { sources: 'Sources', blog: 'Blog Procura', faq: 'Questions fréquentes', lire: 'À lire aussi', titreListe: 'Blog Procura : facturation, comptabilité et gestion', prefixe: '' },
+  en: { sources: 'Sources', blog: 'Procura blog', faq: 'Frequently asked questions', lire: 'Read next', titreListe: 'Procura blog: invoicing, bookkeeping and small business tips', prefixe: '/en' },
+  de: { sources: 'Quellen', blog: 'Procura-Blog', faq: 'Häufig gestellte Fragen', lire: 'Weiterlesen', titreListe: 'Procura-Blog: Rechnungen, Buchhaltung und Tipps für kleine Unternehmen', prefixe: '/de' },
 };
 const CLES_CATEGORIES = {
   'Gestion': 'management', 'Image de marque': 'branding', 'Intelligence artificielle': 'ai', 'Trésorerie': 'cashFlow',
@@ -90,6 +90,7 @@ function libelleCategorie(cat, langue) {
   } catch { return cat; }
 }
 
+let SOURCES_ARTICLES = {};
 const STYLE_STATIQUE = "max-width:760px;margin:0 auto;padding:32px 20px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.7;color:#0f172a";
 
 // Article du blog en HTML simple (même contenu que BlogPost.jsx)
@@ -109,13 +110,17 @@ function htmlArticle(article, autres) {
   const faq = (article.faq || []).length
     ? `<section><h2>${L.faq}</h2>${article.faq.map((f) => `<h3>${echapper(f.q)}</h3><p>${echapper(f.a)}</p>`).join('')}</section>`
     : '';
+  const srcs = (article.sources || (SOURCES_ARTICLES || {})[article.slug] || []);
+  const sources = srcs.length
+    ? `<section><h2>${L.sources}</h2><ul>${srcs.map((x) => `<li><a href="${echapper(x.url)}" rel="noopener noreferrer">${echapper(x.label)}</a></li>`).join('')}</ul></section>`
+    : '';
   const liens = autres.length
     ? `<nav><h2>${L.lire}</h2><ul>${autres.map((a) => `<li><a href="${cheminDe(a)}">${echapper(a.title)}</a></li>`).join('')}</ul></nav>`
     : '';
   return `<main style="${STYLE_STATIQUE}"><article><p><a href="${L.prefixe}/blog">${L.blog}</a> · ${echapper(libelleCategorie(article.category, langueDe(article)))}</p>`
     + `<h1>${echapper(article.title)}</h1><p><strong>${echapper(article.excerpt)}</strong></p>`
     + `<p><time datetime="${echapper(article.date)}">${echapper(article.date)}</time> · ${echapper(article.readingTime || '')}</p>`
-    + `${blocs}${faq}</article>${liens}</main>`;
+    + `${blocs}${sources}${faq}</article>${liens}</main>`;
 }
 
 // Page Blog : la liste des articles en HTML simple
@@ -140,7 +145,8 @@ export default function seoPrerender() {
     configResolved(config) { dossierBuild = path.resolve(config.root, config.build.outDir); },
     async closeBundle() {
       const site = await importerModule(path.join(ici, 'src', 'seo', 'site.js'));
-      const { BLOG_POSTS } = await importerModule(path.join(ici, 'src', 'data', 'blogPosts.js'));
+      const { BLOG_POSTS, SOURCES_ARTICLES: SRC } = await importerModule(path.join(ici, 'src', 'data', 'blogPosts.js'));
+      SOURCES_ARTICLES = SRC || {};
       const { SITE, LANGUES_SEO, OG_LOCALE, PAGES_MULTILINGUES, PAGES_FR, cheminLangue, imagePartage } = site;
       const gabaritPath = path.join(dossierBuild, 'index.html');
       const gabarit = fs.readFileSync(gabaritPath, 'utf-8');
@@ -232,6 +238,7 @@ export default function seoPrerender() {
             '@context': 'https://schema.org', '@type': 'BlogPosting', headline: article.title,
             description: article.excerpt, image, datePublished: article.date, dateModified: article.date, inLanguage: langueA,
             mainEntityOfPage: url, author: { '@type': 'Organization', name: 'Procura' },
+            citation: (article.sources || SOURCES_ARTICLES[article.slug] || []).map((x) => x.url),
             publisher: { '@type': 'Organization', name: 'Procura', logo: { '@type': 'ImageObject', url: `${SITE}/main.png` } },
           }, ...((article.faq || []).length ? [{
             '@context': 'https://schema.org', '@type': 'FAQPage',

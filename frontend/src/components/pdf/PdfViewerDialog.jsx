@@ -17,7 +17,6 @@ import {
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { isNativePlatform, savePdfToDevice, sharePdf } from '../../services/pdfNative';
-// eslint-disable-next-line import/no-unresolved
 import { printPdfBlob } from '../../services/pdfPrint';
 import PdfJsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?worker';
 

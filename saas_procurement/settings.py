@@ -385,6 +385,42 @@ EMAIL_USE_TLS = True
 EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
 DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'noreply@procura.mirlab.cloud')
+# Boîte qui reçoit les messages du formulaire de contact et les demandes (suppression de compte…)
+CONTACT_EMAIL = os.getenv('CONTACT_EMAIL', 'procura.mirlab@gmail.com')
+
+# reCAPTCHA v2 du formulaire de contact public.
+# Les DEUX clés doivent être configurées ensemble, ou aucune : le captcha n'est
+# exigé que si les deux sont présentes (voir apps/accounts/captcha.py et le
+# check système accounts.W001). La clé de site est servie au front par
+# GET /api/v1/contact/config/ (source unique de vérité).
+RECAPTCHA_SECRET_KEY = os.getenv('RECAPTCHA_SECRET_KEY', '')
+
+
+def _lire_cle_env_frontend(nom):
+    """Lit simplement une variable dans frontend/.env (si présent), sans dépendance."""
+    chemin = BASE_DIR / 'frontend' / '.env'
+    try:
+        with open(chemin, encoding='utf-8') as fichier:
+            for ligne in fichier:
+                ligne = ligne.strip()
+                if not ligne or ligne.startswith('#') or '=' not in ligne:
+                    continue
+                cle, valeur = ligne.split('=', 1)
+                if cle.strip().removeprefix('export ').strip() == nom:
+                    return valeur.strip().strip('"').strip("'")
+    except OSError:
+        pass
+    return ''
+
+
+# Repli (compatibilité) : si RECAPTCHA_SITE_KEY manque côté backend, on reprend
+# la clé de site du front (VITE_RECAPTCHA_SITE_KEY, variable d'environnement
+# puis frontend/.env) pour continuer d'exiger le captcha.
+RECAPTCHA_SITE_KEY = (
+    os.getenv('RECAPTCHA_SITE_KEY', '')
+    or os.getenv('VITE_RECAPTCHA_SITE_KEY', '')
+    or _lire_cle_env_frontend('VITE_RECAPTCHA_SITE_KEY')
+)
 
 # Mistral AI configuration
 MISTRAL_API_KEY = os.getenv('MISTRAL_API_KEY', '')
@@ -415,6 +451,21 @@ PAYPAL_MODE = os.getenv('PAYPAL_MODE', 'sandbox')  # 'sandbox' or 'live'
 STRIPE_SECRET_KEY = os.getenv('STRIPE_SECRET_KEY', '')
 STRIPE_PUBLISHABLE_KEY = os.getenv('STRIPE_PUBLISHABLE_KEY', '')
 STRIPE_WEBHOOK_SECRET = os.getenv('STRIPE_WEBHOOK_SECRET', '')
+
+# Mobile Money (Orange Money / MTN MoMo, XAF) via Fapshi. Clés du service
+# Fapshi (dashboard.fapshi.com) : uniquement dans le .env du serveur, jamais
+# dans le front. Sans FAPSHI_API_USER/FAPSHI_API_KEY, l'option est masquée.
+FAPSHI_API_USER = os.getenv('FAPSHI_API_USER', '')
+FAPSHI_API_KEY = os.getenv('FAPSHI_API_KEY', '')
+# 'sandbox' (https://sandbox.fapshi.com, sans argent réel) ou 'live' (https://live.fapshi.com).
+FAPSHI_ENV = os.getenv('FAPSHI_ENV', 'sandbox').strip().lower()
+# Secret de webhook défini sur le service Fapshi : envoyé tel quel dans l'en-tête x-wh-secret.
+FAPSHI_WEBHOOK_SECRET = os.getenv('FAPSHI_WEBHOOK_SECRET', '')
+# Jours d'accès conservés après la fin d'une période payée par Mobile Money
+# (pas de prélèvement automatique) avant le retour au plan gratuit.
+FAPSHI_GRACE_DAYS = int(os.getenv('FAPSHI_GRACE_DAYS', '3'))
+# Jours pendant lesquels un abonnement en retard de paiement (past_due) reste utilisable.
+PAST_DUE_GRACE_DAYS = int(os.getenv('PAST_DUE_GRACE_DAYS', '7'))
 
 # Durée de l'essai gratuit (sans carte bancaire) offert à l'inscription, en jours.
 TRIAL_PERIOD_DAYS = int(os.getenv('TRIAL_PERIOD_DAYS', '30'))

@@ -4,8 +4,21 @@
       "name": "Free",
       "tagline": "To get started and discover Procura, with no commitment.",
       "cta": "Get started",
-      "features": ["1 user", "30 invoices / month", "20 clients", "50 products", "Dashboard", "PDF export"],
-      "missing": ["Purchase orders", "Suppliers", "Accounting", "Contracts", "AI assistant"]
+      "features": [
+        "1 user",
+        "30 invoices / month",
+        "20 clients",
+        "50 products",
+        "Dashboard",
+        "PDF export"
+      ],
+      "missing": [
+        "Purchase orders",
+        "Suppliers",
+        "Accounting",
+        "Contracts",
+        "AI assistant"
+      ]
     },
     "pro": {
       "name": "Pro",
@@ -21,7 +34,12 @@
         "AI assistant — 100 requests / month",
         "Ad-free"
       ],
-      "missing": ["Advanced accounting (management ratios, balance sheet)", "Margin analysis", "Restocking forecast", "E-Sourcing"]
+      "missing": [
+        "Advanced accounting (management ratios, balance sheet)",
+        "Margin analysis",
+        "Restocking forecast",
+        "E-Sourcing"
+      ]
     },
     "business": {
       "name": "Business",
@@ -44,7 +62,13 @@
       "name": "Enterprise",
       "tagline": "Custom deployment for large organizations.",
       "cta": "Contact us",
-      "features": ["Everything in Business", "Dedicated onboarding", "Custom integrations", "Guaranteed SLA", "Account manager"]
+      "features": [
+        "Everything in Business",
+        "Dedicated onboarding",
+        "Custom integrations",
+        "Guaranteed SLA",
+        "Account manager"
+      ]
     }
   },
   "billing": {
@@ -102,7 +126,10 @@
       "keep": "Keep my subscription",
       "cancelling": "Cancelling…",
       "confirm": "Confirm cancellation"
-    }
+    },
+    "paidUntilMobileMoney": "Paid with Mobile Money until {{date}}.",
+    "renew": "Renew",
+    "securePaymentMobileMoney": "Secure payment with Mobile Money (Orange Money, MTN MoMo) or bank card. Your account is activated as soon as the payment is confirmed."
   },
   "seats": {
     "title": "Manage seats",
@@ -167,7 +194,9 @@
   "pastDue": {
     "message": "Your subscription payment failed. Update your payment method to keep access.",
     "opening": "Opening…",
-    "updatePayment": "Update payment"
+    "updatePayment": "Update payment",
+    "messageMobileMoney": "Your Mobile Money period has ended. Renew to keep access to your plan.",
+    "renew": "Renew"
   },
   "modules": {
     "activate": "Enable {{module}}",
@@ -183,42 +212,82 @@
       "dashboard": {
         "name": "Dashboard",
         "description": "Overview of your business with real-time statistics",
-        "features": ["Performance statistics", "Interactive charts", "Recent activity", "Key performance indicators (KPIs)"]
+        "features": [
+          "Performance statistics",
+          "Interactive charts",
+          "Recent activity",
+          "Key performance indicators (KPIs)"
+        ]
       },
       "suppliers": {
         "name": "Suppliers",
         "description": "Manage your supplier relationships efficiently",
-        "features": ["Supplier database", "Performance evaluation", "Order history", "CSV import/export"]
+        "features": [
+          "Supplier database",
+          "Performance evaluation",
+          "Order history",
+          "CSV import/export"
+        ]
       },
       "purchase-orders": {
         "name": "Purchase orders",
         "description": "Create and track your purchase orders",
-        "features": ["Purchase order creation", "Delivery tracking", "Multi-level approvals", "PDF generation"]
+        "features": [
+          "Purchase order creation",
+          "Delivery tracking",
+          "Multi-level approvals",
+          "PDF generation"
+        ]
       },
       "invoices": {
         "name": "Invoices",
         "description": "Manage your invoicing and payments",
-        "features": ["Invoice creation", "Payment tracking", "Automatic reminders", "Accounting reports"]
+        "features": [
+          "Invoice creation",
+          "Payment tracking",
+          "Automatic reminders",
+          "Accounting reports"
+        ]
       },
       "products": {
         "name": "Products",
         "description": "Manage your product catalog and inventory",
-        "features": ["Product catalog", "Inventory management", "Restocking alerts", "Stock movements"]
+        "features": [
+          "Product catalog",
+          "Inventory management",
+          "Restocking alerts",
+          "Stock movements"
+        ]
       },
       "clients": {
         "name": "Clients",
         "description": "Manage your client base",
-        "features": ["Client database", "Transaction history", "Behavior analysis", "Segmentation"]
+        "features": [
+          "Client database",
+          "Transaction history",
+          "Behavior analysis",
+          "Segmentation"
+        ]
       },
       "e-sourcing": {
         "name": "E-Sourcing",
         "description": "Manage your tenders and compare suppliers",
-        "features": ["RFQ creation", "Bid comparison", "Supplier evaluation", "Online negotiation"]
+        "features": [
+          "RFQ creation",
+          "Bid comparison",
+          "Supplier evaluation",
+          "Online negotiation"
+        ]
       },
       "contracts": {
         "name": "Contracts",
         "description": "Manage your supplier contracts",
-        "features": ["Contract management", "AI clause extraction", "Expiry alerts", "Template library"]
+        "features": [
+          "Contract management",
+          "AI clause extraction",
+          "Expiry alerts",
+          "Template library"
+        ]
       }
     }
   },
@@ -264,6 +333,48 @@
       "title": "Any questions before you get started?",
       "subtitle": "Our team replies in under 2 hours, Monday to Saturday, 8 am to 8 pm (WAT).",
       "email": "Send an email"
-    }
+    },
+    "indicativePricesMobileMoney": "Indicative prices in {{currency}}. By card, the subscription is billed in {{billingCurrency}}; with Orange Money or MTN MoMo, you pay directly in FCFA."
+  },
+  "payment": {
+    "chooseTitle": "Choose a payment method",
+    "chooseSubtitle": "{{plan}} · {{amount}}",
+    "mobileMoney": "Orange Money or MTN MoMo",
+    "mobileMoneyHint": "Pay in FCFA from your phone on the secure Fapshi page. Your plan is activated as soon as the payment is confirmed.",
+    "mobileMoneyNoAutoRenew": "No automatic charge: you renew yourself at the end of the period.",
+    "card": "Bank card",
+    "cardHint": "Visa, Mastercard. Renews automatically, cancel anytime.",
+    "recommended": "Recommended",
+    "unavailable": "No payment method is available right now. Please contact support.",
+    "mobileMoneyError": "Could not start the Mobile Money payment. Please try again.",
+    "planChanged": "Your plan has been changed.",
+    "mobileMoneyLine": "or {{amount}} {{period}} with Mobile Money",
+    "methodsTitle": "Accepted payment methods",
+    "methodCard": "Bank card",
+    "perMonthShort": "/ month",
+    "perYearShort": "/ year",
+    "amountToPay": "Amount: {{amount}}",
+    "payableWith": "Payable with Mobile Money"
+  },
+  "success": {
+    "checking": "Checking your payment…",
+    "activatedChip": "Subscription activated!",
+    "welcome": "Welcome to {{plan}}!",
+    "defaultPlan": "your new plan",
+    "activeText": "Your subscription is now active. You have access to every feature of your plan.",
+    "reference": "Reference: {{ref}}",
+    "goDashboard": "Go to dashboard",
+    "pendingTitle": "Confirming your payment",
+    "pendingText": "We are waiting for your payment to be confirmed. This page updates automatically.",
+    "pendingTextMobileMoney": "Approve the payment on your phone if you have not done so yet. This page updates automatically.",
+    "stillPendingText": "Confirmation is taking longer than expected. If you were charged, your subscription will be activated automatically within a few minutes.",
+    "failedTitle": "Payment not completed",
+    "failedText": "The operator did not confirm the payment (insufficient balance, declined or timed out). You can try again.",
+    "expiredTitle": "Payment link expired",
+    "expiredText": "This payment link is no longer valid. Start the payment again from the plans page.",
+    "errorTitle": "Could not verify",
+    "errorText": "We cannot confirm your payment right now. If you were charged, your subscription will be activated automatically.",
+    "checkAgain": "Check again",
+    "retryPayment": "Try paying again"
   }
 }

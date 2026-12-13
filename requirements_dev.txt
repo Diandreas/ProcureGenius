@@ -1,0 +1,6 @@
+# Outils de test (non installés en production).
+# Les tests des apps utilisent pytest : `python -m pytest apps/subscriptions`
+# (les nouveaux tests Django TestCase tournent aussi via `manage.py test`).
+-r requirements.txt
+pytest==9.2.0
+pytest-django==4.14.0

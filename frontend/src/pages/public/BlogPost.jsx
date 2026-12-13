@@ -7,7 +7,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import {
-  getPostBySlug, articlesDeLangue, cheminArticle, cheminBlog, langueArticle, traductionsArticle,
+  getPostBySlug, articlesDeLangue, cheminArticle, cheminBlog, langueArticle, traductionsArticle, fondArticle, sourcesArticle,
 } from '../../data/blogPosts';
 import { cheminSansLangue } from '../../seo/site';
 
@@ -183,14 +183,34 @@ export default function BlogPost() {
             </Box>
           </Box>
 
-          <Box
-            component="img"
-            src={post.cover}
-            alt={post.title}
-            sx={{ width: '100%', display: 'block', borderRadius: 1.5, border: `1px solid ${borderColor}`, mb: 4 }}
-          />
+          {post.cover && (
+            <Box
+              component="img"
+              src={post.cover}
+              alt={post.title}
+              sx={{ width: '100%', display: 'block', borderRadius: 1.5, border: `1px solid ${borderColor}`, mb: 4 }}
+            />
+          )}
 
           {post.body.map(renderBlock)}
+
+          {/* Sources officielles (liens vérifiés) */}
+          {sourcesArticle(post).length > 0 && (
+            <Box component="section" sx={{ mt: 5, p: 2, borderRadius: 1.5, border: `1px solid ${borderColor}` }}>
+              <Typography component="h2" sx={{ fontWeight: 800, color: headingColor, fontSize: '1.05rem', mb: 1 }}>
+                {t('public:blog.sourcesTitle', langue === 'de' ? 'Quellen' : 'Sources')}
+              </Typography>
+              <Box component="ul" sx={{ pl: 2.5, m: 0 }}>
+                {sourcesArticle(post).map((src) => (
+                  <Typography key={src.url} component="li" sx={{ color: textColor, fontSize: '0.92rem', lineHeight: 1.6, mb: 0.5 }}>
+                    <Box component="a" href={src.url} target="_blank" rel="noopener noreferrer" sx={{ color: accent, wordBreak: 'break-word' }}>
+                      {src.label}
+                    </Box>
+                  </Typography>
+                ))}
+              </Box>
+            </Box>
+          )}
 
           {/* Questions fréquentes (publiées aussi en FAQPage pour Google, voir seo-prerender.mjs) */}
           {Array.isArray(post.faq) && post.faq.length > 0 && (
@@ -225,7 +245,7 @@ export default function BlogPost() {
                     onClick={() => navigate(cheminArticle(r))}
                     sx={{ cursor: 'pointer', borderRadius: 1.5, overflow: 'hidden', border: `1px solid ${borderColor}`, transition: 'border-color 0.2s', '&:hover': { borderColor: `${accent}80` } }}
                   >
-                    <Box sx={{ height: 130, borderBottom: `1px solid ${borderColor}`, backgroundImage: `url(${r.cover})`, backgroundSize: 'cover', backgroundPosition: 'top center' }} />
+                    <Box sx={{ height: 130, borderBottom: `1px solid ${borderColor}`, background: fondArticle(r) }} />
                     <Box sx={{ p: 2 }}>
                       <Typography sx={{ fontWeight: 700, color: headingColor, fontSize: '0.95rem', lineHeight: 1.35 }}>
                         {r.title}

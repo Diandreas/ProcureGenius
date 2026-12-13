@@ -32,4 +32,9 @@ urlpatterns = [
     path('stripe/confirm-session/', api_views.stripe_confirm_session, name='stripe_confirm_session'),
     path('stripe/webhook/', api_views.stripe_webhook, name='stripe_webhook'),
     path('stripe/portal/', api_views.stripe_portal, name='stripe_portal'),
+
+    # Mobile Money (Fapshi : Orange Money, MTN MoMo)
+    path('fapshi/initiate/', api_views.fapshi_initiate, name='fapshi_initiate'),
+    path('fapshi/verify/', api_views.fapshi_verify, name='fapshi_verify'),
+    path('fapshi/webhook/', api_views.fapshi_webhook, name='fapshi_webhook'),
 ]

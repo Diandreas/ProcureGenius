@@ -4,14 +4,18 @@ import { PLANS } from '../data/pricingPlans';
 
 // Une seule requête par chargement de page, partagée par tous les composants.
 let enCours = null;
-const chargerFormules = () => {
+const chargerReponse = () => {
   if (!enCours) {
     enCours = api.get('/subscriptions/plans/')
-      .then((r) => r.data?.plans || [])
-      .catch(() => { enCours = null; return []; });
+      .then((r) => r.data || {})
+      .catch(() => { enCours = null; return {}; });
   }
   return enCours;
 };
+const chargerFormules = () => chargerReponse().then((d) => d.plans || []);
+
+// Avant la réponse du serveur (ou s'il est injoignable) : comportement historique, carte seule.
+const SANS_PAIEMENT = { stripe: true, mobile_money: false };
 
 /** Fusionne les textes locaux (arguments, fonctionnalités) avec les prix du serveur (Stripe). */
 const fusionner = (serveur) => PLANS.map((p) => {
@@ -25,6 +29,9 @@ const fusionner = (serveur) => PLANS.map((p) => {
     yearlyAvailable: Boolean(s.yearly_available),
     currency: s.currency || p.currency,
     seatPrice: Number(s.extra_user_price) || p.seatPrice,
+    // Prix en FCFA par Mobile Money (Fapshi), calculés par le serveur ; null si indisponible.
+    mobileMoneyMonthly: Number(s.mobile_money_price_monthly) || null,
+    mobileMoneyYearly: Number(s.mobile_money_price_yearly) || null,
   };
 });
 
@@ -60,14 +67,17 @@ export const nomPlan = (t, code, nom) => (
 
 /**
  * Formules avec les prix de Stripe.
- * { plans, annuelDisponible, siege: { prix, devise } }
+ * { plans, annuelDisponible, siege: { prix, devise }, moyensPaiement: { stripe, mobile_money } }
  */
 export default function usePlansTarifs() {
   const [plans, setPlans] = useState(PLANS);
+  // Moyens de paiement activés côté serveur (Mobile Money masqué sans clés Fapshi).
+  const [moyensPaiement, setMoyensPaiement] = useState(SANS_PAIEMENT);
 
   useEffect(() => {
     let vivant = true;
     chargerFormules().then((serveur) => { if (vivant && serveur.length) setPlans(fusionner(serveur)); });
+    chargerReponse().then((d) => { if (vivant && d.payment_providers) setMoyensPaiement({ ...SANS_PAIEMENT, ...d.payment_providers }); });
     return () => { vivant = false; };
   }, []);
 
@@ -78,5 +88,6 @@ export default function usePlansTarifs() {
     // L'option annuelle n'est proposée que si chaque formule payante a un prix annuel dans Stripe.
     annuelDisponible: payants.length > 0 && payants.every((p) => p.yearlyAvailable),
     siege: { prix: pro.seatPrice, devise: pro.currency || 'EUR' },
+    moyensPaiement,
   };
 }

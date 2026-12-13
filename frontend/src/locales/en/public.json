@@ -69,7 +69,7 @@
       },
       "rights": {
         "title": "6. Your Rights",
-        "content": "Under GDPR, you have the following rights over your personal data: right of access, right to rectification, right to erasure ('right to be forgotten'), right to restriction of processing, right to data portability, right to object. To exercise these rights, contact our Data Protection Officer at: report.makeitreal@gmail.com. We are committed to responding to any request within 30 days."
+        "content": "Under GDPR, you have the following rights over your personal data: right of access, right to rectification, right to erasure ('right to be forgotten'), right to restriction of processing, right to data portability, right to object. To exercise these rights, contact our Data Protection Officer at: procura.mirlab@gmail.com. We are committed to responding to any request within 30 days."
       },
       "cookies": {
         "title": "7. Cookies and Trackers",
@@ -77,7 +77,7 @@
       },
       "contact": {
         "title": "8. Contact and Complaints",
-        "content": "For any questions regarding this policy or the processing of your personal data, you can contact us at: report.makeitreal@gmail.com. In case of unresolved dispute, you have the right to lodge a complaint with your national data protection authority."
+        "content": "For any questions regarding this policy or the processing of your personal data, you can contact us at: procura.mirlab@gmail.com. In case of unresolved dispute, you have the right to lodge a complaint with your national data protection authority."
       }
     },
     "gdprBadge": "GDPR compliant",
@@ -125,7 +125,7 @@
       },
       "governing_law": {
         "title": "9. Governing Law and Jurisdiction",
-        "content": "These Terms are governed by French law. In case of dispute, the parties agree to seek an amicable solution before any legal proceedings. Failing an amicable agreement, any dispute will be submitted to the exclusive jurisdiction of the Paris courts. For any questions regarding these Terms: report.makeitreal@gmail.com."
+        "content": "These Terms are governed by French law. In case of dispute, the parties agree to seek an amicable solution before any legal proceedings. Failing an amicable agreement, any dispute will be submitted to the exclusive jurisdiction of the Paris courts. For any questions regarding these Terms: procura.mirlab@gmail.com."
       }
     },
     "legalBadge": "Legal document",
@@ -174,6 +174,7 @@
       "productivity": "Productivity",
       "invoicing": "Invoicing"
     },
+    "sourcesTitle": "Sources",
     "faqTitle": "Frequently asked questions",
     "notFound": "Article not found",
     "backToBlog": "Back to the blog",
@@ -206,5 +207,36 @@
     "message": "Sorry, the page you are looking for doesn't exist or has been moved.",
     "home": "Back to home",
     "support": "Contact support"
+  },
+  "accountDeletion": {
+    "badge": "Personal data",
+    "title": "Delete your Procura account",
+    "intro": "You can delete your Procura account and its associated data at any time, directly from the app (web or Android).",
+    "done": "Your account has been deleted. Thank you for using Procura.",
+    "howTitle": "How to delete your account in the app",
+    "howSteps": [
+      "Sign in to Procura (Android app or website).",
+      "Open Settings > Account > Profile & Security.",
+      "In the “Danger zone”, choose Delete my account.",
+      "Enter your password (unless you sign in with Google), type DELETE and confirm."
+    ],
+    "howNoAccess": "No longer have access to your account? Send a request through the support form below: we will verify that you own the account before deleting it.",
+    "deletedTitle": "Data that is deleted",
+    "deletedItems": [
+      "Your user account: name, email address, phone, password, preferences and login sessions.",
+      "If you are the only member of your company: the company and all its data (invoices, purchase orders, products, clients, suppliers, accounting entries, subscription, settings and documents).",
+      "If other members use the company: only your account is deleted or anonymized; company data stays available to the other members."
+    ],
+    "keptTitle": "Data that may be kept",
+    "keptItems": [
+      "Invoices and accounting records may have to be kept by the business owner to meet legal retention requirements: export them before deleting.",
+      "In a company with several members, documents you created stay attached to the company under an anonymized account.",
+      "Technical backups are purged within 30 days at most."
+    ],
+    "irreversible": "Deletion is permanent and irreversible.",
+    "contactTitle": "Need help?",
+    "contactText": "For any question or deletion request, contact us:",
+    "contactButton": "Support form",
+    "emailText": "By email (personal data):"
   }
 }

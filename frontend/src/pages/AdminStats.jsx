@@ -20,7 +20,7 @@ import api from '../services/api';
  */
 
 const fmt = (n) => (n == null ? '—' : new Intl.NumberFormat('fr-FR').format(n));
-const pct = (n) => (n == null ? '—' : `${n} %`);
+const pct = (n) => (n == null ? '—' : `${n}\u00A0%`);
 
 function KpiCard({ icon, label, value, sub, color }) {
   const theme = useTheme();

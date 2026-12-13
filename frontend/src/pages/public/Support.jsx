@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Box, Container, Typography, Grid, Button, TextField, Alert, CircularProgress, Stack, useTheme,
 } from '@mui/material';
@@ -13,7 +13,9 @@ import usePageMeta from '../../hooks/usePageMeta';
 // « Missing required parameters: sitekey » — et on n'exige pas de jeton.
 // Le serveur reste seul juge : si RECAPTCHA_SECRET_KEY y est configurée,
 // il refuse toujours un message sans jeton valide.
-const RECAPTCHA_SITE_KEY = (import.meta.env.VITE_RECAPTCHA_SITE_KEY || '').trim();
+// Repli seulement si GET /contact/config/ est injoignable : le serveur est la source
+// de vérité et n'active le captcha que si les DEUX clés (site + secrète) sont configurées.
+const FALLBACK_RECAPTCHA_SITE_KEY = (import.meta.env.VITE_RECAPTCHA_SITE_KEY || '').trim();
 
 const EMPTY_FORM = { name: '', email: '', subject: '', message: '' };
 
@@ -47,6 +49,22 @@ export default function PublicSupport() {
   const [sending, setSending] = useState(false);
   const [success, setSuccess] = useState(false);
   const [formError, setFormError] = useState('');
+  const [recaptchaSiteKey, setRecaptchaSiteKey] = useState(null); // null = configuration en cours
+
+  useEffect(() => {
+    let annule = false;
+    api.get('/contact/config/')
+      .then(({ data }) => {
+        if (annule) return;
+        const actif = Boolean(data?.captcha_enabled && data?.recaptcha_site_key);
+        setRecaptchaSiteKey(actif ? data.recaptcha_site_key : '');
+      })
+      .catch(() => { if (!annule) setRecaptchaSiteKey(FALLBACK_RECAPTCHA_SITE_KEY); });
+    return () => { annule = true; };
+  }, []);
+
+  const configLoading = recaptchaSiteKey === null;
+  const captchaEnabled = Boolean(recaptchaSiteKey);
 
   const handleChange = (e) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -57,8 +75,9 @@ export default function PublicSupport() {
     e.preventDefault();
     setFormError('');
 
+    if (configLoading) return;
     let recaptchaToken = '';
-    if (RECAPTCHA_SITE_KEY) {
+    if (captchaEnabled) {
       recaptchaToken = recaptchaRef.current?.getValue() || '';
       if (!recaptchaToken) {
         setFormError(t('public:support.form.recaptchaRequired'));
@@ -112,9 +131,9 @@ export default function PublicSupport() {
                     </Typography>
                   </Box>
                 </Box>
-                <Button href="mailto:report.makeitreal@gmail.com" variant="outlined" fullWidth
+                <Button href="mailto:procura.mirlab@gmail.com" variant="outlined" fullWidth
                   sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600 }}>
-                  report.makeitreal@gmail.com
+                  procura.mirlab@gmail.com
                 </Button>
               </Box>
 
@@ -193,9 +212,9 @@ export default function PublicSupport() {
                         placeholder={t('public:support.form.messagePlaceholder')} />
                     </Grid>
 
-                    {RECAPTCHA_SITE_KEY && (
+                    {captchaEnabled && (
                       <Grid item xs={12}>
-                        <ReCAPTCHA ref={recaptchaRef} sitekey={RECAPTCHA_SITE_KEY} theme={theme.palette.mode === 'dark' ? 'dark' : 'light'} />
+                        <ReCAPTCHA ref={recaptchaRef} sitekey={recaptchaSiteKey} theme={theme.palette.mode === 'dark' ? 'dark' : 'light'} />
                       </Grid>
                     )}
 
@@ -210,7 +229,7 @@ export default function PublicSupport() {
                         type="submit"
                         variant="contained"
                         disableElevation
-                        disabled={sending}
+                        disabled={sending || configLoading}
                         startIcon={sending ? <CircularProgress size={16} color="inherit" /> : <Send fontSize="small" />}
                         sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600, px: 3 }}
                       >

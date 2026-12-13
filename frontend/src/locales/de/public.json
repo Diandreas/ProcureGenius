@@ -69,7 +69,7 @@
       },
       "rights": {
         "title": "6. Ihre Rechte",
-        "content": "Gemäß DSGVO haben Sie folgende Rechte in Bezug auf Ihre personenbezogenen Daten: Recht auf Auskunft, Recht auf Berichtigung, Recht auf Löschung („Recht auf Vergessenwerden“), Recht auf Einschränkung der Verarbeitung, Recht auf Datenübertragbarkeit, Widerspruchsrecht. Um diese Rechte auszuüben, wenden Sie sich an unseren Datenschutzbeauftragten unter: report.makeitreal@gmail.com. Wir verpflichten uns, jede Anfrage innerhalb von 30 Tagen zu beantworten."
+        "content": "Gemäß DSGVO haben Sie folgende Rechte in Bezug auf Ihre personenbezogenen Daten: Recht auf Auskunft, Recht auf Berichtigung, Recht auf Löschung („Recht auf Vergessenwerden“), Recht auf Einschränkung der Verarbeitung, Recht auf Datenübertragbarkeit, Widerspruchsrecht. Um diese Rechte auszuüben, wenden Sie sich an unseren Datenschutzbeauftragten unter: procura.mirlab@gmail.com. Wir verpflichten uns, jede Anfrage innerhalb von 30 Tagen zu beantworten."
       },
       "cookies": {
         "title": "7. Cookies und Tracker",
@@ -77,7 +77,7 @@
       },
       "contact": {
         "title": "8. Kontakt und Beschwerden",
-        "content": "Bei Fragen zu dieser Erklärung oder zur Verarbeitung Ihrer personenbezogenen Daten erreichen Sie uns unter: report.makeitreal@gmail.com. Bei ungelösten Streitigkeiten haben Sie das Recht, Beschwerde bei Ihrer nationalen Datenschutzbehörde einzulegen."
+        "content": "Bei Fragen zu dieser Erklärung oder zur Verarbeitung Ihrer personenbezogenen Daten erreichen Sie uns unter: procura.mirlab@gmail.com. Bei ungelösten Streitigkeiten haben Sie das Recht, Beschwerde bei Ihrer nationalen Datenschutzbehörde einzulegen."
       }
     },
     "gdprBadge": "DSGVO-konform",
@@ -125,7 +125,7 @@
       },
       "governing_law": {
         "title": "9. Anwendbares Recht und Gerichtsstand",
-        "content": "Diese Bedingungen unterliegen französischem Recht. Im Streitfall vereinbaren die Parteien, vor jedem gerichtlichen Verfahren eine gütliche Einigung anzustreben. Kommt keine gütliche Einigung zustande, unterliegt jeder Rechtsstreit der ausschließlichen Zuständigkeit der Gerichte in Paris. Bei Fragen zu diesen Bedingungen: report.makeitreal@gmail.com."
+        "content": "Diese Bedingungen unterliegen französischem Recht. Im Streitfall vereinbaren die Parteien, vor jedem gerichtlichen Verfahren eine gütliche Einigung anzustreben. Kommt keine gütliche Einigung zustande, unterliegt jeder Rechtsstreit der ausschließlichen Zuständigkeit der Gerichte in Paris. Bei Fragen zu diesen Bedingungen: procura.mirlab@gmail.com."
       }
     },
     "legalBadge": "Rechtsdokument",
@@ -174,6 +174,7 @@
       "productivity": "Produktivität",
       "invoicing": "Rechnungsstellung"
     },
+    "sourcesTitle": "Quellen",
     "faqTitle": "Häufig gestellte Fragen",
     "notFound": "Artikel nicht gefunden",
     "backToBlog": "Zurück zum Blog",
@@ -206,5 +207,36 @@
     "message": "Die gesuchte Seite existiert leider nicht oder wurde verschoben.",
     "home": "Zur Startseite",
     "support": "Support kontaktieren"
+  },
+  "accountDeletion": {
+    "badge": "Personenbezogene Daten",
+    "title": "Ihr Procura-Konto löschen",
+    "intro": "Sie können Ihr Procura-Konto und die zugehörigen Daten jederzeit direkt in der App (Web oder Android) löschen.",
+    "done": "Ihr Konto wurde gelöscht. Danke, dass Sie Procura genutzt haben.",
+    "howTitle": "So löschen Sie Ihr Konto in der App",
+    "howSteps": [
+      "Melden Sie sich bei Procura an (Android-App oder Website).",
+      "Öffnen Sie Einstellungen > Konto > Profil & Sicherheit.",
+      "Wählen Sie in der „Gefahrenzone“ Mein Konto löschen.",
+      "Geben Sie Ihr Passwort ein (außer bei Google-Anmeldung), tippen Sie LÖSCHEN und bestätigen Sie."
+    ],
+    "howNoAccess": "Kein Zugriff mehr auf Ihr Konto? Stellen Sie die Anfrage über das Support-Formular unten: Wir prüfen, ob Sie der Kontoinhaber sind, bevor wir das Konto löschen.",
+    "deletedTitle": "Gelöschte Daten",
+    "deletedItems": [
+      "Ihr Benutzerkonto: Name, E-Mail-Adresse, Telefon, Passwort, Einstellungen und Anmeldesitzungen.",
+      "Wenn Sie das einzige Mitglied Ihres Unternehmens sind: das Unternehmen und alle seine Daten (Rechnungen, Bestellungen, Produkte, Kunden, Lieferanten, Buchungen, Abonnement, Einstellungen und Dokumente).",
+      "Wenn weitere Mitglieder das Unternehmen nutzen: Nur Ihr Konto wird gelöscht oder anonymisiert; die Unternehmensdaten bleiben für die anderen Mitglieder verfügbar."
+    ],
+    "keptTitle": "Daten, die aufbewahrt werden können",
+    "keptItems": [
+      "Rechnungen und Buchungsbelege müssen vom Unternehmensinhaber eventuell aufgrund gesetzlicher Aufbewahrungspflichten aufbewahrt werden: Exportieren Sie sie vor dem Löschen.",
+      "In einem Unternehmen mit mehreren Mitgliedern bleiben von Ihnen erstellte Dokumente unter einem anonymisierten Konto dem Unternehmen zugeordnet.",
+      "Technische Sicherungen werden spätestens nach 30 Tagen gelöscht."
+    ],
+    "irreversible": "Das Löschen ist endgültig und unwiderruflich.",
+    "contactTitle": "Brauchen Sie Hilfe?",
+    "contactText": "Bei Fragen oder für eine Löschanfrage kontaktieren Sie uns:",
+    "contactButton": "Support-Formular",
+    "emailText": "Per E-Mail (personenbezogene Daten):"
   }
 }

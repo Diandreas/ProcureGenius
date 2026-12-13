@@ -1,4 +1,5 @@
 from django.urls import path, include
+from apps.core import app_updates
 from . import views_stock
 from rest_framework.routers import DefaultRouter
 from apps.accounts.auth_api_views import ThrottledObtainAuthToken
@@ -9,6 +10,7 @@ from . import views_whatsapp
 from . import views_onboarding
 from apps.accounts import api_views as accounts_api_views
 from apps.accounts import auth_api_views
+from apps.accounts import account_deletion
 from apps.analytics import tracking as analytics_tracking
 
 app_name = 'api'
@@ -50,6 +52,7 @@ urlpatterns = [
     path('auth/google/', auth_api_views.api_google_login, name='api_google_login'),
     path('auth/change-password/', auth_api_views.api_change_password, name='api_change_password'),
     path('contact/', auth_api_views.api_contact, name='api_contact'),
+    path('contact/config/', auth_api_views.api_contact_config, name='api_contact_config'),
 
     # Accounts & User management APIs
     path('accounts/profile/', accounts_api_views.api_profile, name='api_profile'),
@@ -58,6 +61,8 @@ urlpatterns = [
     path('accounts/profile-types/', accounts_api_views.api_profile_types, name='api_profile_types'),
     path('accounts/organization/settings/', accounts_api_views.api_organization_settings, name='api_organization_settings'),
     path('accounts/countries/', accounts_api_views.api_countries, name='api_countries'),
+    # Suppression de compte (Google Play User Data policy / RGPD)
+    path('accounts/delete-account/', account_deletion.api_delete_account, name='api_delete_account'),
     # Outils de stock : scan, inventaires physiques, réception
     path('stock/scan/', views_stock.scan, name='stock_scan'),
     path('stock/assign-barcode/', views_stock.assign_barcode, name='stock_assign_barcode'),
@@ -112,6 +117,9 @@ urlpatterns = [
 
     # Subscriptions - Plans, quotas, billing
     path('subscriptions/', include('apps.subscriptions.urls')),
+
+    # Mises à jour à distance des écrans de l'app mobile (public, appelé par le plugin Capgo)
+    path('app-updates/check/', app_updates.check_update, name='app_updates_check'),
 
     # Core - Currencies and system utilities
     path('core/', include('apps.core.api_urls')),

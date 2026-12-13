@@ -90,7 +90,7 @@ const Help = () => {
         navigate('/help/shortcuts');
         break;
       case 'support':
-        window.open('mailto:report.makeitreal@gmail.com', '_blank');
+        window.open('mailto:procura.mirlab@gmail.com', '_blank');
         break;
       default:
         break;
@@ -362,7 +362,7 @@ const Help = () => {
             size="small"
             startIcon={<Support />}
             sx={{ minHeight: 36 }}
-            onClick={() => window.open('mailto:report.makeitreal@gmail.com', '_blank')}
+            onClick={() => window.open('mailto:procura.mirlab@gmail.com', '_blank')}
           >
             {t('help:needMoreHelp.contact', 'Contacter le support')}
           </Button>

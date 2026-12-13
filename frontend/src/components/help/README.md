@@ -263,4 +263,4 @@ const iconMap = {
 
 ## Support
 
-Pour toute question ou suggestion concernant ce module, contactez support@procuregenius.com.
+Pour toute question ou suggestion concernant ce module, contactez procura.mirlab@gmail.com.

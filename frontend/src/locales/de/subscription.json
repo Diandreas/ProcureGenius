@@ -4,8 +4,21 @@
       "name": "Kostenlos",
       "tagline": "Zum Einstieg und Kennenlernen von Procura, ganz ohne Verpflichtung.",
       "cta": "Jetzt starten",
-      "features": ["1 Benutzer", "30 Rechnungen / Monat", "20 Kunden", "50 Produkte", "Dashboard", "PDF-Export"],
-      "missing": ["Bestellungen", "Lieferanten", "Buchhaltung", "Verträge", "KI-Assistent"]
+      "features": [
+        "1 Benutzer",
+        "30 Rechnungen / Monat",
+        "20 Kunden",
+        "50 Produkte",
+        "Dashboard",
+        "PDF-Export"
+      ],
+      "missing": [
+        "Bestellungen",
+        "Lieferanten",
+        "Buchhaltung",
+        "Verträge",
+        "KI-Assistent"
+      ]
     },
     "pro": {
       "name": "Pro",
@@ -21,7 +34,12 @@
         "KI-Assistent — 100 Anfragen / Monat",
         "Werbefrei"
       ],
-      "missing": ["Erweiterte Buchhaltung (Kennzahlen, Bilanz)", "Margenanalyse", "Nachbestellprognose", "E-Sourcing"]
+      "missing": [
+        "Erweiterte Buchhaltung (Kennzahlen, Bilanz)",
+        "Margenanalyse",
+        "Nachbestellprognose",
+        "E-Sourcing"
+      ]
     },
     "business": {
       "name": "Business",
@@ -44,7 +62,13 @@
       "name": "Enterprise",
       "tagline": "Individuelle Bereitstellung für große Organisationen.",
       "cta": "Kontakt aufnehmen",
-      "features": ["Alles aus Business", "Persönliches Onboarding", "Individuelle Integrationen", "Garantiertes SLA", "Persönlicher Ansprechpartner"]
+      "features": [
+        "Alles aus Business",
+        "Persönliches Onboarding",
+        "Individuelle Integrationen",
+        "Garantiertes SLA",
+        "Persönlicher Ansprechpartner"
+      ]
     }
   },
   "billing": {
@@ -102,7 +126,10 @@
       "keep": "Abonnement behalten",
       "cancelling": "Wird gekündigt…",
       "confirm": "Kündigung bestätigen"
-    }
+    },
+    "paidUntilMobileMoney": "Mit Mobile Money bezahlt bis {{date}}.",
+    "renew": "Verlängern",
+    "securePaymentMobileMoney": "Sichere Zahlung per Mobile Money (Orange Money, MTN MoMo) oder Bankkarte. Ihr Konto wird aktiviert, sobald die Zahlung bestätigt ist."
   },
   "seats": {
     "title": "Plätze verwalten",
@@ -167,7 +194,9 @@
   "pastDue": {
     "message": "Die Zahlung Ihres Abonnements ist fehlgeschlagen. Aktualisieren Sie Ihre Zahlungsmethode, um den Zugriff zu behalten.",
     "opening": "Wird geöffnet…",
-    "updatePayment": "Zahlung aktualisieren"
+    "updatePayment": "Zahlung aktualisieren",
+    "messageMobileMoney": "Ihr mit Mobile Money bezahlter Zeitraum ist abgelaufen. Verlängern Sie, um Ihren Tarif zu behalten.",
+    "renew": "Verlängern"
   },
   "modules": {
     "activate": "{{module}} aktivieren",
@@ -183,42 +212,82 @@
       "dashboard": {
         "name": "Dashboard",
         "description": "Überblick über Ihr Geschäft mit Echtzeit-Statistiken",
-        "features": ["Leistungsstatistiken", "Interaktive Diagramme", "Letzte Aktivitäten", "Leistungskennzahlen (KPIs)"]
+        "features": [
+          "Leistungsstatistiken",
+          "Interaktive Diagramme",
+          "Letzte Aktivitäten",
+          "Leistungskennzahlen (KPIs)"
+        ]
       },
       "suppliers": {
         "name": "Lieferanten",
         "description": "Verwalten Sie Ihre Lieferantenbeziehungen effizient",
-        "features": ["Lieferantendatenbank", "Leistungsbewertung", "Bestellhistorie", "CSV-Import/-Export"]
+        "features": [
+          "Lieferantendatenbank",
+          "Leistungsbewertung",
+          "Bestellhistorie",
+          "CSV-Import/-Export"
+        ]
       },
       "purchase-orders": {
         "name": "Bestellungen",
         "description": "Erstellen und verfolgen Sie Ihre Bestellungen",
-        "features": ["Erstellung von Bestellungen", "Lieferverfolgung", "Mehrstufige Freigaben", "PDF-Erstellung"]
+        "features": [
+          "Erstellung von Bestellungen",
+          "Lieferverfolgung",
+          "Mehrstufige Freigaben",
+          "PDF-Erstellung"
+        ]
       },
       "invoices": {
         "name": "Rechnungen",
         "description": "Verwalten Sie Ihre Rechnungsstellung und Zahlungen",
-        "features": ["Rechnungserstellung", "Zahlungsverfolgung", "Automatische Mahnungen", "Buchhaltungsberichte"]
+        "features": [
+          "Rechnungserstellung",
+          "Zahlungsverfolgung",
+          "Automatische Mahnungen",
+          "Buchhaltungsberichte"
+        ]
       },
       "products": {
         "name": "Produkte",
         "description": "Verwalten Sie Ihren Produktkatalog und Ihren Lagerbestand",
-        "features": ["Produktkatalog", "Lagerverwaltung", "Nachbestellwarnungen", "Lagerbewegungen"]
+        "features": [
+          "Produktkatalog",
+          "Lagerverwaltung",
+          "Nachbestellwarnungen",
+          "Lagerbewegungen"
+        ]
       },
       "clients": {
         "name": "Kunden",
         "description": "Verwalten Sie Ihren Kundenstamm",
-        "features": ["Kundendatenbank", "Transaktionshistorie", "Verhaltensanalyse", "Segmentierung"]
+        "features": [
+          "Kundendatenbank",
+          "Transaktionshistorie",
+          "Verhaltensanalyse",
+          "Segmentierung"
+        ]
       },
       "e-sourcing": {
         "name": "E-Sourcing",
         "description": "Verwalten Sie Ihre Ausschreibungen und vergleichen Sie Lieferanten",
-        "features": ["RFQ-Erstellung", "Angebotsvergleich", "Lieferantenbewertung", "Online-Verhandlung"]
+        "features": [
+          "RFQ-Erstellung",
+          "Angebotsvergleich",
+          "Lieferantenbewertung",
+          "Online-Verhandlung"
+        ]
       },
       "contracts": {
         "name": "Verträge",
         "description": "Verwalten Sie Ihre Lieferantenverträge",
-        "features": ["Vertragsverwaltung", "KI-Extraktion von Klauseln", "Ablaufwarnungen", "Vorlagenbibliothek"]
+        "features": [
+          "Vertragsverwaltung",
+          "KI-Extraktion von Klauseln",
+          "Ablaufwarnungen",
+          "Vorlagenbibliothek"
+        ]
       }
     }
   },
@@ -264,6 +333,48 @@
       "title": "Noch Fragen vor dem Start?",
       "subtitle": "Unser Team antwortet in weniger als 2 Stunden, Montag bis Samstag, 8 bis 20 Uhr (WAT).",
       "email": "E-Mail senden"
-    }
+    },
+    "indicativePricesMobileMoney": "Richtpreise in {{currency}}. Per Karte wird das Abo in {{billingCurrency}} abgerechnet; mit Orange Money oder MTN MoMo zahlen Sie direkt in FCFA."
+  },
+  "payment": {
+    "chooseTitle": "Zahlungsmethode wählen",
+    "chooseSubtitle": "{{plan}} · {{amount}}",
+    "mobileMoney": "Orange Money oder MTN MoMo",
+    "mobileMoneyHint": "Bezahlen Sie in FCFA per Handy auf der sicheren Fapshi-Seite. Ihr Tarif wird sofort nach der Bestätigung aktiviert.",
+    "mobileMoneyNoAutoRenew": "Keine automatische Abbuchung: Sie verlängern selbst am Ende des Zeitraums.",
+    "card": "Bankkarte",
+    "cardHint": "Visa, Mastercard. Automatische Verlängerung, jederzeit kündbar.",
+    "recommended": "Empfohlen",
+    "unavailable": "Derzeit ist keine Zahlungsmethode verfügbar. Bitte wenden Sie sich an den Support.",
+    "mobileMoneyError": "Die Mobile-Money-Zahlung konnte nicht gestartet werden. Bitte erneut versuchen.",
+    "planChanged": "Ihr Tarif wurde geändert.",
+    "mobileMoneyLine": "oder {{amount}} {{period}} per Mobile Money",
+    "methodsTitle": "Akzeptierte Zahlungsmittel",
+    "methodCard": "Bankkarte",
+    "perMonthShort": "/ Monat",
+    "perYearShort": "/ Jahr",
+    "amountToPay": "Betrag: {{amount}}",
+    "payableWith": "Zahlbar per Mobile Money"
+  },
+  "success": {
+    "checking": "Ihre Zahlung wird geprüft…",
+    "activatedChip": "Abonnement aktiviert!",
+    "welcome": "Willkommen bei {{plan}}!",
+    "defaultPlan": "Ihrem neuen Tarif",
+    "activeText": "Ihr Abonnement ist jetzt aktiv. Sie haben Zugriff auf alle Funktionen Ihres Tarifs.",
+    "reference": "Referenz: {{ref}}",
+    "goDashboard": "Zum Dashboard",
+    "pendingTitle": "Zahlung wird bestätigt",
+    "pendingText": "Wir warten auf die Bestätigung Ihrer Zahlung. Diese Seite aktualisiert sich automatisch.",
+    "pendingTextMobileMoney": "Bestätigen Sie die Zahlung auf Ihrem Telefon, falls noch nicht geschehen. Diese Seite aktualisiert sich automatisch.",
+    "stillPendingText": "Die Bestätigung dauert länger als erwartet. Falls Ihnen der Betrag abgebucht wurde, wird Ihr Abonnement in wenigen Minuten automatisch aktiviert.",
+    "failedTitle": "Zahlung nicht abgeschlossen",
+    "failedText": "Der Anbieter hat die Zahlung nicht bestätigt (unzureichendes Guthaben, abgelehnt oder Zeitüberschreitung). Sie können es erneut versuchen.",
+    "expiredTitle": "Zahlungslink abgelaufen",
+    "expiredText": "Dieser Zahlungslink ist nicht mehr gültig. Starten Sie die Zahlung erneut über die Tarifseite.",
+    "errorTitle": "Prüfung nicht möglich",
+    "errorText": "Wir können Ihre Zahlung derzeit nicht bestätigen. Falls Ihnen der Betrag abgebucht wurde, wird Ihr Abonnement automatisch aktiviert.",
+    "checkAgain": "Erneut prüfen",
+    "retryPayment": "Zahlung erneut versuchen"
   }
 }

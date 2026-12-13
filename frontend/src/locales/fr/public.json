@@ -69,7 +69,7 @@
       },
       "rights": {
         "title": "6. Vos droits",
-        "content": "Conformément au RGPD, vous disposez des droits suivants sur vos données personnelles : droit d'accès, droit de rectification, droit à l'effacement (« droit à l'oubli »), droit à la limitation du traitement, droit à la portabilité des données, droit d'opposition. Pour exercer ces droits, contactez notre Délégué à la Protection des Données à l'adresse : report.makeitreal@gmail.com. Nous nous engageons à répondre à toute demande dans un délai de 30 jours."
+        "content": "Conformément au RGPD, vous disposez des droits suivants sur vos données personnelles : droit d'accès, droit de rectification, droit à l'effacement (« droit à l'oubli »), droit à la limitation du traitement, droit à la portabilité des données, droit d'opposition. Pour exercer ces droits, contactez notre Délégué à la Protection des Données à l'adresse : procura.mirlab@gmail.com. Nous nous engageons à répondre à toute demande dans un délai de 30 jours."
       },
       "cookies": {
         "title": "7. Cookies et traceurs",
@@ -77,7 +77,7 @@
       },
       "contact": {
         "title": "8. Contact et réclamations",
-        "content": "Pour toute question relative à cette politique ou au traitement de vos données personnelles, vous pouvez nous contacter à : report.makeitreal@gmail.com. En cas de litige non résolu, vous avez le droit d'introduire une réclamation auprès de la CNIL (Commission Nationale de l'Informatique et des Libertés) à l'adresse www.cnil.fr."
+        "content": "Pour toute question relative à cette politique ou au traitement de vos données personnelles, vous pouvez nous contacter à : procura.mirlab@gmail.com. En cas de litige non résolu, vous avez le droit d'introduire une réclamation auprès de la CNIL (Commission Nationale de l'Informatique et des Libertés) à l'adresse www.cnil.fr."
       }
     },
     "gdprBadge": "RGPD conforme",
@@ -125,7 +125,7 @@
       },
       "governing_law": {
         "title": "9. Droit applicable et juridiction",
-        "content": "Les présentes CGU sont régies par le droit français. En cas de litige, les parties s'engagent à rechercher une solution amiable avant tout recours judiciaire. À défaut d'accord amiable, tout litige sera soumis à la compétence exclusive des tribunaux de Paris. Pour toute question relative aux présentes CGU : report.makeitreal@gmail.com."
+        "content": "Les présentes CGU sont régies par le droit français. En cas de litige, les parties s'engagent à rechercher une solution amiable avant tout recours judiciaire. À défaut d'accord amiable, tout litige sera soumis à la compétence exclusive des tribunaux de Paris. Pour toute question relative aux présentes CGU : procura.mirlab@gmail.com."
       }
     },
     "legalBadge": "Document légal",
@@ -174,6 +174,7 @@
       "productivity": "Productivité",
       "invoicing": "Facturation"
     },
+    "sourcesTitle": "Sources",
     "faqTitle": "Questions fréquentes",
     "notFound": "Article introuvable",
     "backToBlog": "Retour au blog",
@@ -206,5 +207,36 @@
     "message": "Désolé, la page que vous recherchez n'existe pas ou a été déplacée.",
     "home": "Retour à l'accueil",
     "support": "Contacter le support"
+  },
+  "accountDeletion": {
+    "badge": "Données personnelles",
+    "title": "Supprimer votre compte Procura",
+    "intro": "Vous pouvez supprimer à tout moment votre compte Procura et les données associées, directement depuis l’application (web ou Android).",
+    "done": "Votre compte a bien été supprimé. Merci d’avoir utilisé Procura.",
+    "howTitle": "Comment supprimer votre compte dans l’application",
+    "howSteps": [
+      "Connectez-vous à Procura (application Android ou site web).",
+      "Ouvrez Paramètres > Compte > Profil & Sécurité.",
+      "Dans la « Zone de danger », choisissez Supprimer mon compte.",
+      "Saisissez votre mot de passe (sauf connexion Google), tapez SUPPRIMER puis validez."
+    ],
+    "howNoAccess": "Vous n’avez plus accès à votre compte ? Faites la demande via le formulaire de support ci-dessous : nous vérifierons que vous êtes bien le titulaire du compte avant de le supprimer.",
+    "deletedTitle": "Données supprimées",
+    "deletedItems": [
+      "Votre compte utilisateur : nom, adresse e-mail, téléphone, mot de passe, préférences et sessions de connexion.",
+      "Si vous êtes le seul membre de votre entreprise : l’entreprise et toutes ses données (factures, bons de commande, produits, clients, fournisseurs, écritures comptables, abonnement, paramètres et documents).",
+      "Si d’autres membres utilisent l’entreprise : seul votre compte est supprimé ou anonymisé ; les données de l’entreprise restent à la disposition des autres membres."
+    ],
+    "keptTitle": "Données pouvant être conservées",
+    "keptItems": [
+      "Les factures et pièces comptables peuvent devoir être conservées par le chef d’entreprise pour respecter les obligations légales de conservation : exportez-les avant la suppression.",
+      "Dans une entreprise à plusieurs membres, les documents que vous avez créés restent rattachés à l’entreprise, sous un compte anonymisé.",
+      "Les sauvegardes techniques sont purgées sous 30 jours maximum."
+    ],
+    "irreversible": "La suppression est définitive et irréversible.",
+    "contactTitle": "Besoin d’aide ?",
+    "contactText": "Pour toute question ou demande de suppression, contactez-nous :",
+    "contactButton": "Formulaire de support",
+    "emailText": "Par e-mail (données personnelles) :"
   }
 }

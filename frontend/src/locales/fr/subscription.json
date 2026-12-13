@@ -4,8 +4,21 @@
       "name": "Libre",
       "tagline": "Pour démarrer et découvrir Procura, sans engagement.",
       "cta": "Commencer",
-      "features": ["1 utilisateur", "30 factures / mois", "20 clients", "50 produits", "Tableau de bord", "Export PDF"],
-      "missing": ["Bons de commande", "Fournisseurs", "Comptabilité", "Contrats", "Assistant IA"]
+      "features": [
+        "1 utilisateur",
+        "30 factures / mois",
+        "20 clients",
+        "50 produits",
+        "Tableau de bord",
+        "Export PDF"
+      ],
+      "missing": [
+        "Bons de commande",
+        "Fournisseurs",
+        "Comptabilité",
+        "Contrats",
+        "Assistant IA"
+      ]
     },
     "pro": {
       "name": "Pro",
@@ -21,7 +34,12 @@
         "Assistant IA — 100 requêtes / mois",
         "Sans publicité"
       ],
-      "missing": ["Comptabilité avancée (SIG, bilan)", "Analyse des marges", "Prévision de réappro", "E-Sourcing"]
+      "missing": [
+        "Comptabilité avancée (SIG, bilan)",
+        "Analyse des marges",
+        "Prévision de réappro",
+        "E-Sourcing"
+      ]
     },
     "business": {
       "name": "Business",
@@ -44,7 +62,13 @@
       "name": "Enterprise",
       "tagline": "Déploiement sur mesure pour les grandes structures.",
       "cta": "Nous contacter",
-      "features": ["Tout Business inclus", "Onboarding dédié", "Intégrations sur mesure", "SLA garanti", "Account manager"]
+      "features": [
+        "Tout Business inclus",
+        "Onboarding dédié",
+        "Intégrations sur mesure",
+        "SLA garanti",
+        "Account manager"
+      ]
     }
   },
   "billing": {
@@ -102,7 +126,10 @@
       "keep": "Garder mon abonnement",
       "cancelling": "Annulation…",
       "confirm": "Confirmer l'annulation"
-    }
+    },
+    "paidUntilMobileMoney": "Payé par Mobile Money jusqu'au {{date}}.",
+    "renew": "Renouveler",
+    "securePaymentMobileMoney": "Paiement sécurisé par Mobile Money (Orange Money, MTN MoMo) ou par carte bancaire. Votre compte est activé dès la confirmation du paiement."
   },
   "seats": {
     "title": "Gérer les sièges",
@@ -167,7 +194,9 @@
   "pastDue": {
     "message": "Le paiement de votre abonnement a échoué. Mettez à jour votre moyen de paiement pour conserver l'accès.",
     "opening": "Ouverture…",
-    "updatePayment": "Mettre à jour le paiement"
+    "updatePayment": "Mettre à jour le paiement",
+    "messageMobileMoney": "Votre période payée par Mobile Money est terminée. Renouvelez pour conserver l'accès à votre formule.",
+    "renew": "Renouveler"
   },
   "modules": {
     "activate": "Activer {{module}}",
@@ -183,42 +212,82 @@
       "dashboard": {
         "name": "Tableau de bord",
         "description": "Vue d'ensemble de votre activité avec statistiques en temps réel",
-        "features": ["Statistiques de performance", "Graphiques interactifs", "Activité récente", "Indicateurs clés (KPI)"]
+        "features": [
+          "Statistiques de performance",
+          "Graphiques interactifs",
+          "Activité récente",
+          "Indicateurs clés (KPI)"
+        ]
       },
       "suppliers": {
         "name": "Fournisseurs",
         "description": "Gérez efficacement vos relations fournisseurs",
-        "features": ["Base de données fournisseurs", "Évaluation des performances", "Historique des commandes", "Import/Export CSV"]
+        "features": [
+          "Base de données fournisseurs",
+          "Évaluation des performances",
+          "Historique des commandes",
+          "Import/Export CSV"
+        ]
       },
       "purchase-orders": {
         "name": "Bons de commande",
         "description": "Créez et suivez vos bons de commande",
-        "features": ["Création de bons de commande", "Suivi des livraisons", "Approbations multi-niveaux", "Génération de PDF"]
+        "features": [
+          "Création de bons de commande",
+          "Suivi des livraisons",
+          "Approbations multi-niveaux",
+          "Génération de PDF"
+        ]
       },
       "invoices": {
         "name": "Factures",
         "description": "Gérez votre facturation et vos paiements",
-        "features": ["Création de factures", "Suivi des paiements", "Relances automatiques", "Rapports comptables"]
+        "features": [
+          "Création de factures",
+          "Suivi des paiements",
+          "Relances automatiques",
+          "Rapports comptables"
+        ]
       },
       "products": {
         "name": "Produits",
         "description": "Gérez votre catalogue produits et vos stocks",
-        "features": ["Catalogue produits", "Gestion des stocks", "Alertes de réapprovisionnement", "Mouvements de stock"]
+        "features": [
+          "Catalogue produits",
+          "Gestion des stocks",
+          "Alertes de réapprovisionnement",
+          "Mouvements de stock"
+        ]
       },
       "clients": {
         "name": "Clients",
         "description": "Gérez votre base clients",
-        "features": ["Base de données clients", "Historique des transactions", "Analyse du comportement", "Segmentation"]
+        "features": [
+          "Base de données clients",
+          "Historique des transactions",
+          "Analyse du comportement",
+          "Segmentation"
+        ]
       },
       "e-sourcing": {
         "name": "E-Sourcing",
         "description": "Gérez vos appels d'offres et comparez les fournisseurs",
-        "features": ["Création de RFQ", "Comparaison des offres", "Évaluation des fournisseurs", "Négociation en ligne"]
+        "features": [
+          "Création de RFQ",
+          "Comparaison des offres",
+          "Évaluation des fournisseurs",
+          "Négociation en ligne"
+        ]
       },
       "contracts": {
         "name": "Contrats",
         "description": "Gérez vos contrats fournisseurs",
-        "features": ["Gestion des contrats", "Extraction de clauses par IA", "Alertes d'expiration", "Bibliothèque de templates"]
+        "features": [
+          "Gestion des contrats",
+          "Extraction de clauses par IA",
+          "Alertes d'expiration",
+          "Bibliothèque de templates"
+        ]
       }
     }
   },
@@ -264,6 +333,48 @@
       "title": "Une question avant de vous lancer ?",
       "subtitle": "Notre équipe répond en moins de 2 h, du lundi au samedi, de 8 h à 20 h (WAT).",
       "email": "Écrire un email"
-    }
+    },
+    "indicativePricesMobileMoney": "Prix indicatifs en {{currency}}. Par carte, l'abonnement est facturé en {{billingCurrency}} ; par Orange Money ou MTN MoMo, vous payez directement en FCFA."
+  },
+  "payment": {
+    "chooseTitle": "Choisir le moyen de paiement",
+    "chooseSubtitle": "{{plan}} · {{amount}}",
+    "mobileMoney": "Orange Money ou MTN MoMo",
+    "mobileMoneyHint": "Payez en FCFA depuis votre téléphone, sur la page sécurisée Fapshi. Votre formule est activée dès la confirmation.",
+    "mobileMoneyNoAutoRenew": "Sans prélèvement automatique : vous renouvelez vous-même à la fin de la période.",
+    "card": "Carte bancaire",
+    "cardHint": "Visa, Mastercard. Renouvellement automatique, résiliable à tout moment.",
+    "recommended": "Recommandé",
+    "unavailable": "Aucun moyen de paiement n'est disponible pour le moment. Contactez le support.",
+    "mobileMoneyError": "Impossible de lancer le paiement Mobile Money. Réessayez.",
+    "planChanged": "Votre formule a été modifiée.",
+    "mobileMoneyLine": "ou {{amount}} {{period}} par Mobile Money",
+    "methodsTitle": "Moyens de paiement acceptés",
+    "methodCard": "Carte bancaire",
+    "perMonthShort": "/ mois",
+    "perYearShort": "/ an",
+    "amountToPay": "Montant : {{amount}}",
+    "payableWith": "Payable par Mobile Money"
+  },
+  "success": {
+    "checking": "Vérification de votre paiement…",
+    "activatedChip": "Abonnement activé !",
+    "welcome": "Bienvenue sur {{plan}} !",
+    "defaultPlan": "votre nouvelle formule",
+    "activeText": "Votre abonnement est maintenant actif. Vous avez accès à toutes les fonctionnalités de votre formule.",
+    "reference": "Référence : {{ref}}",
+    "goDashboard": "Aller au tableau de bord",
+    "pendingTitle": "Paiement en cours de confirmation",
+    "pendingText": "Nous attendons la confirmation de votre paiement. Cette page se met à jour automatiquement.",
+    "pendingTextMobileMoney": "Validez le paiement sur votre téléphone si ce n'est pas déjà fait. Cette page se met à jour automatiquement.",
+    "stillPendingText": "La confirmation prend plus de temps que prévu. Si vous avez été débité, votre abonnement sera activé automatiquement dans quelques minutes.",
+    "failedTitle": "Paiement non abouti",
+    "failedText": "L'opérateur n'a pas confirmé le paiement (solde insuffisant, refus ou délai dépassé). Vous pouvez réessayer.",
+    "expiredTitle": "Lien de paiement expiré",
+    "expiredText": "Ce lien de paiement n'est plus valable. Relancez le paiement depuis la page des formules.",
+    "errorTitle": "Vérification impossible",
+    "errorText": "Nous n'arrivons pas à confirmer votre paiement pour le moment. S'il a été débité, votre abonnement sera activé automatiquement.",
+    "checkAgain": "Vérifier à nouveau",
+    "retryPayment": "Réessayer le paiement"
   }
 }

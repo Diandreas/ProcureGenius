@@ -5,7 +5,7 @@
 //
 // Prerequis Google Cloud Console :
 //  - 1 client OAuth "Web" (= VITE_GOOGLE_CLIENT_ID) -> sert de webClientId / audience
-//  - 1 client OAuth "Android" lie au package cloud.mirlab.procura + SHA-1
+//  - 1 client OAuth "Android" lie au package procura.mirlab + SHA-1 (cle de signature Play)
 //    (le client Android n'a pas de secret, il valide juste la signature de l'app)
 
 import { isNativePlatform } from '../utils/platform';
