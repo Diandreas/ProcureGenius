@@ -170,6 +170,25 @@ export default function BlogPost() {
 
           {post.body.map(renderBlock)}
 
+          {/* Questions fréquentes (publiées aussi en FAQPage pour Google, voir seo-prerender.mjs) */}
+          {Array.isArray(post.faq) && post.faq.length > 0 && (
+            <Box component="section" sx={{ mt: 6 }}>
+              <Typography variant="h2" sx={{ fontSize: { xs: '1.4rem', md: '1.7rem' }, fontWeight: 800, color: headingColor, mb: 2.5, letterSpacing: '-0.01em' }}>
+                {t('public:blog.faqTitle', 'Questions fréquentes')}
+              </Typography>
+              {post.faq.map((f, i) => (
+                <Box key={i} sx={{ py: 2, borderTop: `1px solid ${borderColor}` }}>
+                  <Typography component="h3" sx={{ fontWeight: 700, color: headingColor, fontSize: '1.1rem', mb: 0.75, lineHeight: 1.35 }}>
+                    {f.q}
+                  </Typography>
+                  <Typography sx={{ color: textColor, fontSize: '1.05rem', lineHeight: 1.7 }}>
+                    {f.a}
+                  </Typography>
+                </Box>
+              ))}
+            </Box>
+          )}
+
           {/* Articles liés */}
           {related.length > 0 && (
             <>

@@ -65,7 +65,45 @@ function blocHead({ langue, titre, description, url, image, imageAlt, alternates
 
 function construirePage(gabarit, meta) {
   const propre = nettoyerHead(gabarit).replace(/<html lang="[^"]*"/i, `<html lang="${meta.langue}"`);
-  return propre.replace('</head>', `${blocHead(meta)}</head>`);
+  let page = propre.replace('</head>', `${blocHead(meta)}</head>`);
+  // Contenu lisible sans JavaScript (moteurs de recherche, connexions lentes).
+  // React (createRoot) le remplace par l'application dès qu'elle démarre.
+  if (meta.corpsHtml) page = page.replace('<div id="root"></div>', `<div id="root">${meta.corpsHtml}</div>`);
+  return page;
+}
+
+const STYLE_STATIQUE = "max-width:760px;margin:0 auto;padding:32px 20px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.7;color:#0f172a";
+
+// Article du blog en HTML simple (même contenu que BlogPost.jsx)
+function htmlArticle(article, autres) {
+  const blocs = (article.body || []).map((b) => {
+    switch (b.type) {
+      case 'h2': return `<h2>${echapper(b.text)}</h2>`;
+      case 'p': return `<p>${echapper(b.text)}</p>`;
+      case 'list': return `<ul>${(b.items || []).map((it) => `<li>${echapper(it)}</li>`).join('')}</ul>`;
+      case 'quote': return `<blockquote><p>${echapper(b.text)}</p></blockquote>`;
+      case 'image': return `<figure><img src="${echapper(b.src)}" alt="${echapper(b.alt)}" loading="lazy" style="max-width:100%;height:auto">${b.caption ? `<figcaption>${echapper(b.caption)}</figcaption>` : ''}</figure>`;
+      case 'cta': return `<p><a href="${echapper(b.href)}">${echapper(b.text)}</a></p>`;
+      default: return '';
+    }
+  }).join('');
+  const faq = (article.faq || []).length
+    ? `<section><h2>Questions fréquentes</h2>${article.faq.map((f) => `<h3>${echapper(f.q)}</h3><p>${echapper(f.a)}</p>`).join('')}</section>`
+    : '';
+  const liens = autres.length
+    ? `<nav><h2>À lire aussi</h2><ul>${autres.map((a) => `<li><a href="/blog/${echapper(a.slug)}">${echapper(a.title)}</a></li>`).join('')}</ul></nav>`
+    : '';
+  return `<main style="${STYLE_STATIQUE}"><article><p><a href="/blog">Blog Procura</a> · ${echapper(article.category || '')}</p>`
+    + `<h1>${echapper(article.title)}</h1><p><strong>${echapper(article.excerpt)}</strong></p>`
+    + `<p><time datetime="${echapper(article.date)}">${echapper(article.date)}</time> · ${echapper(article.readingTime || '')}</p>`
+    + `${blocs}${faq}</article>${liens}</main>`;
+}
+
+// Page Blog : la liste des articles en HTML simple
+function htmlListeBlog(articles) {
+  return `<main style="${STYLE_STATIQUE}"><h1>Blog Procura : facturation, comptabilité et gestion</h1><ul>`
+    + articles.map((a) => `<li><h2><a href="/blog/${echapper(a.slug)}">${echapper(a.title)}</a></h2><p>${echapper(a.excerpt)}</p></li>`).join('')
+    + '</ul></main>';
 }
 
 function ecrire(dossierBuild, chemin, html) {
@@ -150,6 +188,7 @@ export default function seoPrerender() {
           langue: 'fr', siteName: fr.siteName, titre: fr.pages[page.cle].title, description: fr.pages[page.cle].description,
           url, image: imagePartage('fr'), imageAlt: fr.imageAlt, alternates: [], ogLocale: OG_LOCALE.fr,
           autresLocales: [], type: 'website', jsonLd: [],
+          corpsHtml: page.chemin === '/blog' ? htmlListeBlog(BLOG_POSTS) : '',
         }));
         urlsSitemap.push({ loc: url, alternates: [], priorite: '0.8', freq: 'weekly' });
       }
@@ -163,10 +202,14 @@ export default function seoPrerender() {
           type: 'article',
           jsonLd: [{
             '@context': 'https://schema.org', '@type': 'BlogPosting', headline: article.title,
-            description: article.excerpt, image, datePublished: article.date, inLanguage: 'fr',
+            description: article.excerpt, image, datePublished: article.date, dateModified: article.date, inLanguage: 'fr',
             mainEntityOfPage: url, author: { '@type': 'Organization', name: 'Procura' },
             publisher: { '@type': 'Organization', name: 'Procura', logo: { '@type': 'ImageObject', url: `${SITE}/main.png` } },
-          }],
+          }, ...((article.faq || []).length ? [{
+            '@context': 'https://schema.org', '@type': 'FAQPage',
+            mainEntity: article.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+          }] : [])],
+          corpsHtml: htmlArticle(article, BLOG_POSTS.filter((a) => a.slug !== article.slug).slice(0, 6)),
         }));
         urlsSitemap.push({ loc: url, alternates: [], priorite: '0.7', freq: 'monthly', modif: article.date });
       }
