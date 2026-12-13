@@ -46,11 +46,17 @@ def list_plans(request):
 
     GET /api/v1/subscriptions/plans/
     """
-    plans = SubscriptionPlan.objects.filter(is_active=True).order_by('sort_order')
-    serializer = SubscriptionPlanSerializer(plans, many=True)
+    from . import fapshi_service
+    plans = list(SubscriptionPlan.objects.filter(is_active=True).order_by('sort_order'))
+    data = SubscriptionPlanSerializer(plans, many=True).data
+    # Prix Mobile Money en FCFA (formules en euros converties à la parité fixe).
+    for plan, item in zip(plans, data):
+        mm = fapshi_service.mobile_money_prices(plan)
+        item['mobile_money_price_monthly'] = mm['monthly']
+        item['mobile_money_price_yearly'] = mm['yearly']
 
     return Response({
-        'plans': serializer.data,
+        'plans': data,
         'payment_providers': payment_providers(),
     })
 

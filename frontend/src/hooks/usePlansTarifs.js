@@ -29,6 +29,9 @@ const fusionner = (serveur) => PLANS.map((p) => {
     yearlyAvailable: Boolean(s.yearly_available),
     currency: s.currency || p.currency,
     seatPrice: Number(s.extra_user_price) || p.seatPrice,
+    // Prix en FCFA par Mobile Money (Fapshi), calculés par le serveur ; null si indisponible.
+    mobileMoneyMonthly: Number(s.mobile_money_price_monthly) || null,
+    mobileMoneyYearly: Number(s.mobile_money_price_yearly) || null,
   };
 });
 

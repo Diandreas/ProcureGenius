@@ -18,6 +18,7 @@ current_period_end ; la commande `fapshi_reconcile` relance les vérifications
 """
 import logging
 import math
+from decimal import Decimal, InvalidOperation
 import re
 import uuid
 from datetime import timedelta
@@ -175,17 +176,55 @@ def transactions_for_user(user_id):
 
 # ── Logique métier ───────────────────────────────────────────────────────────
 
+# Parité fixe euro / franc CFA (BEAC) : 1 EUR = 655,957 XAF.
+EUR_TO_XAF = Decimal('655.957')
+XAF_ROUNDING = 100  # prix Mobile Money arrondis à la centaine de FCFA supérieure
+
+
+def xaf_price(price, currency):
+    """Prix en FCFA (entier) d'un tarif, ou None s'il ne peut pas être payé en Mobile Money.
+
+    - XAF / XOF : le montant tel quel (arrondi à l'unité supérieure) ;
+    - EUR : converti à la parité fixe, arrondi à la centaine supérieure
+      (5,30 EUR -> 3 500 FCFA) ;
+    - autre devise ou tarif nul : None.
+    """
+    try:
+        price = Decimal(str(price or 0))
+    except (InvalidOperation, ValueError):
+        return None
+    if price <= 0:
+        return None
+    cur = (currency or '').upper()
+    if cur in ('XAF', 'XOF'):
+        amount = int(math.ceil(price))
+    elif cur == 'EUR':
+        amount = int(math.ceil(price * EUR_TO_XAF / XAF_ROUNDING)) * XAF_ROUNDING
+    else:
+        return None
+    return amount if amount >= MIN_AMOUNT else None
+
+
+def mobile_money_prices(plan):
+    """{'monthly': int|None, 'yearly': int|None} : prix FCFA affichés et encaissés via Fapshi."""
+    yearly = plan.price_yearly if getattr(plan, 'yearly_available', True) else None
+    return {
+        'monthly': xaf_price(plan.price_monthly, plan.currency),
+        'yearly': xaf_price(yearly, plan.currency) if yearly else None,
+    }
+
+
 def compute_amount(plan, billing_period):
     """Montant XAF entier dû pour le plan et la période — calculé côté serveur."""
     if billing_period not in ('monthly', 'yearly'):
         raise ValueError("Période de facturation invalide.")
-    if (plan.currency or '').upper() != 'XAF':
-        raise ValueError("Le paiement Mobile Money n'est disponible que pour les tarifs en FCFA (XAF).")
     price = plan.price_yearly if billing_period == 'yearly' else plan.price_monthly
     if not price or price <= 0:
         raise ValueError("Aucun tarif payant pour ce plan et cette période.")
-    amount = int(math.ceil(price))  # XAF n'a pas de décimales
-    if amount < MIN_AMOUNT:
+    amount = xaf_price(price, plan.currency)
+    if amount is None:
+        if (plan.currency or '').upper() not in ('XAF', 'XOF', 'EUR'):
+            raise ValueError("Le paiement Mobile Money n'est pas disponible pour cette devise.")
         raise ValueError(f"Montant Mobile Money minimum : {MIN_AMOUNT} XAF.")
     return amount
 

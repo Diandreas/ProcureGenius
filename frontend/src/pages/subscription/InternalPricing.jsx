@@ -14,6 +14,7 @@ import usePlansTarifs, { traduirePlan, nomPlan } from '../../hooks/usePlansTarif
 import { usePricingCurrency, memeMonnaie, formatPriceCurrency } from '../../utils/visitorCurrency';
 import usePaiementFormule from '../../hooks/usePaiementFormule';
 import PaymentMethodDialog from '../../components/subscription/PaymentMethodDialog';
+import MobileMoneyBadges, { MobileMoneyPriceLine } from '../../components/subscription/MobileMoneyBadges';
 
 const BLUE = '#2563eb';
 const NAVY = '#0b1f4d';
@@ -232,6 +233,7 @@ export default function InternalPricing() {
           </ToggleButton>
         </ToggleButtonGroup>
         )}
+        <MobileMoneyBadges moyensPaiement={moyensPaiement} sx={{ mt: 1.25 }} />
       </Box>
 
       {/* Mobile : selecteur de plan segmente, un seul plan affiche */}
@@ -298,6 +300,15 @@ export default function InternalPricing() {
                     </>
                   )}
                 </Box>
+                {moyensPaiement?.mobile_money && price > 0 && (
+                  <MobileMoneyPriceLine
+                    amount={billing === 'yearly' ? plan.mobileMoneyYearly : plan.mobileMoneyMonthly}
+                    periode={billing}
+                    hideAmount={memeMonnaie(currency, 'XAF')}
+                    color={featured ? '#fde68a' : '#b45309'}
+                    sx={{ mb: 1 }}
+                  />
+                )}
                 {!memeMonnaie(currency, plan.currency) && price !== null && price > 0 && (
                   <Typography sx={{ fontSize: 12, mt: -0.5, mb: 1, color: featured ? 'rgba(255,255,255,0.6)' : 'text.secondary' }}>
                     {t(billing === 'monthly' ? 'subscription:price.billedMonthly' : 'subscription:price.billedYearly', { amount: formatPriceCurrency(price, plan.currency) })}

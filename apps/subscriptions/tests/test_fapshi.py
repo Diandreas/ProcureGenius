@@ -1,3 +1,4 @@
+from decimal import Decimal
 """Tests du paiement Mobile Money (Fapshi). Aucun appel réseau : requests est mocké.
 
 Tests Django (TestCase) : exécutés par `manage.py test apps.subscriptions`
@@ -145,14 +146,34 @@ class FapshiInitiateTests(FapshiBase):
         req.assert_not_called()
         self.assertEqual(FapshiPayment.objects.count(), 1)
 
-    def test_invalid_period_and_non_xaf_plan_rejected(self):
+    def test_invalid_period_and_unsupported_currency_rejected(self):
         resp, req = self.initiate(billing_cycle='weekly')
         self.assertEqual(resp.status_code, 400)
-        self.pro.currency = 'EUR'
+        self.pro.currency = 'USD'
         self.pro.save()
         resp, req = self.initiate()
         self.assertEqual(resp.status_code, 400)
         req.assert_not_called()
+
+    def test_eur_plan_converted_to_xaf(self):
+        from apps.subscriptions import fapshi_service as fs
+        self.assertEqual(fs.xaf_price(Decimal('5.30'), 'EUR'), 3500)   # 3 476,57 -> 3 500
+        self.assertEqual(fs.xaf_price(Decimal('15.00'), 'EUR'), 9900)  # 9 839,36 -> 9 900
+        self.assertEqual(fs.xaf_price(Decimal('3500'), 'XAF'), 3500)
+        self.assertIsNone(fs.xaf_price(0, 'EUR'))
+        self.assertIsNone(fs.xaf_price(10, 'USD'))
+        self.pro.currency = 'EUR'
+        self.pro.price_monthly = Decimal('5.30')
+        self.pro.save()
+        self.assertEqual(fs.compute_amount(self.pro, 'monthly'), 3500)
+
+    def test_plans_list_exposes_mobile_money_price(self):
+        self.pro.currency = 'EUR'
+        self.pro.price_monthly = Decimal('5.30')
+        self.pro.save()
+        resp = self.client.get('/api/v1/subscriptions/plans/')
+        pro = next(p for p in resp.json()['plans'] if p['code'] == self.pro.code)
+        self.assertEqual(pro['mobile_money_price_monthly'], 3500)
 
     def test_refused_when_card_subscription_active(self):
         self.sub.stripe_subscription_id = 'sub_live_1'

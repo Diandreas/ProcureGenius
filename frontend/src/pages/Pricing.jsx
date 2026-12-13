@@ -16,6 +16,7 @@ import usePageMeta from '../hooks/usePageMeta';
 import { usePricingCurrency, memeMonnaie, formatPriceCurrency } from '../utils/visitorCurrency';
 import usePaiementFormule from '../hooks/usePaiementFormule';
 import PaymentMethodDialog from '../components/subscription/PaymentMethodDialog';
+import MobileMoneyBadges, { MobileMoneyPriceLine } from '../components/subscription/MobileMoneyBadges';
 
 // ── Style sobre, aligné sur l'app et la landing ─────────────────────────────
 // Un seul bleu primaire, des gris, bordures 1px, pas de dégradé ni d'accent orange.
@@ -159,7 +160,7 @@ const Pricing = () => {
             </Typography>
             {enDevise && (
               <Typography sx={{ fontSize: 12.5, mt: 0.75, color: pal.faint }}>
-                {t('subscription:pricing.indicativePrices', {
+                {t(moyensPaiement?.mobile_money ? 'subscription:pricing.indicativePricesMobileMoney' : 'subscription:pricing.indicativePrices', {
                   currency: currency === 'XAF' || currency === 'XOF' ? 'FCFA' : currency,
                   billingCurrency: t(`subscription:currencyNames.${deviseFacturation}`, { defaultValue: nomDevise(deviseFacturation) }),
                 })}
@@ -192,6 +193,7 @@ const Pricing = () => {
 
       {/* ── Cartes des formules ───────────────────────────────────────────── */}
       <Container maxWidth="lg" sx={{ pb: { xs: 4, md: 6 } }}>
+        <MobileMoneyBadges moyensPaiement={moyensPaiement} sx={{ mb: 2 }} />
         <Box
           sx={{
             display: 'grid',
@@ -243,6 +245,15 @@ const Pricing = () => {
                     </>
                   )}
                 </Box>
+                {moyensPaiement?.mobile_money && price > 0 && (
+                  <MobileMoneyPriceLine
+                    amount={billing === 'yearly' ? plan.mobileMoneyYearly : plan.mobileMoneyMonthly}
+                    periode={billing}
+                    hideAmount={memeMonnaie(currency, 'XAF')}
+                    color={featured ? '#fde68a' : '#b45309'}
+                    sx={{ mb: 1 }}
+                  />
+                )}
                 {(billing === 'yearly' || enDevise) && (
                 <Box sx={{ mb: price > 0 ? 1 : { xs: 0, lg: 1 }, minHeight: { lg: 18 } }}>
                   {billing === 'yearly' && price !== null && price > 0 && (
