@@ -1,60 +1,60 @@
 {% extends "reports/pdf/base_report.html" %}
-{% load invoice_filters %}
+{% load i18n invoice_filters %}
 
-{% block title %}Rapport des Clients{% endblock %}
+{% block title %}{% trans "Clients Report" %}{% endblock %}
 
-{% block report_title %}Rapport des Clients{% endblock %}
-{% block report_subtitle %}{% if date_start or date_end %}Période: {% if date_start %}{{ date_start|date:"d/m/Y" }}{% else %}Début{% endif %} - {% if date_end %}{{ date_end|date:"d/m/Y" }}{% else %}Aujourd'hui{% endif %}<span class="sep">·</span>{% endif %}{{ total_count|num }} client(s)<span class="sep">·</span>Généré le {{ generated_at|date:"d/m/Y à H:i" }}{% endblock %}
+{% block report_title %}{% trans "Clients Report" %}{% endblock %}
+{% block report_subtitle %}{% if date_start or date_end %}{% trans "Period:" %} {% if date_start %}{{ date_start|date:_("m/d/Y") }}{% else %}{% trans "Start" %}{% endif %} - {% if date_end %}{{ date_end|date:_("m/d/Y") }}{% else %}{% trans "Today" %}{% endif %}<span class="sep">·</span>{% endif %}{% blocktrans context "report subtitle" count counter=total_count with n=total_count|num %}{{ n }} client{% plural %}{{ n }} clients{% endblocktrans %}<span class="sep">·</span>{% blocktrans with date=generated_at|date:_("m/d/Y") time=generated_at|date:_("g:i A") %}Generated on {{ date }} at {{ time }}{% endblocktrans %}{% endblock %}
 
 {% block content %}
 
 <div class="stats-grid">
     <div class="stat-card">
-        <div class="label">Total Clients</div>
+        <div class="label">{% trans "Total Clients" %}</div>
         <div class="value">{{ total_count|num }}</div>
-        <div class="subvalue">{{ active_count|num }} actifs ({{ active_percentage|pct:0 }})</div>
+        <div class="subvalue">{% blocktrans count counter=active_count with n=active_count|num pct=active_percentage|pct:0 %}{{ n }} active ({{ pct }}){% plural %}{{ n }} active ({{ pct }}){% endblocktrans %}</div>
     </div>
     <div class="stat-card">
-        <div class="label">CA Total</div>
+        <div class="label">{% trans "Total Revenue" %}</div>
         <div class="value">{{ total_revenue|money:organization.currency }}</div>
     </div>
     <div class="stat-card">
-        <div class="label">Panier Moyen</div>
+        <div class="label">{% trans "Average Basket" %}</div>
         <div class="value">{{ avg_basket|money:organization.currency }}</div>
     </div>
     <div class="stat-card">
-        <div class="label">Clients Actifs</div>
+        <div class="label">{% trans "Active Clients" %}</div>
         <div class="value">{{ active_clients_this_month|num }}</div>
-        <div class="subvalue">{{ active_clients_percentage|pct:0 }} ce mois</div>
+        <div class="subvalue">{% blocktrans with pct=active_clients_percentage|pct:0 %}{{ pct }} this month{% endblocktrans %}</div>
     </div>
 </div>
 
 <div class="section">
-    <h2 class="section-title">Segmentation (Pareto 80/20)</h2>
+    <h2 class="section-title">{% trans "Segmentation (Pareto 80/20)" %}</h2>
     <div class="stats-grid cols-2">
         <div class="stat-card plain">
-            <div class="label">VIP (Top 20%)</div>
-            <div class="value small">{{ vip_count|num }} clients</div>
+            <div class="label">{% trans "VIP (Top 20%)" %}</div>
+            <div class="value small">{% blocktrans count counter=vip_count with n=vip_count|num %}{{ n }} client{% plural %}{{ n }} clients{% endblocktrans %}</div>
             <div class="subvalue">{{ vip_revenue|money:organization.currency }} ({{ vip_percentage|pct:0 }})</div>
         </div>
         <div class="stat-card plain">
-            <div class="label">Inactifs (90j+)</div>
-            <div class="value small">{{ inactive_count|num }} clients</div>
-            <div class="subvalue">{{ inactive_percentage|pct:0 }} du total</div>
+            <div class="label">{% trans "Inactive (90d+)" %}</div>
+            <div class="value small">{% blocktrans count counter=inactive_count with n=inactive_count|num %}{{ n }} client{% plural %}{{ n }} clients{% endblocktrans %}</div>
+            <div class="subvalue">{% blocktrans with pct=inactive_percentage|pct:0 %}{{ pct }} of total{% endblocktrans %}</div>
         </div>
     </div>
 </div>
 
 {% if top_clients %}
 <div class="section">
-    <h2 class="section-title">Top 10 Clients (CA)</h2>
+    <h2 class="section-title">{% trans "Top 10 Clients (Revenue)" %}</h2>
     <table>
         <thead>
             <tr>
-                <th style="width: 40%;">Client</th>
-                <th class="text-right" style="width: 15%;">Factures</th>
-                <th class="text-right" style="width: 25%;">CA</th>
-                <th class="text-right" style="width: 20%;">Panier Moy.</th>
+                <th style="width: 40%;">{% trans "Client" %}</th>
+                <th class="text-right" style="width: 15%;">{% trans "Invoices" %}</th>
+                <th class="text-right" style="width: 25%;">{% trans "Revenue" %}</th>
+                <th class="text-right" style="width: 20%;">{% trans "Avg. Basket" %}</th>
             </tr>
         </thead>
         <tbody>
@@ -73,38 +73,38 @@
 
 {% if payment_issues_count > 0 or inactive_count > 0 or new_clients_count > 0 %}
 <div class="section">
-    <h2 class="section-title">Alertes &amp; Opportunités</h2>
+    <h2 class="section-title">{% trans "Alerts & Opportunities" %}</h2>
     {% if payment_issues_count > 0 %}
     <div class="note danger">
-        <div class="note-title">{{ payment_issues_count|num }} client(s) avec retards de paiement</div>
-        <div class="note-text">{{ payment_issues_amount|money:organization.currency }} en retard</div>
+        <div class="note-title">{% blocktrans count counter=payment_issues_count with n=payment_issues_count|num %}{{ n }} client with late payments{% plural %}{{ n }} clients with late payments{% endblocktrans %}</div>
+        <div class="note-text">{% blocktrans with amount=payment_issues_amount|money:organization.currency %}{{ amount }} overdue{% endblocktrans %}</div>
     </div>
     {% endif %}
     {% if inactive_count > 0 %}
     <div class="note warning">
-        <div class="note-title">{{ inactive_count|num }} client(s) inactifs depuis 90+ jours</div>
-        <div class="note-text">Opportunité de réactivation</div>
+        <div class="note-title">{% blocktrans count counter=inactive_count with n=inactive_count|num %}{{ n }} client inactive for 90+ days{% plural %}{{ n }} clients inactive for 90+ days{% endblocktrans %}</div>
+        <div class="note-text">{% trans "Reactivation opportunity" %}</div>
     </div>
     {% endif %}
     {% if new_clients_count > 0 %}
     <div class="note info">
-        <div class="note-title">{{ new_clients_count|num }} nouveau(x) client(s) ce mois</div>
-        <div class="note-text">Surveiller la satisfaction initiale</div>
+        <div class="note-title">{% blocktrans count counter=new_clients_count with n=new_clients_count|num %}{{ n }} new client this month{% plural %}{{ n }} new clients this month{% endblocktrans %}</div>
+        <div class="note-text">{% trans "Monitor initial satisfaction" %}</div>
     </div>
     {% endif %}
 </div>
 {% endif %}
 
 <div class="section">
-    <h2 class="section-title">Liste des Clients</h2>
+    <h2 class="section-title">{% trans "Client List" %}</h2>
     <table>
         <thead>
             <tr>
-                <th style="width: 28%;">Nom</th>
-                <th>Email</th>
-                <th style="width: 17%;">Téléphone</th>
-                <th class="text-center" style="width: 11%;">Statut</th>
-                <th class="text-right" style="width: 16%;">CA Total</th>
+                <th style="width: 28%;">{% trans "Name" %}</th>
+                <th>{% trans "Email" %}</th>
+                <th style="width: 17%;">{% trans "Phone" %}</th>
+                <th class="text-center" style="width: 11%;">{% trans "Status" %}</th>
+                <th class="text-right" style="width: 16%;">{% trans "Total Revenue" %}</th>
             </tr>
         </thead>
         <tbody>
@@ -114,14 +114,14 @@
                 <td>{{ client.email|default:"-" }}</td>
                 <td class="num">{{ client.phone|default:"-" }}</td>
                 <td class="text-center">
-                    {% if client.is_active %}<span class="badge success">Actif</span>
-                    {% else %}<span class="badge info">Inactif</span>{% endif %}
+                    {% if client.is_active %}<span class="badge success">{% trans "Active" %}</span>
+                    {% else %}<span class="badge info">{% trans "Inactive" %}</span>{% endif %}
                 </td>
                 <td class="text-right">{{ client.total_revenue|default:0|money:organization.currency }}</td>
             </tr>
             {% empty %}
             <tr>
-                <td colspan="5" class="empty">Aucun client</td>
+                <td colspan="5" class="empty">{% trans "No clients" %}</td>
             </tr>
             {% endfor %}
         </tbody>
@@ -129,12 +129,20 @@
 </div>
 
 <div class="highlight-box">
-    <div class="box-title">Résumé Exécutif</div>
+    <div class="box-title">{% trans "Executive Summary" %}</div>
     <div>
-        <strong>{{ total_count|num }} clients</strong> dont {{ active_count|num }} actifs ({{ active_percentage|pct:0 }}).
-        CA total: <strong>{{ total_revenue|money:organization.currency }}</strong>.
-        <strong>Concentration:</strong> Les {{ vip_count|num }} meilleurs clients (20%) = {{ vip_percentage|pct:0 }} du CA.
-        {% if payment_issues_count > 0 %}{{ payment_issues_count|num }} clients avec retards.{% endif %}
+        {% blocktrans trimmed count counter=total_count with n=total_count|num active=active_count|num pct=active_percentage|pct:0 %}
+        <strong>{{ n }} client</strong>, of which {{ active }} active ({{ pct }}).
+        {% plural %}
+        <strong>{{ n }} clients</strong>, of which {{ active }} active ({{ pct }}).
+        {% endblocktrans %}
+        {% blocktrans trimmed with total=total_revenue|money:organization.currency %}
+        Total revenue: <strong>{{ total }}</strong>.
+        {% endblocktrans %}
+        {% blocktrans trimmed with n=vip_count|num pct=vip_percentage|pct:0 %}
+        <strong>Concentration:</strong> The top {{ n }} clients (20%) = {{ pct }} of revenue.
+        {% endblocktrans %}
+        {% if payment_issues_count > 0 %}{% blocktrans count counter=payment_issues_count with n=payment_issues_count|num %}{{ n }} client with late payments.{% plural %}{{ n }} clients with late payments.{% endblocktrans %}{% endif %}
     </div>
 </div>
 

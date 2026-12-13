@@ -1,51 +1,51 @@
 {% extends "reports/pdf/base_report.html" %}
-{% load invoice_filters %}
+{% load i18n invoice_filters %}
 
-{% block title %}Rapport des Fournisseurs{% endblock %}
+{% block title %}{% trans "Suppliers Report" %}{% endblock %}
 
-{% block report_title %}Rapport des Fournisseurs{% endblock %}
-{% block report_subtitle %}{% if date_start or date_end %}Période: {% if date_start %}{{ date_start|date:"d/m/Y" }}{% else %}Début{% endif %} - {% if date_end %}{{ date_end|date:"d/m/Y" }}{% else %}Aujourd'hui{% endif %}<span class="sep">·</span>{% endif %}{{ total_count|num }} fournisseur(s)<span class="sep">·</span>Généré le {{ generated_at|date:"d/m/Y à H:i" }}{% endblock %}
+{% block report_title %}{% trans "Suppliers Report" %}{% endblock %}
+{% block report_subtitle %}{% if date_start or date_end %}{% trans "Period:" %} {% if date_start %}{{ date_start|date:_("m/d/Y") }}{% else %}{% trans "Start" %}{% endif %} - {% if date_end %}{{ date_end|date:_("m/d/Y") }}{% else %}{% trans "Today" %}{% endif %}<span class="sep">·</span>{% endif %}{% blocktrans context "report subtitle" count counter=total_count with n=total_count|num %}{{ n }} supplier{% plural %}{{ n }} suppliers{% endblocktrans %}<span class="sep">·</span>{% blocktrans with date=generated_at|date:_("m/d/Y") time=generated_at|date:_("g:i A") %}Generated on {{ date }} at {{ time }}{% endblocktrans %}{% endblock %}
 
 {% block content %}
 
 <div class="stats-grid">
     <div class="stat-card">
-        <div class="label">Total Fournisseurs</div>
+        <div class="label">{% trans "Total Suppliers" %}</div>
         <div class="value">{{ total_count|num }}</div>
-        <div class="subvalue">{{ active_count|num }} actifs ({{ active_percentage|pct:0 }})</div>
+        <div class="subvalue">{% blocktrans count counter=active_count with n=active_count|num pct=active_percentage|pct:0 %}{{ n }} active ({{ pct }}){% plural %}{{ n }} active ({{ pct }}){% endblocktrans %}</div>
     </div>
     <div class="stat-card">
-        <div class="label">Volume Achats</div>
+        <div class="label">{% trans "Purchase Volume" %}</div>
         <div class="value">{{ total_volume|money:organization.currency }}</div>
     </div>
     <div class="stat-card">
-        <div class="label">Note Moyenne</div>
+        <div class="label">{% trans "Average Rating" %}</div>
         <div class="value">{{ avg_rating|num:1 }}</div>
         <div class="subvalue">/ 5</div>
     </div>
     <div class="stat-card">
-        <div class="label">Locaux</div>
+        <div class="label">{% trans "Local" %}</div>
         <div class="value">{{ local_count|num }}</div>
-        <div class="subvalue">{{ local_percentage|pct:0 }} du total</div>
+        <div class="subvalue">{% blocktrans with pct=local_percentage|pct:0 %}{{ pct }} of total{% endblocktrans %}</div>
     </div>
 </div>
 
 <div class="section">
-    <h2 class="section-title">Performance par Note</h2>
+    <h2 class="section-title">{% trans "Performance by Rating" %}</h2>
     <div class="stats-grid cols-3">
         <div class="stat-card plain">
-            <div class="label">Excellent (4.5+)</div>
-            <div class="value small">{{ excellent_count|num }} fournisseurs</div>
+            <div class="label">{% trans "Excellent (4.5+)" %}</div>
+            <div class="value small">{% blocktrans count counter=excellent_count with n=excellent_count|num %}{{ n }} supplier{% plural %}{{ n }} suppliers{% endblocktrans %}</div>
             <div class="subvalue">{{ excellent_percentage|pct:0 }}</div>
         </div>
         <div class="stat-card plain">
-            <div class="label">Bon (3.5-4.5)</div>
-            <div class="value small">{{ good_count|num }} fournisseurs</div>
+            <div class="label">{% trans "Good (3.5-4.5)" %}</div>
+            <div class="value small">{% blocktrans count counter=good_count with n=good_count|num %}{{ n }} supplier{% plural %}{{ n }} suppliers{% endblocktrans %}</div>
             <div class="subvalue">{{ good_percentage|pct:0 }}</div>
         </div>
         <div class="stat-card plain">
-            <div class="label">À améliorer (&lt;3.5)</div>
-            <div class="value small">{{ poor_count|num }} fournisseurs</div>
+            <div class="label">{% trans "Needs improvement (<3.5)" %}</div>
+            <div class="value small">{% blocktrans count counter=poor_count with n=poor_count|num %}{{ n }} supplier{% plural %}{{ n }} suppliers{% endblocktrans %}</div>
             <div class="subvalue">{{ poor_percentage|pct:0 }}</div>
         </div>
     </div>
@@ -53,14 +53,14 @@
 
 {% if top_suppliers %}
 <div class="section">
-    <h2 class="section-title">Top 10 Fournisseurs (Volume)</h2>
+    <h2 class="section-title">{% trans "Top 10 Suppliers (Volume)" %}</h2>
     <table>
         <thead>
             <tr>
-                <th style="width: 40%;">Fournisseur</th>
-                <th class="text-right" style="width: 10%;">Note</th>
-                <th class="text-right" style="width: 15%;">Commandes</th>
-                <th class="text-right" style="width: 20%;">Volume</th>
+                <th style="width: 40%;">{% trans "Supplier" %}</th>
+                <th class="text-right" style="width: 10%;">{% trans "Rating" %}</th>
+                <th class="text-right" style="width: 15%;">{% trans "Orders" %}</th>
+                <th class="text-right" style="width: 20%;">{% trans "Volume" %}</th>
                 <th class="text-right" style="width: 15%;">%</th>
             </tr>
         </thead>
@@ -77,52 +77,52 @@
         </tbody>
     </table>
     <div class="table-note">
-        <strong>Concentration:</strong> Top 5 = {{ top5_percentage|pct }}
-        {% if concentration_risk %}(risque de dépendance){% endif %}
+        {% blocktrans with pct=top5_percentage|pct %}<strong>Concentration:</strong> Top 5 = {{ pct }}{% endblocktrans %}
+        {% if concentration_risk %}{% trans "(dependency risk)" %}{% endif %}
     </div>
 </div>
 {% endif %}
 
 <div class="section">
-    <h2 class="section-title">Diversité &amp; RSE</h2>
+    <h2 class="section-title">{% trans "Diversity & CSR" %}</h2>
     <table class="kv" style="width: 60%;">
         <tbody>
-            <tr><td>Locaux</td><td class="text-right">{{ local_count|num }}</td><td class="text-right">{{ local_percentage|pct:0 }}</td></tr>
-            <tr><td>Minoritaires</td><td class="text-right">{{ minority_count|num }}</td><td class="text-right">{{ minority_percentage|pct:0 }}</td></tr>
-            <tr><td>Féminins</td><td class="text-right">{{ women_count|num }}</td><td class="text-right">{{ women_percentage|pct:0 }}</td></tr>
-            <tr><td>Autochtones</td><td class="text-right">{{ indigenous_count|num }}</td><td class="text-right">{{ indigenous_percentage|pct:0 }}</td></tr>
+            <tr><td>{% trans "Local" %}</td><td class="text-right">{{ local_count|num }}</td><td class="text-right">{{ local_percentage|pct:0 }}</td></tr>
+            <tr><td>{% trans "Minority-owned" %}</td><td class="text-right">{{ minority_count|num }}</td><td class="text-right">{{ minority_percentage|pct:0 }}</td></tr>
+            <tr><td>{% trans "Women-owned" %}</td><td class="text-right">{{ women_count|num }}</td><td class="text-right">{{ women_percentage|pct:0 }}</td></tr>
+            <tr><td>{% trans "Indigenous-owned" %}</td><td class="text-right">{{ indigenous_count|num }}</td><td class="text-right">{{ indigenous_percentage|pct:0 }}</td></tr>
         </tbody>
     </table>
 </div>
 
 {% if inactive_count > 0 or concentration_risk %}
 <div class="section">
-    <h2 class="section-title">Risques &amp; Alertes</h2>
+    <h2 class="section-title">{% trans "Risks & Alerts" %}</h2>
     {% if concentration_risk %}
     <div class="note danger">
-        <div class="note-title">Concentration risquée</div>
-        <div class="note-text">Top 5 = {{ top5_percentage|pct:0 }} du volume (diversifier)</div>
+        <div class="note-title">{% trans "Risky concentration" %}</div>
+        <div class="note-text">{% blocktrans with pct=top5_percentage|pct:0 %}Top 5 = {{ pct }} of volume (diversify){% endblocktrans %}</div>
     </div>
     {% endif %}
     {% if inactive_count > 0 %}
     <div class="note">
-        <div class="note-title">{{ inactive_count|num }} fournisseur(s) inactifs (90j+)</div>
-        <div class="note-text">Nettoyer la base ou réactiver</div>
+        <div class="note-title">{% blocktrans count counter=inactive_count with n=inactive_count|num %}{{ n }} inactive supplier (90d+){% plural %}{{ n }} inactive suppliers (90d+){% endblocktrans %}</div>
+        <div class="note-text">{% trans "Clean up the database or reactivate" %}</div>
     </div>
     {% endif %}
 </div>
 {% endif %}
 
 <div class="section">
-    <h2 class="section-title">Liste des Fournisseurs</h2>
+    <h2 class="section-title">{% trans "Supplier List" %}</h2>
     <table>
         <thead>
             <tr>
-                <th style="width: 30%;">Nom</th>
-                <th>Email</th>
-                <th style="width: 17%;">Téléphone</th>
-                <th class="text-right" style="width: 8%;">Note</th>
-                <th class="text-center" style="width: 13%;">Statut</th>
+                <th style="width: 30%;">{% trans "Name" %}</th>
+                <th>{% trans "Email" %}</th>
+                <th style="width: 17%;">{% trans "Phone" %}</th>
+                <th class="text-right" style="width: 8%;">{% trans "Rating" %}</th>
+                <th class="text-center" style="width: 13%;">{% trans "Status" %}</th>
             </tr>
         </thead>
         <tbody>
@@ -133,15 +133,15 @@
                 <td class="num">{{ supplier.phone|default:"-" }}</td>
                 <td class="text-right">{{ supplier.rating|num:1 }}</td>
                 <td class="text-center">
-                    {% if supplier.status == 'active' %}<span class="badge success">Actif</span>
-                    {% elif supplier.status == 'pending' %}<span class="badge warning">En attente</span>
-                    {% elif supplier.status == 'blocked' %}<span class="badge danger">Bloqué</span>
+                    {% if supplier.status == 'active' %}<span class="badge success">{% trans "Active" %}</span>
+                    {% elif supplier.status == 'pending' %}<span class="badge warning">{% trans "Pending" %}</span>
+                    {% elif supplier.status == 'blocked' %}<span class="badge danger">{% trans "Blocked" %}</span>
                     {% else %}<span class="badge info">{{ supplier.status }}</span>{% endif %}
                 </td>
             </tr>
             {% empty %}
             <tr>
-                <td colspan="5" class="empty">Aucun fournisseur</td>
+                <td colspan="5" class="empty">{% trans "No suppliers" %}</td>
             </tr>
             {% endfor %}
         </tbody>
@@ -149,13 +149,23 @@
 </div>
 
 <div class="highlight-box">
-    <div class="box-title">Résumé Exécutif</div>
+    <div class="box-title">{% trans "Executive Summary" %}</div>
     <div>
-        <strong>{{ total_count|num }} fournisseurs</strong> ({{ active_count|num }} actifs).
-        Volume: <strong>{{ total_volume|money:organization.currency }}</strong>.
-        Note moyenne: <strong>{{ avg_rating|num:1 }}/5</strong>.
-        Diversité: {{ local_percentage|pct:0 }} locaux.
-        {% if concentration_risk %}Concentration à surveiller.{% endif %}
+        {% blocktrans trimmed count counter=total_count with n=total_count|num active=active_count|num %}
+        <strong>{{ n }} supplier</strong> ({{ active }} active).
+        {% plural %}
+        <strong>{{ n }} suppliers</strong> ({{ active }} active).
+        {% endblocktrans %}
+        {% blocktrans trimmed with volume=total_volume|money:organization.currency %}
+        Volume: <strong>{{ volume }}</strong>.
+        {% endblocktrans %}
+        {% blocktrans trimmed with rating=avg_rating|num:1 %}
+        Average rating: <strong>{{ rating }}/5</strong>.
+        {% endblocktrans %}
+        {% blocktrans trimmed with pct=local_percentage|pct:0 %}
+        Diversity: {{ pct }} local.
+        {% endblocktrans %}
+        {% if concentration_risk %}{% trans "Concentration to monitor." %}{% endif %}
     </div>
 </div>
 

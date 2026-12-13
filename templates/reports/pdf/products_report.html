@@ -1,44 +1,44 @@
 {% extends "reports/pdf/base_report.html" %}
-{% load invoice_filters %}
+{% load i18n invoice_filters %}
 
-{% block title %}Rapport des Produits{% endblock %}
+{% block title %}{% trans "Products Report" %}{% endblock %}
 
-{% block report_title %}Rapport des Produits{% endblock %}
-{% block report_subtitle %}{% if date_start or date_end %}Période: {% if date_start %}{{ date_start|date:"d/m/Y" }}{% else %}Début{% endif %} - {% if date_end %}{{ date_end|date:"d/m/Y" }}{% else %}Aujourd'hui{% endif %}<span class="sep">·</span>{% endif %}{{ total_count|num }} produit(s)<span class="sep">·</span>Généré le {{ generated_at|date:"d/m/Y à H:i" }}{% endblock %}
+{% block report_title %}{% trans "Products Report" %}{% endblock %}
+{% block report_subtitle %}{% if date_start or date_end %}{% trans "Period:" %} {% if date_start %}{{ date_start|date:_("m/d/Y") }}{% else %}{% trans "Start" %}{% endif %} - {% if date_end %}{{ date_end|date:_("m/d/Y") }}{% else %}{% trans "Today" %}{% endif %}<span class="sep">·</span>{% endif %}{% blocktrans context "report subtitle" count counter=total_count with n=total_count|num %}{{ n }} product{% plural %}{{ n }} products{% endblocktrans %}<span class="sep">·</span>{% blocktrans with date=generated_at|date:_("m/d/Y") time=generated_at|date:_("g:i A") %}Generated on {{ date }} at {{ time }}{% endblocktrans %}{% endblock %}
 
 {% block content %}
 
 <div class="stats-grid">
     <div class="stat-card">
-        <div class="label">Total Produits</div>
+        <div class="label">{% trans "Total Products" %}</div>
         <div class="value">{{ total_count|num }}</div>
-        <div class="subvalue">{{ active_count|num }} actifs ({{ active_percentage|pct:0 }})</div>
+        <div class="subvalue">{% blocktrans count counter=active_count with n=active_count|num pct=active_percentage|pct:0 %}{{ n }} active ({{ pct }}){% plural %}{{ n }} active ({{ pct }}){% endblocktrans %}</div>
     </div>
     <div class="stat-card">
-        <div class="label">Valeur Stock</div>
+        <div class="label">{% trans "Stock Value" %}</div>
         <div class="value">{{ stock_value|money:organization.currency }}</div>
     </div>
     <div class="stat-card">
-        <div class="label">Marge Moyenne</div>
+        <div class="label">{% trans "Average Margin" %}</div>
         <div class="value">{{ avg_margin|pct }}</div>
-        <div class="subvalue">Rentabilité</div>
+        <div class="subvalue">{% trans "Profitability" %}</div>
     </div>
     <div class="stat-card">
-        <div class="label">Taux Rotation</div>
+        <div class="label">{% trans "Turnover Rate" %}</div>
         <div class="value">{{ rotation_rate|num:1 }}</div>
-        <div class="subvalue">Par an</div>
+        <div class="subvalue">{% trans "Per year" %}</div>
     </div>
 </div>
 
 {% if top_products %}
 <div class="section">
-    <h2 class="section-title">Top 10 Produits (CA)</h2>
+    <h2 class="section-title">{% trans "Top 10 Products (Revenue)" %}</h2>
     <table>
         <thead>
             <tr>
-                <th style="width: 45%;">Produit</th>
-                <th class="text-right" style="width: 15%;">Qté</th>
-                <th class="text-right" style="width: 25%;">CA</th>
+                <th style="width: 45%;">{% trans "Product" %}</th>
+                <th class="text-right" style="width: 15%;">{% trans "Qty" %}</th>
+                <th class="text-right" style="width: 25%;">{% trans "Revenue" %}</th>
                 <th class="text-right" style="width: 15%;">%</th>
             </tr>
         </thead>
@@ -57,18 +57,18 @@
 {% endif %}
 
 <div class="section">
-    <h2 class="section-title">État du Stock (Physiques)</h2>
+    <h2 class="section-title">{% trans "Stock Status (Physical)" %}</h2>
     <div class="stats-grid cols-3">
         <div class="stat-card plain">
-            <div class="label">Ruptures</div>
+            <div class="label">{% trans "Out of Stock" %}</div>
             <div class="value small">{{ out_of_stock_count|num }}</div>
         </div>
         <div class="stat-card plain">
-            <div class="label">Stock Bas</div>
+            <div class="label">{% trans "Low Stock" %}</div>
             <div class="value small">{{ low_stock_count|num }}</div>
         </div>
         <div class="stat-card plain">
-            <div class="label">Sans Vente</div>
+            <div class="label">{% trans "No Sales" %}</div>
             <div class="value small">{{ no_sales_count|num }}</div>
         </div>
     </div>
@@ -76,39 +76,39 @@
 
 {% if out_of_stock_count > 0 or low_stock_count > 0 or dormant_stock_value > 0 %}
 <div class="section">
-    <h2 class="section-title">Alertes Stock</h2>
+    <h2 class="section-title">{% trans "Stock Alerts" %}</h2>
     {% if out_of_stock_count > 0 %}
     <div class="note danger">
-        <div class="note-title">{{ out_of_stock_count|num }} produit(s) en rupture</div>
-        <div class="note-text">Réapprovisionnement urgent</div>
+        <div class="note-title">{% blocktrans count counter=out_of_stock_count with n=out_of_stock_count|num %}{{ n }} product out of stock{% plural %}{{ n }} products out of stock{% endblocktrans %}</div>
+        <div class="note-text">{% trans "Urgent restocking" %}</div>
     </div>
     {% endif %}
     {% if low_stock_count > 0 %}
     <div class="note warning">
-        <div class="note-title">{{ low_stock_count|num }} produit(s) en stock bas</div>
-        <div class="note-text">Commander prochainement</div>
+        <div class="note-title">{% blocktrans count counter=low_stock_count with n=low_stock_count|num %}{{ n }} product low on stock{% plural %}{{ n }} products low on stock{% endblocktrans %}</div>
+        <div class="note-text">{% trans "Order soon" %}</div>
     </div>
     {% endif %}
     {% if dormant_stock_value > 0 %}
     <div class="note">
-        <div class="note-title">Stock dormant: {{ dormant_stock_value|money:organization.currency }}</div>
-        <div class="note-text">{{ no_sales_count|num }} produits sans vente (180j+)</div>
+        <div class="note-title">{% blocktrans with amount=dormant_stock_value|money:organization.currency %}Dormant stock: {{ amount }}{% endblocktrans %}</div>
+        <div class="note-text">{% blocktrans count counter=no_sales_count with n=no_sales_count|num %}{{ n }} product with no sales (180d+){% plural %}{{ n }} products with no sales (180d+){% endblocktrans %}</div>
     </div>
     {% endif %}
 </div>
 {% endif %}
 
 <div class="section">
-    <h2 class="section-title">Liste des Produits</h2>
+    <h2 class="section-title">{% trans "Product List" %}</h2>
     <table>
         <thead>
             <tr>
-                <th>Nom</th>
-                <th style="width: 12%;">Référence</th>
-                <th style="width: 17%;">Type</th>
-                <th class="text-right" style="width: 13%;">Prix</th>
-                <th class="text-right" style="width: 10%;">Stock</th>
-                <th class="text-center" style="width: 11%;">Statut</th>
+                <th>{% trans "Name" %}</th>
+                <th style="width: 12%;">{% trans "Reference" %}</th>
+                <th style="width: 17%;">{% trans "Type" %}</th>
+                <th class="text-right" style="width: 13%;">{% trans "Price" %}</th>
+                <th class="text-right" style="width: 10%;">{% trans "Stock" %}</th>
+                <th class="text-center" style="width: 11%;">{% trans "Status" %}</th>
             </tr>
         </thead>
         <tbody>
@@ -120,13 +120,13 @@
                 <td class="text-right">{{ product.price|money:organization.currency }}</td>
                 <td class="text-right">{% if product.product_type == 'physical' %}{{ product.stock_quantity|num }}{% else %}-{% endif %}</td>
                 <td class="text-center">
-                    {% if product.is_active %}<span class="badge success">Actif</span>
-                    {% else %}<span class="badge info">Inactif</span>{% endif %}
+                    {% if product.is_active %}<span class="badge success">{% trans "Active" %}</span>
+                    {% else %}<span class="badge info">{% trans "Inactive" %}</span>{% endif %}
                 </td>
             </tr>
             {% empty %}
             <tr>
-                <td colspan="6" class="empty">Aucun produit</td>
+                <td colspan="6" class="empty">{% trans "No products" %}</td>
             </tr>
             {% endfor %}
         </tbody>
@@ -134,13 +134,21 @@
 </div>
 
 <div class="highlight-box">
-    <div class="box-title">Résumé Exécutif</div>
+    <div class="box-title">{% trans "Executive Summary" %}</div>
     <div>
-        <strong>{{ total_count|num }} produits</strong> ({{ active_count|num }} actifs).
-        Valeur stock: <strong>{{ stock_value|money:organization.currency }}</strong>.
-        Marge moyenne: <strong>{{ avg_margin|pct }}</strong>.
-        {% if out_of_stock_count > 0 %}{{ out_of_stock_count|num }} ruptures.{% endif %}
-        {% if low_stock_count > 0 %}{{ low_stock_count|num }} en stock bas.{% endif %}
+        {% blocktrans trimmed count counter=total_count with n=total_count|num active=active_count|num %}
+        <strong>{{ n }} product</strong> ({{ active }} active).
+        {% plural %}
+        <strong>{{ n }} products</strong> ({{ active }} active).
+        {% endblocktrans %}
+        {% blocktrans trimmed with value=stock_value|money:organization.currency %}
+        Stock value: <strong>{{ value }}</strong>.
+        {% endblocktrans %}
+        {% blocktrans trimmed with pct=avg_margin|pct %}
+        Average margin: <strong>{{ pct }}</strong>.
+        {% endblocktrans %}
+        {% if out_of_stock_count > 0 %}{% blocktrans count counter=out_of_stock_count with n=out_of_stock_count|num %}{{ n }} out of stock.{% plural %}{{ n }} out of stock.{% endblocktrans %}{% endif %}
+        {% if low_stock_count > 0 %}{% blocktrans with n=low_stock_count|num %}{{ n }} low on stock.{% endblocktrans %}{% endif %}
     </div>
 </div>
 

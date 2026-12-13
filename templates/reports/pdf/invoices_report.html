@@ -1,30 +1,30 @@
 {% extends "reports/pdf/base_report.html" %}
-{% load invoice_filters %}
+{% load i18n invoice_filters %}
 
-{% block title %}Rapport des Factures{% endblock %}
+{% block title %}{% trans "Invoices Report" %}{% endblock %}
 
-{% block report_title %}Rapport des Factures{% endblock %}
-{% block report_subtitle %}{% if date_start or date_end %}Période: {% if date_start %}{{ date_start|date:"d/m/Y" }}{% else %}Début{% endif %} - {% if date_end %}{{ date_end|date:"d/m/Y" }}{% else %}Aujourd'hui{% endif %}<span class="sep">·</span>{% endif %}{{ total_count|num }} facture(s)<span class="sep">·</span>Généré le {{ generated_at|date:"d/m/Y à H:i" }}{% endblock %}
+{% block report_title %}{% trans "Invoices Report" %}{% endblock %}
+{% block report_subtitle %}{% if date_start or date_end %}{% trans "Period:" %} {% if date_start %}{{ date_start|date:_("m/d/Y") }}{% else %}{% trans "Start" %}{% endif %} - {% if date_end %}{{ date_end|date:_("m/d/Y") }}{% else %}{% trans "Today" %}{% endif %}<span class="sep">·</span>{% endif %}{% blocktrans context "report subtitle" count counter=total_count with n=total_count|num %}{{ n }} invoice{% plural %}{{ n }} invoices{% endblocktrans %}<span class="sep">·</span>{% blocktrans with date=generated_at|date:_("m/d/Y") time=generated_at|date:_("g:i A") %}Generated on {{ date }} at {{ time }}{% endblocktrans %}{% endblock %}
 
 {% block content %}
 
 <!-- Vue d'ensemble -->
 <div class="stats-grid">
     <div class="stat-card">
-        <div class="label">Factures</div>
+        <div class="label">{% trans "Invoices" %}</div>
         <div class="value">{{ total_count|num }}</div>
-        <div class="subvalue">{% if evolution_percentage > 0 %}+{% endif %}{{ evolution_percentage|pct }} vs mois dernier</div>
+        <div class="subvalue">{% if evolution_percentage > 0 %}+{% endif %}{% blocktrans with pct=evolution_percentage|pct %}{{ pct }} vs last month{% endblocktrans %}</div>
     </div>
     <div class="stat-card">
-        <div class="label">CA Total</div>
+        <div class="label">{% trans "Total Revenue" %}</div>
         <div class="value">{{ total_amount|money:organization.currency }}</div>
     </div>
     <div class="stat-card">
-        <div class="label">Panier Moyen</div>
+        <div class="label">{% trans "Average Basket" %}</div>
         <div class="value">{{ avg_amount|money:organization.currency }}</div>
     </div>
     <div class="stat-card{% if payment_rate < 70 %} danger{% endif %}">
-        <div class="label">Taux Paiement</div>
+        <div class="label">{% trans "Payment Rate" %}</div>
         <div class="value">{{ payment_rate|pct }}</div>
         <div class="subvalue">{{ paid_amount|money:organization.currency }}</div>
     </div>
@@ -32,22 +32,22 @@
 
 <!-- Répartition financière -->
 <div class="section">
-    <h2 class="section-title">Répartition Financière</h2>
+    <h2 class="section-title">{% trans "Financial Breakdown" %}</h2>
     <div class="stats-grid cols-3">
         <div class="stat-card plain">
-            <div class="label">Payé</div>
+            <div class="label">{% trans "Paid" %}</div>
             <div class="value small">{{ paid_amount|money:organization.currency }}</div>
-            <div class="subvalue">{{ payment_rate|pct }} du total</div>
+            <div class="subvalue">{% blocktrans with pct=payment_rate|pct %}{{ pct }} of total{% endblocktrans %}</div>
         </div>
         <div class="stat-card plain">
-            <div class="label">En attente</div>
+            <div class="label">{% trans "Pending" %}</div>
             <div class="value small">{{ pending_amount|money:organization.currency }}</div>
-            <div class="subvalue">{{ by_status|length }} facture(s)</div>
+            <div class="subvalue">{% blocktrans count counter=by_status|length %}{{ counter }} invoice{% plural %}{{ counter }} invoices{% endblocktrans %}</div>
         </div>
         <div class="stat-card plain">
-            <div class="label">En retard</div>
+            <div class="label">{% trans "Overdue" %}</div>
             <div class="value small">{{ overdue_amount|money:organization.currency }}</div>
-            <div class="subvalue">{{ overdue_rate|pct }} du total</div>
+            <div class="subvalue">{% blocktrans with pct=overdue_rate|pct %}{{ pct }} of total{% endblocktrans %}</div>
         </div>
     </div>
 </div>
@@ -55,14 +55,14 @@
 <!-- Top 5 clients -->
 {% if top_clients %}
 <div class="section">
-    <h2 class="section-title">Top 5 Clients (CA)</h2>
+    <h2 class="section-title">{% trans "Top 5 Clients (Revenue)" %}</h2>
     <table>
         <thead>
             <tr>
-                <th style="width: 50%;">Client</th>
-                <th class="text-right" style="width: 15%;">Factures</th>
-                <th class="text-right" style="width: 20%;">CA</th>
-                <th class="text-right" style="width: 15%;">% Total</th>
+                <th style="width: 50%;">{% trans "Client" %}</th>
+                <th class="text-right" style="width: 15%;">{% trans "Invoices" %}</th>
+                <th class="text-right" style="width: 20%;">{% trans "Revenue" %}</th>
+                <th class="text-right" style="width: 15%;">{% trans "% Total" %}</th>
             </tr>
         </thead>
         <tbody>
@@ -77,8 +77,10 @@
         </tbody>
     </table>
     <div class="table-note">
-        <strong>Analyse Pareto:</strong> Les {{ pareto_count|num }} meilleurs clients (20%) représentent
-        <strong>{{ pareto_percentage|pct }}</strong> du CA total
+        {% blocktrans trimmed with n=pareto_count|num pct=pareto_percentage|pct %}
+        <strong>Pareto analysis:</strong> The top {{ n }} clients (20%) account for
+        <strong>{{ pct }}</strong> of total revenue
+        {% endblocktrans %}
     </div>
 </div>
 {% endif %}
@@ -86,13 +88,13 @@
 <!-- Évolution mensuelle -->
 {% if monthly_evolution %}
 <div class="section">
-    <h2 class="section-title">Évolution (6 derniers mois)</h2>
+    <h2 class="section-title">{% trans "Trend (last 6 months)" %}</h2>
     <table>
         <thead>
             <tr>
-                <th style="width: 50%;">Mois</th>
-                <th class="text-right" style="width: 20%;">Factures</th>
-                <th class="text-right" style="width: 30%;">CA</th>
+                <th style="width: 50%;">{% trans "Month" %}</th>
+                <th class="text-right" style="width: 20%;">{% trans "Invoices" %}</th>
+                <th class="text-right" style="width: 30%;">{% trans "Revenue" %}</th>
             </tr>
         </thead>
         <tbody>
@@ -111,23 +113,23 @@
 <!-- Alertes -->
 {% if overdue_count > 0 or due_soon_count > 0 or due_30_days > 0 %}
 <div class="section">
-    <h2 class="section-title">Alertes &amp; Actions Requises</h2>
+    <h2 class="section-title">{% trans "Alerts & Required Actions" %}</h2>
     {% if overdue_count > 0 %}
     <div class="note danger">
-        <div class="note-title">{{ overdue_count|num }} facture(s) en retard ({{ overdue_amount|money:organization.currency }})</div>
-        <div class="note-text">Action immédiate requise: relances clients</div>
+        <div class="note-title">{% blocktrans count counter=overdue_count with n=overdue_count|num amount=overdue_amount|money:organization.currency %}{{ n }} overdue invoice ({{ amount }}){% plural %}{{ n }} overdue invoices ({{ amount }}){% endblocktrans %}</div>
+        <div class="note-text">{% trans "Immediate action required: send client reminders" %}</div>
     </div>
     {% endif %}
     {% if due_soon_count > 0 %}
     <div class="note warning">
-        <div class="note-title">{{ due_soon_count|num }} facture(s) échéance &lt; 7 jours</div>
-        <div class="note-text">Préparer les relances préventives</div>
+        <div class="note-title">{% blocktrans count counter=due_soon_count with n=due_soon_count|num %}{{ n }} invoice due in < 7 days{% plural %}{{ n }} invoices due in < 7 days{% endblocktrans %}</div>
+        <div class="note-text">{% trans "Prepare preventive reminders" %}</div>
     </div>
     {% endif %}
     {% if due_30_days > 0 %}
     <div class="note danger">
-        <div class="note-title">{{ due_30_days|num }} facture(s) &gt; 30 jours sans paiement</div>
-        <div class="note-text">Envisager procédures de recouvrement</div>
+        <div class="note-title">{% blocktrans count counter=due_30_days with n=due_30_days|num %}{{ n }} invoice unpaid for > 30 days{% plural %}{{ n }} invoices unpaid for > 30 days{% endblocktrans %}</div>
+        <div class="note-text">{% trans "Consider debt collection procedures" %}</div>
     </div>
     {% endif %}
 </div>
@@ -136,25 +138,25 @@
 <!-- Répartition par statut -->
 {% if by_status %}
 <div class="section">
-    <h2 class="section-title">Répartition par Statut</h2>
+    <h2 class="section-title">{% trans "Breakdown by Status" %}</h2>
     <table>
         <thead>
             <tr>
-                <th style="width: 40%;">Statut</th>
-                <th class="text-right" style="width: 15%;">Nombre</th>
-                <th class="text-right" style="width: 25%;">Montant Total</th>
-                <th class="text-right" style="width: 20%;">% du Total</th>
+                <th style="width: 40%;">{% trans "Status" %}</th>
+                <th class="text-right" style="width: 15%;">{% trans "Count" %}</th>
+                <th class="text-right" style="width: 25%;">{% trans "Total Amount" %}</th>
+                <th class="text-right" style="width: 20%;">{% trans "% of Total" %}</th>
             </tr>
         </thead>
         <tbody>
             {% for stat in by_status %}
             <tr>
                 <td>
-                    {% if stat.status == 'draft' %}<span class="badge info">Brouillon</span>
-                    {% elif stat.status == 'sent' %}<span class="badge warning">Envoyée</span>
-                    {% elif stat.status == 'paid' %}<span class="badge success">Payée</span>
-                    {% elif stat.status == 'overdue' %}<span class="badge danger">En retard</span>
-                    {% elif stat.status == 'cancelled' %}<span class="badge danger">Annulée</span>
+                    {% if stat.status == 'draft' %}<span class="badge info">{% trans "Draft" %}</span>
+                    {% elif stat.status == 'sent' %}<span class="badge warning">{% trans "Sent" %}</span>
+                    {% elif stat.status == 'paid' %}<span class="badge success">{% trans "Paid" context "invoice status" %}</span>
+                    {% elif stat.status == 'overdue' %}<span class="badge danger">{% trans "Overdue" %}</span>
+                    {% elif stat.status == 'cancelled' %}<span class="badge danger">{% trans "Cancelled" context "invoice status" %}</span>
                     {% else %}{{ stat.status }}{% endif %}
                 </td>
                 <td class="text-right">{{ stat.count|num }}</td>
@@ -169,16 +171,16 @@
 
 <!-- Liste des factures -->
 <div class="section">
-    <h2 class="section-title">Liste des Factures</h2>
+    <h2 class="section-title">{% trans "Invoice List" %}</h2>
     <table>
         <thead>
             <tr>
-                <th style="width: 15%;">N° Facture</th>
-                <th>Client</th>
-                <th style="width: 13%;">Date d'émission</th>
-                <th style="width: 13%;">Date d'échéance</th>
-                <th style="width: 12%;">Statut</th>
-                <th class="text-right" style="width: 16%;">Montant</th>
+                <th style="width: 15%;">{% trans "Invoice No." %}</th>
+                <th>{% trans "Client" %}</th>
+                <th style="width: 13%;">{% trans "Issue date" %}</th>
+                <th style="width: 13%;">{% trans "Due date" %}</th>
+                <th style="width: 12%;">{% trans "Status" %}</th>
+                <th class="text-right" style="width: 16%;">{% trans "Amount" %}</th>
             </tr>
         </thead>
         <tbody>
@@ -186,21 +188,21 @@
             <tr>
                 <td class="num"><strong>{{ invoice.invoice_number|default:"-" }}</strong></td>
                 <td>{% if invoice.client %}{{ invoice.client.name|truncatewords:4|default:"-" }}{% else %}-{% endif %}</td>
-                <td class="num">{% if invoice.created_at %}{{ invoice.created_at|date:"d/m/Y" }}{% elif invoice.issue_date %}{{ invoice.issue_date|date:"d/m/Y" }}{% else %}-{% endif %}</td>
-                <td class="num">{% if invoice.due_date %}{{ invoice.due_date|date:"d/m/Y" }}{% else %}-{% endif %}</td>
+                <td class="num">{% if invoice.created_at %}{{ invoice.created_at|date:_("m/d/Y") }}{% elif invoice.issue_date %}{{ invoice.issue_date|date:_("m/d/Y") }}{% else %}-{% endif %}</td>
+                <td class="num">{% if invoice.due_date %}{{ invoice.due_date|date:_("m/d/Y") }}{% else %}-{% endif %}</td>
                 <td>
-                    {% if invoice.status == 'draft' %}<span class="badge info">Brouillon</span>
-                    {% elif invoice.status == 'sent' %}<span class="badge warning">Envoyée</span>
-                    {% elif invoice.status == 'paid' %}<span class="badge success">Payée</span>
-                    {% elif invoice.status == 'overdue' %}<span class="badge danger">En retard</span>
-                    {% elif invoice.status == 'cancelled' %}<span class="badge danger">Annulée</span>
+                    {% if invoice.status == 'draft' %}<span class="badge info">{% trans "Draft" %}</span>
+                    {% elif invoice.status == 'sent' %}<span class="badge warning">{% trans "Sent" %}</span>
+                    {% elif invoice.status == 'paid' %}<span class="badge success">{% trans "Paid" context "invoice status" %}</span>
+                    {% elif invoice.status == 'overdue' %}<span class="badge danger">{% trans "Overdue" %}</span>
+                    {% elif invoice.status == 'cancelled' %}<span class="badge danger">{% trans "Cancelled" context "invoice status" %}</span>
                     {% else %}{{ invoice.status|default:"-" }}{% endif %}
                 </td>
                 <td class="text-right">{{ invoice.total_amount|default:0|money:organization.currency }}</td>
             </tr>
             {% empty %}
             <tr>
-                <td colspan="6" class="empty">Aucune facture dans cette sélection</td>
+                <td colspan="6" class="empty">{% trans "No invoices in this selection" %}</td>
             </tr>
             {% endfor %}
         </tbody>
@@ -209,22 +211,33 @@
 
 <!-- Résumé exécutif -->
 <div class="highlight-box">
-    <div class="box-title">Résumé Exécutif</div>
+    <div class="box-title">{% trans "Executive Summary" %}</div>
     <div>
-        Ce rapport couvre <strong>{{ total_count|num }} facture(s)</strong> pour un CA total de
-        <strong>{{ total_amount|money:organization.currency }}</strong>.
+        {% blocktrans trimmed count counter=total_count with n=total_count|num total=total_amount|money:organization.currency %}
+        This report covers <strong>{{ n }} invoice</strong> for total revenue of
+        <strong>{{ total }}</strong>.
+        {% plural %}
+        This report covers <strong>{{ n }} invoices</strong> for total revenue of
+        <strong>{{ total }}</strong>.
+        {% endblocktrans %}
         <br>
-        <strong>Performance:</strong> Taux de paiement de {{ payment_rate|pct }}
-        ({{ paid_amount|money:organization.currency }} payés).
+        {% blocktrans trimmed with pct=payment_rate|pct paid=paid_amount|money:organization.currency %}
+        <strong>Performance:</strong> Payment rate of {{ pct }}
+        ({{ paid }} paid).
+        {% endblocktrans %}
         {% if overdue_amount > 0 %}
-        <strong>{{ overdue_amount|money:organization.currency }}</strong> en retard à recouvrer.
+        {% blocktrans trimmed with amount=overdue_amount|money:organization.currency %}
+        <strong>{{ amount }}</strong> overdue to collect.
+        {% endblocktrans %}
         {% endif %}
         <br>
-        <strong>Concentration:</strong> Les {{ pareto_count|num }} meilleurs clients (20%) représentent {{ pareto_percentage|pct }} du CA.
+        {% blocktrans trimmed with n=pareto_count|num pct=pareto_percentage|pct %}
+        <strong>Concentration:</strong> The top {{ n }} clients (20%) account for {{ pct }} of revenue.
+        {% endblocktrans %}
         {% if date_start or date_end %}
-        <br>Période couverte:
-        {% if date_start %}du {{ date_start|date:"d/m/Y" }}{% endif %}
-        {% if date_end %}au {{ date_end|date:"d/m/Y" }}{% endif %}.
+        <br>{% trans "Period covered:" %}
+        {% if date_start %}{% blocktrans with date=date_start|date:_("m/d/Y") %}from {{ date }}{% endblocktrans %}{% endif %}
+        {% if date_end %}{% blocktrans with date=date_end|date:_("m/d/Y") %}to {{ date }}{% endblocktrans %}{% endif %}.
         {% endif %}
     </div>
 </div>

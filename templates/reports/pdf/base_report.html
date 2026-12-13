@@ -1,8 +1,8 @@
-<!DOCTYPE html>
-<html lang="fr">
+{% load i18n %}{% get_current_language as LANGUAGE_CODE %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
     <meta charset="UTF-8">
-    <title>{% block title %}Rapport{% endblock %}</title>
+    <title>{% block title %}{% trans "Report" %}{% endblock %}</title>
     <style>
         /* ------------------------------------------------------------------
            Rapports PDF : mise en page sobre (type cabinet comptable).
@@ -20,7 +20,7 @@
                 padding-top: 4mm;
             }
             @bottom-right {
-                content: "Page " counter(page) " / " counter(pages);
+                content: "{% trans "Page" %} " counter(page) " / " counter(pages);
                 font-family: 'Inter', 'Helvetica Neue', Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif;
                 font-size: 7pt;
                 color: #8a94a3;
@@ -475,8 +475,8 @@
 
     <!-- Report Title -->
     <div class="report-title">
-        <h1>{% block report_title %}Rapport{% endblock %}</h1>
-        <div class="subtitle">{% block report_subtitle %}Généré le {{ generated_at|date:"d/m/Y à H:i" }}{% endblock %}</div>
+        <h1>{% block report_title %}{% trans "Report" %}{% endblock %}</h1>
+        <div class="subtitle">{% block report_subtitle %}{% blocktrans with date=generated_at|date:_("m/d/Y") time=generated_at|date:_("g:i A") %}Generated on {{ date }} at {{ time }}{% endblocktrans %}{% endblock %}</div>
     </div>
 
     <!-- Main Content -->
@@ -487,7 +487,7 @@
         {% if qr_code_base64 %}
         <div class="qr-code">
             <img src="{{ qr_code_base64 }}" alt="QR Code">
-            <div class="label">Vérification</div>
+            <div class="label">{% trans "Verification" %}</div>
         </div>
         {% endif %}
 
@@ -504,11 +504,11 @@
             {# Informations bancaires (optionnel) #}
             {% if organization.bank_account %}
             <div>
-                <strong>Banque:</strong> {{ organization.bank_name|default:"" }}{% if organization.bank_name %} · {% endif %}<strong>Compte:</strong> {{ organization.bank_account }}
+                <strong>{% trans "Bank" %}:</strong> {{ organization.bank_name|default:"" }}{% if organization.bank_name %} · {% endif %}<strong>{% trans "Account" %}:</strong> {{ organization.bank_account }}
             </div>
             {% endif %}
             <div class="footer-meta">
-                Rapport généré le {% now "d/m/Y à H:i" %}
+                {% if generated_at %}{% blocktrans with date=generated_at|date:_("m/d/Y") time=generated_at|date:_("g:i A") %}Report generated on {{ date }} at {{ time }}{% endblocktrans %}{% else %}{% now "SHORT_DATETIME_FORMAT" as now_str %}{% blocktrans with date=now_str %}Report generated on {{ date }}{% endblocktrans %}{% endif %}
             </div>
         </div>
     </div>

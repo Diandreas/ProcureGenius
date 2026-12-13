@@ -1430,3 +1430,558 @@ msgstr "Der Begünstigte / Lieferant"
 
 msgid "Received with thanks (Signature and Stamp)"
 msgstr "Betrag dankend erhalten (Unterschrift und Stempel)"
+
+msgid "g:i A"
+msgstr "H:i"
+
+msgid "Report"
+msgstr "Bericht"
+
+msgid "Page"
+msgstr "Seite"
+
+msgid "Report generated on %(date)s at %(time)s"
+msgstr "Bericht erstellt am %(date)s um %(time)s"
+
+msgid "Report generated on %(date)s"
+msgstr "Bericht erstellt am %(date)s"
+
+msgid "Period:"
+msgstr "Zeitraum:"
+
+msgid "Start"
+msgstr "Beginn"
+
+msgid "Total Revenue"
+msgstr "Gesamtumsatz"
+
+msgid "Average Basket"
+msgstr "Durchschn. Warenkorb"
+
+msgid "Revenue"
+msgstr "Umsatz"
+
+msgid "Executive Summary"
+msgstr "Zusammenfassung"
+
+msgid "%(pct)s of total"
+msgstr "%(pct)s des Gesamtwerts"
+
+msgid "Breakdown by Status"
+msgstr "Aufteilung nach Status"
+
+msgid "Volume"
+msgstr "Volumen"
+
+msgid "<strong>Concentration:</strong> Top 5 = %(pct)s"
+msgstr "<strong>Konzentration:</strong> Top 5 = %(pct)s"
+
+msgid "%(n)s active (%(pct)s)"
+msgid_plural "%(n)s active (%(pct)s)"
+msgstr[0] "%(n)s aktiv (%(pct)s)"
+msgstr[1] "%(n)s aktiv (%(pct)s)"
+
+msgid "Invoices Report"
+msgstr "Rechnungsbericht"
+
+msgid "report subtitle%(n)s invoice"
+msgid_plural "%(n)s invoices"
+msgstr[0] "%(n)s Rechnung"
+msgstr[1] "%(n)s Rechnungen"
+
+msgid "%(pct)s vs last month"
+msgstr "%(pct)s ggü. Vormonat"
+
+msgid "Payment Rate"
+msgstr "Zahlungsquote"
+
+msgid "Financial Breakdown"
+msgstr "Finanzielle Aufteilung"
+
+msgid "%(counter)s invoice"
+msgid_plural "%(counter)s invoices"
+msgstr[0] "%(counter)s Rechnung"
+msgstr[1] "%(counter)s Rechnungen"
+
+msgid "Top 5 Clients (Revenue)"
+msgstr "Top 5 Kunden (Umsatz)"
+
+msgid "%% Total"
+msgstr "%% Gesamt"
+
+msgid ""
+"<strong>Pareto analysis:</strong> The top %(n)s clients (20%%) account for "
+"<strong>%(pct)s</strong> of total revenue"
+msgstr ""
+"<strong>Pareto-Analyse:</strong> Die %(n)s besten Kunden (20%%) erzielen "
+"<strong>%(pct)s</strong> des Gesamtumsatzes"
+
+msgid "Trend (last 6 months)"
+msgstr "Entwicklung (letzte 6 Monate)"
+
+msgid "Month"
+msgstr "Monat"
+
+msgid "Alerts & Required Actions"
+msgstr "Warnungen & erforderliche Maßnahmen"
+
+msgid "%(n)s overdue invoice (%(amount)s)"
+msgid_plural "%(n)s overdue invoices (%(amount)s)"
+msgstr[0] "%(n)s überfällige Rechnung (%(amount)s)"
+msgstr[1] "%(n)s überfällige Rechnungen (%(amount)s)"
+
+msgid "Immediate action required: send client reminders"
+msgstr "Sofortiges Handeln erforderlich: Kunden mahnen"
+
+msgid "%(n)s invoice due in < 7 days"
+msgid_plural "%(n)s invoices due in < 7 days"
+msgstr[0] "%(n)s Rechnung fällig in < 7 Tagen"
+msgstr[1] "%(n)s Rechnungen fällig in < 7 Tagen"
+
+msgid "Prepare preventive reminders"
+msgstr "Vorsorgliche Zahlungserinnerungen vorbereiten"
+
+msgid "%(n)s invoice unpaid for > 30 days"
+msgid_plural "%(n)s invoices unpaid for > 30 days"
+msgstr[0] "%(n)s Rechnung seit > 30 Tagen unbezahlt"
+msgstr[1] "%(n)s Rechnungen seit > 30 Tagen unbezahlt"
+
+msgid "Consider debt collection procedures"
+msgstr "Inkassoverfahren in Betracht ziehen"
+
+msgid "%% of Total"
+msgstr "%% vom Gesamt"
+
+msgid "invoice statusPaid"
+msgstr "Bezahlt"
+
+msgid "invoice statusCancelled"
+msgstr "Storniert"
+
+msgid "Invoice List"
+msgstr "Rechnungsliste"
+
+msgid "No invoices in this selection"
+msgstr "Keine Rechnungen in dieser Auswahl"
+
+msgid ""
+"This report covers <strong>%(n)s invoice</strong> for total revenue of "
+"<strong>%(total)s</strong>."
+msgid_plural ""
+"This report covers <strong>%(n)s invoices</strong> for total revenue of "
+"<strong>%(total)s</strong>."
+msgstr[0] ""
+"Dieser Bericht umfasst <strong>%(n)s Rechnung</strong> mit einem "
+"Gesamtumsatz von <strong>%(total)s</strong>."
+msgstr[1] ""
+"Dieser Bericht umfasst <strong>%(n)s Rechnungen</strong> mit einem "
+"Gesamtumsatz von <strong>%(total)s</strong>."
+
+msgid "<strong>Performance:</strong> Payment rate of %(pct)s (%(paid)s paid)."
+msgstr ""
+"<strong>Leistung:</strong> Zahlungsquote von %(pct)s (%(paid)s bezahlt)."
+
+msgid "<strong>%(amount)s</strong> overdue to collect."
+msgstr "<strong>%(amount)s</strong> überfällig, einzufordern."
+
+msgid ""
+"<strong>Concentration:</strong> The top %(n)s clients (20%%) account for "
+"%(pct)s of revenue."
+msgstr ""
+"<strong>Konzentration:</strong> Die %(n)s besten Kunden (20%%) erzielen "
+"%(pct)s des Umsatzes."
+
+msgid "Period covered:"
+msgstr "Abgedeckter Zeitraum:"
+
+msgid "from %(date)s"
+msgstr "vom %(date)s"
+
+msgid "to %(date)s"
+msgstr "bis %(date)s"
+
+msgid "Clients Report"
+msgstr "Kundenbericht"
+
+msgid "report subtitle%(n)s client"
+msgid_plural "%(n)s clients"
+msgstr[0] "%(n)s Kunde"
+msgstr[1] "%(n)s Kunden"
+
+msgid "Total Clients"
+msgstr "Kunden gesamt"
+
+msgid "Active Clients"
+msgstr "Aktive Kunden"
+
+msgid "%(pct)s this month"
+msgstr "%(pct)s diesen Monat"
+
+msgid "Segmentation (Pareto 80/20)"
+msgstr "Segmentierung (Pareto 80/20)"
+
+msgid "VIP (Top 20%%)"
+msgstr "VIP (Top 20%%)"
+
+msgid "%(n)s client"
+msgid_plural "%(n)s clients"
+msgstr[0] "%(n)s Kunde"
+msgstr[1] "%(n)s Kunden"
+
+msgid "Inactive (90d+)"
+msgstr "Inaktiv (90 T.+)"
+
+msgid "Top 10 Clients (Revenue)"
+msgstr "Top 10 Kunden (Umsatz)"
+
+msgid "Avg. Basket"
+msgstr "Ø Warenkorb"
+
+msgid "Alerts & Opportunities"
+msgstr "Warnungen & Chancen"
+
+msgid "%(n)s client with late payments"
+msgid_plural "%(n)s clients with late payments"
+msgstr[0] "%(n)s Kunde mit Zahlungsverzug"
+msgstr[1] "%(n)s Kunden mit Zahlungsverzug"
+
+msgid "%(amount)s overdue"
+msgstr "%(amount)s überfällig"
+
+msgid "%(n)s client inactive for 90+ days"
+msgid_plural "%(n)s clients inactive for 90+ days"
+msgstr[0] "%(n)s Kunde seit 90+ Tagen inaktiv"
+msgstr[1] "%(n)s Kunden seit 90+ Tagen inaktiv"
+
+msgid "Reactivation opportunity"
+msgstr "Chance zur Reaktivierung"
+
+msgid "%(n)s new client this month"
+msgid_plural "%(n)s new clients this month"
+msgstr[0] "%(n)s neuer Kunde diesen Monat"
+msgstr[1] "%(n)s neue Kunden diesen Monat"
+
+msgid "Monitor initial satisfaction"
+msgstr "Anfangszufriedenheit beobachten"
+
+msgid "Client List"
+msgstr "Kundenliste"
+
+msgid "No clients"
+msgstr "Keine Kunden"
+
+msgid "<strong>%(n)s client</strong>, of which %(active)s active (%(pct)s)."
+msgid_plural ""
+"<strong>%(n)s clients</strong>, of which %(active)s active (%(pct)s)."
+msgstr[0] "<strong>%(n)s Kunde</strong>, davon %(active)s aktiv (%(pct)s)."
+msgstr[1] "<strong>%(n)s Kunden</strong>, davon %(active)s aktiv (%(pct)s)."
+
+msgid "Total revenue: <strong>%(total)s</strong>."
+msgstr "Gesamtumsatz: <strong>%(total)s</strong>."
+
+msgid ""
+"<strong>Concentration:</strong> The top %(n)s clients (20%%) = %(pct)s of "
+"revenue."
+msgstr ""
+"<strong>Konzentration:</strong> Die %(n)s besten Kunden (20%%) = %(pct)s des"
+" Umsatzes."
+
+msgid "%(n)s client with late payments."
+msgid_plural "%(n)s clients with late payments."
+msgstr[0] "%(n)s Kunde mit Zahlungsverzug."
+msgstr[1] "%(n)s Kunden mit Zahlungsverzug."
+
+msgid "Products Report"
+msgstr "Produktbericht"
+
+msgid "report subtitle%(n)s product"
+msgid_plural "%(n)s products"
+msgstr[0] "%(n)s Produkt"
+msgstr[1] "%(n)s Produkte"
+
+msgid "Total Products"
+msgstr "Produkte gesamt"
+
+msgid "Stock Value"
+msgstr "Lagerwert"
+
+msgid "Average Margin"
+msgstr "Durchschn. Marge"
+
+msgid "Profitability"
+msgstr "Rentabilität"
+
+msgid "Turnover Rate"
+msgstr "Umschlagshäufigkeit"
+
+msgid "Per year"
+msgstr "Pro Jahr"
+
+msgid "Top 10 Products (Revenue)"
+msgstr "Top 10 Produkte (Umsatz)"
+
+msgid "Stock Status (Physical)"
+msgstr "Lagerstatus (physische Produkte)"
+
+msgid "Out of Stock"
+msgstr "Ausverkauft"
+
+msgid "Low Stock"
+msgstr "Niedriger Bestand"
+
+msgid "No Sales"
+msgstr "Ohne Verkauf"
+
+msgid "Stock Alerts"
+msgstr "Lagerwarnungen"
+
+msgid "%(n)s product out of stock"
+msgid_plural "%(n)s products out of stock"
+msgstr[0] "%(n)s Produkt ausverkauft"
+msgstr[1] "%(n)s Produkte ausverkauft"
+
+msgid "Urgent restocking"
+msgstr "Dringend nachbestellen"
+
+msgid "%(n)s product low on stock"
+msgid_plural "%(n)s products low on stock"
+msgstr[0] "%(n)s Produkt mit niedrigem Bestand"
+msgstr[1] "%(n)s Produkte mit niedrigem Bestand"
+
+msgid "Order soon"
+msgstr "Demnächst bestellen"
+
+msgid "Dormant stock: %(amount)s"
+msgstr "Ruhender Bestand: %(amount)s"
+
+msgid "%(n)s product with no sales (180d+)"
+msgid_plural "%(n)s products with no sales (180d+)"
+msgstr[0] "%(n)s Produkt ohne Verkauf (180 T.+)"
+msgstr[1] "%(n)s Produkte ohne Verkauf (180 T.+)"
+
+msgid "Product List"
+msgstr "Produktliste"
+
+msgid "Price"
+msgstr "Preis"
+
+msgid "Stock"
+msgstr "Bestand"
+
+msgid "No products"
+msgstr "Keine Produkte"
+
+msgid "<strong>%(n)s product</strong> (%(active)s active)."
+msgid_plural "<strong>%(n)s products</strong> (%(active)s active)."
+msgstr[0] "<strong>%(n)s Produkt</strong> (%(active)s aktiv)."
+msgstr[1] "<strong>%(n)s Produkte</strong> (%(active)s aktiv)."
+
+msgid "Stock value: <strong>%(value)s</strong>."
+msgstr "Lagerwert: <strong>%(value)s</strong>."
+
+msgid "Average margin: <strong>%(pct)s</strong>."
+msgstr "Durchschnittliche Marge: <strong>%(pct)s</strong>."
+
+msgid "%(n)s out of stock."
+msgid_plural "%(n)s out of stock."
+msgstr[0] "%(n)s ausverkauft."
+msgstr[1] "%(n)s ausverkauft."
+
+msgid "%(n)s low on stock."
+msgstr "%(n)s mit niedrigem Bestand."
+
+msgid "Suppliers Report"
+msgstr "Lieferantenbericht"
+
+msgid "report subtitle%(n)s supplier"
+msgid_plural "%(n)s suppliers"
+msgstr[0] "%(n)s Lieferant"
+msgstr[1] "%(n)s Lieferanten"
+
+msgid "Total Suppliers"
+msgstr "Lieferanten gesamt"
+
+msgid "Purchase Volume"
+msgstr "Einkaufsvolumen"
+
+msgid "Average Rating"
+msgstr "Durchschn. Bewertung"
+
+msgid "Local"
+msgstr "Lokal"
+
+msgid "Performance by Rating"
+msgstr "Leistung nach Bewertung"
+
+msgid "Excellent (4.5+)"
+msgstr "Ausgezeichnet (4.5+)"
+
+msgid "%(n)s supplier"
+msgid_plural "%(n)s suppliers"
+msgstr[0] "%(n)s Lieferant"
+msgstr[1] "%(n)s Lieferanten"
+
+msgid "Good (3.5-4.5)"
+msgstr "Gut (3.5-4.5)"
+
+msgid "Needs improvement (<3.5)"
+msgstr "Verbesserungsbedarf (<3.5)"
+
+msgid "Top 10 Suppliers (Volume)"
+msgstr "Top 10 Lieferanten (Volumen)"
+
+msgid "Orders"
+msgstr "Bestellungen"
+
+msgid "(dependency risk)"
+msgstr "(Abhängigkeitsrisiko)"
+
+msgid "Diversity & CSR"
+msgstr "Diversität & CSR"
+
+msgid "Minority-owned"
+msgstr "Minderheitsgeführt"
+
+msgid "Women-owned"
+msgstr "Frauengeführt"
+
+msgid "Indigenous-owned"
+msgstr "Indigen geführt"
+
+msgid "Risks & Alerts"
+msgstr "Risiken & Warnungen"
+
+msgid "Risky concentration"
+msgstr "Riskante Konzentration"
+
+msgid "Top 5 = %(pct)s of volume (diversify)"
+msgstr "Top 5 = %(pct)s des Volumens (diversifizieren)"
+
+msgid "%(n)s inactive supplier (90d+)"
+msgid_plural "%(n)s inactive suppliers (90d+)"
+msgstr[0] "%(n)s inaktiver Lieferant (90 T.+)"
+msgstr[1] "%(n)s inaktive Lieferanten (90 T.+)"
+
+msgid "Clean up the database or reactivate"
+msgstr "Datenbestand bereinigen oder reaktivieren"
+
+msgid "Supplier List"
+msgstr "Lieferantenliste"
+
+msgid "Blocked"
+msgstr "Gesperrt"
+
+msgid "No suppliers"
+msgstr "Keine Lieferanten"
+
+msgid "<strong>%(n)s supplier</strong> (%(active)s active)."
+msgid_plural "<strong>%(n)s suppliers</strong> (%(active)s active)."
+msgstr[0] "<strong>%(n)s Lieferant</strong> (%(active)s aktiv)."
+msgstr[1] "<strong>%(n)s Lieferanten</strong> (%(active)s aktiv)."
+
+msgid "Volume: <strong>%(volume)s</strong>."
+msgstr "Volumen: <strong>%(volume)s</strong>."
+
+msgid "Average rating: <strong>%(rating)s/5</strong>."
+msgstr "Durchschnittliche Bewertung: <strong>%(rating)s/5</strong>."
+
+msgid "Diversity: %(pct)s local."
+msgstr "Diversität: %(pct)s lokal."
+
+msgid "Concentration to monitor."
+msgstr "Konzentration beobachten."
+
+msgid "Purchase Orders Report"
+msgstr "Bestellbericht"
+
+msgid "report subtitle%(n)s order"
+msgid_plural "%(n)s orders"
+msgstr[0] "%(n)s Bestellung"
+msgstr[1] "%(n)s Bestellungen"
+
+msgid "Orders Issued"
+msgstr "Erstellte Bestellungen"
+
+msgid "Average Cost"
+msgstr "Durchschn. Kosten"
+
+msgid "Per order"
+msgstr "Pro Bestellung"
+
+msgid "Receipt Rate"
+msgstr "Empfangsquote"
+
+msgid "%(n)s received"
+msgid_plural "%(n)s received"
+msgstr[0] "%(n)s erhalten"
+msgstr[1] "%(n)s erhalten"
+
+msgid "Performance"
+msgstr "Leistung"
+
+msgid "Approval Rate"
+msgstr "Genehmigungsquote"
+
+msgid "Cancellation Rate"
+msgstr "Stornoquote"
+
+msgid "Top 5 Suppliers"
+msgstr "Top 5 Lieferanten"
+
+msgid "Alerts"
+msgstr "Warnungen"
+
+msgid "%(n)s overdue order"
+msgid_plural "%(n)s overdue orders"
+msgstr[0] "%(n)s überfällige Bestellung"
+msgstr[1] "%(n)s überfällige Bestellungen"
+
+msgid "%(n)s pending approval"
+msgid_plural "%(n)s pending approval"
+msgstr[0] "%(n)s wartet auf Genehmigung"
+msgstr[1] "%(n)s warten auf Genehmigung"
+
+msgid "purchase order statusSent"
+msgstr "Versendet"
+
+msgid "purchase order statusReceived"
+msgstr "Erhalten"
+
+msgid "Purchase Order List"
+msgstr "Bestellliste"
+
+msgid "Order No."
+msgstr "Bestellnr."
+
+msgid "Created on"
+msgstr "Erstellt am"
+
+msgid "No purchase orders"
+msgstr "Keine Bestellungen"
+
+msgid "Summary"
+msgstr "Zusammenfassung"
+
+msgid "<strong>%(n)s order</strong> for <strong>%(total)s</strong>."
+msgid_plural "<strong>%(n)s orders</strong> for <strong>%(total)s</strong>."
+msgstr[0] "<strong>%(n)s Bestellung</strong> über <strong>%(total)s</strong>."
+msgstr[1] ""
+"<strong>%(n)s Bestellungen</strong> über <strong>%(total)s</strong>."
+
+msgid "Performance: %(pct)s received."
+msgstr "Leistung: %(pct)s erhalten."
+
+msgid "Risky concentration."
+msgstr "Riskante Konzentration."
+
+msgid "Unknown client"
+msgstr "Unbekannter Kunde"
+
+msgid "Unknown product"
+msgstr "Unbekanntes Produkt"
+
+msgid "Unknown supplier"
+msgstr "Unbekannter Lieferant"
+
+msgid "purchase order countOrders"
+msgstr "Bestellungen"

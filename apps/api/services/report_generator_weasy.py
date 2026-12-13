@@ -7,6 +7,7 @@ from django.conf import settings
 from django.db.models import Sum, Count, Avg, Q
 from django.utils import timezone as django_tz
 from django.utils.formats import date_format
+from django.utils.translation import gettext as _
 from datetime import datetime, timedelta
 import base64
 import qrcode
@@ -685,7 +686,7 @@ class ReportPDFGenerator:
         for inv in invoices_list:
             client = getattr(inv, 'client', None)
             if client:
-                client_name = getattr(client, 'name', 'Client inconnu')
+                client_name = getattr(client, 'name', _('Unknown client'))
                 amount = float(getattr(inv, 'total_amount', 0) or 0)
                 client_dict[client_name]['name'] = client_name
                 client_dict[client_name]['total'] += amount
@@ -875,7 +876,7 @@ class ReportPDFGenerator:
         supplier_dict = defaultdict(lambda: {'count': 0, 'total': 0, 'name': ''})
         for po in purchase_orders_list:
             supplier = getattr(po, 'supplier', None)
-            supplier_name = getattr(supplier, 'name', 'Non spécifié') if supplier else 'Non spécifié'
+            supplier_name = getattr(supplier, 'name', _('Not specified')) if supplier else _('Not specified')
             amount = float(po.total_amount or 0)
             supplier_dict[supplier_name]['count'] += 1
             supplier_dict[supplier_name]['total'] += amount
@@ -1049,7 +1050,7 @@ class ReportPDFGenerator:
             total_rev = getattr(client, 'total_revenue', 0)
             avg = total_rev / invoice_count if invoice_count > 0 else 0
             top_clients_data.append({
-                'name': getattr(client, 'name', 'Client inconnu'),
+                'name': getattr(client, 'name', _('Unknown client')),
                 'invoice_count': invoice_count,
                 'total_revenue': total_rev,
                 'avg_basket': avg
@@ -1189,7 +1190,7 @@ class ReportPDFGenerator:
             price = float(getattr(product, 'price', 0) or 0)
             revenue = qty * price
             top_products_data.append({
-                'name': getattr(product, 'name', 'Produit inconnu'),
+                'name': getattr(product, 'name', _('Unknown product')),
                 'quantity_sold': int(qty),
                 'revenue': revenue,
                 'percentage': (revenue / stock_value * 100) if stock_value > 0 else 0
@@ -1348,7 +1349,7 @@ class ReportPDFGenerator:
             volume = getattr(supplier, 'volume', 0)
             percentage = (volume / total_volume * 100) if total_volume > 0 else 0
             top_suppliers_data.append({
-                'name': getattr(supplier, 'name', 'Fournisseur inconnu'),
+                'name': getattr(supplier, 'name', _('Unknown supplier')),
                 'rating': getattr(supplier, 'rating', 0),
                 'po_count': getattr(supplier, 'po_count', 0),
                 'volume': volume,
