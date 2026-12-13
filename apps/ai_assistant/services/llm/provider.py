@@ -23,6 +23,32 @@ from django.conf import settings
 logger = logging.getLogger(__name__)
 
 DEFAULT_MODEL = "mistral-large-latest"
+# Modèle du CHAT (orchestrateur). mistral-large-latest est devenu un modèle de
+# raisonnement : ses « thinking tokens » invisibles faisaient attendre 15-20 s
+# une réponse de 250 tokens (mesuré : 2 126 tokens générés pour la synthèse
+# « factures en retard »). mistral-medium-latest donne la même réponse en 2-5 s.
+# Surcharge : settings/env MISTRAL_CHAT_MODEL (ex. remettre mistral-large-latest).
+DEFAULT_CHAT_MODEL = "mistral-medium-latest"
+# Délai maximal d'un appel HTTP Mistral (ms) : sans lui, un appel bloqué tenait
+# le worker jusqu'au timeout gunicorn/nginx.
+DEFAULT_TIMEOUT_MS = 30000
+# Paramètres de génération du chat : réponses factuelles et courtes.
+DEFAULT_TEMPERATURE = 0.3
+DEFAULT_MAX_TOKENS = 1500
+# Tentatives supplémentaires sur erreur transitoire (429/5xx/timeout) : une
+# seule en interactif (l'utilisateur attend), puis le modèle de repli.
+DEFAULT_MAX_RETRIES = 1
+
+
+def _setting(name, default=None):
+    value = getattr(settings, name, None)
+    if value in (None, ""):
+        value = os.getenv(name)
+    return default if value in (None, "") else value
+
+
+def chat_model() -> str:
+    return str(_setting("MISTRAL_CHAT_MODEL", DEFAULT_CHAT_MODEL))
 # Modèle de repli si le modèle principal est indisponible (surcharge de l'API,
 # erreur non-retriable...). Moins capable mais garde le service debout.
 DEFAULT_FALLBACK_MODEL = "mistral-small-latest"
@@ -64,16 +90,25 @@ def _fallback_model() -> Optional[str]:
     return model or None
 
 
-def _build_client(api_key: str):
+def _build_client(api_key: str, timeout_ms: Optional[int] = None):
     """Instancie le client Mistral en tolérant les variations de packaging du SDK."""
+    kwargs = {"api_key": api_key}
+    if timeout_ms:
+        kwargs["timeout_ms"] = int(timeout_ms)
     try:
         from mistralai.client import Mistral
-        return Mistral(api_key=api_key)
+        try:
+            return Mistral(**kwargs)
+        except TypeError:  # SDK sans timeout_ms
+            return Mistral(api_key=api_key)
     except ImportError:
         pass
     try:
         from mistralai import Mistral
-        return Mistral(api_key=api_key)
+        try:
+            return Mistral(**kwargs)
+        except TypeError:
+            return Mistral(api_key=api_key)
     except ImportError:
         # Anciennes versions (v0.x)
         from mistralai.client import MistralClient
@@ -87,8 +122,25 @@ class MistralProvider:
         key = api_key or getattr(settings, "MISTRAL_API_KEY", None) or os.getenv("MISTRAL_API_KEY")
         if not key:
             raise ValueError("MISTRAL_API_KEY not configured")
-        self.client = _build_client(key)
-        self.model = model or getattr(settings, "MISTRAL_MODEL", DEFAULT_MODEL)
+        self.timeout_ms = int(_setting("MISTRAL_TIMEOUT_MS", DEFAULT_TIMEOUT_MS))
+        self.client = _build_client(key, self.timeout_ms)
+        self.model = model or chat_model()
+        self.max_retries = int(_setting("MISTRAL_MAX_RETRIES", DEFAULT_MAX_RETRIES))
+        # Optionnel : effort de raisonnement (modèles de raisonnement uniquement,
+        # ex. 'low' pour mistral-large-latest). Vide = paramètre non envoyé.
+        self.reasoning_effort = _setting("MISTRAL_REASONING_EFFORT", None)
+        # Clé de cache de préfixe : le prompt système et les schémas d'outils
+        # sont identiques d'un appel à l'autre (le contexte dynamique est en fin
+        # de prompt), Mistral peut donc réutiliser le préfixe calculé.
+        self.prompt_cache_key = _setting("MISTRAL_PROMPT_CACHE_KEY", "procura-chat-v1")
+
+    def _extra_kwargs(self) -> Dict[str, Any]:
+        extra: Dict[str, Any] = {}
+        if self.reasoning_effort:
+            extra["reasoning_effort"] = self.reasoning_effort
+        if self.prompt_cache_key:
+            extra["prompt_cache_key"] = self.prompt_cache_key
+        return extra
 
     # ------------------------------------------------------------------ public
     def complete(
@@ -96,8 +148,8 @@ class MistralProvider:
         messages: List[Dict[str, Any]],
         tools: Optional[List[Dict[str, Any]]] = None,
         tool_choice: str = "auto",
-        temperature: float = 0.7,
-        max_tokens: int = 2500,
+        temperature: float = DEFAULT_TEMPERATURE,
+        max_tokens: int = DEFAULT_MAX_TOKENS,
     ) -> Dict[str, Any]:
         """Un appel LLM. Retourne un dict normalisé.
 
@@ -114,7 +166,9 @@ class MistralProvider:
         """
         from apps.ai_assistant.resilience import retry_with_backoff
 
-        @retry_with_backoff(max_retries=3)
+        extra = self._extra_kwargs()
+
+        @retry_with_backoff(max_retries=self.max_retries)
         def _call(model):
             kwargs = dict(
                 model=model,
@@ -125,14 +179,16 @@ class MistralProvider:
             if tools:
                 kwargs["tools"] = tools
                 kwargs["tool_choice"] = tool_choice
+            if model == self.model:
+                kwargs.update(extra)
             return self.client.chat.complete(**kwargs)
 
         try:
             response = _call(self.model)
         except Exception as exc:  # pragma: no cover - robustesse runtime
-            import traceback
-            logger.error("Erreur LLM Mistral : %s", exc)
-            logger.error(traceback.format_exc())
+            # Pas de traceback complet : les exceptions du SDK peuvent contenir
+            # la requête (en-têtes compris) ; le type + message suffit.
+            logger.error("Erreur LLM Mistral (%s) : %s: %s", self.model, type(exc).__name__, str(exc)[:300])
             # Dernier recours : un essai unique sur le modèle de repli avant de
             # renvoyer une erreur (dégradation gracieuse plutôt que panne).
             fallback = _fallback_model()
@@ -159,8 +215,8 @@ class MistralProvider:
         messages: List[Dict[str, Any]],
         tools: Optional[List[Dict[str, Any]]] = None,
         tool_choice: str = "auto",
-        temperature: float = 0.7,
-        max_tokens: int = 2500,
+        temperature: float = DEFAULT_TEMPERATURE,
+        max_tokens: int = DEFAULT_MAX_TOKENS,
     ):
         """Un appel LLM en streaming. Générateur d'événements normalisés.
 
@@ -196,6 +252,7 @@ class MistralProvider:
         if tools:
             kwargs["tools"] = tools
             kwargs["tool_choice"] = tool_choice
+        kwargs.update(self._extra_kwargs())
 
         content_parts: List[str] = []
         raw_tool_calls: Dict[int, Dict[str, Any]] = {}
@@ -237,7 +294,7 @@ class MistralProvider:
             _record_success()
         except Exception as exc:  # pragma: no cover - robustesse runtime
             _record_failure()
-            logger.error("Erreur LLM Mistral (stream) : %s", exc)
+            logger.error("Erreur LLM Mistral (stream, %s) : %s: %s", self.model, type(exc).__name__, str(exc)[:300])
             # Rien n'a encore été émis : on peut dégrader en un appel bloquant
             # (complete() bascule lui-même sur le modèle de repli si besoin).
             if not content_parts and not raw_tool_calls:

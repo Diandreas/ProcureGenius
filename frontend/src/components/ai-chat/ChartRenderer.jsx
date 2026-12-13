@@ -1,4 +1,4 @@
-import { deviseActuelle } from '../../hooks/useCurrency';
+import { useCurrency } from '../../hooks/useCurrency';
 import { formatCurrency } from '../../utils/currency';
 import React, { useMemo, memo } from 'react';
 import {
@@ -29,10 +29,30 @@ import { useTranslation } from 'react-i18next';
  * dur en blanc/gris clair, ce qui produisait une carte blanche criarde en
  * thème sombre — le défaut visuel le plus visible de l'interface IA.
  */
-const ChartRenderer = ({ chartType, chartTitle, chartData, chartConfig }) => {
+const ISO_DATE_RE = /^\d{4}-\d{2}(-\d{2})?$/;
+
+const ChartRenderer = ({ chartType, chartTitle, chartData, chartConfig, height = 300, bare = false }) => {
   const { t, i18n } = useTranslation(['aiChat', 'common']);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const { currency } = useCurrency();
+  const lng = i18n.language || 'fr';
+  const config = chartConfig || {};
+  // Une seule couleur d'accent (bleu primaire), puis des gris/bleus sobres.
+  const SERIES = [theme.palette.primary.main, '#94a3b8', '#1e3a8a', '#93c5fd'];
+
+  // Dates ISO renvoyées par le backend (« 2026-08-01 ») -> « août 26 » selon la langue.
+  const formatXTick = (value) => {
+    if (typeof value === 'string' && ISO_DATE_RE.test(value)) {
+      const d = new Date(value.length === 7 ? `${value}-01` : value);
+      if (!Number.isNaN(d.getTime())) {
+        return d.toLocaleDateString(lng, value.length === 7 || value.endsWith('-01')
+          ? { month: 'short', year: '2-digit' }
+          : { day: 'numeric', month: 'short' });
+      }
+    }
+    return value;
+  };
 
   const axisColor = theme.palette.text.secondary;
   const gridColor = theme.palette.divider;
@@ -54,7 +74,7 @@ const ChartRenderer = ({ chartType, chartTitle, chartData, chartConfig }) => {
         >
           {label && (
             <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5, color: 'text.primary' }}>
-              {label}
+              {formatXTick(label)}
             </Typography>
           )}
           {payload.map((entry, index) => (
@@ -88,12 +108,12 @@ const ChartRenderer = ({ chartType, chartTitle, chartData, chartConfig }) => {
         dataKey.includes('amount') ||
         dataKey.includes('expenses'))
     ) {
-      return formatCurrency(value, deviseActuelle());
+      return formatCurrency(value, currency);
     }
 
     // Si c'est un nombre
     if (typeof value === 'number') {
-      return new Intl.NumberFormat('fr-FR').format(value);
+      return new Intl.NumberFormat(lng).format(value);
     }
 
     return value;
@@ -101,10 +121,12 @@ const ChartRenderer = ({ chartType, chartTitle, chartData, chartConfig }) => {
 
   // Formateur pour les axes
   const formatAxisTick = (value) => {
-    if (typeof value === 'number' && value > 1000) {
-      return new Intl.NumberFormat('fr-FR', {
+    if (typeof value === 'number' && Math.abs(value) >= 1000) {
+      // maximumFractionDigits : 10 500 -> « 10,5 k » (et non « 11 k », trompeur sur un axe).
+      return new Intl.NumberFormat(lng, {
         notation: 'compact',
         compactDisplay: 'short',
+        maximumFractionDigits: 1,
       }).format(value);
     }
     return value;
@@ -112,36 +134,41 @@ const ChartRenderer = ({ chartType, chartTitle, chartData, chartConfig }) => {
 
   // Rendu d'un graphique en ligne
   const renderLineChart = () => {
-    const { xAxis, lines } = chartConfig;
+    const { xAxis, lines = [] } = config;
 
     return (
-      <LineChart data={chartData}>
+      <LineChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
         <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
         <XAxis
           dataKey={xAxis}
-          tick={{ fontSize: 12, fill: axisColor }}
+          tick={{ fontSize: 11, fill: axisColor }}
           stroke={axisColor}
+          tickFormatter={formatXTick}
+          minTickGap={8}
         />
         <YAxis
-          tick={{ fontSize: 12, fill: axisColor }}
+          tick={{ fontSize: 11, fill: axisColor }}
           stroke={axisColor}
           tickFormatter={formatAxisTick}
+          width={44}
         />
         <Tooltip content={<CustomTooltip />} />
-        <Legend
-          wrapperStyle={{ fontSize: '12px', color: theme.palette.text.primary }}
-          iconType="line"
-        />
+        {lines.length > 1 && (
+          <Legend
+            wrapperStyle={{ fontSize: '12px', color: theme.palette.text.primary }}
+            iconType="line"
+          />
+        )}
         {lines.map((lineConfig, index) => (
           <Line
             key={index}
             type={lineConfig.type || 'monotone'}
             dataKey={lineConfig.dataKey}
-            stroke={lineConfig.stroke}
+            stroke={SERIES[index % SERIES.length]}
             name={lineConfig.name}
             strokeWidth={2}
-            dot={{ r: 4 }}
-            activeDot={{ r: 6 }}
+            dot={{ r: 3 }}
+            activeDot={{ r: 5 }}
           />
         ))}
       </LineChart>
@@ -150,31 +177,36 @@ const ChartRenderer = ({ chartType, chartTitle, chartData, chartConfig }) => {
 
   // Rendu d'un graphique en barres
   const renderBarChart = () => {
-    const { xAxis, bars } = chartConfig;
+    const { xAxis, bars = [] } = config;
 
     return (
-      <BarChart data={chartData}>
+      <BarChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
         <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
         <XAxis
           dataKey={xAxis}
-          tick={{ fontSize: 12, fill: axisColor }}
+          tick={{ fontSize: 11, fill: axisColor }}
           stroke={axisColor}
+          tickFormatter={formatXTick}
+          minTickGap={8}
         />
         <YAxis
-          tick={{ fontSize: 12, fill: axisColor }}
+          tick={{ fontSize: 11, fill: axisColor }}
           stroke={axisColor}
           tickFormatter={formatAxisTick}
+          width={44}
         />
         <Tooltip content={<CustomTooltip />} />
-        <Legend
-          wrapperStyle={{ fontSize: '12px', color: theme.palette.text.primary }}
-          iconType="square"
-        />
+        {bars.length > 1 && (
+          <Legend
+            wrapperStyle={{ fontSize: '12px', color: theme.palette.text.primary }}
+            iconType="square"
+          />
+        )}
         {bars.map((barConfig, index) => (
           <Bar
             key={index}
             dataKey={barConfig.dataKey}
-            fill={barConfig.fill}
+            fill={SERIES[index % SERIES.length]}
             name={barConfig.name}
             radius={[4, 4, 0, 0]}
           />
@@ -185,7 +217,7 @@ const ChartRenderer = ({ chartType, chartTitle, chartData, chartConfig }) => {
 
   // Rendu d'un graphique camembert
   const renderPieChart = () => {
-    const { dataKey, nameKey } = chartConfig;
+    const { dataKey, nameKey } = config;
 
     // Tooltip personnalisé pour le pie chart
     const PieTooltip = ({ active, payload }) => {
@@ -224,7 +256,7 @@ const ChartRenderer = ({ chartType, chartTitle, chartData, chartConfig }) => {
           nameKey={nameKey}
           cx="50%"
           cy="50%"
-          outerRadius={isMobile ? 80 : 100}
+          outerRadius={Math.max(50, Math.min(isMobile ? 80 : 100, height / 2 - 30))}
           label={isMobile ? false : (entry) => `${entry[nameKey]}: ${formatValue(entry[dataKey], 'total')}`}
           labelLine={isMobile ? false : { stroke: axisColor, strokeWidth: 1 }}
         >
@@ -245,35 +277,40 @@ const ChartRenderer = ({ chartType, chartTitle, chartData, chartConfig }) => {
 
   // Rendu d'un graphique en aire
   const renderAreaChart = () => {
-    const { xAxis, areas } = chartConfig;
+    const { xAxis, areas = [] } = config;
 
     return (
-      <AreaChart data={chartData}>
+      <AreaChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
         <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
         <XAxis
           dataKey={xAxis}
-          tick={{ fontSize: 12, fill: axisColor }}
+          tick={{ fontSize: 11, fill: axisColor }}
           stroke={axisColor}
+          tickFormatter={formatXTick}
+          minTickGap={8}
         />
         <YAxis
-          tick={{ fontSize: 12, fill: axisColor }}
+          tick={{ fontSize: 11, fill: axisColor }}
           stroke={axisColor}
           tickFormatter={formatAxisTick}
+          width={44}
         />
         <Tooltip content={<CustomTooltip />} />
-        <Legend
-          wrapperStyle={{ fontSize: '12px', color: theme.palette.text.primary }}
-          iconType="square"
-        />
+        {areas.length > 1 && (
+          <Legend
+            wrapperStyle={{ fontSize: '12px', color: theme.palette.text.primary }}
+            iconType="square"
+          />
+        )}
         {areas.map((areaConfig, index) => (
           <Area
             key={index}
             type={areaConfig.type || 'monotone'}
             dataKey={areaConfig.dataKey}
-            fill={areaConfig.fill}
-            stroke={areaConfig.stroke}
+            fill={SERIES[index % SERIES.length]}
+            stroke={SERIES[index % SERIES.length]}
             name={areaConfig.name}
-            fillOpacity={0.6}
+            fillOpacity={0.15}
           />
         ))}
       </AreaChart>
@@ -289,7 +326,7 @@ const ChartRenderer = ({ chartType, chartTitle, chartData, chartConfig }) => {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            height: 300,
+            height,
           }}
         >
           <Typography variant="body2" color="text.secondary">
@@ -325,18 +362,16 @@ const ChartRenderer = ({ chartType, chartTitle, chartData, chartConfig }) => {
         );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chartType, chartData, chartConfig, theme.palette.mode, isMobile, i18n.language]);
+  }, [chartType, chartData, chartConfig, theme.palette.mode, isMobile, i18n.language, currency, height]);
 
   return (
     <Box
-      sx={{
+      sx={bare ? { height: '100%' } : {
         backgroundColor: 'background.paper',
         p: 2,
         borderRadius: 1.5,
-        mb: 2,
-        boxShadow: theme.palette.mode === 'dark'
-          ? '0 1px 4px rgba(0,0,0,0.4)'
-          : '0 1px 3px rgba(0,0,0,0.1)',
+        border: 1,
+        borderColor: 'divider',
       }}
     >
       {chartTitle && (
@@ -351,7 +386,7 @@ const ChartRenderer = ({ chartType, chartTitle, chartData, chartConfig }) => {
           {chartTitle}
         </Typography>
       )}
-      <ResponsiveContainer width="100%" height={300}>
+      <ResponsiveContainer width="100%" height={height}>
         {memoizedChart}
       </ResponsiveContainer>
     </Box>
@@ -364,6 +399,8 @@ export default memo(ChartRenderer, (prevProps, nextProps) => {
   return (
     prevProps.chartType === nextProps.chartType &&
     prevProps.chartTitle === nextProps.chartTitle &&
+    prevProps.height === nextProps.height &&
+    prevProps.bare === nextProps.bare &&
     JSON.stringify(prevProps.chartData) === JSON.stringify(nextProps.chartData) &&
     JSON.stringify(prevProps.chartConfig) === JSON.stringify(nextProps.chartConfig)
   );

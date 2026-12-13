@@ -714,5 +714,150 @@
     "realtime": "Die Transkription erfolgt in Echtzeit",
     "clickSend": "Klicken Sie auf Senden, um diesen Text zu verwenden",
     "browserHint": "Spracherkennung in Echtzeit - Chrome, Edge, Safari"
+  },
+  "chat": {
+    "errors": {
+      "rateLimited": "Gerade zu viele Anfragen. Bitte versuchen Sie es gleich noch einmal.",
+      "session": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an und versuchen Sie es noch einmal.",
+      "forbidden": "Dieses Konto hat keinen Zugriff auf den Assistenten.",
+      "server": "Der Assistent konnte nicht antworten. Bitte versuchen Sie es gleich noch einmal.",
+      "network": "Keine Verbindung. Prüfen Sie Ihr Netzwerk und versuchen Sie es erneut.",
+      "generic": "Nachricht nicht gesendet.",
+      "feedback": "Ihr Feedback konnte nicht gespeichert werden.",
+      "notInPlan": "Der KI-Assistent ist in Ihrem Tarif nicht enthalten. Wechseln Sie zu einem höheren Tarif, um ihn zu nutzen.",
+      "quota": "Sie haben Ihr Kontingent an KI-Anfragen für diesen Monat erreicht. Es wird nächsten Monat zurückgesetzt.",
+      "budget": "Das Nutzungslimit des Assistenten für diese Stunde ist erreicht. Bitte versuchen Sie es in einigen Minuten erneut.",
+      "conversationGone": "Diese Unterhaltung existiert nicht mehr. Ihre Nachricht wird in einer neuen Unterhaltung gesendet."
+    },
+    "actions": {
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "copyTable": "Tabelle kopieren",
+      "copyCode": "Code kopieren",
+      "retry": "Erneut versuchen",
+      "regenerate": "Antwort neu erzeugen"
+    },
+    "timeline": {
+      "steps_one": "{{count}} Schritt",
+      "steps_other": "{{count}} Schritte",
+      "doneTools_one": "{{count}} Prüfung durchgeführt",
+      "doneTools_other": "{{count}} Prüfungen durchgeführt"
+    },
+    "confirm": {
+      "title": "{{entity}} bestätigen",
+      "client": "Kunde",
+      "supplier": "Lieferant",
+      "price": "Preis",
+      "lineTotal": "Summe",
+      "subtotal": "Summe netto",
+      "tax": "MwSt. {{rate}} %",
+      "total": "Summe brutto",
+      "alsoCreated": "Wird ebenfalls angelegt: {{entity}} „{{name}}“",
+      "create": "Anlegen",
+      "edit": "Bearbeiten…",
+      "expired": "Anfrage erledigt",
+      "missingPrice": "Mindestens eine Zeile hat keinen Preis: Ergänzen Sie ihn über „Bearbeiten…“, bevor Sie anlegen.",
+      "statusCancelled": "Abgebrochen",
+      "statusConfirmed": "Bestätigt",
+      "statusChosen": "Auswahl: {{label}}"
+    },
+    "entity": {
+      "invoice": "Rechnung",
+      "quote": "Angebot",
+      "purchase_order": "Bestellung",
+      "supplier": "Lieferant",
+      "client": "Kunde",
+      "product": "Produkt",
+      "unknown": "Aktion"
+    },
+    "entityPlural": {
+      "invoice_one": "Rechnung",
+      "invoice_other": "Rechnungen",
+      "quote_one": "Angebot",
+      "quote_other": "Angebote",
+      "purchase_order_one": "Bestellung",
+      "purchase_order_other": "Bestellungen",
+      "supplier_one": "Lieferant",
+      "supplier_other": "Lieferanten",
+      "client_one": "Kunde",
+      "client_other": "Kunden",
+      "product_one": "Produkt",
+      "product_other": "Produkte"
+    },
+    "results": {
+      "open_one": "{{count}} {{entity}} anzeigen",
+      "open_other": "Alle {{count}} {{entity}} anzeigen",
+      "pdf": "PDF"
+    },
+    "list": {
+      "due": "fällig {{date}}"
+    },
+    "stopped": "Erzeugung abgebrochen.",
+    "feedback": {
+      "title": "Was war nicht in Ordnung?",
+      "wrong": "Falsche Information",
+      "incomplete": "Unvollständige Antwort",
+      "unclear": "Unklar",
+      "other": "Sonstiges"
+    },
+    "history": {
+      "untitled": "Neue Unterhaltung",
+      "deleteLabel": "Unterhaltung „{{title}}“ löschen",
+      "search": "Unterhaltungen durchsuchen",
+      "deleteTitle": "Unterhaltung löschen?",
+      "deleteText": "„{{title}}“ wird endgültig gelöscht.",
+      "loading": "Wird geladen…"
+    },
+    "composer": {
+      "more": "Anhängen oder importieren",
+      "voice": "Nachricht diktieren",
+      "placeholder": "Fragen Sie Procura…",
+      "label": "Nachricht an den Assistenten"
+    },
+    "empty": {
+      "title": "Wie kann ich Ihnen helfen?",
+      "titleNamed": "Hallo {{name}}, wie kann ich Ihnen helfen?",
+      "subtitle": "Fragen Sie zu Rechnungen, Kunden, Lagerbestand oder Einkäufen, oder lassen Sie mich ein Dokument vorbereiten. Bevor ich etwas anlege, frage ich Sie immer um Bestätigung.",
+      "startersLabel": "Vorschläge für den Einstieg"
+    },
+    "starters": {
+      "overdue": {
+        "label": "Überfällige Rechnungen",
+        "hint": "Beträge und Kunden zum Mahnen",
+        "prompt": "Welche Rechnungen sind überfällig?"
+      },
+      "revenue": {
+        "label": "Umsatz des Monats",
+        "hint": "Im Vergleich zum Vormonat",
+        "prompt": "Wie hoch ist mein Umsatz in diesem Monat im Vergleich zum Vormonat?"
+      },
+      "createInvoice": {
+        "label": "Rechnung erstellen",
+        "hint": "Ich bereite den Entwurf vor",
+        "prompt": "Ich möchte eine Rechnung erstellen."
+      },
+      "lowStock": {
+        "label": "Niedriger Bestand",
+        "hint": "Nachzubestellende Produkte",
+        "prompt": "Welche Produkte haben einen niedrigen Lagerbestand?"
+      },
+      "topClients": {
+        "label": "Beste Kunden",
+        "hint": "Nach Umsatz sortiert",
+        "prompt": "Wer sind meine besten Kunden in diesem Jahr?"
+      },
+      "pendingPOs": {
+        "label": "Offene Bestellungen",
+        "hint": "Noch nicht eingegangene Bestellungen",
+        "prompt": "Welche Bestellungen warten noch auf den Wareneingang?"
+      }
+    },
+    "a11y": {
+      "replied": "Procura hat geantwortet.",
+      "thinking": "Procura bereitet eine Antwort vor…",
+      "log": "Unterhaltung mit dem Assistenten"
+    },
+    "scrollToBottom": "Zu den neuesten Nachrichten",
+    "disclaimer": "Procura kann Fehler machen. Prüfen Sie wichtige Beträge."
   }
 }

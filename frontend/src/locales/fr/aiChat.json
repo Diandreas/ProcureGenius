@@ -714,5 +714,150 @@
     "realtime": "La transcription se fait en temps réel",
     "clickSend": "Cliquez sur Envoyer pour utiliser ce texte",
     "browserHint": "Reconnaissance vocale en temps réel - Chrome, Edge, Safari"
+  },
+  "chat": {
+    "errors": {
+      "rateLimited": "Trop de demandes pour le moment. Réessayez dans un instant.",
+      "session": "Votre session a expiré. Reconnectez-vous puis réessayez.",
+      "forbidden": "Vous n'avez pas accès à l'assistant avec ce compte.",
+      "server": "L'assistant n'a pas pu répondre. Réessayez dans un instant.",
+      "network": "Connexion impossible. Vérifiez votre réseau puis réessayez.",
+      "generic": "Échec de l'envoi.",
+      "feedback": "Votre avis n'a pas pu être enregistré.",
+      "notInPlan": "L'assistant IA n'est pas inclus dans votre abonnement. Passez à un plan supérieur pour l'utiliser.",
+      "quota": "Vous avez atteint votre quota de requêtes IA pour ce mois. Il sera réinitialisé le mois prochain.",
+      "budget": "Limite d'utilisation de l'assistant atteinte pour l'heure en cours. Réessayez dans quelques minutes.",
+      "conversationGone": "Cette conversation n'existe plus. Votre message sera envoyé dans une nouvelle conversation."
+    },
+    "actions": {
+      "copy": "Copier",
+      "copied": "Copié",
+      "copyTable": "Copier le tableau",
+      "copyCode": "Copier le code",
+      "retry": "Réessayer",
+      "regenerate": "Régénérer la réponse"
+    },
+    "timeline": {
+      "steps_one": "{{count}} étape",
+      "steps_other": "{{count}} étapes",
+      "doneTools_one": "{{count}} vérification effectuée",
+      "doneTools_other": "{{count}} vérifications effectuées"
+    },
+    "confirm": {
+      "title": "{{entity}} à confirmer",
+      "client": "Client",
+      "supplier": "Fournisseur",
+      "price": "Prix",
+      "lineTotal": "Total",
+      "subtotal": "Total HT",
+      "tax": "TVA {{rate}} %",
+      "total": "Total TTC",
+      "alsoCreated": "Sera aussi créé : {{entity}} « {{name}} »",
+      "create": "Créer",
+      "edit": "Modifier…",
+      "expired": "Demande traitée",
+      "missingPrice": "Prix non renseigné sur au moins une ligne : utilisez « Modifier… » pour le compléter avant de créer.",
+      "statusCancelled": "Annulée",
+      "statusConfirmed": "Confirmée",
+      "statusChosen": "Choix : {{label}}"
+    },
+    "entity": {
+      "invoice": "Facture",
+      "quote": "Devis",
+      "purchase_order": "Bon de commande",
+      "supplier": "Fournisseur",
+      "client": "Client",
+      "product": "Produit",
+      "unknown": "Action"
+    },
+    "entityPlural": {
+      "invoice_one": "facture",
+      "invoice_other": "factures",
+      "quote_one": "devis",
+      "quote_other": "devis",
+      "purchase_order_one": "bon de commande",
+      "purchase_order_other": "bons de commande",
+      "supplier_one": "fournisseur",
+      "supplier_other": "fournisseurs",
+      "client_one": "client",
+      "client_other": "clients",
+      "product_one": "produit",
+      "product_other": "produits"
+    },
+    "results": {
+      "open_one": "Voir {{count}} {{entity}}",
+      "open_other": "Voir les {{count}} {{entity}}",
+      "pdf": "PDF"
+    },
+    "list": {
+      "due": "échéance {{date}}"
+    },
+    "stopped": "Génération interrompue.",
+    "feedback": {
+      "title": "Qu'est-ce qui n'allait pas ?",
+      "wrong": "Information inexacte",
+      "incomplete": "Réponse incomplète",
+      "unclear": "Pas clair",
+      "other": "Autre"
+    },
+    "history": {
+      "untitled": "Nouvelle conversation",
+      "deleteLabel": "Supprimer la conversation « {{title}} »",
+      "search": "Rechercher une conversation",
+      "deleteTitle": "Supprimer la conversation ?",
+      "deleteText": "« {{title}} » sera définitivement supprimée.",
+      "loading": "Chargement…"
+    },
+    "composer": {
+      "more": "Joindre ou importer",
+      "voice": "Dicter un message",
+      "placeholder": "Posez votre question à Procura…",
+      "label": "Message pour l'assistant"
+    },
+    "empty": {
+      "title": "Que puis-je faire pour vous ?",
+      "titleNamed": "Bonjour {{name}}, que puis-je faire pour vous ?",
+      "subtitle": "Posez une question sur vos factures, clients, stocks ou achats, ou demandez-moi de préparer un document. Je vous demande toujours confirmation avant de créer quoi que ce soit.",
+      "startersLabel": "Suggestions pour commencer"
+    },
+    "starters": {
+      "overdue": {
+        "label": "Factures en retard",
+        "hint": "Montants et clients à relancer",
+        "prompt": "Quelles factures sont en retard de paiement ?"
+      },
+      "revenue": {
+        "label": "Chiffre d'affaires du mois",
+        "hint": "Comparé au mois dernier",
+        "prompt": "Quel est mon chiffre d'affaires ce mois-ci, comparé au mois dernier ?"
+      },
+      "createInvoice": {
+        "label": "Créer une facture",
+        "hint": "Je prépare le brouillon pour vous",
+        "prompt": "Je veux créer une facture."
+      },
+      "lowStock": {
+        "label": "Stock bas",
+        "hint": "Produits à réapprovisionner",
+        "prompt": "Quels produits sont en stock bas ?"
+      },
+      "topClients": {
+        "label": "Meilleurs clients",
+        "hint": "Classement par chiffre d'affaires",
+        "prompt": "Qui sont mes meilleurs clients cette année ?"
+      },
+      "pendingPOs": {
+        "label": "Commandes en attente",
+        "hint": "Bons de commande non reçus",
+        "prompt": "Quels bons de commande sont en attente de réception ?"
+      }
+    },
+    "a11y": {
+      "replied": "Procura a répondu.",
+      "thinking": "Procura prépare sa réponse…",
+      "log": "Conversation avec l'assistant"
+    },
+    "scrollToBottom": "Aller aux derniers messages",
+    "disclaimer": "Procura peut se tromper. Vérifiez les montants importants."
   }
 }

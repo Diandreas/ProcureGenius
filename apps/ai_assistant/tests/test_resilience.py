@@ -207,7 +207,7 @@ class TestGracefulDegradation:
         """La reponse de fallback doit mentionner l'indisponibilite en francais."""
         assert any(
             word in FALLBACK_RESPONSE_FR.lower()
-            for word in ['indisponible', 'reessayer', 'instants', 'disponible']
+            for word in ['indisponible', 'réessayer', 'instants', 'disponible']
         )
 
     def test_chat_stream_yields_error_chunk_on_exception(self):

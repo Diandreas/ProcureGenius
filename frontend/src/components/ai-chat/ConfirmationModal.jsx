@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
   Dialog,
-  DialogTitle,
   DialogContent,
   DialogActions,
   TextField,
@@ -13,7 +12,6 @@ import {
   Divider,
   InputAdornment,
   Alert,
-  Fade,
   Zoom,
   IconButton,
   Table,
@@ -25,11 +23,10 @@ import {
   Autocomplete,
   useTheme,
   alpha,
-  Slide,
-  Tooltip,
   Chip,
+  useMediaQuery,
 } from '@mui/material';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import {
   Receipt,
@@ -52,9 +49,7 @@ import {
   CheckCircle,
   HelpOutline,
 } from '@mui/icons-material';
-import { modalBackdrop, modalContent } from '../../animations/variants/modal';
 import { fadeInUp, scaleIn } from '../../animations/variants/scroll-reveal';
-import { getNeumorphicShadow } from '../../styles/neumorphism/mixins';
 import api from '../../services/api';
 import useCurrency from '../../hooks/useCurrency';
 
@@ -71,6 +66,7 @@ const ConfirmationModal = ({ open, onClose, entityType, draftData, onConfirm }) 
   const { format: fmt, symbol } = useCurrency();
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
+  const fullScreen = useMediaQuery(theme.breakpoints.down('sm'));
   const [formData, setFormData] = useState(draftData || {});
   const [errors, setErrors] = useState({});
 
@@ -187,7 +183,7 @@ const ConfirmationModal = ({ open, onClose, entityType, draftData, onConfirm }) 
   };
 
   const config = entityConfig[entityType] || entityConfig.invoice;
-  const entityColor = config.color;
+  const entityColor = theme.palette.primary.main; // une seule couleur d'accent dans l'app
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -244,59 +240,46 @@ const ConfirmationModal = ({ open, onClose, entityType, draftData, onConfirm }) 
       open={open}
       onClose={handleCancel}
       maxWidth="md"
+      fullScreen={fullScreen}
       fullWidth
       TransitionComponent={Transition}
       PaperProps={{
         elevation: 0,
         sx: {
-          borderRadius: 2,
-          maxHeight: '90vh',
-          boxShadow: '0 24px 80px rgba(0,0,0,0.2), 0 0 0 1px rgba(0,0,0,0.05)',
+          borderRadius: fullScreen ? 0 : 1.5,
+          maxHeight: fullScreen ? '100%' : '90vh',
           overflow: 'hidden',
-          background: isDark ? '#0f172a' : '#ffffff',
+          bgcolor: 'background.paper',
         },
       }}
       BackdropProps={{
-        sx: { backdropFilter: 'blur(8px)', backgroundColor: 'rgba(0,0,0,0.5)' }
+        sx: { backgroundColor: 'rgba(15,23,42,0.45)' }
       }}
     >
       {/* Header Premium (Identique au ListModal pour cohérence) */}
       <Box sx={{
-        background: isDark 
-          ? alpha(entityColor, 0.15)
-          : alpha(entityColor, 0.06),
+        borderBottom: `1px solid ${theme.palette.divider}`,
         position: 'relative',
-        pt: 4,
-        pb: 3,
-        px: 4
+        pt: fullScreen ? 'calc(12px + env(safe-area-inset-top, 0px))' : 2,
+        pb: 2,
+        px: { xs: 2, sm: 3 }
       }}>
-        {/* Décoration de fond */}
-        <Box sx={{
-          position: 'absolute',
-          top: -20,
-          right: -20,
-          width: 150,
-          height: 150,
-          borderRadius: '50%',
-          background: `radial-gradient(circle, ${alpha(entityColor, 0.15)} 0%, transparent 70%)`,
-          zIndex: 0
-        }} />
 
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'relative', zIndex: 1 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 3 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <motion.div variants={scaleIn} initial="hidden" animate="visible">
               <Avatar sx={{
-                bgcolor: entityColor,
-                boxShadow: `0 12px 24px ${alpha(entityColor, 0.4)}`,
-                width: 60,
-                height: 60,
-                border: '2px solid white'
+                bgcolor: alpha(entityColor, 0.1),
+                color: entityColor,
+                width: 36,
+                height: 36,
+                borderRadius: 1,
               }}>
-                {React.cloneElement(config.icon, { sx: { fontSize: 30 } })}
+                {React.cloneElement(config.icon, { sx: { fontSize: 20 } })}
               </Avatar>
             </motion.div>
             <Box>
-              <Typography variant="h5" sx={{ fontWeight: 800, letterSpacing: '-0.02em', mb: 0.5 }}>
+              <Typography sx={{ fontWeight: 700, fontSize: '1rem', mb: 0.25 }}>
                 {t('aiChat:confirmationModal.verification', { entity: config.title })}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
@@ -319,8 +302,8 @@ const ConfirmationModal = ({ open, onClose, entityType, draftData, onConfirm }) 
       <Divider />
 
       <DialogContent sx={{ 
-        p: 4, 
-        bgcolor: isDark ? '#0f172a' : '#f8fafc',
+        p: { xs: 2, sm: 3 }, 
+        bgcolor: 'background.default',
         '&::-webkit-scrollbar': { width: 8 },
         '&::-webkit-scrollbar-thumb': { bgcolor: alpha(entityColor, 0.2), borderRadius: 1 },
       }}>
@@ -370,7 +353,7 @@ const ConfirmationModal = ({ open, onClose, entityType, draftData, onConfirm }) 
                       borderRadius: 1,
                       transition: 'all 0.2s',
                       '&:hover': { bgcolor: isDark ? alpha('#fff', 0.02) : '#fff' },
-                      '&.Mui-focused': { bgcolor: '#fff', boxShadow: `0 4px 12px ${alpha(entityColor, 0.1)}` }
+                      '&.Mui-focused': { bgcolor: 'background.paper' }
                     }
                   }}
                 />
@@ -561,7 +544,7 @@ const ConfirmationModal = ({ open, onClose, entityType, draftData, onConfirm }) 
         borderTop: `1px solid ${theme.palette.divider}`,
         justifyContent: 'space-between'
       }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'text.disabled' }}>
+        <Box sx={{ display: { xs: 'none', sm: 'flex' }, alignItems: 'center', gap: 1, color: 'text.disabled' }}>
           <HelpOutline fontSize="small" />
           <Typography variant="caption">{t('aiChat:confirmationModal.help')}</Typography>
         </Box>
@@ -582,19 +565,14 @@ const ConfirmationModal = ({ open, onClose, entityType, draftData, onConfirm }) 
             variant="contained"
             onClick={handleConfirm}
             sx={{
-              py: 1.2, 
-              px: 4,
+              py: 0.75, 
+              px: 2.5,
               bgcolor: entityColor,
               borderRadius: 1,
-              boxShadow: `0 8px 20px ${alpha(entityColor, 0.3)}`,
-              fontWeight: 800,
+              boxShadow: 'none',
+              fontWeight: 700,
               textTransform: 'none',
-              '&:hover': {
-                bgcolor: entityColor,
-                boxShadow: `0 12px 28px ${alpha(entityColor, 0.45)}`,
-                transform: 'translateY(-2px)'
-              },
-              transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
+              '&:hover': { bgcolor: theme.palette.primary.dark, boxShadow: 'none' },
             }}
           >
             {t('aiChat:confirmationModal.finalize')}

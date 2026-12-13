@@ -78,6 +78,9 @@ class ChatRequestSerializer(serializers.Serializer):
     confirmation_data = serializers.JSONField(required=False, allow_null=True)
     page = serializers.CharField(required=False, allow_blank=True, allow_null=True, max_length=200)
     context = serializers.CharField(required=False, allow_blank=True, allow_null=True, max_length=200)
+    # Langue de l'interface (i18next) : sert de repli quand la langue du
+    # message lui-même ne peut pas être détectée (« ok », « 12 »...).
+    lang = serializers.CharField(required=False, allow_blank=True, allow_null=True, max_length=10)
 
 
 class DocumentAnalysisSerializer(serializers.Serializer):

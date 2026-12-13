@@ -37,24 +37,54 @@ class AdvancedAIActions:
             @sync_to_async
             def create_quote_sync():
                 organization = user_context.get('organization')
+                from apps.ai_assistant._services_core import _match_clients
 
                 # ── Trouver ou créer le client ──
                 client_name = params.get('client_name', '')
                 client = None
                 client_created = False
 
-                client_id = params.get('client_id')
+                client_id = (params.get('use_existing_client_id')
+                             or (params.get('existing_id') if params.get('use_existing') else None)
+                             or params.get('client_id'))
+                candidates = []
+                if not client_id and client_name and not params.get('force_create_client'):
+                    candidates = _match_clients(organization, client_name)
+
+                # ── Confirmation AVANT création (le devis n'était jamais confirmé) ──
+                if not params.get('force_create'):
+                    if len(candidates) > 1:
+                        return {
+                            'success': False, 'error': 'similar_entities_found', 'ambiguous': True,
+                            'query': client_name, 'entity_type': 'client',
+                            'similar_entities': [{'id': str(c.id), 'name': c.name, 'email': c.email or ''}
+                                                 for c in candidates[:3]],
+                            'message': f"Plusieurs clients correspondent à « {client_name} ».",
+                        }
+                    matched = candidates[0] if candidates else None
+                    draft = {
+                        'success': False,
+                        'needs_confirmation': True,
+                        'entity_type': 'quote',
+                        'confirm_params': {'use_existing_client_id': str(matched.id)} if matched else {},
+                        'matched_client': matched.name if matched else None,
+                        'party_is_new': bool(client_name) and not matched and not client_id,
+                        'draft_data': {
+                            'client_name': matched.name if matched else client_name,
+                            'items': params.get('items', []),
+                            'tax_rate': params.get('tax_rate'),
+                        },
+                        'message': "Devis préparé, en attente de votre confirmation.",
+                    }
+                    return draft
+
+                if not client_id and len(candidates) == 1:
+                    client_id = str(candidates[0].id)
+
                 if client_id:
                     client = Client.objects.get(id=client_id, organization=organization)
                 elif client_name:
-                    similar = entity_matcher.find_similar_clients(
-                        first_name=client_name, last_name='',
-                        email=params.get('client_email'),
-                        company=client_name, min_score=0.85
-                    )
-                    if organization:
-                        similar = [(c, s, r) for c, s, r in similar if c.organization == organization]
-
+                    similar = []
                     if similar:
                         client = similar[0][0]
                     else:
@@ -97,8 +127,31 @@ class AdvancedAIActions:
                     valid_until = (datetime.now() + timedelta(days=int(validity_days))).date()
 
                 # ── Calcul montants ──
-                items_data = params.get('items', [])
-                tax_rate = Decimal(str(params.get('tax_rate', 20)))
+                from apps.ai_assistant.language import format_money
+                currency = user_context.get('currency') or ''
+                items_data = [dict(it) for it in (params.get('items') or []) if isinstance(it, dict)]
+                # Prix absent de la demande : prix de vente du produit du catalogue
+                # (sinon le devis sortait à 0). Résolu AVANT le calcul des totaux.
+                for it in items_data:
+                    lookup = it.get('product_name') or it.get('description')
+                    product = None
+                    if lookup:
+                        product = (Product.objects.filter(organization=organization, name__iexact=lookup).first()
+                                   or Product.objects.filter(organization=organization,
+                                                             name__icontains=lookup).first())
+                    it['_product'] = product
+                    if product is not None and not it.get('unit_price') and product.price:
+                        it['unit_price'] = float(product.price)
+                # TVA par défaut : taux du pays de l'organisation (20 % en
+                # dur appliquait la TVA française à toutes les organisations).
+                if params.get('tax_rate') not in (None, ''):
+                    tax_rate = Decimal(str(params.get('tax_rate')))
+                else:
+                    try:
+                        from apps.core.countries import org_tax_rate
+                        tax_rate = Decimal(str(org_tax_rate(organization, fallback=0) or 0))
+                    except Exception:
+                        tax_rate = Decimal('0')
                 subtotal = Decimal('0')
 
                 for item in items_data:
@@ -150,13 +203,9 @@ class AdvancedAIActions:
                     qty = Decimal(str(item_data.get('quantity', 1)))
                     price = Decimal(str(item_data.get('unit_price', 0)))
 
-                    # Chercher si le produit existe
-                    product = None
-                    if item_data.get('product_name'):
-                        product = Product.objects.filter(
-                            organization=organization,
-                            name__icontains=item_data['product_name']
-                        ).first()
+                    product = item_data.get('_product')
+                    if product is not None and not item_data.get('description'):
+                        desc = product.name
 
                     inv_item = InvoiceItem.objects.create(
                         invoice=quote,
@@ -176,12 +225,12 @@ class AdvancedAIActions:
                 return {
                     'success': True,
                     'message': (
-                        f"✅ Devis **{quote.invoice_number}** créé pour **{client_name}** !\n\n"
-                        f"💰 Montant : **{total} {quote.currency}** (HT: {subtotal}, TVA: {tax_amount})\n"
-                        f"📅 Valable jusqu'au : **{valid_until.strftime('%d/%m/%Y')}**\n"
-                        f"📝 {len(created_items)} article(s)\n\n"
-                        f"Tu peux modifier ce devis dans l'interface, puis quand le client accepte, "
-                        f"dis-moi « **convertis le devis {quote.invoice_number}** » pour en faire une facture."
+                        f"Devis **{quote.invoice_number}** créé pour **{client.name if client else client_name}** : "
+                        f"**{format_money(quote.total_amount, quote.currency or currency)} TTC** "
+                        f"(HT {format_money(quote.subtotal, quote.currency or currency)}, "
+                        f"TVA {format_money(quote.tax_amount, quote.currency or currency)}), "
+                        f"{len(created_items)} article(s), valable jusqu'au {valid_until.strftime('%d/%m/%Y')}. "
+                        f"Vous pouvez le modifier depuis la page Devis ; une fois accepté, il se convertit en facture."
                     ),
                     'data': {
                         'entity_type': 'quote',
@@ -200,7 +249,7 @@ class AdvancedAIActions:
 
         except Exception as e:
             logger.error(f"Erreur création devis: {e}", exc_info=True)
-            return {'success': False, 'message': f"Erreur lors de la création du devis : {str(e)}"}
+            return {'success': False, 'error': "Le devis n'a pas pu être créé."}
 
     async def convert_quote_to_invoice(self, params: Dict, user_context: Dict) -> Dict:
         """Convertit un devis accepté en facture brouillon"""
@@ -238,10 +287,10 @@ class AdvancedAIActions:
                     'success': True,
                     'message': (
                         f"✅ Devis **{old_number}** converti en facture **{quote.invoice_number}** !\n\n"
-                        f"📋 Status : Brouillon (tu peux encore modifier avant d'envoyer)\n"
+                        f"Statut : brouillon (modifiable avant envoi).\n"
                         f"💰 Montant : **{quote.total_amount} {quote.currency}**\n"
                         f"👤 Client : **{quote.client.name if quote.client else 'N/A'}**\n\n"
-                        f"Dis-moi « **envoie la facture {quote.invoice_number}** » quand tu es prêt."
+                        f""
                     ),
                     'data': {
                         'entity_type': 'invoice',
@@ -257,7 +306,7 @@ class AdvancedAIActions:
 
         except Exception as e:
             logger.error(f"Erreur conversion devis: {e}", exc_info=True)
-            return {'success': False, 'message': f"Erreur lors de la conversion : {str(e)}"}
+            return {'success': False, 'error': "La conversion du devis n'a pas pu aboutir."}
 
     # ──────────────────────────────────────────────
     # 2. VÉRIFICATION PRIX MARCHÉ
@@ -341,11 +390,11 @@ class AdvancedAIActions:
 
                     if deviation > 15:
                         result['alerts'].append(
-                            f"⚠️ Prix SUPÉRIEUR de {round(deviation)}% à ta moyenne d'achat ({round(avg_purchase, 2)}€)"
+                            f"Prix supérieur de {round(deviation)} % à votre moyenne d'achat ({round(avg_purchase, 2)}€)"
                         )
                     elif deviation < -15:
                         result['alerts'].append(
-                            f"✅ Bon prix ! INFÉRIEUR de {round(abs(deviation))}% à ta moyenne d'achat ({round(avg_purchase, 2)}€)"
+                            f"Prix inférieur de {round(abs(deviation))} % à votre moyenne d'achat ({round(avg_purchase, 2)}€)"
                         )
 
                 if context_type == 'sale' and purchase_prices:
@@ -360,7 +409,7 @@ class AdvancedAIActions:
                         )
                     elif margin < 0:
                         result['alerts'].append(
-                            f"🔴 VENTE À PERTE ! Tu vends à {current_price}€ mais le coût moyen est {round(avg_cost, 2)}€"
+                            f"Vente à perte : prix de vente {current_price} mais le coût moyen est {round(avg_cost, 2)}€"
                         )
 
                 # ── Produit en catalogue ──
@@ -488,13 +537,16 @@ class AdvancedAIActions:
             def compute_cashflow():
                 organization = user_context.get('organization')
                 horizon_days = int(params.get('horizon_days', 60))
-                today = date.today()
+                from django.utils import timezone as dj_tz
+                from apps.invoicing.overdue import OPEN_INVOICE_STATUSES
+                from apps.ai_assistant._services_core import _money
+                today = dj_tz.localdate()
                 horizon_date = today + timedelta(days=horizon_days)
 
-                # ── Entrées prévues : factures clients non payées ──
+                # ── Entrées prévues : factures clients non soldées ──
                 unpaid_invoices = Invoice.objects.filter(
-                    created_by__organization=organization,
-                    status__in=['sent', 'overdue'],
+                    organization=organization,
+                    status__in=OPEN_INVOICE_STATUSES,
                 ).select_related('client')
 
                 expected_income = []
@@ -557,10 +609,14 @@ class AdvancedAIActions:
                     week_start = today + timedelta(weeks=week_num)
                     week_end = week_start + timedelta(days=6)
 
+                    # Les factures déjà en retard sont comptées dans la 1re semaine
+                    # (à encaisser au plus vite) : sinon la projection ignorait la
+                    # majeure partie des entrées attendues.
                     week_income = sum(
                         e['amount'] for e in expected_income
-                        if e.get('due_date') != 'N/A' and
-                        week_start <= datetime.strptime(e['due_date'], '%d/%m/%Y').date() <= week_end
+                        if e.get('due_date') != 'N/A' and (
+                            week_start <= datetime.strptime(e['due_date'], '%d/%m/%Y').date() <= week_end
+                            or (week_num == 0 and datetime.strptime(e['due_date'], '%d/%m/%Y').date() < today))
                     )
                     week_expenses = sum(
                         e['amount'] for e in expected_expenses
@@ -569,7 +625,7 @@ class AdvancedAIActions:
                     )
 
                     net = week_income - week_expenses
-                    status_icon = "✅" if net >= 0 else "🔴"
+                    status_icon = ""
                     weeks.append({
                         'period': f"Sem. {week_start.strftime('%d/%m')} — {week_end.strftime('%d/%m')}",
                         'income': round(week_income, 2),
@@ -586,7 +642,7 @@ class AdvancedAIActions:
                         actions.append({
                             'type': 'reminder',
                             'priority': 'high',
-                            'message': f"Relancer {inv['client']} — {inv['amount']}€ en retard de {inv['days_overdue']} jours",
+                            'message': f"Relancer {inv['client']} : {_money(inv['amount'], user_context)} en retard de {inv['days_overdue']} jours",
                             'invoice': inv['invoice'],
                         })
 
@@ -597,50 +653,41 @@ class AdvancedAIActions:
                         actions.append({
                             'type': 'defer_po',
                             'priority': 'medium',
-                            'message': f"Décaler PO {po['po_number']} ({po['supplier']}) — {po['amount']}€",
+                            'message': f"Décaler le BC {po['po_number']} ({po['supplier']}) : {_money(po['amount'], user_context)}",
                             'po_number': po['po_number'],
                         })
 
                 # ── Construire la réponse ──
-                balance_status = "✅ Confortable" if float(total_income) > float(total_expenses) * 1.2 else \
-                                 "⚠️ Tendu" if float(total_income) >= float(total_expenses) else \
-                                 "🔴 Déficit projeté"
-
+                m = lambda v: _money(v, user_context)
+                net_total = float(total_income - total_expenses)
                 lines = [
-                    f"## 💰 Prédiction Cash Flow — {horizon_days} jours\n",
-                    f"**Solde projeté : {balance_status}**\n",
-                    f"| Indicateur | Montant |",
-                    f"|---|---|",
-                    f"| 📈 Entrées prévues (factures clients) | **+{float(total_income):,.0f}€** |",
-                    f"| 📉 Sorties engagées (PO fournisseurs) | **-{float(total_expenses):,.0f}€** |",
-                    f"| 💵 Balance nette projetée | **{float(total_income - total_expenses):,.0f}€** |",
-                    f"| ⚠️ Factures en retard | **{float(overdue_total):,.0f}€** ({len(overdue_invoices)} factures) |",
-                    f"| 📊 CA moyen mensuel (3 derniers mois) | **{float(monthly_avg_revenue):,.0f}€** |",
+                    f"**Prévision de trésorerie sur {horizon_days} jours** (hors solde bancaire actuel, non connu)\n",
+                    "| Indicateur | Montant |",
+                    "|---|---|",
+                    f"| Entrées attendues (factures clients non soldées, dont en retard) | +{m(total_income)} |",
+                    f"| dont factures déjà en retard | {m(overdue_total)} ({len(overdue_invoices)} factures) |",
+                    f"| Sorties engagées (bons de commande non reçus) | -{m(total_expenses)} |",
+                    f"| Solde net projeté | {m(net_total)} |",
+                    f"| CA encaissé moyen par mois (3 derniers mois) | {m(monthly_avg_revenue)} |",
                     "",
                 ]
 
                 if weeks:
-                    lines.append("### 📅 Projection hebdomadaire")
+                    lines.append("**Projection hebdomadaire** (les retards sont comptés en 1re semaine)")
                     lines.append("| Période | Entrées | Sorties | Net |")
                     lines.append("|---|---|---|---|")
                     for w in weeks[:8]:
-                        lines.append(
-                            f"| {w['period']} | +{w['income']:,.0f}€ | -{w['expenses']:,.0f}€ | {w['status']} {w['net']:,.0f}€ |"
-                        )
+                        lines.append(f"| {w['period']} | +{m(w['income'])} | -{m(w['expenses'])} | {m(w['net'])} |")
 
                 if overdue_invoices:
-                    lines.append(f"\n### 🔴 Factures en retard ({len(overdue_invoices)})")
+                    lines.append(f"\n**Factures en retard ({len(overdue_invoices)})**")
                     for inv in sorted(overdue_invoices, key=lambda x: x['days_overdue'], reverse=True)[:5]:
-                        lines.append(
-                            f"  - **{inv['client']}** — {inv['amount']:,.0f}€ — "
-                            f"retard de **{inv['days_overdue']} jours** ({inv['invoice']})"
-                        )
+                        lines.append(f"- {inv['client']} : {m(inv['amount'])}, retard de {inv['days_overdue']} jours ({inv['invoice']})")
 
                 if actions:
-                    lines.append("\n### ⚡ Actions recommandées")
+                    lines.append("\n**Actions recommandées**")
                     for i, a in enumerate(actions, 1):
-                        icon = "🔴" if a['priority'] == 'high' else "🟡"
-                        lines.append(f"  {i}. {icon} {a['message']}")
+                        lines.append(f"{i}. {a['message']}")
 
                 return {
                     'success': True,
@@ -861,16 +908,23 @@ class AdvancedAIActions:
                 action = params.get('action', 'list')  # 'list', 'generate', 'send_all'
                 min_days = int(params.get('min_days_overdue', 0))
                 invoice_ref = params.get('invoice_number')
-                today = date.today()
+                client_ref = (params.get('client_name') or '').strip()
+                from django.utils import timezone as dj_tz
+                from apps.invoicing.overdue import overdue_q
+                from apps.ai_assistant._services_core import _money, _match_clients
+                today = dj_tz.localdate()
 
                 # ── Récupérer les factures en retard ──
-                overdue_filter = Q(
-                    created_by__organization=organization,
-                    status__in=['sent', 'overdue'],
-                    due_date__lt=today,
-                )
+                # Même définition que les rapports (échéance dépassée, non
+                # soldée, statuts sent/pending/overdue) et TOUJOURS limitée à
+                # l'organisation (FK organization, pas le créateur).
+                if organization is None:
+                    return {'success': False, 'error': "Organisation inconnue."}
+                overdue_filter = Q(organization=organization) & overdue_q(today)
                 if invoice_ref:
                     overdue_filter &= Q(invoice_number__icontains=invoice_ref)
+                if client_ref:
+                    overdue_filter &= Q(client__in=_match_clients(organization, client_ref))
 
                 overdue = Invoice.objects.filter(overdue_filter).select_related('client').order_by('due_date')
 
@@ -918,29 +972,27 @@ class AdvancedAIActions:
                 if not invoices_data:
                     return {
                         'success': True,
-                        'message': "✅ **Aucune facture en retard !** Tous tes clients sont à jour. 🎉",
+                        'message': "Aucune facture en retard : toutes les factures échues sont réglées.",
                         'data': {'entity_type': 'smart_reminder', 'overdue_count': 0}
                     }
 
-                total_overdue = sum(i['amount'] for i in invoices_data)
+                total_overdue = round(sum(i['amount'] for i in invoices_data), 2)
+                for inv in invoices_data:
+                    inv['amount_display'] = _money(inv['amount'], user_context)
 
                 # ── Mode liste ──
                 if action == 'list':
                     lines = [
-                        f"## ⏰ Factures en retard — {len(invoices_data)} factures\n",
-                        f"**Total à récupérer : {total_overdue:,.0f}€**\n",
-                        "| Client | Facture | Montant | Retard | Niveau | Relances |",
-                        "|---|---|---|---|---|---|",
+                        f"**{len(invoices_data)} facture(s) en retard — total dû : {_money(total_overdue, user_context)}**\n",
+                        "| Client | Facture | Solde dû | Échéance | Retard | Niveau | Relances |",
+                        "|---|---|---|---|---|---|---|",
                     ]
                     for inv in sorted(invoices_data, key=lambda x: x['amount'], reverse=True):
-                        icon = "🟡" if inv['level'] <= 2 else "🔴"
                         lines.append(
-                            f"| {icon} {inv['client']} | {inv['invoice_number']} | "
-                            f"{inv['amount']:,.0f}€ | {inv['days_late']}j | "
-                            f"{inv['level_name']} | {inv['reminder_count']}x |"
+                            f"| {inv['client']} | {inv['invoice_number']} | "
+                            f"{inv['amount_display']} | {inv['due_date']} | {inv['days_late']} j | "
+                            f"{inv['level_name']} | {inv['reminder_count']} |"
                         )
-
-                    lines.append(f"\n💡 Dis « **relance [nom du client]** » ou « **relance toutes les factures en retard** » pour générer les emails.")
 
                     return {
                         'success': True,
@@ -949,29 +1001,24 @@ class AdvancedAIActions:
                             'entity_type': 'smart_reminder',
                             'overdue_count': len(invoices_data),
                             'total_overdue': total_overdue,
+                            'currency': user_context.get('currency'),
                             'invoices': invoices_data,
                         }
                     }
 
                 # ── Mode génération d'emails ──
+                # Ce mode PRÉPARE des brouillons : aucun email n'est envoyé, on ne
+                # touche donc PAS aux compteurs de relance (reminder_count,
+                # last_reminder_sent_at), qui indiquaient à tort des relances
+                # « envoyées » — et sur des factures d'autres organisations
+                # portant le même numéro (UPDATE non filtré par organisation).
                 elif action in ('generate', 'send_all'):
-                    emails = []
-                    for inv in invoices_data:
-                        email = self._generate_reminder_email(inv)
-                        emails.append(email)
-
-                        # Mettre à jour le compteur
-                        Invoice.objects.filter(
-                            invoice_number=inv['invoice_number']
-                        ).update(
-                            reminder_count=F('reminder_count') + 1,
-                            last_reminder_sent_at=timezone.now(),
-                            next_reminder_date=today + timedelta(days=7 if inv['level'] <= 2 else 3),
-                        )
+                    country = (user_context.get('country') or '').upper()
+                    emails = [self._generate_reminder_email(inv, country=country) for inv in invoices_data]
 
                     lines = [
-                        f"## 📧 {len(emails)} email(s) de relance générés\n",
-                        f"**Total concerné : {total_overdue:,.0f}€**\n",
+                        f"**{len(emails)} brouillon(s) de relance préparé(s) — non envoyés.** "
+                        f"Total concerné : {_money(total_overdue, user_context)}.\n",
                     ]
                     for email in emails:
                         lines.append(f"---\n**À :** {email['to']}\n**Objet :** {email['subject']}\n\n{email['body']}\n")
@@ -982,22 +1029,28 @@ class AdvancedAIActions:
                         'data': {
                             'entity_type': 'smart_reminder',
                             'emails_generated': len(emails),
+                            'drafts_only': True,
+                            'sent': 0,
                             'emails': emails,
                         }
                     }
 
-                return {'success': False, 'message': "Action non reconnue. Utilise 'list' ou 'generate'."}
+                return {'success': False, 'error': "Action non reconnue : utilisez 'list' ou 'generate'."}
 
             return await process_reminders()
 
         except Exception as e:
             logger.error(f"Erreur relances: {e}", exc_info=True)
-            return {'success': False, 'message': f"Erreur : {str(e)}"}
+            return {'success': False, 'error': "Les relances n'ont pas pu être préparées."}
 
-    def _generate_reminder_email(self, invoice_data: Dict) -> Dict:
-        """Génère un email de relance adapté au niveau de retard"""
+    def _generate_reminder_email(self, invoice_data: Dict, country: str = '') -> Dict:
+        """Génère un email de relance adapté au niveau de retard.
+
+        Les références juridiques françaises (art. L441-10, indemnité de 40 €)
+        ne sont citées que pour une organisation française.
+        """
         client = invoice_data['client']
-        amount = invoice_data['amount']
+        amount = invoice_data.get('amount_display') or f"{invoice_data['amount']:,.2f}"
         inv_num = invoice_data['invoice_number']
         due_date = invoice_data['due_date']
         days_late = invoice_data['days_late']
@@ -1007,7 +1060,7 @@ class AdvancedAIActions:
             subject = f"Rappel — Facture {inv_num} arrivée à échéance"
             body = (
                 f"Bonjour,\n\n"
-                f"Sauf erreur de notre part, la facture **{inv_num}** d'un montant de **{amount:,.2f}€** "
+                f"Sauf erreur de notre part, la facture **{inv_num}** d'un montant de **{amount}** "
                 f"arrivée à échéance le **{due_date}** n'a pas encore été réglée.\n\n"
                 f"Nous vous remercions de bien vouloir procéder au règlement dans les meilleurs délais.\n\n"
                 f"Si le paiement a déjà été effectué, merci de ne pas tenir compte de ce message.\n\n"
@@ -1018,7 +1071,7 @@ class AdvancedAIActions:
             body = (
                 f"Bonjour,\n\n"
                 f"Nous nous permettons de vous relancer concernant la facture **{inv_num}** "
-                f"d'un montant de **{amount:,.2f}€**, échue depuis le **{due_date}** "
+                f"d'un montant de **{amount}**, échue depuis le **{due_date}** "
                 f"soit **{days_late} jours de retard**.\n\n"
                 f"Merci de procéder au règlement sous **7 jours**. "
                 f"En cas de difficulté, contactez-nous pour convenir d'un échéancier.\n\n"
@@ -1029,10 +1082,11 @@ class AdvancedAIActions:
             body = (
                 f"Madame, Monsieur,\n\n"
                 f"Malgré nos précédentes relances, la facture **{inv_num}** d'un montant de "
-                f"**{amount:,.2f}€** reste impayée depuis **{days_late} jours** (échéance : {due_date}).\n\n"
+                f"**{amount}** reste impayée depuis **{days_late} jours** (échéance : {due_date}).\n\n"
                 f"**La présente vaut mise en demeure de payer** conformément aux conditions générales "
                 f"de vente. Sans règlement sous 8 jours, nous nous réservons le droit d'appliquer "
-                f"les pénalités de retard prévues par la loi (article L441-10 du Code de commerce).\n\n"
+                + ("les pénalités de retard prévues par la loi (article L441-10 du Code de commerce).\n\n"
+                   if country == 'FR' else "les pénalités de retard prévues au contrat.\n\n") +
                 f"Nous restons à votre disposition pour tout règlement amiable.\n\n"
                 f"Veuillez agréer nos salutations distinguées."
             )
@@ -1040,11 +1094,12 @@ class AdvancedAIActions:
             subject = f"DERNIÈRE RELANCE AVANT PROCÉDURE — Facture {inv_num}"
             body = (
                 f"Madame, Monsieur,\n\n"
-                f"La facture **{inv_num}** de **{amount:,.2f}€** est impayée depuis **{days_late} jours**.\n\n"
+                f"La facture **{inv_num}** de **{amount}** est impayée depuis **{days_late} jours**.\n\n"
                 f"Sans réponse de votre part sous **48 heures**, nous transmettrons ce dossier "
-                f"à notre service contentieux pour recouvrement, avec application de :\n"
-                f"- Pénalités de retard (taux BCE + 10 points)\n"
-                f"- Indemnité forfaitaire de recouvrement de 40€\n\n"
+                f"à notre service contentieux pour recouvrement"
+                + (", avec application de :\n- Pénalités de retard (taux BCE + 10 points)\n"
+                   "- Indemnité forfaitaire de recouvrement de 40 €\n\n" if country == 'FR'
+                   else ", avec application des pénalités de retard prévues au contrat.\n\n") +
                 f"Nous privilégions un règlement amiable et restons joignables.\n\n"
                 f"Veuillez agréer nos salutations distinguées."
             )

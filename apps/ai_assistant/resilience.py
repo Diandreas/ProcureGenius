@@ -13,10 +13,28 @@ logger = logging.getLogger(__name__)
 # Exceptions Mistral retriables
 RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 
-FALLBACK_RESPONSE_FR = (
-    "Je suis momentanement indisponible. "
-    "Veuillez reessayer dans quelques instants."
-)
+FALLBACK_RESPONSES = {
+    "fr": "Le service d'IA est momentanément indisponible. Veuillez réessayer dans quelques instants.",
+    "en": "The AI service is temporarily unavailable. Please try again in a few moments.",
+    "de": "Der KI-Dienst ist vorübergehend nicht verfügbar. Bitte versuchen Sie es in Kürze erneut.",
+}
+FALLBACK_RESPONSE_FR = FALLBACK_RESPONSES["fr"]
+
+# Message d'erreur générique (exception inattendue côté serveur).
+ERROR_RESPONSES = {
+    "fr": "Une erreur est survenue. Veuillez réessayer.",
+    "en": "Something went wrong. Please try again.",
+    "de": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
+}
+
+
+def fallback_message(lang=None):
+    """Message « service indisponible » dans la langue de l'utilisateur."""
+    return FALLBACK_RESPONSES.get(lang or "fr", FALLBACK_RESPONSE_FR)
+
+
+def error_message(lang=None):
+    return ERROR_RESPONSES.get(lang or "fr", ERROR_RESPONSES["fr"])
 
 # Circuit breaker keys
 _CB_FAILURES_KEY = 'ai_circuit_breaker_failures'

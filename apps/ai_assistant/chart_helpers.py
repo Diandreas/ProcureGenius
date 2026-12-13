@@ -77,6 +77,69 @@ def get_date_range(period: str) -> Tuple[Optional[datetime], datetime]:
     return start_date, now
 
 
+_MONTHS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
+              "septembre", "octobre", "novembre", "décembre"]
+
+
+def calendar_period_range(period: str, today=None) -> Dict[str, Any]:
+    """Période CALENDAIRE nommée -> bornes [start, end[ (datetimes aware) + libellé.
+
+    month = mois civil en cours (du 1er à aujourd'hui), last_month = mois civil
+    précédent complet, quarter / last_quarter, year / last_year, week (depuis
+    lundi), today, last_30_days (glissant, explicitement nommé), all.
+    Les libellés sont repris tels quels par l'assistant (« décembre 2026 »).
+    """
+    from datetime import date as _date
+    today = today or timezone.localdate()
+    tz = timezone.get_current_timezone()
+
+    def dt(d):
+        return timezone.make_aware(datetime(d.year, d.month, d.day), tz)
+
+    def add_months(d, n):
+        m = d.month - 1 + n
+        return _date(d.year + m // 12, m % 12 + 1, 1)
+
+    period = (period or 'month').lower()
+    tomorrow = today + timedelta(days=1)
+    complete = False
+    if period == 'today':
+        start, end, label = today, tomorrow, f"aujourd'hui ({today.strftime('%d/%m/%Y')})"
+    elif period == 'week':
+        start = today - timedelta(days=today.weekday())
+        end, label = tomorrow, f"semaine en cours (depuis le {start.strftime('%d/%m/%Y')})"
+    elif period in ('last_month', 'previous_month'):
+        first_this = today.replace(day=1)
+        start, end = add_months(first_this, -1), first_this
+        label, complete = f"{_MONTHS_FR[start.month - 1]} {start.year}", True
+    elif period == 'quarter':
+        start = _date(today.year, 3 * ((today.month - 1) // 3) + 1, 1)
+        end, label = tomorrow, f"T{(today.month - 1) // 3 + 1} {today.year}"
+    elif period in ('last_quarter', 'previous_quarter'):
+        this_q = _date(today.year, 3 * ((today.month - 1) // 3) + 1, 1)
+        start, end = add_months(this_q, -3), this_q
+        label, complete = f"T{(start.month - 1) // 3 + 1} {start.year}", True
+    elif period == 'year':
+        start, end, label = _date(today.year, 1, 1), tomorrow, f"année {today.year}"
+    elif period in ('last_year', 'previous_year'):
+        start, end = _date(today.year - 1, 1, 1), _date(today.year, 1, 1)
+        label, complete = f"année {today.year - 1}", True
+    elif period in ('last_30_days', '30_days'):
+        start, end = today - timedelta(days=29), tomorrow
+        label, complete = "30 derniers jours", True
+    elif period == 'all':
+        return {'start': None, 'end': None, 'start_date': None, 'end_date': today.isoformat(),
+                'label': "depuis le début", 'complete': True}
+    else:  # 'month' et valeurs inconnues
+        start = today.replace(day=1)
+        end, label = tomorrow, f"{_MONTHS_FR[today.month - 1]} {today.year}"
+    return {
+        'start': dt(start), 'end': dt(end),
+        'start_date': start.isoformat(), 'end_date': (end - timedelta(days=1)).isoformat(),
+        'label': label, 'complete': complete,
+    }
+
+
 def group_by_time(queryset, date_field: str, group_by: str = 'month'):
     """
     Groupe un queryset par période temporelle

@@ -9,6 +9,8 @@ from django.utils import timezone as django_tz
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
 from datetime import datetime, timedelta
+
+from apps.invoicing.overdue import is_invoice_overdue
 import base64
 import qrcode
 
@@ -662,13 +664,16 @@ class ReportPDFGenerator:
         pending_amount = 0
         paid_amount = 0
         
+        overdue_today = timezone.localdate()
         for inv in invoices_list:
             status = getattr(inv, 'status', 'unknown') or 'unknown'
             amount = float(getattr(inv, 'total_amount', 0) or 0)
             status_dict[status]['count'] += 1
             status_dict[status]['total'] += amount
             
-            if status == 'overdue':
+            # Retard = échéance dépassée et non soldée (pas seulement le statut
+            # 'overdue', qui n'est qu'un cache) : cf. apps/invoicing/overdue.py.
+            if is_invoice_overdue(inv, overdue_today):
                 overdue_amount += amount
             elif status == 'sent':
                 pending_amount += amount
@@ -735,7 +740,7 @@ class ReportPDFGenerator:
         
         # === 7. ALERTES ===
         today = timezone.now().date()
-        overdue_count = sum(1 for inv in invoices_list if getattr(inv, 'status', '') == 'overdue')
+        overdue_count = sum(1 for inv in invoices_list if is_invoice_overdue(inv, overdue_today))
         due_soon_count = sum(1 for inv in invoices_list 
                             if getattr(inv, 'status', '') in ['sent', 'draft'] 
                             and getattr(inv, 'due_date', None)
@@ -1013,7 +1018,7 @@ class ReportPDFGenerator:
                         active_this_month_count += 1
                     
                     # Problèmes paiement
-                    overdue_invoices = [inv for inv in client_invoices if getattr(inv, 'status', '') == 'overdue']
+                    overdue_invoices = [inv for inv in client_invoices if is_invoice_overdue(inv)]
                     if overdue_invoices:
                         payment_issues_count += 1
                         payment_issues_amount += sum(float(inv.total_amount or 0) for inv in overdue_invoices)

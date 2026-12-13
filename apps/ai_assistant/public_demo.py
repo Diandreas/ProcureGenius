@@ -354,14 +354,22 @@ def public_demo_chat(request):
                          "Créez un compte gratuit pour essayer l'assistant tout de suite.", 'remaining': 0},
                         status=status.HTTP_429_TOO_MANY_REQUESTS)
 
+    from apps.ai_assistant.language import resolve_reply_language
+
     orchestrateur = Orchestrator(tool_registry=DemoToolRegistry())
+    historique = _historique(data.get('history'))
+    contexte = AsyncSafeUserContext.from_user(demo)
+    # Démo en lecture seule, outils déjà filtrés par OUTILS_AUTORISES : pas de
+    # filtrage supplémentaire par modules de l'organisation de démonstration.
+    contexte['modules'] = None
     try:
         resultat = async_to_sync(orchestrateur.run)(
             message=message,
-            user_ctx=AsyncSafeUserContext.from_user(demo),
-            conversation_history=_historique(data.get('history')),
+            user_ctx=contexte,
+            conversation_history=historique,
             page='/public-demo',
             user=demo,
+            lang=resolve_reply_language(message, historique, _langue(request)),
         )
     except Exception:
         logger.exception("Démo IA publique : échec de l'orchestrateur")

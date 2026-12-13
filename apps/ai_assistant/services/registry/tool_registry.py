@@ -70,13 +70,19 @@ class ToolSpec:
 # monolithe `_define_tools()` pour garder l'ajout local au registre.
 SUPPLEMENTAL_SCHEMAS: Dict[str, Dict[str, Any]] = {
     "search_invoice": {
-        "description": "Recherche des factures par numéro, client ou statut.",
+        "description": "Recherche des factures (numéro, client, statut) et renvoie les totaux "
+                       "(montant TTC, solde restant dû) sur TOUTES les factures trouvées. "
+                       "Encours / solde d'un client / ce que doivent les clients : status='unpaid'. "
+                       "Factures en retard : status='overdue'.",
         "parameters": {
             "type": "object",
             "properties": {
-                "query": {"type": "string", "description": "Terme de recherche (numéro, client...)"},
-                "status": {"type": "string", "description": "Filtrer par statut (ex: paid, pending, overdue)"},
-                "limit": {"type": "integer", "description": "Nombre maximum de résultats (défaut: 5)"},
+                "query": {"type": "string", "description": "Numéro de facture ou texte libre"},
+                "client_name": {"type": "string", "description": "Nom (même partiel) du client"},
+                "status": {"type": "string",
+                           "enum": ["unpaid", "overdue", "paid", "draft", "sent", "pending", "cancelled", "quote", "all"],
+                           "description": "unpaid = émises non soldées (échues ou non) ; overdue = échéance dépassée et non soldée"},
+                "limit": {"type": "integer", "description": "Nombre de factures listées (défaut 10, max 50)"},
             },
             "required": [],
         },
@@ -87,7 +93,10 @@ SUPPLEMENTAL_SCHEMAS: Dict[str, Dict[str, Any]] = {
             "type": "object",
             "properties": {
                 "query": {"type": "string", "description": "Terme de recherche (numéro, fournisseur...)"},
-                "limit": {"type": "integer", "description": "Nombre maximum de résultats (défaut: 5)"},
+                "status": {"type": "string",
+                           "enum": ["not_received", "draft", "pending", "approved", "sent", "received", "invoiced", "cancelled"],
+                           "description": "not_received = en attente de réception (ni reçus, ni facturés, ni annulés)"},
+                "limit": {"type": "integer", "description": "Nombre maximum de résultats (défaut: 10)"},
             },
             "required": [],
         },
@@ -125,6 +134,72 @@ CHART_PRODUCING_ACTIONS = {
     "get_stock_stats",
     "predict_cashflow",
 }
+
+
+# Alias conservés pour l'exécution (anciens tool calls, historique) mais
+# MASQUÉS au modèle : ils dupliquent get_statistics / analyze_business et
+# coûtaient ~1 500 tokens de schéma à chaque appel LLM.
+HIDDEN_FROM_MODEL = {
+    "get_invoice_stats",
+    "get_product_stats",
+    "get_stock_stats",
+    "get_supplier_stats",
+    "get_insights",
+    "get_stats",
+    # Gestion technique des rapports PDF asynchrones : non pertinente en chat.
+    "get_report_status",
+    "delete_report",
+}
+
+# Paramètres réservés au circuit de confirmation (services/confirmation.py) :
+# le modèle ne doit JAMAIS pouvoir les fournir lui-même, sinon il contournerait
+# la confirmation de création (force_create) ou choisirait l'entité à sa place.
+CONFIRMATION_ONLY_PARAMS = {
+    "force_create", "force_create_client", "force_create_supplier", "force_create_product",
+    "use_existing", "use_existing_client", "use_existing_supplier", "use_existing_product",
+    "existing_id", "existing_client_id", "existing_supplier_id", "existing_product_id",
+    "confirmed", "_confirmed",
+}
+
+
+def required_module_for(name: str) -> Optional[str]:
+    """Module Procura requis par un outil (mêmes modules que l'API REST).
+
+    None = outil transverse (statistiques, analyse, recherche floue) : pas de
+    restriction de module, comme le tableau de bord.
+    """
+    n = name or ""
+    if "purchase_order" in n or n in ("add_po_items", "three_way_match"):
+        return "purchase-orders"
+    if "supplier" in n:
+        return "suppliers"
+    if "invoice" in n or "quote" in n or n == "smart_reminder":
+        return "invoices"
+    if "client" in n and n != "get_client_stats":
+        return "clients"
+    if "product" in n or "stock" in n:
+        return "products"
+    if "journal" in n or n in ("get_account_list", "create_expense"):
+        return "accounting"
+    return None
+
+
+def permission_error(name: str, user_ctx: Optional[Dict[str, Any]]) -> Optional[str]:
+    """Message de refus si l'utilisateur n'a pas le droit d'utiliser l'outil, sinon None.
+
+    Sans information de droits dans le contexte (`modules` absent ou None,
+    tests, démo publique en lecture seule) : aucun filtrage.
+    """
+    if not isinstance(user_ctx, dict):
+        return None
+    modules = user_ctx.get("modules")
+    module = required_module_for(name)
+    if module and isinstance(modules, (list, tuple, set)) and module not in modules:
+        return ("Ce module n'est pas activé pour votre compte : je ne peux pas accéder "
+                "à ces données ni faire cette action.")
+    if name == "send_purchase_order" and user_ctx.get("can_approve_purchases") is False:
+        return "Votre rôle ne permet pas d'envoyer un bon de commande (approbation des achats requise)."
+    return None
 
 
 class ToolRegistry:
@@ -258,9 +333,15 @@ class ToolRegistry:
         return list(self._specs.values())
 
     # ------------------------------------------------------------ mistral / mcp
-    def to_mistral_tools(self) -> List[Dict[str, Any]]:
+    def to_mistral_tools(self, user_ctx: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
+        """Schémas envoyés au modèle : sans les alias, et sans les outils que
+        l'utilisateur n'a pas le droit d'utiliser (moins de tokens, et le modèle
+        ne propose pas une action qui serait refusée)."""
         self._ensure_built()
-        return [s.to_mistral_tool() for s in self._specs.values()]
+        return [
+            s.to_mistral_tool() for s in self._specs.values()
+            if s.name not in HIDDEN_FROM_MODEL and permission_error(s.name, user_ctx) is None
+        ]
 
     def mcp_list(self) -> List[Dict[str, Any]]:
         self._ensure_built()
@@ -274,10 +355,18 @@ class ToolRegistry:
         Mistral renvoie parfois des noms bruités (ex: 'search...search_product').
         Reprend la logique de sanitisation historique de `ActionExecutor.execute`.
         """
+        if not isinstance(name, str):
+            return None
         if name in valid_names:
             return name
-        for valid in valid_names:
-            if valid in name:
+        # Seul bruit observé : un préfixe parasite ('search...search_product',
+        # 'functions.create_client'). On n'accepte donc qu'un nom valide en FIN
+        # de chaîne, le plus long d'abord : une sous-chaîne quelconque pouvait
+        # mener à un AUTRE outil (potentiellement destructeur).
+        cleaned = name.strip()
+        for valid in sorted(valid_names, key=len, reverse=True):
+            if cleaned.endswith(valid) and (len(cleaned) == len(valid)
+                                             or not cleaned[-len(valid) - 1].isalnum()):
                 logger.warning("Nom d'outil normalisé : '%s' -> '%s'", name, valid)
                 return valid
         return None
@@ -305,6 +394,10 @@ class ToolRegistry:
 
         spec = self._specs[resolved]
 
+        denied = permission_error(resolved, user_ctx)
+        if denied:
+            return {"success": False, "error": denied, "permission_denied": True}
+
         # Normaliser arguments (peut arriver en liste/str depuis l'IA)
         arguments = _normalize_arguments(arguments)
 
@@ -314,10 +407,11 @@ class ToolRegistry:
         try:
             result = await spec.handler(cleaned, user_ctx)
         except Exception as exc:  # pragma: no cover - robustesse runtime
-            import traceback
-            logger.error("Erreur d'exécution de l'outil %s : %s", resolved, exc)
-            logger.error(traceback.format_exc())
-            return {"success": False, "error": str(exc)}
+            # Détail technique dans les logs seulement : le message brut
+            # (« get() returned more than one Invoice »...) n'a rien à faire
+            # devant l'utilisateur ni dans le contexte du modèle.
+            logger.exception("Erreur d'exécution de l'outil %s : %s", resolved, exc)
+            return {"success": False, "error": "Cette opération n'a pas pu aboutir (erreur interne)."}
 
         if not isinstance(result, dict):
             logger.error("Le handler %s a retourné un type non-dict : %s", resolved, type(result))

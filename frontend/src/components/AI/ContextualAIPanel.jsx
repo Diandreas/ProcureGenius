@@ -1,30 +1,26 @@
 import React, { useState, useRef, useEffect } from 'react';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { normalizeMarkdown } from '../ai-chat/markdownUtils';
+import ChatMarkdown from '../ai-chat/ChatMarkdown';
+import ConfirmationCard from '../ai-chat/ConfirmationCard';
+import { readableError } from '../ai-chat/chatUtils';
 import {
   Box,
+  Button,
   Drawer,
   Typography,
   IconButton,
-  TextField,
+  InputBase,
   Stack,
-  Avatar,
-  Chip,
   CircularProgress,
-  Divider,
   Fab,
   Tooltip,
-  alpha,
-  useTheme,
 } from '@mui/material';
 import {
   AutoAwesome,
   Close,
-  Send,
+  ArrowUpward,
   OpenInFull,
-  SmartToy,
+  ChevronRight,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { aiChatAPI } from '../../services/api';
@@ -43,37 +39,37 @@ const PAGE_CONTEXTS = {
   '/invoices': {
     key: 'invoices',
     label: 'Factures',
-    color: '#10b981',
+    color: '#2563eb',
     actions: ['analyzeUnpaid', 'remindClient', 'optimizeTerms'],
   },
   '/contracts': {
     key: 'contracts',
     label: 'Contrats',
-    color: '#8b5cf6',
+    color: '#2563eb',
     actions: ['generateClause', 'analyzeRisks', 'contractTemplate'],
   },
   '/purchase-orders': {
     key: 'purchaseOrders',
     label: 'Bons de commande',
-    color: '#f59e0b',
+    color: '#2563eb',
     actions: ['compareSuppliers', 'optimizePurchases', 'paymentTerms'],
   },
   '/products': {
     key: 'products',
     label: 'Produits',
-    color: '#ef4444',
+    color: '#2563eb',
     actions: ['analyzeStock', 'restock', 'optimizeCatalog'],
   },
   '/clients': {
     key: 'clients',
     label: 'Clients',
-    color: '#06b6d4',
+    color: '#2563eb',
     actions: ['topClients', 'atRiskClients', 'loyaltyStrategy'],
   },
   '/suppliers': {
     key: 'suppliers',
     label: 'Fournisseurs',
-    color: '#f97316',
+    color: '#2563eb',
     actions: ['evaluateSupplier', 'negotiatePrices', 'reduceRisks'],
   },
 };
@@ -95,7 +91,6 @@ export default function ContextualAIPanel() {
   const festive = useFestive();
   const location = useLocation();
   const navigate = useNavigate();
-  const theme = useTheme();
 
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
@@ -157,10 +152,17 @@ export default function ContextualAIPanel() {
       ]);
       // Confirmation structurée par token (création/suppression sensible).
       if (data.needs_confirmation) {
-        setPendingConfirmation(data.needs_confirmation);
+        const draft = (data.action_results || []).map((r) => r?.result)
+          .find((r) => r && (r.needs_confirmation || r.requires_confirmation) && (r.draft_data || r.entity_type));
+        setPendingConfirmation({ ...data.needs_confirmation, draft: draft || null });
       }
-    } catch {
-      setMessages(prev => [...prev, { role: 'assistant', text: t('aiChat:contextualPanel.error') }]);
+    } catch (err) {
+      const status = err?.response?.status;
+      setMessages(prev => [...prev, {
+        role: 'assistant',
+        error: true,
+        text: status ? readableError(err, t) : t('aiChat:contextualPanel.error'),
+      }]);
     } finally {
       setLoading(false);
     }
@@ -174,10 +176,29 @@ export default function ContextualAIPanel() {
   // Rendu conditionnel APRÈS tous les hooks (respect des Rules of Hooks).
   if (hidden) return null;
 
+  const openFullChat = () => { setOpen(false); navigate(conversationId ? `/ai-chat/${conversationId}` : '/ai-chat'); };
+  const lastMsg = messages[messages.length - 1];
+  const followups = (!loading && !pendingConfirmation && lastMsg?.role === 'assistant' && !lastMsg.error)
+    ? (lastMsg.followups || []).slice(0, 3) : [];
+  const avatar = (size) => (
+    <Box
+      component="img"
+      src={festive ? '/mascote/head_noel.png' : '/mascote/head.png'}
+      alt=""
+      aria-hidden
+      sx={{ width: size, height: size, borderRadius: '50%', objectFit: 'cover', flexShrink: 0, border: 1, borderColor: 'divider', bgcolor: 'background.paper' }}
+    />
+  );
+  const chipSx = {
+    textTransform: 'none', justifyContent: 'flex-start', textAlign: 'left', borderRadius: 1,
+    borderColor: 'divider', color: 'text.primary', fontWeight: 500, fontSize: '0.8125rem', minHeight: 36,
+    '&:hover': { borderColor: 'primary.main', color: 'primary.main', bgcolor: 'transparent' },
+  };
+
   return (
     <>
-      {/* Bouton flottant — ordinateur uniquement : tete de la mascotte Procura,
-          sobre (rond blanc, bordure fine), petit badge IA a la couleur du contexte */}
+      {/* Bouton flottant — ordinateur uniquement : tête de la mascotte Procura,
+          sobre (rond blanc, bordure fine), petit badge IA bleu */}
       <Tooltip title={t('title')} placement="left" arrow>
         <Fab
           onClick={() => setOpen(true)}
@@ -196,12 +217,8 @@ export default function ContextualAIPanel() {
             borderColor: 'divider',
             boxShadow: '0 2px 10px rgba(15, 23, 42, 0.12)',
             overflow: 'visible',
-            '&:hover': {
-              bgcolor: 'background.paper',
-              borderColor: ctx.color,
-              boxShadow: `0 4px 14px ${alpha(ctx.color, 0.28)}`,
-            },
-            transition: 'border-color 0.2s, box-shadow 0.2s',
+            '&:hover': { bgcolor: 'background.paper', borderColor: 'primary.main' },
+            transition: 'border-color 0.2s',
           }}
         >
           <Box
@@ -214,19 +231,9 @@ export default function ContextualAIPanel() {
           <Box
             aria-hidden
             sx={{
-              position: 'absolute',
-              right: -2,
-              bottom: -2,
-              width: 20,
-              height: 20,
-              borderRadius: '50%',
-              bgcolor: ctx.color,
-              color: 'common.white',
-              border: '2px solid',
-              borderColor: 'background.paper',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
+              position: 'absolute', right: -2, bottom: -2, width: 20, height: 20, borderRadius: '50%',
+              bgcolor: 'primary.main', color: 'common.white', border: '2px solid', borderColor: 'background.paper',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}
           >
             <AutoAwesome sx={{ fontSize: 11 }} />
@@ -234,241 +241,135 @@ export default function ContextualAIPanel() {
         </Fab>
       </Tooltip>
 
-      {/* Drawer */}
       <Drawer
         anchor="right"
         open={open}
         onClose={() => setOpen(false)}
         PaperProps={{
-          sx: {
-            width: { xs: '100vw', sm: 360 },
-            display: 'flex',
-            flexDirection: 'column',
-            bgcolor: 'background.paper',
-          },
+          sx: { width: { xs: '100vw', sm: 380 }, display: 'flex', flexDirection: 'column', bgcolor: 'background.paper', boxShadow: 'none', borderLeft: 1, borderColor: 'divider' },
         }}
       >
-        {/* Header */}
-        <Box sx={{ p: 2, borderBottom: '1px solid', borderColor: 'divider', bgcolor: alpha(ctx.color, 0.05) }}>
-          <Stack direction="row" alignItems="center" justifyContent="space-between">
-            <Stack direction="row" alignItems="center" spacing={1.25}>
-              <Box sx={{ width: 36, height: 36, borderRadius: 2, bgcolor: ctx.color, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <SmartToy sx={{ fontSize: 20, color: 'white' }} />
-              </Box>
-              <Box>
-                <Typography variant="subtitle2" fontWeight={700} sx={{ lineHeight: 1.2 }}>
-                  {t('aiChat:title')}
-                </Typography>
-                <Typography variant="caption" sx={{ color: ctx.color, fontWeight: 600 }}>
-                  {t(`${ctxKey}.label`)}
-                </Typography>
-              </Box>
-            </Stack>
-            <Stack direction="row" spacing={0.5}>
-              <IconButton size="small" onClick={() => { setOpen(false); navigate('/ai-chat'); }} title={t('aiChat:contextualPanel.openFullChat')}>
-                <OpenInFull sx={{ fontSize: 16 }} />
-              </IconButton>
-              <IconButton size="small" onClick={() => setOpen(false)}>
-                <Close sx={{ fontSize: 18 }} />
-              </IconButton>
-            </Stack>
-          </Stack>
-        </Box>
-
-        {/* Context greeting */}
-        <Box sx={{ px: 2, pt: 2, pb: 1 }}>
-          <Box sx={{ p: 1.5, borderRadius: 2, bgcolor: alpha(ctx.color, 0.06), border: '1px solid', borderColor: alpha(ctx.color, 0.15) }}>
-            <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.5, fontSize: '0.82rem' }}>
-              {t(`${ctxKey}.greeting`)}
-            </Typography>
+        {/* En-tête */}
+        <Box sx={{ px: 1.5, py: 1.25, borderBottom: 1, borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.25 }}>
+          {avatar(32)}
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography sx={{ fontWeight: 700, fontSize: '0.875rem', lineHeight: 1.25 }}>{t('aiChat:title')}</Typography>
+            <Typography variant="caption" sx={{ color: 'text.secondary' }}>{t(`${ctxKey}.label`)}</Typography>
           </Box>
+          <Tooltip title={t('aiChat:contextualPanel.openFullChat')}>
+            <IconButton size="small" onClick={openFullChat} aria-label={t('aiChat:contextualPanel.openFullChat')} sx={{ width: 34, height: 34, borderRadius: 1, color: 'text.secondary' }}>
+              <OpenInFull sx={{ fontSize: 16 }} />
+            </IconButton>
+          </Tooltip>
+          <IconButton size="small" onClick={() => setOpen(false)} aria-label={t('common:buttons.close', 'Fermer')} sx={{ width: 34, height: 34, borderRadius: 1, color: 'text.secondary' }}>
+            <Close sx={{ fontSize: 18 }} />
+          </IconButton>
         </Box>
 
-        {/* Quick actions */}
-        {messages.length === 0 && (
-          <Box sx={{ px: 2, pb: 1.5 }}>
-            <Typography variant="caption" color="text.disabled" sx={{ fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', display: 'block', mb: 1 }}>
-              {t('aiChat:quickActions.title')}
-            </Typography>
+        {/* Fil */}
+        <Box role="log" aria-live="polite" aria-busy={loading} sx={{ flex: 1, overflowY: 'auto', px: 1.75, py: 1.5, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+          <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.8125rem', lineHeight: 1.5 }}>
+            {t(`${ctxKey}.greeting`)}
+          </Typography>
+
+          {messages.length === 0 && (
             <Stack spacing={0.75}>
-              {ctx.actions.map((action, i) => (
-                <Box
-                  key={i}
+              {ctx.actions.map((action) => (
+                <Button
+                  key={action}
+                  variant="outlined"
+                  endIcon={<ChevronRight sx={{ fontSize: 18, color: 'text.secondary' }} />}
                   onClick={() => sendMessage(t(`${ctxKey}.actions.${action}.prompt`))}
-                  sx={{
-                    px: 1.5, py: 1, borderRadius: 1.5,
-                    border: '1px solid', borderColor: 'divider',
-                    cursor: 'pointer', fontSize: '0.8rem', fontWeight: 500,
-                    color: 'text.secondary',
-                    '&:hover': { bgcolor: alpha(ctx.color, 0.06), borderColor: alpha(ctx.color, 0.3), color: 'text.primary' },
-                    transition: 'all 0.15s',
-                  }}
+                  sx={{ ...chipSx, '& .MuiButton-endIcon': { ml: 'auto' } }}
                 >
                   {t(`${ctxKey}.actions.${action}.label`)}
-                </Box>
+                </Button>
               ))}
             </Stack>
-          </Box>
-        )}
+          )}
 
-        <Divider />
-
-        {/* Messages */}
-        <Box sx={{ flex: 1, overflowY: 'auto', px: 2, py: 1.5, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-          {messages.map((msg, i) => (
-            <Box key={i} sx={{ display: 'flex', justifyContent: msg.role === 'user' ? 'flex-end' : 'flex-start', gap: 1 }}>
-              {msg.role === 'assistant' && (
-                <Avatar sx={{ width: 28, height: 28, bgcolor: ctx.color, flexShrink: 0, mt: 0.25 }}>
-                  <SmartToy sx={{ fontSize: 16 }} />
-                </Avatar>
-              )}
-              <Box
-                sx={{
-                  maxWidth: '82%',
-                  px: 1.5, py: 1,
-                  borderRadius: msg.role === 'user' ? '8px 8px 2px 8px' : '8px 8px 8px 2px',
-                  bgcolor: msg.role === 'user' ? ctx.color : alpha(theme.palette.text.primary, theme.palette.mode === 'dark' ? 0.08 : 0.05),
-                  color: msg.role === 'user' ? 'white' : 'text.primary',
-                }}
-              >
-                {msg.role === 'assistant' ? (
-                  // Rendu Markdown compact, aligne sur le chat complet (gras,
-                  // listes, tableaux) au lieu du texte brut avec ** visibles.
-                  <Box
-                    sx={{
-                      fontSize: '0.82rem',
-                      lineHeight: 1.55,
-                      '& p': { m: 0, mb: 0.75 },
-                      '& p:last-child': { mb: 0 },
-                      '& ul, & ol': { m: 0, mb: 0.75, pl: 2.25 },
-                      '& li': { mb: 0.25 },
-                      '& strong': { fontWeight: 700 },
-                      '& h1, & h2, & h3, & h4': { fontSize: '0.9rem', fontWeight: 700, m: 0, mb: 0.5 },
-                      '& code': {
-                        px: 0.5, borderRadius: 0.5, fontSize: '0.78rem',
-                        bgcolor: alpha(theme.palette.text.primary, 0.08),
-                      },
-                      '& table': { borderCollapse: 'collapse', fontSize: '0.78rem', mb: 0.75 },
-                      '& th, & td': { border: '1px solid', borderColor: 'divider', px: 0.75, py: 0.25 },
-                    }}
-                  >
-                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                      {normalizeMarkdown(msg.text)}
-                    </ReactMarkdown>
-                  </Box>
-                ) : (
-                  <Typography variant="body2" sx={{ fontSize: '0.82rem', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>
-                    {msg.text}
-                  </Typography>
-                )}
+          {messages.map((msg, i) => (msg.role === 'user' ? (
+            <Box key={i} sx={{ alignSelf: 'flex-end', maxWidth: '86%', px: 1.25, py: 0.875, borderRadius: '6px 6px 2px 6px', bgcolor: 'primary.main', color: 'primary.contrastText', fontSize: '0.8125rem', lineHeight: 1.5, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+              {msg.text}
+            </Box>
+          ) : (
+            <Box key={i} sx={{ display: 'flex', gap: 1, alignItems: 'flex-start' }}>
+              {avatar(24)}
+              <Box sx={{ flex: 1, minWidth: 0, color: msg.error ? 'error.main' : 'text.primary' }}>
+                {msg.error
+                  ? <Typography variant="body2" sx={{ fontSize: '0.8125rem' }}>{msg.text}</Typography>
+                  : <ChatMarkdown content={msg.text} dense />}
                 {msg.chart && (
-                  <Typography
-                    variant="caption"
-                    onClick={() => { setOpen(false); navigate('/ai-chat'); }}
-                    sx={{ display: 'block', mt: 0.75, color: ctx.color, cursor: 'pointer', fontWeight: 600, fontSize: '0.72rem', '&:hover': { textDecoration: 'underline' } }}
-                  >
-                     {t('aiChat:contextualPanel.chartAvailable')}
-                  </Typography>
+                  <Button size="small" onClick={openFullChat} sx={{ mt: 0.5, ml: -0.75, textTransform: 'none', fontWeight: 600, borderRadius: 1 }}>
+                    {t('aiChat:contextualPanel.chartAvailable')}
+                  </Button>
                 )}
               </Box>
             </Box>
-          ))}
+          )))}
 
-          {/* Questions de suivi suggérées (même comportement que le chat complet) */}
-          {!loading && !pendingConfirmation && messages.length > 0 && (() => {
-            const last = messages[messages.length - 1];
-            if (last.role !== 'assistant' || !last.followups?.length) return null;
-            return (
-              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, pl: 4.5 }}>
-                {last.followups.map((question, qi) => (
-                  <Box
-                    key={qi}
-                    onClick={() => sendMessage(question)}
-                    sx={{
-                      px: 1.25, py: 0.5, borderRadius: 1, cursor: 'pointer',
-                      fontSize: '0.75rem', fontWeight: 500,
-                      border: '1px solid', borderColor: 'divider', color: 'text.secondary',
-                      '&:hover': { borderColor: ctx.color, color: ctx.color, bgcolor: alpha(ctx.color, 0.04) },
-                      transition: 'all 0.15s',
-                    }}
-                  >
-                    {question}
-                  </Box>
-                ))}
-              </Box>
-            );
-          })()}
+          {pendingConfirmation && (
+            <Box sx={{ pl: 4 }}>
+              <ConfirmationCard
+                confirmation={pendingConfirmation}
+                draft={pendingConfirmation.draft}
+                active={!loading}
+                busy={loading}
+                onChoose={(option) => handleConfirmationChoice(option)}
+                onLegacyConfirm={(data) => sendMessage(null, { ...data, force_create: true })}
+              />
+            </Box>
+          )}
 
-          {/* Confirmation structurée (création/suppression sensible) */}
-          {pendingConfirmation && !loading && (
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75, pl: 4.5 }}>
-              {(pendingConfirmation.options || []).map((opt, i) => (
-                <Box
-                  key={i}
-                  onClick={() => handleConfirmationChoice(opt)}
-                  sx={{
-                    px: 1.5, py: 0.85, borderRadius: 1.5, cursor: 'pointer',
-                    fontSize: '0.8rem', fontWeight: 600, textAlign: 'center',
-                    border: '1px solid',
-                    borderColor: opt.variant === 'danger' ? 'error.main' : alpha(ctx.color, 0.4),
-                    color: opt.variant === 'danger' ? 'error.main' : (opt.variant === 'primary' ? 'white' : ctx.color),
-                    bgcolor: opt.variant === 'primary' ? ctx.color : 'transparent',
-                    '&:hover': { filter: 'brightness(1.05)', bgcolor: opt.variant === 'primary' ? ctx.color : alpha(ctx.color, 0.08) },
-                    transition: 'all 0.15s',
-                  }}
-                >
-                  {opt.label}
-                </Box>
+          {followups.length > 0 && (
+            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 0.75, pl: 4 }}>
+              {followups.map((question) => (
+                <Button key={question} size="small" variant="outlined" onClick={() => sendMessage(question)} sx={{ ...chipSx, minHeight: 30, fontSize: '0.78rem' }}>
+                  {question}
+                </Button>
               ))}
             </Box>
           )}
 
           {loading && (
-            <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-              <Avatar sx={{ width: 28, height: 28, bgcolor: ctx.color }}>
-                <SmartToy sx={{ fontSize: 16 }} />
-              </Avatar>
-              <Box sx={{ px: 1.5, py: 1, borderRadius: '8px 8px 8px 2px', bgcolor: alpha(theme.palette.text.primary, 0.05) }}>
-                <CircularProgress size={14} sx={{ color: ctx.color }} />
-              </Box>
+            <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }} role="status">
+              {avatar(24)}
+              <CircularProgress size={14} />
             </Box>
           )}
           <div ref={messagesEndRef} />
         </Box>
 
-        {/* Input */}
-        <Box sx={{ p: 1.5, borderTop: '1px solid', borderColor: 'divider' }}>
-          <Stack direction="row" spacing={1} alignItems="flex-end">
-            <TextField
+        {/* Saisie */}
+        <Box sx={{ p: 1.25, pb: 'max(10px, env(safe-area-inset-bottom, 0px))', borderTop: 1, borderColor: 'divider' }}>
+          <Box
+            component="form"
+            onSubmit={(e) => { e.preventDefault(); sendMessage(); }}
+            sx={{ display: 'flex', alignItems: 'flex-end', gap: 0.5, p: 0.5, pl: 1.25, border: 1, borderColor: 'divider', borderRadius: 1.5, '&:focus-within': { borderColor: 'primary.main' } }}
+          >
+            <InputBase
               fullWidth
               multiline
-              maxRows={3}
-              size="small"
+              maxRows={4}
               placeholder={t('aiChat:contextualPanel.placeholder')}
               value={input}
               onChange={e => setInput(e.target.value)}
-              onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }}
-              sx={{
-                '& .MuiOutlinedInput-root': { borderRadius: 1, fontSize: '0.85rem' },
-              }}
+              onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); sendMessage(); } }}
+              inputProps={{ 'aria-label': t('aiChat:chat.composer.label') }}
+              sx={{ alignSelf: 'center', py: 0.5, fontSize: '0.875rem', lineHeight: 1.5 }}
             />
             <IconButton
-              onClick={() => sendMessage()}
+              type="submit"
               disabled={!input.trim() || loading}
-              sx={{ bgcolor: ctx.color, color: 'white', width: 36, height: 36, flexShrink: 0, '&:hover': { bgcolor: ctx.color, filter: 'brightness(1.1)' }, '&.Mui-disabled': { bgcolor: 'action.disabledBackground' } }}
+              aria-label={t('aiChat:input.send')}
+              sx={{ width: 34, height: 34, borderRadius: 1, flexShrink: 0, bgcolor: 'primary.main', color: 'primary.contrastText', '&:hover': { bgcolor: 'primary.dark' }, '&.Mui-disabled': { bgcolor: 'action.disabledBackground', color: 'action.disabled' } }}
             >
-              <Send sx={{ fontSize: 16 }} />
+              <ArrowUpward sx={{ fontSize: 18 }} />
             </IconButton>
-          </Stack>
-          <Box sx={{ textAlign: 'center', mt: 1 }}>
-            <Typography
-              variant="caption"
-              onClick={() => { setOpen(false); navigate('/ai-chat'); }}
-              sx={{ color: ctx.color, cursor: 'pointer', fontWeight: 600, fontSize: '0.72rem', '&:hover': { textDecoration: 'underline' } }}
-            >
-              {t('aiChat:contextualPanel.openFullChatLink')}
-            </Typography>
           </Box>
+          <Button size="small" fullWidth onClick={openFullChat} sx={{ mt: 0.75, textTransform: 'none', fontWeight: 600, fontSize: '0.75rem', borderRadius: 1, minHeight: 28 }}>
+            {t('aiChat:contextualPanel.openFullChat')}
+          </Button>
         </Box>
       </Drawer>
     </>

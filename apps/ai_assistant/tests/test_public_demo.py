@@ -113,23 +113,36 @@ def test_demo_absente_503(db):
 
 @pytest.mark.django_db
 async def test_synthese_sans_message_assistant_vide():
-    """L'appel 2 ne doit pas contenir de message assistant vide (refusé par Mistral)."""
+    """Le 2e appel ne doit pas contenir de message assistant vide (refusé par
+    Mistral) : un message assistant sans texte porte forcément ses tool_calls."""
     from apps.ai_assistant.services.orchestrator import Orchestrator
 
     vus = []
+    reponses = [
+        {'success': True, 'content': '', 'usage': {'total_tokens': 5}, 'circuit_open': False,
+         'tool_calls': [{'id': '1', 'function': 'get_stock_alerts', 'arguments': {}}]},
+        {'success': True, 'content': 'Deux produits sont en rupture.', 'tool_calls': None,
+         'usage': {'total_tokens': 5}, 'circuit_open': False},
+    ]
 
     class Provider:
-        def complete(self, messages, tools=None, tool_choice='auto', temperature=0.7, max_tokens=2500):
-            vus.append(messages)
-            return {'success': True, 'content': 'Deux produits sont en rupture.', 'tool_calls': None,
-                    'usage': {'total_tokens': 5}, 'circuit_open': False}
+        def complete(self, messages, tools=None, tool_choice='auto', **kw):
+            vus.append([dict(m) for m in messages])
+            return reponses.pop(0)
 
-    orch = Orchestrator(provider=Provider(), tool_registry=mock.Mock())
-    texte, _ = await orch._synthesize([{'role': 'user', 'content': 'Ruptures ?'}],
-                                      {'content': '', 'tool_calls': [{'id': '1'}]},
-                                      [{'function': 'get_stock_alerts', 'result': {'success': True}}])
-    assert texte == 'Deux produits sont en rupture.'
-    assert not any(m['role'] == 'assistant' and not m.get('content') for m in vus[0])
+    class Registre:
+        def to_mistral_tools(self):
+            return []
+
+        async def call(self, name, arguments, user_ctx):
+            return {'success': True, 'message': '2 ruptures'}
+
+    orch = Orchestrator(provider=Provider(), tool_registry=Registre())
+    orch._system_prompt = lambda page, lang='fr': 'SYSTEM'
+    res = await orch.run('Ruptures ?', user_ctx={'organization': None})
+    assert res.reply == 'Deux produits sont en rupture.'
+    assert not any(m['role'] == 'assistant' and not m.get('content') and not m.get('tool_calls')
+                   for m in vus[1])
 
 
 @pytest.mark.django_db(transaction=True)

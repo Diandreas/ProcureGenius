@@ -53,7 +53,7 @@ class _FakeRegistry:
 def patch_stream_orchestrator(scripts, registry_results=None):
     provider = _ScriptedStreamProvider(scripts)
     orch = Orchestrator(provider=provider, tool_registry=_FakeRegistry(registry_results or {}))
-    orch._system_prompt = lambda page: "SYSTEM"
+    orch._system_prompt = lambda page, lang="fr": "SYSTEM"
     return patch('apps.ai_assistant.services.get_orchestrator', return_value=orch)
 
 

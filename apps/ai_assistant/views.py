@@ -15,6 +15,7 @@ from .action_manager import action_manager
 from .throttles import AIUserRateThrottle, AIOrgRateThrottle, AIBurstRateThrottle
 from .sanitizer import sanitize_user_input, detect_injection_attempt
 from .token_monitor import token_monitor
+from .language import resolve_reply_language
 import asyncio
 import logging
 
@@ -57,6 +58,36 @@ def _get_or_create_conversation(user, conversation_id, first_message):
     first_line = (first_message or "").strip().split("\n", 1)[0]
     title = first_line[:50] + "..." if len(first_line) > 50 else (first_line or "Nouvelle conversation")
     return Conversation.objects.create(user=user, organization=user_org, title=title)
+
+
+_CONFIRM_STATUS = {
+    'fr': "Exécution de l'action confirmée",
+    'en': "Running the confirmed action",
+    'de': "Bestätigte Aktion wird ausgeführt",
+}
+
+# Nombre de messages précédents relus à chaque tour (les plus anciens sont
+# résumés par l'orchestrateur) : évite de charger une conversation entière.
+HISTORY_LIMIT = 24
+
+
+def _load_history(conversation):
+    """Derniers messages de la conversation (hors message courant), du plus ancien au plus récent."""
+    rows = list(
+        Message.objects.filter(conversation=conversation)
+        .order_by('-created_at')
+        .values('role', 'content')[:HISTORY_LIMIT + 1]
+    )
+    rows.reverse()
+    return rows[:-1]
+
+
+def _ui_language(request, validated):
+    """Langue de l'interface : champ `lang` du corps, sinon Accept-Language."""
+    from .language import normalize_language
+    return (normalize_language(validated.get('lang'))
+            or normalize_language(request.META.get('HTTP_ACCEPT_LANGUAGE'))
+            or normalize_language(getattr(request, 'LANGUAGE_CODE', None)))
 
 
 def _run_legacy_confirmation(orchestrator, confirmation_data, user_ctx):
@@ -106,7 +137,7 @@ def _record_ai_usage(org, user, tokens):
 
 def _persist_ai_message(conversation, *, reply, tool_results=None, charts=None,
                         pending_action=None, tokens=0, agent_steps=None,
-                        suggested_followups=None):
+                        suggested_followups=None, lang=None):
     """Persiste le message assistant et construit le contrat de réponse UNIFIÉ.
 
     Partagé entre ChatView (réponse JSON classique) et ChatStreamView (événement
@@ -116,8 +147,10 @@ def _persist_ai_message(conversation, *, reply, tool_results=None, charts=None,
     de suivi déterministes (cf. orchestrator._suggested_followups), également
     persistées pour rester visibles au rechargement.
     """
-    from apps.core.text_utils import strip_emojis
-    reply = strip_emojis((reply or "").strip()) or "Je n'ai pas de réponse à fournir pour le moment."
+    from .services.orchestrator import clean_ai_text, _no_answer
+    # clean_ai_text : retire les emojis sans casser la typographie française
+    # (strip_emojis supprimait l'espace avant « : ; ! ? »).
+    reply = clean_ai_text((reply or "").strip()) or _no_answer(lang)
 
     # action_results au format attendu par MessageContent.jsx (charts inclus)
     action_results = tool_results or None
@@ -167,6 +200,7 @@ def _persist_ai_message(conversation, *, reply, tool_results=None, charts=None,
         'tokens_used': tokens,
         'agent_steps': agent_steps or [],
         'suggested_followups': suggested_followups or [],
+        'lang': lang or 'fr',                 # langue de la réponse (ajout)
     }
 
 
@@ -197,6 +231,8 @@ class ChatView(APIView):
         # Sanitisation anti-injection (sur le message brut, avant nettoyage)
         detect_injection_attempt(serializer.validated_data['message'])
         user_message = sanitize_user_input(user_message)
+        ui_lang = _ui_language(request, serializer.validated_data)
+        lang = resolve_reply_language(user_message, None, ui_lang)
 
         # Quota / budget IA (inchangé)
         org = getattr(request.user, 'organization', None)
@@ -228,33 +264,34 @@ class ChatView(APIView):
 
             orchestrator = get_orchestrator()
             user_ctx = AsyncSafeUserContext.from_user(request.user)
+            user_ctx['ui_language'] = ui_lang
+            history = _load_history(conversation)
+            lang = resolve_reply_language(user_message, history, ui_lang, user_ctx.get('org_language'))
 
             # --- Confirmation structurée par token (nouveau format) ---
             token = confirmation_data.get('token')
             choice = confirmation_data.get('choice')
             if token and choice:
+                # Un clic sur un bouton ne dit rien de la langue : interface / conversation.
+                lang = resolve_reply_language(None, history, ui_lang, user_ctx.get('org_language'))
                 result = async_to_sync(orchestrator.run_confirmation)(
-                    token=token, choice=choice, user_ctx=user_ctx,
+                    token=token, choice=choice, user_ctx=user_ctx, lang=lang,
                 )
             # --- Compatibilité : ancien format force_create direct ---
             elif confirmation_data.get('force_create'):
                 result = self._run_legacy_confirmation(orchestrator, confirmation_data, user_ctx)
             else:
-                # --- Flux normal : orchestration 2 appels LLM ---
-                history = list(
-                    Message.objects.filter(conversation=conversation)
-                    .order_by('created_at')
-                    .values('role', 'content')
-                )[:-1]
+                # --- Flux normal : boucle agentique (outils puis réponse) ---
                 result = async_to_sync(orchestrator.run)(
                     message=user_message,
                     user_ctx=user_ctx,
                     conversation_history=history,
                     page=page,
                     user=request.user,
+                    lang=lang,
                 )
 
-            response_data = self._persist_and_build_response(conversation, result)
+            response_data = self._persist_and_build_response(conversation, result, lang=lang)
 
             # Comptabiliser les tokens consommés (alimente check_budget) + quota IA.
             _record_ai_usage(org, request.user, result.tokens)
@@ -273,9 +310,10 @@ class ChatView(APIView):
                 status=status.HTTP_404_NOT_FOUND,
             )
         except Exception as e:
-            logger.error(f"Chat error: {e}", exc_info=True)
+            logger.error("Chat error: %s: %s", type(e).__name__, e, exc_info=True)
+            from .resilience import error_message
             return Response(
-                {'error': 'service_unavailable', 'message': "Une erreur est survenue. Veuillez reessayer."},
+                {'error': 'service_unavailable', 'message': error_message(lang)},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
@@ -287,7 +325,7 @@ class ChatView(APIView):
         """Compat ancien format de confirmation (voir _run_legacy_confirmation module)."""
         return _run_legacy_confirmation(orchestrator, confirmation_data, user_ctx)
 
-    def _persist_and_build_response(self, conversation, result):
+    def _persist_and_build_response(self, conversation, result, lang=None):
         """Persiste la réponse IA et construit le contrat unifié (voir _persist_ai_message)."""
         return _persist_ai_message(
             conversation,
@@ -297,6 +335,7 @@ class ChatView(APIView):
             pending_action=result.pending_action,
             tokens=result.tokens,
             suggested_followups=result.suggested_followups,
+            lang=lang,
         )
 
 
@@ -334,6 +373,7 @@ class ChatStreamView(APIView):
 
         detect_injection_attempt(serializer.validated_data['message'])
         user_message = sanitize_user_input(user_message)
+        ui_lang = _ui_language(request, serializer.validated_data)
 
         # Quota / budget IA : refus AVANT d'ouvrir le flux (réponses JSON classiques)
         org = getattr(request.user, 'organization', None)
@@ -368,7 +408,12 @@ class ChatStreamView(APIView):
 
         orchestrator = get_orchestrator()
         user_ctx = AsyncSafeUserContext.from_user(request.user)
+        user_ctx['ui_language'] = ui_lang
         user = request.user
+        history = _load_history(conversation)
+        is_confirmation = bool(confirmation_data.get('token') and confirmation_data.get('choice'))
+        lang = resolve_reply_language(None if is_confirmation else user_message, history,
+                                      ui_lang, user_ctx.get('org_language'))
 
         def sse(payload):
             return f"data: {json_mod.dumps(payload, ensure_ascii=False, default=str)}\n\n"
@@ -395,9 +440,9 @@ class ChatStreamView(APIView):
                 choice = confirmation_data.get('choice')
                 if token and choice:
                     # Confirmation : exécution directe, un seul événement 'done'.
-                    yield sse({'type': 'status', 'message': "Exécution de l'action confirmée"})
+                    yield sse({'type': 'status', 'message': _CONFIRM_STATUS.get(lang, _CONFIRM_STATUS['fr'])})
                     result = async_to_sync(orchestrator.run_confirmation)(
-                        token=token, choice=choice, user_ctx=user_ctx,
+                        token=token, choice=choice, user_ctx=user_ctx, lang=lang,
                     )
                     tokens_this_request = result.tokens
                     payload = _persist_ai_message(
@@ -408,11 +453,13 @@ class ChatStreamView(APIView):
                         pending_action=result.pending_action,
                         tokens=result.tokens,
                         suggested_followups=result.suggested_followups,
+                        lang=lang,
                     )
+                    yield sse({'type': 'text_delta', 'content': payload['reply']})
                     yield sse({'type': 'done', **payload})
                 elif confirmation_data.get('force_create'):
                     # Compat : ancien format de confirmation (création forcée directe).
-                    yield sse({'type': 'status', 'message': "Exécution de l'action confirmée"})
+                    yield sse({'type': 'status', 'message': _CONFIRM_STATUS.get(lang, _CONFIRM_STATUS['fr'])})
                     result = _run_legacy_confirmation(orchestrator, confirmation_data, user_ctx)
                     tokens_this_request = result.tokens
                     payload = _persist_ai_message(
@@ -422,20 +469,17 @@ class ChatStreamView(APIView):
                         charts=result.charts,
                         tokens=result.tokens,
                         suggested_followups=result.suggested_followups,
+                        lang=lang,
                     )
                     yield sse({'type': 'done', **payload})
                 else:
-                    history = list(
-                        Message.objects.filter(conversation=conversation)
-                        .order_by('created_at')
-                        .values('role', 'content')
-                    )[:-1]
                     for event in orchestrator.run_stream(
                         message=user_message,
                         user_ctx=user_ctx,
                         conversation_history=history,
                         page=page,
                         user=user,
+                        lang=lang,
                     ):
                         if event['type'] == 'final':
                             # Terminal : persistance + contrat unifié (jamais relayé brut).
@@ -449,19 +493,20 @@ class ChatStreamView(APIView):
                                 tokens=event['tokens'],
                                 agent_steps=event['steps'],
                                 suggested_followups=event.get('suggested_followups'),
+                                lang=event.get('lang') or lang,
                             )
                             yield sse({'type': 'done', **payload})
                         else:
                             yield sse(event)
 
             except Exception as e:
-                logger.error(f"Chat stream error: {e}", exc_info=True)
-                yield sse({'type': 'error',
-                           'message': "Une erreur est survenue. Veuillez reessayer."})
+                logger.error("Chat stream error: %s: %s", type(e).__name__, e, exc_info=True)
+                from .resilience import error_message
+                yield sse({'type': 'error', 'message': error_message(lang)})
             finally:
                 settle_usage()
 
-        response = StreamingHttpResponse(event_stream(), content_type='text/event-stream')
+        response = StreamingHttpResponse(event_stream(), content_type='text/event-stream; charset=utf-8')
         response['Cache-Control'] = 'no-cache'
         response['X-Accel-Buffering'] = 'no'  # désactive le buffering Nginx
         return response
@@ -2341,7 +2386,17 @@ class MCPToolsView(APIView):
     cette façade MCP, sans serveur MCP séparé. L'exécution passe par le contexte
     utilisateur sécurisé et l'isolation multi-tenant des handlers.
     """
+    # Réservé au staff : cette façade exécute les outils SANS passer par le
+    # modèle ni par la confirmation de l'utilisateur. Ouverte à tout compte
+    # connecté, elle permettait de supprimer / envoyer des documents d'un
+    # simple appel HTTP. Aucun écran de l'app ne l'utilise.
     permission_classes = [IsAuthenticated]
+
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)
+        from rest_framework.exceptions import PermissionDenied
+        if not getattr(request.user, 'is_staff', False):
+            raise PermissionDenied("Réservé à l'administration de la plateforme.")
 
     def get(self, request):
         from .services.registry.mcp_facade import list_tools
@@ -2358,6 +2413,14 @@ class MCPToolsView(APIView):
             return Response({'error': 'Le champ `name` est requis.'}, status=status.HTTP_400_BAD_REQUEST)
         if not isinstance(arguments, dict):
             return Response({'error': '`arguments` doit être un objet.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        from .services.confirmation import requires_confirmation
+        from .services.registry.tool_registry import CONFIRMATION_ONLY_PARAMS
+        if requires_confirmation(name) or str(name).startswith('create_'):
+            return Response({'error': "Les actions qui modifient des données passent par le chat "
+                                      "(confirmation de l'utilisateur obligatoire)."},
+                            status=status.HTTP_403_FORBIDDEN)
+        arguments = {k: v for k, v in arguments.items() if k not in CONFIRMATION_ONLY_PARAMS}
 
         user_ctx = AsyncSafeUserContext.from_user(request.user)
         result = async_to_sync(call_tool)(name, arguments, user_ctx)

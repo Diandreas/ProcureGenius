@@ -17,6 +17,7 @@ Principe :
 from __future__ import annotations
 
 import logging
+import uuid
 from dataclasses import dataclass, field, asdict
 from typing import Any, Dict, List, Optional
 
@@ -48,13 +49,25 @@ class PendingAction:
     options: List[ConfirmationOption] = field(default_factory=list)
 
     # ------------------------------------------------------------ (de)sérialisation
-    def to_token(self, max_age: int = DEFAULT_MAX_AGE) -> str:  # noqa: ARG002 (TTL appliqué à la lecture)
+    # Lignes de récapitulatif (« Client : … », « Total : … ») affichées sous le
+    # résumé. Champ ajouté au contrat `needs_confirmation` (rétro-compatible).
+    details: List[str] = field(default_factory=list)
+
+    def to_token(self, max_age: int = DEFAULT_MAX_AGE, user_ctx: Optional[Dict[str, Any]] = None) -> str:  # noqa: ARG002 (TTL appliqué à la lecture)
         payload = {
             "action": self.action,
             "original_params": self.original_params,
             "entity_type": self.entity_type,
             "choices": self.choices,
+            # Usage unique (anti double-clic / rejeu) et lié à l'utilisateur et
+            # à l'organisation qui ont reçu la demande de confirmation.
+            "jti": uuid.uuid4().hex,
         }
+        uid, org = _ctx_identity(user_ctx)
+        if uid is not None:
+            payload["uid"] = uid
+        if org is not None:
+            payload["org"] = org
         return signing.dumps(payload, salt=SALT)
 
     def to_frontend(self, token: str) -> Dict[str, Any]:
@@ -64,21 +77,42 @@ class PendingAction:
             "action": self.action,
             "entity_type": self.entity_type,
             "summary": self.summary,
+            "details": list(self.details),
             "options": [asdict(o) for o in self.options],
         }
 
 
-def issue_token(pending: PendingAction) -> str:
+def _ctx_identity(user_ctx: Optional[Dict[str, Any]]):
+    if not isinstance(user_ctx, dict):
+        return None, None
+    uid = user_ctx.get("id")
+    org = user_ctx.get("organization_id") or getattr(user_ctx.get("organization"), "id", None)
+    return (str(uid) if uid is not None else None), (str(org) if org is not None else None)
+
+
+def issue_token(pending: PendingAction, user_ctx: Optional[Dict[str, Any]] = None) -> str:
     """Émet le token signé pour une action en attente."""
-    return pending.to_token()
+    return pending.to_token(user_ctx=user_ctx)
 
 
-def resolve_token(token: str, choice: str, max_age: int = DEFAULT_MAX_AGE) -> Optional[Dict[str, Any]]:
+def _consume_once(jti: str, max_age: int) -> bool:
+    """True la première fois qu'un jti est présenté, False ensuite (rejeu)."""
+    try:
+        from django.core.cache import cache
+        return bool(cache.add(f"ai_confirm_jti:{jti}", 1, max_age + 60))
+    except Exception:  # cache indisponible : on ne bloque pas l'utilisateur
+        logger.warning("Cache indisponible : contrôle d'usage unique du token ignoré.")
+        return True
+
+
+def resolve_token(token: str, choice: str, max_age: int = DEFAULT_MAX_AGE,
+                  user_ctx: Optional[Dict[str, Any]] = None) -> Optional[Dict[str, Any]]:
     """Vérifie le token et retourne l'action + les params fusionnés pour le choix donné.
 
     Retour :
         {'action': str, 'params': dict, 'entity_type': str|None, 'cancelled': bool}
-        ou None si le token est invalide / expiré.
+        ou None si le token est invalide, expiré, déjà utilisé, ou émis pour un
+        autre utilisateur / une autre organisation.
     """
     try:
         payload = signing.loads(token, salt=SALT, max_age=max_age)
@@ -87,6 +121,17 @@ def resolve_token(token: str, choice: str, max_age: int = DEFAULT_MAX_AGE) -> Op
         return None
     except signing.BadSignature:
         logger.warning("PendingAction token invalide (signature).")
+        return None
+
+    uid, org = _ctx_identity(user_ctx)
+    if payload.get("uid") is not None and uid is not None and payload["uid"] != uid:
+        logger.warning("PendingAction token présenté par un autre utilisateur.")
+        return None
+    if payload.get("org") is not None and org is not None and payload["org"] != org:
+        logger.warning("PendingAction token présenté depuis une autre organisation.")
+        return None
+    if payload.get("jti") and not _consume_once(payload["jti"], max_age):
+        logger.info("PendingAction token déjà utilisé.")
         return None
 
     if choice == "cancel":
@@ -110,39 +155,316 @@ def resolve_token(token: str, choice: str, max_age: int = DEFAULT_MAX_AGE) -> Op
 
 
 # ----------------------------------------------------------------------- helpers
+# Libellés localisés (fr / en / de) des récapitulatifs de confirmation.
+_T = {
+    "fr": {
+        "entity": {"client": "le client", "supplier": "le fournisseur", "product": "le produit",
+                   "invoice": "la facture", "quote": "le devis", "purchase_order": "le bon de commande",
+                   "report": "le rapport", "journal_entry": "l'écriture"},
+        "noun": {"client": "client", "supplier": "fournisseur", "product": "produit",
+                 "invoice": "facture", "quote": "devis", "purchase_order": "bon de commande"},
+        "create": "Créer", "confirm": "Confirmer", "cancel": "Annuler", "delete": "Supprimer",
+        "send": "Envoyer", "use": "Utiliser {name}", "new": "Nouveau {noun} « {name} »",
+        "create_anyway": "Créer quand même",
+        "create_invoice": "Créer une facture pour {party} ?",
+        "create_quote": "Créer un devis pour {party} ?",
+        "create_purchase_order": "Créer un bon de commande pour {party} ?",
+        "create_entity": "Créer {entity} {name} ?",
+        "party_existing": "{label} : {name} (déjà enregistré)",
+        "party_new": "{label} : {name} — n'existe pas encore, il sera créé",
+        "client_label": "Client", "supplier_label": "Fournisseur",
+        "similar": "{noun_cap} proche déjà enregistré : {names}. Utiliser l'existant ou créer un nouveau {noun} ?",
+        "ambiguous": "Plusieurs {noun}s correspondent à « {name} ». Lequel voulez-vous utiliser ?",
+        "due": "Échéance : {date}", "total": "Montant HT indiqué : {amount}",
+        "delete_q": "Supprimer {entity} {ref} ? Cette action est définitive.",
+        "send_invoice": "Envoyer la facture {ref} par email{to} ?",
+        "send_purchase_order": "Envoyer le bon de commande {ref} par email{to} ?",
+        "to": " à {email}",
+        "update_q": "Modifier {entity} {ref} ?",
+        "adjust_stock": "{verb} {qty} unité(s) au stock de {ref} ?",
+        "adjust_add": "Ajouter", "adjust_remove": "Retirer",
+        "create_expense": "Enregistrer la dépense « {ref} » ?",
+        "create_journal_entry": "Passer l'écriture comptable « {ref} » ?",
+        "add_items": "Ajouter {n} article(s) à {entity} {ref} ?",
+        "convert_quote_to_invoice": "Convertir le devis {ref} en facture ?",
+        "undo_last_action": "Annuler votre dernière action ?",
+        "generic": "Confirmer l'action « {action} » ?",
+        "field": "{field} : {value}",
+        "latest": "le plus récent",
+    },
+    "en": {
+        "entity": {"client": "customer", "supplier": "supplier", "product": "product",
+                   "invoice": "invoice", "quote": "quote", "purchase_order": "purchase order",
+                   "report": "report", "journal_entry": "journal entry"},
+        "noun": {"client": "customer", "supplier": "supplier", "product": "product",
+                 "invoice": "invoice", "quote": "quote", "purchase_order": "purchase order"},
+        "create": "Create", "confirm": "Confirm", "cancel": "Cancel", "delete": "Delete",
+        "send": "Send", "use": "Use {name}", "new": "New {noun} \"{name}\"",
+        "create_anyway": "Create anyway",
+        "create_invoice": "Create an invoice for {party}?",
+        "create_quote": "Create a quote for {party}?",
+        "create_purchase_order": "Create a purchase order for {party}?",
+        "create_entity": "Create {entity} {name}?",
+        "party_existing": "{label}: {name} (existing)",
+        "party_new": "{label}: {name} — does not exist yet, it will be created",
+        "client_label": "Customer", "supplier_label": "Supplier",
+        "similar": "A similar {noun} already exists: {names}. Use it or create a new {noun}?",
+        "ambiguous": "Several {noun}s match \"{name}\". Which one should I use?",
+        "due": "Due date: {date}", "total": "Amount (excl. tax): {amount}",
+        "delete_q": "Delete {entity} {ref}? This cannot be undone.",
+        "send_invoice": "Send invoice {ref} by email{to}?",
+        "send_purchase_order": "Send purchase order {ref} by email{to}?",
+        "to": " to {email}",
+        "update_q": "Update {entity} {ref}?",
+        "adjust_stock": "{verb} {qty} unit(s) for {ref}?",
+        "adjust_add": "Add", "adjust_remove": "Remove",
+        "create_expense": "Record the expense \"{ref}\"?",
+        "create_journal_entry": "Post the journal entry \"{ref}\"?",
+        "add_items": "Add {n} item(s) to {entity} {ref}?",
+        "convert_quote_to_invoice": "Convert quote {ref} into an invoice?",
+        "undo_last_action": "Undo your last action?",
+        "generic": "Confirm the action \"{action}\"?",
+        "field": "{field}: {value}",
+        "latest": "latest",
+    },
+    "de": {
+        "entity": {"client": "den Kunden", "supplier": "den Lieferanten", "product": "das Produkt",
+                   "invoice": "die Rechnung", "quote": "das Angebot", "purchase_order": "die Bestellung",
+                   "report": "den Bericht", "journal_entry": "die Buchung"},
+        "noun": {"client": "Kunde", "supplier": "Lieferant", "product": "Produkt",
+                 "invoice": "Rechnung", "quote": "Angebot", "purchase_order": "Bestellung"},
+        "create": "Erstellen", "confirm": "Bestätigen", "cancel": "Abbrechen", "delete": "Löschen",
+        "send": "Senden", "use": "{name} verwenden", "new": "Neu: {noun} „{name}“",
+        "create_anyway": "Trotzdem erstellen",
+        "create_invoice": "Rechnung für {party} erstellen?",
+        "create_quote": "Angebot für {party} erstellen?",
+        "create_purchase_order": "Bestellung bei {party} erstellen?",
+        "create_entity": "{entity} {name} erstellen?",
+        "party_existing": "{label}: {name} (bereits vorhanden)",
+        "party_new": "{label}: {name} — noch nicht vorhanden, wird angelegt",
+        "client_label": "Kunde", "supplier_label": "Lieferant",
+        "similar": "Ähnlicher Eintrag ({noun}) vorhanden: {names}. Diesen verwenden oder neu anlegen?",
+        "ambiguous": "Mehrere Einträge ({noun}) passen zu „{name}“. Welchen möchten Sie verwenden?",
+        "due": "Fällig am: {date}", "total": "Betrag (netto): {amount}",
+        "delete_q": "{entity} {ref} löschen? Dies kann nicht rückgängig gemacht werden.",
+        "send_invoice": "Rechnung {ref} per E-Mail senden{to}?",
+        "send_purchase_order": "Bestellung {ref} per E-Mail senden{to}?",
+        "to": " an {email}",
+        "update_q": "{entity} {ref} ändern?",
+        "adjust_stock": "{qty} Einheit(en) beim Bestand von {ref} {verb}?",
+        "adjust_add": "hinzufügen", "adjust_remove": "entfernen",
+        "create_expense": "Ausgabe „{ref}“ erfassen?",
+        "create_journal_entry": "Buchung „{ref}“ erfassen?",
+        "add_items": "{n} Position(en) zu {entity} {ref} hinzufügen?",
+        "convert_quote_to_invoice": "Angebot {ref} in eine Rechnung umwandeln?",
+        "undo_last_action": "Ihre letzte Aktion rückgängig machen?",
+        "generic": "Aktion „{action}“ bestätigen?",
+        "field": "{field}: {value}",
+        "latest": "das letzte",
+    },
+}
+
+# Actions sensibles SANS confirmation propre dans leur handler : l'orchestrateur
+# les intercepte et demande la confirmation AVANT toute exécution.
+GATED_ACTIONS = {
+    "delete_supplier", "delete_invoice", "delete_purchase_order", "delete_client", "delete_product",
+    "send_invoice", "send_purchase_order",
+    "update_supplier", "update_invoice", "update_purchase_order", "update_client", "update_product",
+    "adjust_stock", "create_journal_entry", "create_expense",
+    "add_invoice_items", "add_po_items", "convert_quote_to_invoice", "undo_last_action",
+}
+
+
+def requires_confirmation(action: str) -> bool:
+    """Vrai pour toute action qui modifie, supprime ou envoie quelque chose sans
+    gérer elle-même la confirmation (cf. GATED_ACTIONS)."""
+    name = action or ""
+    return name in GATED_ACTIONS or name.startswith(("delete_", "send_", "update_", "adjust_"))
+
+
+def _t(lang: Optional[str]) -> Dict[str, Any]:
+    return _T.get(lang or "fr", _T["fr"])
+
+
+def _entity_of(action: str) -> Optional[str]:
+    for key in ("purchase_order", "invoice", "quote", "client", "supplier", "product", "report"):
+        if key in (action or ""):
+            return key
+    if (action or "") == "add_po_items":
+        return "purchase_order"
+    if "journal" in (action or ""):
+        return "journal_entry"
+    return None
+
+
+def _ref(params: Dict[str, Any], lang: str) -> str:
+    for key in ("invoice_number", "po_number", "quote_number", "client_name", "supplier_name",
+                "product_name", "product_reference", "name", "description", "invoice_id",
+                "po_id", "client_id", "supplier_id", "product_id"):
+        value = params.get(key)
+        if value not in (None, ""):
+            return str(value)[:80]
+    return _t(lang)["latest"]
+
+
+def _item_lines(items: Any) -> List[str]:
+    lines = []
+    if isinstance(items, list):
+        for it in items[:8]:
+            if not isinstance(it, dict):
+                continue
+            name = it.get("description") or it.get("product_name") or it.get("name") or it.get("product_reference")
+            if not name:
+                continue
+            qty = it.get("quantity", 1)
+            try:
+                qty = int(qty) if float(qty).is_integer() else qty
+            except (TypeError, ValueError):
+                pass
+            lines.append(f"{qty} × {name}")
+    return lines
+
+
+def build_action_confirmation(action: str, params: Dict[str, Any], lang: str = "fr") -> PendingAction:
+    """PendingAction pour une action sensible interceptée AVANT exécution."""
+    t = _t(lang)
+    entity = _entity_of(action)
+    entity_label = t["entity"].get(entity, "") if entity else ""
+    ref = _ref(params or {}, lang)
+    details: List[str] = []
+    variant = "primary"
+    confirm_label = t["confirm"]
+
+    if action.startswith("delete_"):
+        summary = t["delete_q"].format(entity=entity_label, ref=ref)
+        variant, confirm_label = "danger", t["delete"]
+    elif action in ("send_invoice", "send_purchase_order"):
+        email = params.get("recipient_email")
+        summary = t[action].format(ref=ref, to=t["to"].format(email=email) if email else "")
+        confirm_label = t["send"]
+    elif action.startswith("update_"):
+        summary = t["update_q"].format(entity=entity_label, ref=ref)
+        skip = {"invoice_number", "invoice_id", "po_number", "po_id", "client_id", "supplier_id",
+                "product_id", "product_reference"}
+        for key, value in (params or {}).items():
+            if key in skip or value in (None, "") or isinstance(value, (dict, list)):
+                continue
+            if key in ("name", "client_name", "supplier_name", "product_name") and str(value) == ref:
+                continue
+            details.append(t["field"].format(field=key, value=str(value)[:80]))
+    elif action == "adjust_stock":
+        verb = t["adjust_remove"] if params.get("adjustment_type") == "remove" else t["adjust_add"]
+        summary = t["adjust_stock"].format(verb=verb, qty=params.get("quantity", "?"), ref=ref)
+        if params.get("reason"):
+            details.append(str(params["reason"])[:120])
+    elif action in ("create_expense", "create_journal_entry"):
+        summary = t[action].format(ref=str(params.get("description") or ref)[:80])
+        if params.get("amount") not in (None, ""):
+            details.append(t["field"].format(field="Montant" if lang == "fr" else "Amount",
+                                             value=params.get("amount")))
+    elif action in ("add_invoice_items", "add_po_items"):
+        items = params.get("items") or []
+        summary = t["add_items"].format(n=len(items) if isinstance(items, list) else 1,
+                                        entity=entity_label, ref=ref)
+        details.extend(_item_lines(items))
+    elif action in ("convert_quote_to_invoice", "undo_last_action"):
+        summary = t[action].format(ref=params.get("quote_number") or t["latest"])
+    else:
+        summary = t["generic"].format(action=action)
+
+    return PendingAction(
+        action=action,
+        original_params=dict(params or {}),
+        entity_type=entity,
+        summary=summary,
+        details=details,
+        choices={"confirm": {}},
+        options=[
+            ConfirmationOption(confirm_label, "confirm", variant),
+            ConfirmationOption(t["cancel"], "cancel", "default" if variant == "danger" else "danger"),
+        ],
+    )
+
+
 def build_creation_confirmation(action: str, params: Dict[str, Any], entity_type: str,
-                                similar: Optional[List[Dict[str, Any]]] = None) -> PendingAction:
+                                similar: Optional[List[Dict[str, Any]]] = None,
+                                result: Optional[Dict[str, Any]] = None,
+                                lang: str = "fr") -> PendingAction:
     """Construit un PendingAction standard pour une création avec doublons potentiels.
 
-    - Si `similar` est fourni (doublons détectés) : propose use_existing / force_create / cancel.
-    - Sinon (simple confirmation de création) : propose force_create / cancel.
+    - Si `similar` est fourni (doublons / ambiguïté) : propose d'utiliser
+      chacun des existants (au plus 3), de créer quand même, ou d'annuler.
+    - Sinon (simple confirmation de création) : récapitulatif (client existant
+      ou à créer, articles, échéance) + Créer / Annuler.
+
+    `result` est la réponse du handler (draft_data, nested_previews,
+    matched_client, confirm_params) ; `confirm_params` sont fusionnés dans les
+    paramètres signés (ex. l'id du client existant retrouvé, pour ne pas créer
+    un doublon à la confirmation).
     """
-    entity_labels = {
-        "client": "client", "supplier": "fournisseur", "product": "produit",
-        "invoice": "facture", "purchase_order": "bon de commande",
-    }
-    label = entity_labels.get(entity_type, entity_type or "élément")
+    t = _t(lang)
+    result = result or {}
+    params = {**(params or {}), **(result.get("confirm_params") or {})}
+    noun = t["noun"].get(entity_type, entity_type or "")
+    draft = result.get("draft_data") if isinstance(result.get("draft_data"), dict) else {}
+    details: List[str] = []
 
     if similar:
+        query = (params.get("client_name") or params.get("supplier_name") or params.get("name")
+                 or result.get("query") or "")
         names = ", ".join(s.get("name", "?") for s in similar[:3])
-        summary = (
-            f"Un ou plusieurs {label}s similaires existent déjà ({names}). "
-            f"Voulez-vous utiliser l'existant ou en créer un nouveau ?"
-        )
-        options = [
-            ConfirmationOption("Utiliser l'existant", "use_existing", "primary"),
-            ConfirmationOption("Créer quand même", "force_create", "default"),
-            ConfirmationOption("Annuler", "cancel", "danger"),
-        ]
-        choices = {
-            "use_existing": {"use_existing": True, "existing_id": similar[0].get("id")},
-            "force_create": {"force_create": True},
-        }
+        if result.get("ambiguous"):
+            summary = t["ambiguous"].format(noun=noun, name=query)
+        else:
+            summary = t["similar"].format(noun=noun, noun_cap=noun[:1].upper() + noun[1:], names=names)
+        # Pour une facture / un devis / un BC, l'entité existante choisie est
+        # transmise sous le nom de paramètre que le handler comprend.
+        id_key = {"client": "use_existing_client_id", "supplier": "use_existing_supplier_id"}.get(entity_type)
+        parent_action = action not in ("create_client", "create_supplier", "create_product")
+        options: List[ConfirmationOption] = []
+        choices: Dict[str, Dict[str, Any]] = {}
+        for idx, cand in enumerate(similar[:3]):
+            choice = "use_existing" if idx == 0 else f"use_existing_{idx}"
+            extra = {"use_existing": True, "existing_id": cand.get("id")}
+            if parent_action and id_key:
+                extra[id_key] = cand.get("id")
+                extra["force_create"] = True
+            choices[choice] = extra
+            options.append(ConfirmationOption(t["use"].format(name=cand.get("name", "?")), choice,
+                                              "primary" if idx == 0 else "default"))
+        new_params = {"force_create": True}
+        if parent_action and entity_type in ("client", "supplier"):
+            new_params[f"force_create_{entity_type}"] = True
+        choices["force_create"] = new_params
+        new_label = (t["new"].format(noun=noun, name=query) if query else t["create_anyway"])
+        options.append(ConfirmationOption(new_label, "force_create", "default"))
+        options.append(ConfirmationOption(t["cancel"], "cancel", "danger"))
     else:
-        summary = f"Confirmez-vous la création de ce {label} ?"
+        if action in ("create_invoice", "create_quote", "create_purchase_order"):
+            is_po = action == "create_purchase_order"
+            label = t["supplier_label"] if is_po else t["client_label"]
+            matched = result.get("matched_client") or result.get("matched_supplier")
+            party = (matched or draft.get("supplier_name") or draft.get("client_name")
+                     or params.get("supplier_name") or params.get("client_name") or "?")
+            summary = t[action].format(party=party)
+            nested_new = any(isinstance(n, dict) and n.get("status") == "will_be_created"
+                             for n in (result.get("nested_previews") or []))
+            if matched:
+                details.append(t["party_existing"].format(label=label, name=matched))
+            elif nested_new or result.get("party_is_new"):
+                details.append(t["party_new"].format(label=label, name=party))
+            details.extend(_item_lines(draft.get("items") or params.get("items")))
+            if draft.get("due_date"):
+                details.append(t["due"].format(date=draft["due_date"]))
+        else:
+            name = params.get("name") or params.get("product_name") or draft.get("name") or ""
+            summary = t["create_entity"].format(entity=t["entity"].get(entity_type, noun), name=name).replace("  ", " ")
+            for key in ("email", "phone", "city", "price", "reference"):
+                if params.get(key):
+                    details.append(f"{key} : {params[key]}" if lang == "fr" else f"{key}: {params[key]}")
         options = [
-            ConfirmationOption("Créer", "force_create", "primary"),
-            ConfirmationOption("Annuler", "cancel", "danger"),
+            ConfirmationOption(t["create"], "force_create", "primary"),
+            ConfirmationOption(t["cancel"], "cancel", "danger"),
         ]
         choices = {"force_create": {"force_create": True}}
 
@@ -151,6 +473,7 @@ def build_creation_confirmation(action: str, params: Dict[str, Any], entity_type
         original_params=params,
         entity_type=entity_type,
         summary=summary,
+        details=details,
         choices=choices,
         options=options,
     )

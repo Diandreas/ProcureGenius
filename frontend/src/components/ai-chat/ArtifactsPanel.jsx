@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import {
   Drawer,
   Box,
@@ -14,10 +14,7 @@ import {
   Button,
   Divider,
   Tooltip,
-  Fade,
   Grow,
-  Skeleton,
-  Slide,
 } from '@mui/material';
 import {
   Close,
@@ -39,7 +36,7 @@ import html2canvas from 'html2canvas';
  * Permet de garder les graphiques accessibles pendant la conversation
  */
 const ArtifactsPanel = ({ open, onClose, artifacts, onRemoveArtifact, onRefreshArtifact }) => {
-  const { t } = useTranslation(['aiChat', 'common']);
+  const { t, i18n } = useTranslation(['aiChat', 'common']);
   const [tabIndex, setTabIndex] = useState(0);
   const [fullscreenArtifact, setFullscreenArtifact] = useState(null);
 
@@ -127,7 +124,7 @@ const ArtifactsPanel = ({ open, onClose, artifacts, onRemoveArtifact, onRefreshA
     if (diffMins < 1) return t('aiChat:artifactsPanel.justNow');
     if (diffMins < 60) return t('aiChat:artifactsPanel.minutesAgo', { n: diffMins });
     if (diffMins < 1440) return t('aiChat:artifactsPanel.hoursAgo', { n: Math.floor(diffMins / 60) });
-    return date.toLocaleDateString('fr-FR');
+    return date.toLocaleDateString(i18n.language);
   };
 
   return (
@@ -394,7 +391,7 @@ const ArtifactsPanel = ({ open, onClose, artifacts, onRemoveArtifact, onRefreshA
           <Box
             sx={{
               flexGrow: 1,
-              bgcolor: 'white',
+              bgcolor: 'background.paper',
               borderRadius: 2,
               p: 3,
               overflow: 'auto',

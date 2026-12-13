@@ -62,7 +62,7 @@ def patch_orchestrator(responses=None):
 
     provider = _ScriptedProvider(responses or [_llm_text_response()])
     orch = Orchestrator(provider=provider, tool_registry=real_registry)
-    orch._system_prompt = lambda page: "SYSTEM"
+    orch._system_prompt = lambda page, lang="fr": "SYSTEM"
     return _patch('apps.ai_assistant.services.get_orchestrator', return_value=orch)
 
 

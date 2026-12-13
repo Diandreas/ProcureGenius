@@ -62,7 +62,7 @@ class FakeRegistry:
 
 def _make_orchestrator(provider, registry):
     orch = Orchestrator(provider=provider, tool_registry=registry)
-    orch._system_prompt = lambda page: "SYSTEM"
+    orch._system_prompt = lambda page, lang="fr": "SYSTEM"
     return orch
 
 

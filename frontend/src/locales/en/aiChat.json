@@ -714,5 +714,150 @@
     "realtime": "Transcription happens in real time",
     "clickSend": "Click Send to use this text",
     "browserHint": "Real-time speech recognition - Chrome, Edge, Safari"
+  },
+  "chat": {
+    "errors": {
+      "rateLimited": "Too many requests right now. Please try again in a moment.",
+      "session": "Your session has expired. Sign in again and retry.",
+      "forbidden": "This account does not have access to the assistant.",
+      "server": "The assistant could not reply. Please try again in a moment.",
+      "network": "Unable to connect. Check your network and try again.",
+      "generic": "Message not sent.",
+      "feedback": "Your feedback could not be saved.",
+      "notInPlan": "The AI assistant is not included in your plan. Upgrade to use it.",
+      "quota": "You have reached your AI request quota for this month. It resets next month.",
+      "budget": "The assistant's usage limit for this hour has been reached. Please try again in a few minutes.",
+      "conversationGone": "This conversation no longer exists. Your message will be sent in a new conversation."
+    },
+    "actions": {
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyTable": "Copy table",
+      "copyCode": "Copy code",
+      "retry": "Retry",
+      "regenerate": "Regenerate response"
+    },
+    "timeline": {
+      "steps_one": "{{count}} step",
+      "steps_other": "{{count}} steps",
+      "doneTools_one": "{{count}} check performed",
+      "doneTools_other": "{{count}} checks performed"
+    },
+    "confirm": {
+      "title": "{{entity}} to confirm",
+      "client": "Client",
+      "supplier": "Supplier",
+      "price": "Price",
+      "lineTotal": "Total",
+      "subtotal": "Subtotal (excl. tax)",
+      "tax": "VAT {{rate}}%",
+      "total": "Total (incl. tax)",
+      "alsoCreated": "Will also be created: {{entity}} “{{name}}”",
+      "create": "Create",
+      "edit": "Edit…",
+      "expired": "Request handled",
+      "missingPrice": "No price on at least one line: use “Edit…” to complete it before creating.",
+      "statusCancelled": "Cancelled",
+      "statusConfirmed": "Confirmed",
+      "statusChosen": "Choice: {{label}}"
+    },
+    "entity": {
+      "invoice": "Invoice",
+      "quote": "Quote",
+      "purchase_order": "Purchase order",
+      "supplier": "Supplier",
+      "client": "Client",
+      "product": "Product",
+      "unknown": "Action"
+    },
+    "entityPlural": {
+      "invoice_one": "invoice",
+      "invoice_other": "invoices",
+      "quote_one": "quote",
+      "quote_other": "quotes",
+      "purchase_order_one": "purchase order",
+      "purchase_order_other": "purchase orders",
+      "supplier_one": "supplier",
+      "supplier_other": "suppliers",
+      "client_one": "client",
+      "client_other": "clients",
+      "product_one": "product",
+      "product_other": "products"
+    },
+    "results": {
+      "open_one": "View {{count}} {{entity}}",
+      "open_other": "View all {{count}} {{entity}}",
+      "pdf": "PDF"
+    },
+    "list": {
+      "due": "due {{date}}"
+    },
+    "stopped": "Generation stopped.",
+    "feedback": {
+      "title": "What went wrong?",
+      "wrong": "Inaccurate information",
+      "incomplete": "Incomplete answer",
+      "unclear": "Not clear",
+      "other": "Other"
+    },
+    "history": {
+      "untitled": "New conversation",
+      "deleteLabel": "Delete conversation “{{title}}”",
+      "search": "Search conversations",
+      "deleteTitle": "Delete this conversation?",
+      "deleteText": "“{{title}}” will be permanently deleted.",
+      "loading": "Loading…"
+    },
+    "composer": {
+      "more": "Attach or import",
+      "voice": "Dictate a message",
+      "placeholder": "Ask Procura anything…",
+      "label": "Message to the assistant"
+    },
+    "empty": {
+      "title": "How can I help you?",
+      "titleNamed": "Hello {{name}}, how can I help you?",
+      "subtitle": "Ask about your invoices, clients, stock or purchases, or ask me to prepare a document. I always ask for your confirmation before creating anything.",
+      "startersLabel": "Suggestions to get started"
+    },
+    "starters": {
+      "overdue": {
+        "label": "Overdue invoices",
+        "hint": "Amounts and clients to follow up",
+        "prompt": "Which invoices are overdue?"
+      },
+      "revenue": {
+        "label": "This month's revenue",
+        "hint": "Compared with last month",
+        "prompt": "What is my revenue this month compared with last month?"
+      },
+      "createInvoice": {
+        "label": "Create an invoice",
+        "hint": "I'll prepare the draft for you",
+        "prompt": "I want to create an invoice."
+      },
+      "lowStock": {
+        "label": "Low stock",
+        "hint": "Products to restock",
+        "prompt": "Which products are low on stock?"
+      },
+      "topClients": {
+        "label": "Top clients",
+        "hint": "Ranked by revenue",
+        "prompt": "Who are my best clients this year?"
+      },
+      "pendingPOs": {
+        "label": "Pending orders",
+        "hint": "Purchase orders not yet received",
+        "prompt": "Which purchase orders are waiting to be received?"
+      }
+    },
+    "a11y": {
+      "replied": "Procura replied.",
+      "thinking": "Procura is preparing a reply…",
+      "log": "Conversation with the assistant"
+    },
+    "scrollToBottom": "Jump to latest messages",
+    "disclaimer": "Procura can make mistakes. Double-check important amounts."
   }
 }

@@ -46,8 +46,11 @@ def test_every_spec_points_to_callable_handler(registry):
 
 def test_mistral_tools_format_is_valid(registry):
     """Le format renvoyé pour Mistral doit être structurellement valide."""
+    from apps.ai_assistant.services.registry.tool_registry import HIDDEN_FROM_MODEL
     tools = registry.to_mistral_tools()
-    assert len(tools) == len(registry.names())
+    # Les alias (doublons de get_statistics / analyze_business) restent
+    # exécutables mais ne sont plus envoyés au modèle.
+    assert len(tools) == len([n for n in registry.names() if n not in HIDDEN_FROM_MODEL])
     for tool in tools:
         assert tool['type'] == 'function'
         fn = tool['function']
