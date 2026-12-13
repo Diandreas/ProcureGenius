@@ -5,7 +5,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import ArticleIcon from '@mui/icons-material/Article';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import { AUDIENCES, articlesDeLangue, cheminArticle } from '../../data/blogPosts';
+import { AUDIENCES, articlesDeLangue, cheminArticle, fondArticle } from '../../data/blogPosts';
 import { cheminSansLangue } from '../../seo/site';
 
 const LOCALE_DATE = { fr: 'fr-FR', en: 'en-US', de: 'de-DE' };
@@ -114,9 +114,7 @@ export default function Blog() {
                       sx={{
                         height: { xs: 180, md: '100%' },
                         minHeight: { md: 260 },
-                        backgroundImage: `url(${featured.cover})`,
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'top center',
+                        background: fondArticle(featured),
                       }}
                     />
                   </Grid>
@@ -151,7 +149,7 @@ export default function Blog() {
                   sx={{ height: '100%', borderRadius: 1.5, overflow: 'hidden', border: `1px solid ${borderColor}`, bgcolor: cardBg, transition: 'border-color 0.2s', '&:hover': { borderColor: `${accent}80` } }}
                 >
                   <CardActionArea onClick={() => navigate(cheminArticle(post))} sx={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'stretch' }}>
-                    <Box sx={{ height: 160, borderBottom: `1px solid ${borderColor}`, backgroundImage: `url(${post.cover})`, backgroundSize: 'cover', backgroundPosition: 'top center' }} />
+                    <Box sx={{ height: 160, borderBottom: `1px solid ${borderColor}`, background: fondArticle(post) }} />
                     <Box sx={{ p: 2.5, flexGrow: 1 }}>
                       <Chip label={categoryLabel(post.category)} size="small" sx={chipSx} />
                       <Typography sx={{ fontSize: '1.05rem', fontWeight: 700, color: headingColor, mb: 1, lineHeight: 1.25 }}>
