@@ -36,6 +36,10 @@
     "terms": {
       "title": "Nutzungsbedingungen — Procura",
       "description": "Die Nutzungsbedingungen der Verwaltungssoftware Procura."
+    },
+    "accountDeletion": {
+      "title": "Konto löschen — Procura",
+      "description": "So löschen Sie Ihr Procura-Konto und Ihre Daten: Schritte in der App, gelöschte und aufbewahrte Daten, Kontakt."
     }
   }
 }

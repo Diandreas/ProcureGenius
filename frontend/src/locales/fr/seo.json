@@ -36,6 +36,10 @@
     "terms": {
       "title": "Conditions d'utilisation — Procura",
       "description": "Les conditions générales d'utilisation du logiciel de gestion Procura."
+    },
+    "accountDeletion": {
+      "title": "Supprimer votre compte — Procura",
+      "description": "Comment supprimer votre compte Procura et vos données : étapes dans l’application, données supprimées et conservées, contact."
     }
   }
 }

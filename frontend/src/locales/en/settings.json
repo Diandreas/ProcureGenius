@@ -761,5 +761,19 @@
     },
     "countryRates": "VAT rates in force ({{country}}):",
     "countryRatesHint": "Click a rate to make it the default. The other rates remain available on each line."
+  },
+  "deleteAccount": {
+    "title": "Danger zone",
+    "heading": "Delete my account",
+    "scopeOrganization": "You are the only active member of your company: deleting removes your account AND the whole company with its data (invoices, purchase orders, products, clients, suppliers, accounting, subscription, settings).",
+    "scopeUser": "Other members use your company: only your personal account will be deleted (or anonymized). Company data stays available to the other members.",
+    "irreversible": "This action is permanent and cannot be undone. Consider exporting your data first (Settings > Data).",
+    "passwordLabel": "Current password",
+    "googleNoPassword": "You sign in with Google: no password is required, just type the confirmation word.",
+    "confirmLabel": "Type {{word}} to confirm",
+    "confirmWord": "DELETE",
+    "button": "Permanently delete my account",
+    "wrongPassword": "Incorrect password.",
+    "genericError": "Deletion failed. Please try again or contact support."
   }
 }
