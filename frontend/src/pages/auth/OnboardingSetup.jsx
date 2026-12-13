@@ -11,7 +11,7 @@ import { useSelector } from 'react-redux';
 import { useTranslation, Trans } from 'react-i18next';
 import {
   Box, Container, Button, Typography, TextField, Card, CardContent, Grid,
-  FormControl, InputLabel, Select, MenuItem, Paper, LinearProgress,
+  FormControl, InputLabel, Select, MenuItem, Paper,
   Accordion, AccordionSummary, AccordionDetails,
 } from '@mui/material';
 import { CloudUpload, LocationOn, CheckCircle, Receipt, ShoppingCart, Inventory, Business, People, ExpandMore, Tune } from '@mui/icons-material';
@@ -305,28 +305,25 @@ function OnboardingSetup() {
 
   return (
     <Box sx={{
-      minHeight: '100vh', py: { xs: 4, sm: 6 },
-      background: (theme) => theme.palette.mode === 'dark'
-        ? 'radial-gradient(1200px 600px at 50% -10%, rgba(37,99,235,0.18), transparent), #111827'
-        : 'radial-gradient(1200px 600px at 50% -10%, rgba(37,99,235,0.10), transparent), #eef1f6',
+      minHeight: '100vh', pb: { xs: 3, sm: 5 },
+      bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'background.default' : '#f8fafc'),
     }}>
-      <Container maxWidth="md">
-        {/* Header */}
-        <Box sx={{ textAlign: 'center', mb: 4 }}>
-          <Box sx={{
-            width: 72, height: 72, mx: 'auto', mb: 1.5, borderRadius: '50%',
-            overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center',
-            bgcolor: '#fff',
-            boxShadow: '0 10px 30px -8px rgba(37,99,235,0.45)',
-          }}>
-            <Box component="img" src="/icon-512.png" alt="Procura"
-              sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
-              onError={(e) => { e.target.style.display = 'none'; }} />
+      {/* Barre supérieure */}
+      <Box sx={{ borderBottom: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', mb: { xs: 2.5, sm: 4 } }}>
+        <Container maxWidth="md" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', py: 1.25 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Box component="img" src="/main.png" alt="" sx={{ width: 26, height: 26, objectFit: 'contain' }} />
+            <Typography sx={{ fontWeight: 800, fontSize: '1.05rem', letterSpacing: -0.3 }}>Procura</Typography>
           </Box>
-          <Typography variant="h4" sx={{
-            fontWeight: 800, mb: 0.5,
-            color: '#2563eb',
-          }}>
+          <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600, fontSize: '0.8rem' }}>
+            {progressPercent}%
+          </Typography>
+        </Container>
+      </Box>
+      <Container maxWidth="md">
+        {/* En-tête */}
+        <Box sx={{ mb: 2.5 }}>
+          <Typography component="h1" sx={{ fontWeight: 700, fontSize: { xs: '1.3rem', sm: '1.5rem' }, mb: 0.25 }}>
             {t('onboarding:setup.header.title')}
           </Typography>
           <Typography variant="body2" color="text.secondary">
@@ -334,58 +331,51 @@ function OnboardingSetup() {
           </Typography>
         </Box>
 
-        {/* Progress */}
-        <Box sx={{ mb: 3 }}>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-            <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600 }}>
-              {t('onboarding:setup.progress', { current: activeStep + 1, total: steps.length, label: t(steps[activeStep]) })}
-            </Typography>
-            <Typography variant="body2" color="primary" sx={{ fontWeight: 700 }}>
-              {progressPercent}%
-            </Typography>
+        {/* Progression en 3 segments */}
+        <Box sx={{ mb: 2.5 }}>
+          <Box sx={{ display: 'flex', gap: 0.75, mb: 0.75 }}>
+            {steps.map((k, i) => (
+              <Box key={k} sx={{ flex: 1, height: 4, borderRadius: '2px', bgcolor: i <= activeStep ? 'primary.main' : 'divider', transition: 'background-color .2s' }} />
+            ))}
           </Box>
-          <LinearProgress variant="determinate" value={progressPercent}
-            sx={{
-              borderRadius: 0.5, height: 8,
-              bgcolor: 'rgba(37,99,235,0.10)',
-              '& .MuiLinearProgress-bar': { borderRadius: 0.5, background: '#2563eb' },
-            }} />
+          <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem', fontWeight: 500 }}>
+            {t('onboarding:setup.progress', { current: activeStep + 1, total: steps.length, label: t(steps[activeStep]) })}
+          </Typography>
         </Box>
 
-        <Card sx={{
-          borderRadius: 1.5, border: 'none',
-          boxShadow: '0 18px 50px -20px rgba(15,23,42,0.25)',
-          overflow: 'hidden',
-        }}>
-          <CardContent sx={{ p: { xs: 2.5, sm: 4 } }}>
+        <Card variant="outlined" sx={{ borderRadius: 1.5, boxShadow: 'none', overflow: 'hidden' }}>
+          <CardContent sx={{ p: { xs: 2, sm: 3 }, '&:last-child': { pb: { xs: 2, sm: 3 } } }}>
             {/* ── Étape 1 : Entreprise ── */}
             {activeStep === 0 && (
               <Box>
-                <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>{t('onboarding:setup.company.title')}</Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+                <Typography sx={{ fontWeight: 700, fontSize: '1rem', mb: 0.25 }}>{t('onboarding:setup.company.title')}</Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
                   {t('onboarding:setup.company.subtitle')}
                 </Typography>
 
-                <Grid container spacing={3}>
+                <Grid container spacing={2}>
                   <Grid item xs={12}>
                     <input accept="image/*" style={{ display: 'none' }} id="logo-upload" type="file" onChange={handleLogoUpload} />
-                    <label htmlFor="logo-upload" style={{ display: 'block', width: 'fit-content' }}>
+                    <label htmlFor="logo-upload" style={{ display: 'inline-flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}>
                       <Box sx={{
-                        width: 160, height: 110, border: '2px dashed',
-                        borderColor: logoPreview ? 'primary.main' : 'divider', borderRadius: 1.5,
-                        display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                        cursor: 'pointer', overflow: 'hidden', bgcolor: logoPreview ? 'transparent' : 'action.hover',
+                        width: 56, height: 56, border: '1px dashed',
+                        borderColor: logoPreview ? 'primary.main' : 'divider', borderRadius: 1,
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        overflow: 'hidden', bgcolor: logoPreview ? 'transparent' : 'action.hover', flexShrink: 0,
                       }}>
                         {logoPreview
                           ? <img src={logoPreview} alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
-                          : <><CloudUpload sx={{ fontSize: 30, color: 'text.disabled', mb: 0.5 }} /><Typography variant="caption" color="text.secondary">{t('onboarding:setup.company.logoOptional')}</Typography></>}
+                          : <CloudUpload sx={{ fontSize: 22, color: 'text.disabled' }} />}
                       </Box>
+                      <Typography variant="body2" color="primary" sx={{ fontWeight: 600 }}>
+                        {t('onboarding:setup.company.logoOptional')}
+                      </Typography>
                     </label>
                   </Grid>
 
                   <Grid item xs={12} md={6}>
                     <TextField
-                      required fullWidth label={t('onboarding:setup.company.companyName')}
+                      required fullWidth size="small" label={t('onboarding:setup.company.companyName')}
                       value={formData.companyName}
                       onChange={(e) => handleChange('companyName', e.target.value)}
                       placeholder={t('onboarding:setup.company.companyNamePlaceholder')}
@@ -393,7 +383,7 @@ function OnboardingSetup() {
                     />
                   </Grid>
                   <Grid item xs={12} md={6}>
-                    <FormControl fullWidth>
+                    <FormControl fullWidth size="small">
                       <InputLabel>{t('onboarding:setup.company.country')}</InputLabel>
                       <Select value={formData.country} label={t('onboarding:setup.company.country')} onChange={(e) => handleCountry(e.target.value)}>
                         {(countries.length ? countries : [{ code: 'CM', name: 'Cameroun' }]).map((c) => (
@@ -412,7 +402,7 @@ function OnboardingSetup() {
                   </Grid>
                   <Grid item xs={12} md={6}>
                     <TextField
-                      fullWidth label={t('onboarding:setup.company.address')}
+                      fullWidth size="small" label={t('onboarding:setup.company.address')}
                       value={formData.address}
                       onChange={(e) => handleChange('address', e.target.value)}
                       placeholder={t('onboarding:setup.company.addressPlaceholder')}
@@ -420,7 +410,7 @@ function OnboardingSetup() {
                     />
                   </Grid>
                   <Grid item xs={12} md={6}>
-                    <FormControl fullWidth>
+                    <FormControl fullWidth size="small">
                       <InputLabel>{t('onboarding:setup.company.currency')}</InputLabel>
                       <Select value={formData.defaultCurrency} label={t('onboarding:setup.company.currency')} onChange={(e) => handleChange('defaultCurrency', e.target.value)}>
                         <MenuItem value="XAF">{t('onboarding:setup.company.currencies.XAF')}</MenuItem>
@@ -435,7 +425,7 @@ function OnboardingSetup() {
                     </FormControl>
                   </Grid>
                   <Grid item xs={12} md={6}>
-                    <FormControl fullWidth>
+                    <FormControl fullWidth size="small">
                       <InputLabel>{t('onboarding:setup.company.language')}</InputLabel>
                       <Select
                         value={formData.language}
@@ -459,7 +449,7 @@ function OnboardingSetup() {
                   disableGutters
                   elevation={0}
                   sx={{
-                    mt: 2.5, border: '1px solid', borderColor: 'divider',
+                    mt: 2, border: '1px solid', borderColor: 'divider',
                     borderRadius: 1.5, '&:before': { display: 'none' },
                     bgcolor: 'transparent',
                   }}
@@ -513,8 +503,8 @@ function OnboardingSetup() {
             {/* ── Étape 2 : Activité (cas d'usage → modules) ── */}
             {activeStep === 1 && (
               <Box>
-                <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>{t('onboarding:setup.activity.title')}</Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+                <Typography sx={{ fontWeight: 700, fontSize: '1rem', mb: 0.25 }}>{t('onboarding:setup.activity.title')}</Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
                   {t('onboarding:setup.activity.subtitle')}
                 </Typography>
 
@@ -527,31 +517,32 @@ function OnboardingSetup() {
                           onClick={() => toggleUseCase(u.id)}
                           variant="outlined"
                           sx={{
-                            p: 2, borderRadius: 1.5, cursor: 'pointer', height: '100%',
-                            display: 'flex', alignItems: 'flex-start', gap: 1.5,
-                            transition: 'all 0.18s',
-                            borderColor: sel ? u.color : 'divider', borderWidth: sel ? 2 : 1,
-                            bgcolor: sel ? `${u.color}0d` : 'background.paper',
-                            boxShadow: sel ? `0 10px 24px -12px ${u.color}80` : 'none',
+                            p: 1.5, borderRadius: 1.5, cursor: 'pointer', height: '100%',
+                            display: 'flex', alignItems: 'flex-start', gap: 1.25,
+                            transition: 'border-color .15s, background-color .15s',
+                            borderColor: sel ? 'primary.main' : 'divider',
+                            outline: sel ? '1px solid' : 'none', outlineColor: 'primary.main', outlineOffset: -2,
+                            bgcolor: sel ? 'rgba(37,99,235,0.04)' : 'background.paper',
+                            '&:hover': { borderColor: sel ? 'primary.main' : 'text.disabled' },
                             position: 'relative',
                           }}
                         >
                           <Box sx={{
-                            width: 44, height: 44, borderRadius: 1.5, flexShrink: 0,
+                            width: 36, height: 36, borderRadius: 1, flexShrink: 0,
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            color: sel ? '#fff' : u.color,
-                            bgcolor: sel ? u.color : `${u.color}14`,
+                            color: u.color,
+                            bgcolor: `${u.color}14`, '& svg': { fontSize: 20 },
                             transition: 'all 0.18s',
                           }}>
                             {u.icon}
                           </Box>
                           <Box sx={{ flex: 1, minWidth: 0 }}>
-                            <Typography sx={{ fontWeight: 700, fontSize: '0.95rem' }}>{t(u.titleKey)}</Typography>
+                            <Typography sx={{ fontWeight: 600, fontSize: '0.9rem', pr: 3 }}>{t(u.titleKey)}</Typography>
                             <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem', lineHeight: 1.4 }}>
                               {t(u.descKey)}
                             </Typography>
                           </Box>
-                          {sel && <CheckCircle sx={{ color: u.color, fontSize: 20, position: 'absolute', top: 10, right: 10 }} />}
+                          {sel && <CheckCircle sx={{ color: 'primary.main', fontSize: 18, position: 'absolute', top: 10, right: 10 }} />}
                         </Paper>
                       </Grid>
                     );
@@ -563,8 +554,8 @@ function OnboardingSetup() {
             {/* ── Étape 3 : Formule ── */}
             {activeStep === 2 && (
               <Box>
-                <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>{t('onboarding:setup.plan.title')}</Typography>
-                <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, p: 1.5, mb: 3, borderRadius: 1.5, bgcolor: 'success.50', border: '1px solid', borderColor: 'success.200' }}>
+                <Typography sx={{ fontWeight: 700, fontSize: '1rem', mb: 0.25 }}>{t('onboarding:setup.plan.title')}</Typography>
+                <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, p: 1.25, mt: 1, mb: 2, borderRadius: 1, bgcolor: 'rgba(22,163,74,0.06)', border: '1px solid', borderColor: 'rgba(22,163,74,0.25)' }}>
                   <CheckCircle sx={{ color: 'success.main', fontSize: 20, mt: 0.2 }} />
                   <Typography variant="body2" color="text.secondary">
                     <Trans t={t} i18nKey="onboarding:setup.plan.trialNotice" components={{ strong: <strong /> }} />
@@ -582,13 +573,13 @@ function OnboardingSetup() {
                           sx={{
                             p: 2, borderRadius: 1.5, cursor: 'pointer', height: '100%', position: 'relative',
                             transition: 'all 0.2s',
-                            borderColor: sel ? 'primary.main' : 'divider', borderWidth: sel ? 2 : 1,
-                            boxShadow: sel ? '0 12px 30px -10px rgba(37,99,235,0.35)' : 'none',
+                            borderColor: sel ? 'primary.main' : 'divider',
+                            outline: sel ? '1px solid' : 'none', outlineColor: 'primary.main', outlineOffset: -2,
                             bgcolor: sel ? 'rgba(37,99,235,0.04)' : 'background.paper',
                           }}
                         >
                           {p.popular && (
-                            <Box sx={{ position: 'absolute', top: -10, right: 12, bgcolor: '#f59e0b', color: '#0f172a', fontWeight: 800, fontSize: 11, px: 1, py: 0.25, borderRadius: 1 }}>
+                            <Box sx={{ position: 'absolute', top: -10, right: 12, bgcolor: 'primary.main', color: '#fff', fontWeight: 700, fontSize: 11, px: 1, py: 0.25, borderRadius: 0.5 }}>
                               {t('onboarding:setup.plan.recommended')}
                             </Box>
                           )}
@@ -617,7 +608,7 @@ function OnboardingSetup() {
         </Card>
 
         {/* Actions */}
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 3 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 2 }}>
           {activeStep === 0 && (
             <>
               <Button onClick={() => { setActiveStep(2); }} color="inherit" sx={{ color: 'text.secondary' }}>
@@ -643,7 +634,7 @@ function OnboardingSetup() {
               <Button onClick={() => setActiveStep(1)} variant="outlined" disabled={submitting} sx={{ minWidth: 100 }}>
                 {t('onboarding:actions.back')}
               </Button>
-              <Button variant="contained" size="large" onClick={handleFinish} disabled={submitting} sx={{ minWidth: 220, fontWeight: 700, textTransform: 'none' }}>
+              <Button variant="contained" disableElevation onClick={handleFinish} disabled={submitting} sx={{ minWidth: 220, fontWeight: 700, textTransform: 'none' }}>
                 {submitting ? t('onboarding:setup.activating') : t(PLANS.find((p) => p.code === selectedPlan)?.ctaKey || 'onboarding:setup.start')}
               </Button>
             </>
