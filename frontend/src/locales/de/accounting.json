@@ -113,7 +113,9 @@
     "nameField": "Bezeichnung *",
     "typeField": "Typ *",
     "parentOptional": "Übergeordnetes Konto (optional)",
-    "noParent": "— Keins (Hauptkonto) —"
+    "noParent": "— Keins (Hauptkonto) —",
+    "expandAll": "Alle aufklappen",
+    "collapseAll": "Alle zuklappen"
   },
   "dashboard": {
     "loadError": "Fehler beim Laden der Übersicht",
@@ -521,7 +523,9 @@
     "creditBalance": "Habensaldo",
     "debitBalanceHeader": "Sollsaldo",
     "creditBalanceHeader": "Habensaldo",
-    "total": "SUMME"
+    "total": "SUMME",
+    "debitShort": "S",
+    "creditShort": "H"
   },
   "vatReport": {
     "title": "Umsatzsteuer-Voranmeldung",

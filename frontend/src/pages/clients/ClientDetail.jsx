@@ -594,7 +594,7 @@ function ClientDetail() {
       {/* Tab: Factures */}
       {activeTab === 1 && client && (
         <NeumorphicPanel accent="primary.main" sx={{ p: { xs: 1.5, sm: 2 } }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+          <Box sx={{ display: { xs: 'none', sm: 'flex' }, alignItems: 'center', gap: 1, mb: 2 }}>
             <Receipt sx={{ color: 'primary.main', fontSize: 22 }} />
             <Typography sx={{ fontWeight: 700, fontSize: { xs: '0.95rem', sm: '1.1rem' } }}>
               {t('clients:tabs.invoices')}
@@ -614,7 +614,7 @@ function ClientDetail() {
       {/* Tab: Produits */}
       {activeTab === 2 && client && (
         <NeumorphicPanel accent="info.main" sx={{ p: { xs: 1.5, sm: 2 } }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+          <Box sx={{ display: { xs: 'none', sm: 'flex' }, alignItems: 'center', gap: 1, mb: 2 }}>
             <Inventory sx={{ color: 'info.main', fontSize: 22 }} />
             <Typography sx={{ fontWeight: 700, fontSize: { xs: '0.95rem', sm: '1.1rem' } }}>
               {t('clients:tabs.products')}

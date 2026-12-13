@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Box,
   Container,
@@ -12,6 +12,9 @@ import {
   Button,
   alpha,
   useTheme,
+  useMediaQuery,
+  ButtonBase,
+  Collapse,
 } from '@mui/material';
 import {
   ExpandMore,
@@ -29,6 +32,15 @@ const FAQ = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [expanded, setExpanded] = useState(false);
+  const isPhone = useMediaQuery(theme.breakpoints.down('sm'));
+  // Groupes de catégories : repliés par défaut sur mobile (sauf recherche / filtre)
+  const [openGroups, setOpenGroups] = useState({});
+  const isGroupOpen = (cat) =>
+    openGroups[cat] ?? (!isPhone || Boolean(searchQuery) || selectedCategory !== 'all');
+  const toggleGroup = (cat) =>
+    setOpenGroups((prev) => ({ ...prev, [cat]: !isGroupOpen(cat) }));
+  // Une nouvelle recherche / un nouveau filtre réouvre les groupes correspondants
+  useEffect(() => { setOpenGroups({}); }, [searchQuery, selectedCategory]);
 
   // Données FAQ organisées par catégorie
   const faqData = [
@@ -279,31 +291,42 @@ const FAQ = () => {
   };
 
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
+    <Container maxWidth="lg" sx={{ py: { xs: 1.5, md: 3 }, px: { xs: 1.5, sm: 3 } }}>
       {/* En-tête */}
-      <Box sx={{ mb: 4 }}>
-        <Button
-          startIcon={<ArrowBack />}
-          onClick={() => navigate('/help')}
-          sx={{ mb: 2 }}
-        >
-          {t('help:faq.backToHelp', 'Retour à l\'aide')}
-        </Button>
+      <Box sx={{ mb: { xs: 1.5, md: 2 } }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: { xs: 1, md: 1.5 }, flexWrap: 'wrap' }}>
+          <Button
+            startIcon={<ArrowBack />}
+            onClick={() => navigate('/help')}
+            size="small"
+            sx={{ minHeight: 40, ml: -1 }}
+          >
+            {t('help:faq.backToHelp', 'Retour à l\'aide')}
+          </Button>
+        </Box>
 
-        <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
           <QuestionAnswer
             sx={{
-              fontSize: 40,
-              mr: 2,
+              fontSize: { xs: 22, md: 28 },
               color: theme.palette.primary.main,
             }}
           />
-          <Typography variant="h4" component="h1" fontWeight={700}>
+          <Typography
+            variant="h5"
+            component="h1"
+            fontWeight={700}
+            sx={{ fontSize: { xs: '1.15rem', md: '1.5rem' } }}
+          >
             {t('help:faq.title', 'Questions fréquentes (FAQ)')}
           </Typography>
         </Box>
 
-        <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          sx={{ mb: 1.5, display: { xs: 'none', sm: 'block' } }}
+        >
           {t(
             'help:faq.subtitle',
             'Trouvez rapidement des réponses aux questions les plus courantes'
@@ -313,29 +336,43 @@ const FAQ = () => {
         {/* Barre de recherche */}
         <TextField
           fullWidth
+          size="small"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder={t('help:faq.searchPlaceholder', 'Rechercher une question...')}
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">
-                <SearchIcon />
+                <SearchIcon fontSize="small" />
               </InputAdornment>
             ),
           }}
-          sx={{ mb: 3 }}
+          sx={{ mb: 1, mt: { xs: 1, sm: 0 } }}
         />
 
-        {/* Filtres par catégorie */}
-        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+        {/* Filtres par catégorie (défilement horizontal sur mobile) */}
+        <Box
+          sx={{
+            display: 'flex',
+            gap: 0.75,
+            flexWrap: { xs: 'nowrap', sm: 'wrap' },
+            overflowX: { xs: 'auto', sm: 'visible' },
+            mx: { xs: -1.5, sm: 0 },
+            px: { xs: 1.5, sm: 0 },
+            pb: { xs: 0.5, sm: 0 },
+            scrollbarWidth: 'none',
+            '&::-webkit-scrollbar': { display: 'none' },
+          }}
+        >
           {categories.map((cat) => (
             <Chip
               key={cat.id}
               label={cat.label}
+              size="small"
               onClick={() => setSelectedCategory(cat.id)}
               color={selectedCategory === cat.id ? 'primary' : 'default'}
               variant={selectedCategory === cat.id ? 'filled' : 'outlined'}
-              sx={{ cursor: 'pointer' }}
+              sx={{ cursor: 'pointer', flexShrink: 0, height: 28 }}
             />
           ))}
         </Box>
@@ -343,17 +380,31 @@ const FAQ = () => {
 
       {/* Liste des questions */}
       {filteredFaq.length > 0 ? (
-        filteredFaq.map((categoryData) => (
-          <Box key={categoryData.category} sx={{ mb: 4 }}>
-            <Typography
-              variant="h6"
-              fontWeight={600}
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+            columnGap: 2,
+            alignItems: 'start',
+          }}
+        >
+        {filteredFaq.map((categoryData) => (
+          <Box key={categoryData.category} sx={{ mb: { xs: 1, md: 2 } }}>
+            <ButtonBase
+              onClick={() => toggleGroup(categoryData.category)}
+              aria-expanded={isGroupOpen(categoryData.category)}
               sx={{
-                mb: 2,
+                width: '100%',
+                justifyContent: 'flex-start',
+                minHeight: 36,
+                mb: 0.25,
+                borderRadius: 1,
+                fontWeight: 600,
+                fontSize: '0.875rem',
                 color: theme.palette.primary.main,
                 display: 'flex',
                 alignItems: 'center',
-                gap: 1,
+                gap: 0.75,
               }}
             >
               {categoryData.categoryTitle}
@@ -361,53 +412,82 @@ const FAQ = () => {
                 label={categoryData.questions.length}
                 size="small"
                 sx={{
+                  height: 18,
+                  fontSize: '0.7rem',
                   backgroundColor: alpha(theme.palette.primary.main, 0.1),
                   color: theme.palette.primary.main,
                 }}
               />
-            </Typography>
-
-            {categoryData.questions.map((question) => (
-              <Accordion
-                key={question.id}
-                expanded={expanded === question.id}
-                onChange={handleChange(question.id)}
-                elevation={0}
+              <ExpandMore
+                fontSize="small"
                 sx={{
-                  mb: 1,
-                  border: 1,
-                  borderColor: 'divider',
-                  borderRadius: '8px !important',
-                  '&:before': {
-                    display: 'none',
-                  },
-                  '&.Mui-expanded': {
-                    borderColor: theme.palette.primary.main,
-                  },
+                  ml: 'auto',
+                  color: 'text.secondary',
+                  transition: 'transform 0.2s',
+                  transform: isGroupOpen(categoryData.category) ? 'rotate(180deg)' : 'none',
                 }}
-              >
-                <AccordionSummary
-                  expandIcon={<ExpandMore />}
+              />
+            </ButtonBase>
+
+            <Collapse in={isGroupOpen(categoryData.category)} timeout="auto">
+            <Box
+              sx={{
+                border: 1,
+                borderColor: 'divider',
+                borderRadius: 1.5,
+                overflow: 'hidden',
+              }}
+            >
+              {categoryData.questions.map((question, idx) => (
+                <Accordion
+                  key={question.id}
+                  expanded={expanded === question.id}
+                  onChange={handleChange(question.id)}
+                  elevation={0}
+                  disableGutters
+                  square
+                  TransitionProps={{ unmountOnExit: true }}
                   sx={{
-                    '&.Mui-expanded': {
-                      backgroundColor: alpha(theme.palette.primary.main, 0.05),
+                    border: 0,
+                    borderTop: idx === 0 ? 0 : 1,
+                    borderColor: 'divider',
+                    borderRadius: 0,
+                    boxShadow: 'none',
+                    m: 0,
+                    '&.Mui-expanded': { m: 0 },
+                    '&:before': {
+                      display: 'none',
                     },
                   }}
                 >
-                  <Typography fontWeight={500}>{question.question}</Typography>
-                </AccordionSummary>
-                <AccordionDetails>
-                  <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.7 }}>
-                    {question.answer}
-                  </Typography>
-                </AccordionDetails>
-              </Accordion>
-            ))}
+                  <AccordionSummary
+                    expandIcon={<ExpandMore fontSize="small" />}
+                    sx={{
+                      minHeight: 44,
+                      px: { xs: 1.25, md: 2 },
+                      '& .MuiAccordionSummary-content': { my: 0.75 },
+                      '&.Mui-expanded': {
+                        backgroundColor: alpha(theme.palette.primary.main, 0.05),
+                      },
+                    }}
+                  >
+                    <Typography variant="body2" fontWeight={500}>{question.question}</Typography>
+                  </AccordionSummary>
+                  <AccordionDetails sx={{ px: { xs: 1.25, md: 2 }, py: 1.25 }}>
+                    <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6 }}>
+                      {question.answer}
+                    </Typography>
+                  </AccordionDetails>
+                </Accordion>
+              ))}
+            </Box>
+            </Collapse>
           </Box>
-        ))
+        ))}
+        </Box>
       ) : (
-        <Box sx={{ textAlign: 'center', py: 6 }}>
-          <Typography variant="h6" color="text.secondary" gutterBottom>
+        <Box sx={{ textAlign: 'center', py: 4 }}>
+          <Typography variant="subtitle1" color="text.secondary" gutterBottom>
             {t('help:faq.noResults', 'Aucune question trouvée')}
           </Typography>
           <Typography variant="body2" color="text.secondary">
@@ -419,23 +499,31 @@ const FAQ = () => {
       {/* Contact support */}
       <Box
         sx={{
-          mt: 6,
-          p: 4,
-          textAlign: 'center',
+          mt: { xs: 1.5, md: 2.5 },
+          px: { xs: 1.25, md: 2 },
+          py: 1.25,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1.5,
+          flexWrap: 'wrap',
           background: alpha(theme.palette.primary.main, 0.05),
-          borderRadius: 2,
+          borderRadius: 1.5,
           border: 1,
           borderColor: 'divider',
         }}
       >
-        <Typography variant="h6" fontWeight={600} gutterBottom>
-          {t('help:faq.stillNeedHelp', 'Vous n\'avez pas trouvé votre réponse ?')}
-        </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-          {t('help:faq.contactUs', 'Notre équipe de support est là pour vous aider')}
-        </Typography>
+        <Box sx={{ flex: '1 1 220px', minWidth: 0 }}>
+          <Typography variant="subtitle2" fontWeight={600}>
+            {t('help:faq.stillNeedHelp', 'Vous n\'avez pas trouvé votre réponse ?')}
+          </Typography>
+          <Typography variant="caption" color="text.secondary" component="div">
+            {t('help:faq.contactUs', 'Notre équipe de support est là pour vous aider')}
+          </Typography>
+        </Box>
         <Button
           variant="contained"
+          size="small"
+          sx={{ minHeight: 40 }}
           onClick={() => window.open('mailto:support@procuregenius.com', '_blank')}
         >
           {t('help:faq.contactSupport', 'Contacter le support')}

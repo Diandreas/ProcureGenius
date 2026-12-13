@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
   Box, Typography, Button, Table, TableHead, TableBody, TableRow, TableCell,
   TableContainer, Paper, Chip, CircularProgress, Alert, Card, CardContent,
-  Grid, Stack, useMediaQuery, useTheme,
+  Grid, useMediaQuery, useTheme,
 } from '@mui/material';
 import { CheckCircle, Cancel, OpenInNew } from '@mui/icons-material';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -74,7 +74,7 @@ export default function JournalEntryDetail() {
   };
 
   return (
-    <Box p={{ xs: 2, sm: 3 }} maxWidth={860}>
+    <Box p={{ xs: 0.5, sm: 1.5 }} maxWidth={860}>
       <AccountingNav
         title={entry ? t('accounting:entryDetail.title', { number: entry.entry_number }) : t('accounting:entryDetail.defaultTitle')}
         subtitle={entry ? entry.description : ''}
@@ -86,14 +86,14 @@ export default function JournalEntryDetail() {
 
       {entry && (
         <>
-          <Card elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, mb: 2 }}>
-            <CardContent>
-              <Grid container spacing={2}>
-                <Grid item xs={12} sm={4}>
+          <Card elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, mb: { xs: 1.5, sm: 2 } }}>
+            <CardContent sx={{ p: { xs: 1.25, sm: 2 }, '&:last-child': { pb: { xs: 1.25, sm: 2 } }, '& .MuiTypography-body1': { fontSize: '0.875rem' } }}>
+              <Grid container spacing={{ xs: 1, sm: 1.5 }}>
+                <Grid item xs={6} sm={4}>
                   <Typography variant="caption" color="text.secondary">{t('accounting:common.journal')}</Typography>
-                  <Typography variant="body1" fontWeight={600}>{entry.journal_code} — {entry.journal_name}</Typography>
+                  <Typography variant="body1" fontWeight={600} noWrap title={`${entry.journal_code} — ${entry.journal_name}`}>{entry.journal_code} — {entry.journal_name}</Typography>
                 </Grid>
-                <Grid item xs={12} sm={4}>
+                <Grid item xs={6} sm={4}>
                   <Typography variant="caption" color="text.secondary">{t('accounting:common.date')}</Typography>
                   <Typography variant="body1" fontWeight={600}>{formatDate(entry.date)}</Typography>
                 </Grid>
@@ -119,13 +119,13 @@ export default function JournalEntryDetail() {
                   <Typography variant="body1">{entry.description}</Typography>
                 </Grid>
                 {entry.reference && (
-                  <Grid item xs={12} sm={4}>
+                  <Grid item xs={6} sm={4}>
                     <Typography variant="caption" color="text.secondary">{t('accounting:common.reference')}</Typography>
                     <Typography variant="body1" fontFamily="monospace">{entry.reference}</Typography>
                   </Grid>
                 )}
                 {entry.created_by_name && (
-                  <Grid item xs={12} sm={4}>
+                  <Grid item xs={6} sm={4}>
                     <Typography variant="caption" color="text.secondary">{t('accounting:entryDetail.createdBy')}</Typography>
                     <Typography variant="body1">{entry.created_by_name}</Typography>
                   </Grid>
@@ -134,49 +134,42 @@ export default function JournalEntryDetail() {
             </CardContent>
           </Card>
 
-          <Typography variant="subtitle1" fontWeight={600} mb={1}>{t('accounting:entryDetail.lines')}</Typography>
+          <Typography variant="subtitle2" fontWeight={600} mb={0.75}>{t('accounting:entryDetail.lines')}</Typography>
           {isMobile ? (
-            /* ── Vue mobile : cartes ── */
-            <Stack spacing={1.25} mb={2}>
-              {entry.lines.map((line) => {
+            /* ── Vue mobile : lignes denses sur 2 lignes dans une carte ── */
+            <Paper variant="outlined" sx={{ borderRadius: 1.5, mb: 1.5, overflow: 'hidden' }}>
+              {entry.lines.map((line, i) => {
                 const debit = parseFloat(line.debit);
                 const credit = parseFloat(line.credit);
+                const isDebit = debit > 0;
                 return (
-                  <Card key={line.id} elevation={0} sx={{ border: 'none', borderRadius: 1.5, bgcolor: 'background.paper', boxShadow: neu }}>
-                    <CardContent sx={{ p: 1.75, '&:last-child': { pb: 1.75 } }}>
-                      <Typography variant="body2" fontFamily="monospace" fontWeight={700}>{line.account_code}</Typography>
-                      <Typography variant="caption" color="text.secondary" display="block">{line.account_name}</Typography>
-                      {line.description && (
-                        <Typography variant="caption" color="text.secondary" display="block" mt={0.25}>{line.description}</Typography>
-                      )}
-                      <Box display="flex" justifyContent="space-between" mt={1} pt={1} sx={{ borderTop: '1px solid', borderColor: 'divider' }}>
-                        <Box>
-                          <Typography variant="caption" color="text.secondary">{t('accounting:common.debit')}</Typography>
-                          <Typography variant="body2" fontWeight={600} color={debit > 0 ? 'primary.main' : 'text.disabled'}>
-                            {debit > 0 ? format(debit) : '—'}
+                  <Box key={line.id} sx={{ borderTop: i ? 1 : 0, borderColor: 'divider', px: 1.25, py: 0.75 }}>
+                    <Box display="flex" alignItems="baseline" gap={1}>
+                      <Typography variant="body2" fontFamily="monospace" fontWeight={700} sx={{ flexShrink: 0 }}>{line.account_code}</Typography>
+                      <Typography variant="body2" noWrap sx={{ flex: 1, minWidth: 0 }}>{line.account_name}</Typography>
+                      <Typography variant="body2" fontWeight={600} noWrap color={isDebit ? 'primary.main' : credit > 0 ? 'secondary.main' : 'text.disabled'}>
+                        {isDebit ? format(debit) : credit > 0 ? format(credit) : '—'}
+                        {(isDebit || credit > 0) && (
+                          <Typography component="span" variant="caption" sx={{ ml: 0.5, fontWeight: 700 }}>
+                            {isDebit ? t('accounting:trialBalance.debitShort') : t('accounting:trialBalance.creditShort')}
                           </Typography>
-                        </Box>
-                        <Box textAlign="right">
-                          <Typography variant="caption" color="text.secondary">{t('accounting:common.credit')}</Typography>
-                          <Typography variant="body2" fontWeight={600} color={credit > 0 ? 'secondary.main' : 'text.disabled'}>
-                            {credit > 0 ? format(credit) : '—'}
-                          </Typography>
-                        </Box>
-                      </Box>
-                    </CardContent>
-                  </Card>
+                        )}
+                      </Typography>
+                    </Box>
+                    {line.description && (
+                      <Typography variant="caption" color="text.secondary" display="block" noWrap>{line.description}</Typography>
+                    )}
+                  </Box>
                 );
               })}
-              <Card elevation={0} sx={{ border: 'none', borderRadius: 1.5, bgcolor: 'action.hover', boxShadow: neu }}>
-                <CardContent sx={{ p: 1.75, '&:last-child': { pb: 1.75 }, display: 'flex', justifyContent: 'space-between' }}>
-                  <Typography variant="body2" fontWeight={700}>{t('accounting:common.total')}</Typography>
-                  <Box display="flex" gap={2}>
-                    <Typography variant="body2" fontWeight={700}>{format(parseFloat(entry.total_debit))}</Typography>
-                    <Typography variant="body2" fontWeight={700}>{format(parseFloat(entry.total_credit))}</Typography>
-                  </Box>
-                </CardContent>
-              </Card>
-            </Stack>
+              <Box sx={{ borderTop: 1, borderColor: 'divider', bgcolor: 'action.hover', px: 1.25, py: 0.75, display: 'flex', gap: 1, alignItems: 'center' }}>
+                <Typography variant="body2" fontWeight={700} sx={{ flex: 1 }}>{t('accounting:common.total')}</Typography>
+                <Typography variant="caption" color="text.secondary" noWrap>
+                  {t('accounting:common.debit')} <strong>{format(parseFloat(entry.total_debit))}</strong>
+                  {' · '}{t('accounting:common.credit')} <strong>{format(parseFloat(entry.total_credit))}</strong>
+                </Typography>
+              </Box>
+            </Paper>
           ) : (
             /* ── Vue desktop : tableau ── */
             <TableContainer component={Paper} elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, mb: 2, overflowX: 'auto' }}>
@@ -220,14 +213,14 @@ export default function JournalEntryDetail() {
           )}
 
           {entry.is_balanced ? (
-            <Alert severity="success" sx={{ mb: 2 }}>{t('accounting:entryDetail.balanced')} </Alert>
+            <Alert severity="success" sx={{ mb: 1.5, py: 0 }}>{t('accounting:entryDetail.balanced')} </Alert>
           ) : (
-            <Alert severity="error" sx={{ mb: 2 }}>
+            <Alert severity="error" sx={{ mb: 1.5, py: 0 }}>
               {t('accounting:entryDetail.unbalanced', { debit: format(parseFloat(entry.total_debit)), credit: format(parseFloat(entry.total_credit)) })}
             </Alert>
           )}
 
-          <Box display="flex" gap={1.5} flexWrap="wrap">
+          <Box display="flex" gap={1} flexWrap="wrap" sx={{ '& > *': { flex: { xs: '1 1 0', sm: '0 0 auto' } } }}>
             {entry.status === 'draft' && (
               <Button variant="contained" color="success" startIcon={<CheckCircle />} onClick={handlePost}>
                 {t('accounting:entryDetail.postEntry')}

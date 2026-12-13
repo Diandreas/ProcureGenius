@@ -1165,8 +1165,8 @@ function ProductForm() {
                                         {/* STEP 2: Stock & Lots (physical only) */}
                                         {safeActiveStep === 2 && values.product_type === 'physical' && (
                                             <Card sx={{ mb: 2, borderRadius: 1.5, boxShadow: theme => `0 1px 4px ${alpha(theme.palette.common.black, 0.06)}`, border: theme => `1px solid ${alpha(theme.palette.divider, 0.7)}` }}>
-                                                <CardContent sx={{ p: isMobile ? 2 : 3 }}>
-                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
+                                                <CardContent sx={{ p: isMobile ? 1.5 : 3 }}>
+                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: isMobile ? 1.5 : 2 }}>
                                                         <Box sx={{
                                                             width: 36, height: 36,
                                                             borderRadius: 1.5,
@@ -1185,7 +1185,7 @@ function ProductForm() {
                                                         </Box>
                                                     </Box>
 
-                                                    <Alert severity="info" sx={{ mb: 2, borderRadius: 1.5 }}>
+                                                    <Alert severity="info" sx={{ mb: isMobile ? 1.5 : 2, borderRadius: 1.5, ...(isMobile && { py: 0, fontSize: '0.8rem', '& .MuiAlert-icon': { py: 0.75 }, '& .MuiAlert-message': { py: 0.75 } }) }}>
                                                         {t('products:form.lotsInfo')}
                                                     </Alert>
 
@@ -1221,21 +1221,21 @@ function ProductForm() {
                                                                         </Button>
                                                                     </Box>
                                                                 ) : (
-                                                                    <Grid container spacing={2}>
+                                                                    <Grid container spacing={isMobile ? 1.5 : 2}>
                                                                         {values.lots.map((lot, index) => (
                                                                             <Grid item xs={12} key={index}>
-                                                                                <Paper variant="outlined" sx={{ p: 2, borderRadius: 1.5, position: 'relative', bgcolor: index % 2 === 0 ? 'white' : 'grey.50' }}>
+                                                                                <Paper variant="outlined" sx={{ p: isMobile ? 1.5 : 2, borderRadius: 1.5, position: 'relative', bgcolor: index % 2 === 0 ? 'white' : 'grey.50' }}>
                                                                                     <IconButton
                                                                                         size="small"
                                                                                         color="error"
                                                                                         onClick={() => remove(index)}
                                                                                         aria-label={t('products:form.removeLot')}
-                                                                                        sx={{ position: 'absolute', top: 8, right: 8 }}
+                                                                                        sx={{ position: 'absolute', top: isMobile ? 14 : 8, right: 8 }}
                                                                                     >
                                                                                         <DeleteOutline fontSize="small" />
                                                                                     </IconButton>
-                                                                                    <Grid container spacing={2}>
-                                                                                        <Grid item xs={12} md={4}>
+                                                                                    <Grid container spacing={isMobile ? 1.5 : 2}>
+                                                                                        <Grid item xs={12} md={4} sx={{ pr: { xs: 5, md: 0 } }}>
                                                                                             <TextField
                                                                                                 fullWidth
                                                                                                 size="small"
@@ -1248,7 +1248,7 @@ function ProductForm() {
                                                                                                 required
                                                                                             />
                                                                                         </Grid>
-                                                                                        <Grid item xs={12} md={4}>
+                                                                                        <Grid item xs={6} md={4}>
                                                                                             <TextField
                                                                                                 fullWidth
                                                                                                 size="small"
@@ -1263,7 +1263,7 @@ function ProductForm() {
                                                                                             />
                                                                                         </Grid>
                                                                                         {/* Entrepôt désactivé */}
-                                                                                        <Grid item xs={12} md={4}>
+                                                                                        <Grid item xs={6} md={4}>
                                                                                             <TextField
                                                                                                 fullWidth
                                                                                                 size="small"
@@ -1273,7 +1273,7 @@ function ProductForm() {
                                                                                                 value={lot.expiration_date || ''}
                                                                                                 onChange={handleChange}
                                                                                                 InputLabelProps={{ shrink: true }}
-                                                                                                helperText={t('products:labels.optional')}
+                                                                                                helperText={isMobile ? undefined : t('products:labels.optional')}
                                                                                             />
                                                                                         </Grid>
                                                                                         <Grid item xs={12} md={4}>
@@ -1292,7 +1292,8 @@ function ProductForm() {
                                                                                                 size="small"
                                                                                                 label={t('products:form.lotDescription')}
                                                                                                 multiline
-                                                                                                rows={2}
+                                                                                                minRows={isMobile ? 1 : 2}
+                                                                                                maxRows={4}
                                                                                                 name={`lots.${index}.description`}
                                                                                                 value={lot.description || ''}
                                                                                                 onChange={handleChange}
@@ -1303,7 +1304,7 @@ function ProductForm() {
                                                                                 </Paper>
                                                                             </Grid>
                                                                         ))}
-                                                                        <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'center', mt: 1 }}>
+                                                                        <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'center', mt: isMobile ? 0 : 1 }}>
                                                                             <Button
                                                                                 variant="outlined"
                                                                                 startIcon={<Add />}
@@ -1323,7 +1324,7 @@ function ProductForm() {
                                                                     </Grid>
                                                                 )}
 
-                                                                <Divider sx={{ my: 3 }} />
+                                                                <Divider sx={{ my: isMobile ? 2 : 3 }} />
 
                                                                 <Grid container spacing={2}>
                                                                     <Grid item xs={12} md={6}>

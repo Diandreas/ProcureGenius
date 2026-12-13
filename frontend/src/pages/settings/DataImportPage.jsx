@@ -155,47 +155,59 @@ const EntityCard = ({ entityKey, config, selected, onClick }) => {
             sx={{
                 cursor: 'pointer',
                 borderRadius: 1.5,
-                border: selected ? `3px solid ${config.color}` : '3px solid transparent',
+                border: selected ? `2px solid ${config.color}` : '2px solid transparent',
                 background: selected ? `${config.color}08` : '#fff',
                 boxShadow: selected ? `0 8px 32px ${config.color}30` : '0 2px 8px rgba(0,0,0,0.08)',
                 transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                 '&:hover': {
-                    transform: 'translateY(-6px)',
+                    transform: { xs: 'none', sm: 'translateY(-3px)' },
                     boxShadow: `0 12px 40px ${config.color}25`,
                     borderColor: config.color,
                 },
             }}
         >
-            <CardContent sx={{ textAlign: 'center', py: 2.5 }}>
+            <CardContent
+                sx={{
+                    display: 'flex',
+                    flexDirection: { xs: 'row', sm: 'column' },
+                    alignItems: 'center',
+                    gap: { xs: 1.5, sm: 0 },
+                    textAlign: { xs: 'left', sm: 'center' },
+                    p: { xs: 1.25, sm: 2 },
+                    '&:last-child': { pb: { xs: 1.25, sm: 2 } },
+                }}
+            >
                 <Box
                     sx={{
-                        width: 80,
-                        height: 80,
+                        width: { xs: 44, sm: 64 },
+                        height: { xs: 44, sm: 64 },
+                        flexShrink: 0,
                         borderRadius: '50%',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        mx: 'auto',
-                        mb: 2,
+                        mb: { xs: 0, sm: 1.5 },
                         background: config.gradient,
-                        boxShadow: `0 8px 24px ${config.color}40`,
+                        boxShadow: `0 6px 18px ${config.color}40`,
                     }}
                 >
-                    <Icon sx={{ fontSize: 40, color: 'white' }} />
+                    <Icon sx={{ fontSize: { xs: 22, sm: 32 }, color: 'white' }} />
                 </Box>
-                <Typography variant="h6" fontWeight={700} gutterBottom>
-                    {t(`dataImport:entities.${entityKey}`)}
-                </Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ minHeight: 48 }}>
-                    {t(`dataImport:entityDescriptions.${entityKey}`)}
-                </Typography>
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Typography variant="subtitle1" fontWeight={700} sx={{ lineHeight: 1.3, mb: { xs: 0.25, sm: 0.5 } }}>
+                        {t(`dataImport:entities.${entityKey}`)}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary" sx={{ minHeight: { xs: 0, sm: 40 }, fontSize: { xs: '0.8rem', sm: '0.875rem' }, lineHeight: 1.4 }}>
+                        {t(`dataImport:entityDescriptions.${entityKey}`)}
+                    </Typography>
+                </Box>
                 {selected && (
                     <Chip
                         icon={<CheckCircle />}
                         label={t('dataImport:actions.selected')}
                         color="success"
                         size="small"
-                        sx={{ mt: 2 }}
+                        sx={{ mt: { xs: 0, sm: 1.5 }, flexShrink: 0, '& .MuiChip-label': { display: { xs: 'none', sm: 'block' } }, '& .MuiChip-icon': { mr: { xs: 0.5, sm: -0.5 } } }}
                     />
                 )}
             </CardContent>
@@ -644,14 +656,14 @@ const DataImportPage = () => {
             case 0:
                 return (
                     <Box>
-                        <Typography variant="h5" gutterBottom textAlign="center" fontWeight={700}>
+                        <Typography variant="h6" textAlign="center" fontWeight={700} sx={{ fontSize: { xs: '1rem', md: '1.25rem' }, mb: 0.5 }}>
                             {t('dataImport:page.step0.title')}
                         </Typography>
-                        <Typography color="text.secondary" textAlign="center" sx={{ mb: 2.5 }}>
+                        <Typography color="text.secondary" textAlign="center" sx={{ mb: { xs: 1.5, md: 2 }, fontSize: { xs: '0.8rem', md: '0.875rem' } }}>
                             {t('dataImport:page.step0.subtitle')}
                         </Typography>
 
-                        <Grid container spacing={2}>
+                        <Grid container spacing={{ xs: 1, sm: 2 }}>
                             {Object.entries(ENTITY_CONFIGS).map(([key, config]) => (
                                 <Grid item xs={12} sm={6} md={4} key={key}>
                                     <EntityCard
@@ -1007,9 +1019,9 @@ const DataImportPage = () => {
     };
 
     return (
-        <Box p={{ xs: 2, md: 4 }}>
+        <Box p={{ xs: 1.5, md: 3 }}>
             {/* Breadcrumb */}
-            <Breadcrumbs sx={{ mb: 2 }}>
+            <Breadcrumbs sx={{ mb: 1.5, display: { xs: 'none', md: 'flex' } }}>
                 <Link
                     underline="hover"
                     color="inherit"
@@ -1026,18 +1038,20 @@ const DataImportPage = () => {
             </Breadcrumbs>
 
             {/* En-tête */}
-            <Box display="flex" alignItems="center" justifyContent="space-between" mb={2.5} flexWrap="wrap" gap={2}>
-                <Box>
-                    <Typography variant="h4" fontWeight={700}>
+            <Box display="flex" alignItems="center" justifyContent="space-between" mb={{ xs: 1.5, md: 2 }} flexWrap="wrap" gap={1}>
+                <Box sx={{ minWidth: 0 }}>
+                    <Typography variant="h5" component="h1" fontWeight={700} sx={{ fontSize: { xs: '1.1rem', md: '1.5rem' } }}>
                         {t('dataImport:page.title')}
                     </Typography>
-                    <Typography color="text.secondary">
+                    <Typography color="text.secondary" variant="body2" sx={{ display: { xs: 'none', md: 'block' } }}>
                         {t('dataImport:page.subtitle')}
                     </Typography>
                 </Box>
-                <Stack direction="row" spacing={2}>
+                <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}>
                     <Button
                         variant="outlined"
+                        size="small"
+                        sx={{ minHeight: 40 }}
                         startIcon={<History />}
                         onClick={() => navigate('/migration/jobs')}
                     >
@@ -1045,6 +1059,8 @@ const DataImportPage = () => {
                     </Button>
                     <Button
                         variant="outlined"
+                        size="small"
+                        sx={{ minHeight: 40 }}
                         startIcon={<FileDownload />}
                         onClick={() => handleExportData('suppliers')}
                         disabled={localLoading}
@@ -1064,8 +1080,16 @@ const DataImportPage = () => {
             {/* Card principale */}
             <Card sx={{ borderRadius: 1.5, overflow: 'hidden' }}>
                 {/* Stepper */}
-                <Box sx={{ p: { xs: 2, md: 4 }, bgcolor: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
-                    <Stepper activeStep={activeStep} alternativeLabel>
+                <Box sx={{ px: { xs: 0.5, md: 3 }, py: { xs: 1.25, md: 2 }, bgcolor: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
+                    <Stepper
+                        activeStep={activeStep}
+                        alternativeLabel
+                        sx={{
+                            '& .MuiStepLabel-label.MuiStepLabel-alternativeLabel': { mt: 0.5, fontSize: { xs: '0.7rem', md: '0.8125rem' } },
+                            '& .MuiStepIcon-root': { fontSize: { xs: 20, md: 24 } },
+                            '& .MuiStepConnector-root': { top: { xs: 10, md: 12 } },
+                        }}
+                    >
                         {STEPS.map((stepKey, index) => (
                             <Step key={stepKey} completed={index < activeStep}>
                                 <StepLabel>{t(`dataImport:page.steps.${stepKey}`)}</StepLabel>
@@ -1075,14 +1099,15 @@ const DataImportPage = () => {
                 </Box>
 
                 {/* Contenu */}
-                <CardContent sx={{ p: { xs: 2, md: 4 } }}>
+                <CardContent sx={{ p: { xs: 1.5, md: 3 } }}>
                     {renderStepContent()}
                 </CardContent>
 
                 {/* Actions */}
                 {activeStep < 4 && (
-                    <Box sx={{ p: { xs: 2, md: 4 }, pt: 0, display: 'flex', justifyContent: 'space-between' }}>
+                    <Box sx={{ px: { xs: 1.5, md: 3 }, pb: { xs: 1.5, md: 3 }, pt: 0, display: 'flex', justifyContent: 'space-between', gap: 1 }}>
                         <Button
+                            sx={{ minHeight: 40, whiteSpace: 'nowrap' }}
                             startIcon={<ArrowBack />}
                             onClick={activeStep === 0 ? () => navigate('/settings') : handleBack}
                             disabled={localLoading}
@@ -1096,7 +1121,8 @@ const DataImportPage = () => {
                             onClick={handleNext}
                             disabled={!canProceed() || localLoading}
                             sx={{
-                                px: 4,
+                                px: { xs: 2.5, md: 4 },
+                                minHeight: 40,
                                 background: selectedEntity ? ENTITY_CONFIGS[selectedEntity].gradient : undefined,
                             }}
                         >

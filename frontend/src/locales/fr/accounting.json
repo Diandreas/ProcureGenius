@@ -113,7 +113,9 @@
     "nameField": "Intitulé *",
     "typeField": "Type *",
     "parentOptional": "Compte parent (optionnel)",
-    "noParent": "— Aucun (compte racine) —"
+    "noParent": "— Aucun (compte racine) —",
+    "expandAll": "Tout déplier",
+    "collapseAll": "Tout replier"
   },
   "dashboard": {
     "loadError": "Erreur chargement du tableau de bord",
@@ -521,7 +523,9 @@
     "creditBalance": "Solde créditeur",
     "debitBalanceHeader": "Solde Débiteur",
     "creditBalanceHeader": "Solde Créditeur",
-    "total": "TOTAL"
+    "total": "TOTAL",
+    "debitShort": "D",
+    "creditShort": "C"
   },
   "vatReport": {
     "title": "Déclaration de TVA",

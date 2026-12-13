@@ -2,10 +2,10 @@ import React, { useEffect, useState } from 'react';
 import {
   Box, Container, Typography, Button, Grid, Chip,
   Stack, Divider, CircularProgress, ToggleButtonGroup, ToggleButton, Alert,
-  Dialog, DialogTitle, DialogContent, DialogActions, TextField,
+  Dialog, DialogTitle, DialogContent, DialogActions, TextField, useMediaQuery,
 } from '@mui/material';
 import { Check, Close, ArrowForward, OpenInNew, Bolt, WarningAmber } from '@mui/icons-material';
-import { alpha } from '@mui/material/styles';
+import { alpha, useTheme } from '@mui/material/styles';
 import { useSnackbar } from 'notistack';
 import { useTranslation, Trans } from 'react-i18next';
 import subscriptionAPI from '../../services/subscriptionAPI';
@@ -36,6 +36,11 @@ export default function InternalPricing() {
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
   const [cancelling, setCancelling] = useState(false);
+  const theme = useTheme();
+  const isPhone = useMediaQuery(theme.breakpoints.down('sm'));
+  const [mobilePlan, setMobilePlan] = useState(null);   // plan affiche sur mobile
+  const [showAllFeatures, setShowAllFeatures] = useState(false);
+  const MOBILE_FEATURES = 5;
 
   // Rang des plans pour detecter un downgrade.
   const RANK = { free: 0, pro: 1, business: 2, enterprise: 3 };
@@ -106,6 +111,17 @@ export default function InternalPricing() {
     doChangePlan(plan);
   };
 
+  // Sur mobile : un seul plan affiche (selecteur segmente). Par defaut, le plan
+  // superieur au plan courant (ou le plan courant s'il est deja au sommet).
+  const defaultMobilePlan = (() => {
+    const codes = PLANS.map((p) => p.code);
+    const idx = codes.indexOf(current);
+    if (idx === -1) return codes.includes('pro') ? 'pro' : codes[0];
+    return codes[Math.min(idx + 1, codes.length - 1)];
+  })();
+  const shownMobilePlan = mobilePlan && PLANS.some((p) => p.code === mobilePlan) ? mobilePlan : defaultMobilePlan;
+  const visiblePlans = isPhone ? PLANS.filter((p) => p.code === shownMobilePlan) : PLANS;
+
   const priceOf = (plan) => billing === 'yearly' ? plan.priceYearly : plan.priceMonthly;
 
   if (loading) {
@@ -117,16 +133,16 @@ export default function InternalPricing() {
       {/* Mon abonnement (plan courant + annulation in-app) */}
       {isPaidPlan && sub && (
         <Box sx={{
-          mb: 4, p: { xs: 2, sm: 2.5 }, borderRadius: 1.5, bgcolor: 'background.paper',
+          mb: { xs: 1.5, md: 2 }, px: { xs: 1.5, sm: 2 }, py: { xs: 1.25, sm: 1.5 }, borderRadius: 1.5, bgcolor: 'background.paper',
           boxShadow: 'var(--shadow-md)',
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 2,
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1.5,
         }}>
           <Box>
             <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               {t('subscription:internalPricing.mySubscription')}
             </Typography>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
-              <Typography sx={{ fontWeight: 800, fontSize: '1.2rem' }}>{nomPlan(t, sub.plan?.code || current, sub.plan?.name || current)}</Typography>
+              <Typography sx={{ fontWeight: 800, fontSize: { xs: '1.05rem', sm: '1.2rem' } }}>{nomPlan(t, sub.plan?.code || current, sub.plan?.name || current)}</Typography>
               {sub.is_trial && <Chip size="small" color="success" label={t('subscription:internalPricing.trialDays', { days: sub.trial_days_remaining })} />}
               {cancelScheduled && <Chip size="small" color="warning" label={t('subscription:internalPricing.cancelScheduled')} />}
             </Box>
@@ -137,23 +153,23 @@ export default function InternalPricing() {
             </Typography>
           </Box>
           {!cancelScheduled && (
-            <Button variant="outlined" color="inherit" onClick={() => setCancelOpen(true)}
-              sx={{ textTransform: 'none', fontWeight: 600, color: 'text.secondary', borderColor: 'divider' }}>
+            <Button variant="outlined" color="inherit" size="small" onClick={() => setCancelOpen(true)}
+              sx={{ minHeight: 40, textTransform: 'none', fontWeight: 600, color: 'text.secondary', borderColor: 'divider' }}>
               {t('subscription:internalPricing.cancelSubscription')}
             </Button>
           )}
         </Box>
       )}
 
-      <Box sx={{ textAlign: 'center', mb: 4 }}>
-        <Typography variant="h4" sx={{ fontWeight: 800, mb: 1 }}>{t('subscription:internalPricing.title')}</Typography>
-        <Typography color="text.secondary" sx={{ mb: 3 }}>
+      <Box sx={{ textAlign: 'center', mb: { xs: 1.25, md: 2 } }}>
+        <Typography variant="h5" component="h1" sx={{ fontWeight: 800, mb: 0.5, fontSize: { xs: '1.1rem', md: '1.4rem' } }}>{t('subscription:internalPricing.title')}</Typography>
+        <Typography color="text.secondary" sx={{ mb: annuelDisponible ? 1.25 : 0, fontSize: { xs: '0.8rem', md: '0.875rem' }, lineHeight: 1.4 }}>
           {t('subscription:internalPricing.subtitle')}
         </Typography>
         {annuelDisponible && (
         <ToggleButtonGroup
           exclusive value={billing} onChange={(_, v) => v && setBilling(v)} size="small"
-          sx={{ bgcolor: 'background.paper', borderRadius: 1.5, p: 0.5, boxShadow: 'var(--shadow-sm)' }}
+          sx={{ bgcolor: 'background.paper', borderRadius: 1.5, p: 0.25, boxShadow: 'var(--shadow-sm)' }}
         >
           <ToggleButton value="monthly" sx={{ border: 0, borderRadius: '4px !important', px: 3, textTransform: 'none', fontWeight: 700 }}>{t('subscription:billing.monthly')}</ToggleButton>
           <ToggleButton value="yearly" sx={{ border: 0, borderRadius: '4px !important', px: 3, textTransform: 'none', fontWeight: 700 }}>
@@ -163,15 +179,39 @@ export default function InternalPricing() {
         )}
       </Box>
 
-      <Grid container spacing={3} justifyContent="center" alignItems="stretch">
-        {PLANS.map((plan) => {
+      {/* Mobile : selecteur de plan segmente, un seul plan affiche */}
+      {isPhone && (
+        <ToggleButtonGroup
+          exclusive fullWidth size="small" value={shownMobilePlan}
+          onChange={(_, v) => { if (v) { setMobilePlan(v); setShowAllFeatures(false); } }}
+          aria-label={t('subscription:internalPricing.planSelector')}
+          sx={{ mb: 1.25, bgcolor: 'background.paper' }}
+        >
+          {PLANS.map((plan) => (
+            <ToggleButton
+              key={plan.code} value={plan.code}
+              sx={{ minHeight: 40, px: 0.5, textTransform: 'none', fontWeight: 700, fontSize: '0.78rem', lineHeight: 1.2, flexDirection: 'column', gap: 0.25 }}
+            >
+              {plan.name}
+              {current === plan.code && <Box component="span" sx={{ width: 5, height: 5, borderRadius: '50%', bgcolor: GOLD }} />}
+            </ToggleButton>
+          ))}
+        </ToggleButtonGroup>
+      )}
+
+      <Grid container spacing={{ xs: 1.5, md: 2 }} justifyContent="center" alignItems="stretch">
+        {visiblePlans.map((plan) => {
           const isCurrent = current === plan.code;
           const featured = plan.code === 'pro';
           const price = priceOf(plan);
+          const allFeatureCount = plan.features.length + plan.missing.length;
+          const truncate = isPhone && !showAllFeatures && allFeatureCount > MOBILE_FEATURES;
+          const shownFeatures = truncate ? plan.features.slice(0, MOBILE_FEATURES) : plan.features;
+          const shownMissing = truncate ? plan.missing.slice(0, Math.max(0, MOBILE_FEATURES - plan.features.length)) : plan.missing;
           return (
             <Grid item xs={12} sm={6} md={3} key={plan.code}>
               <Box sx={{
-                height: '100%', display: 'flex', flexDirection: 'column', p: 3, borderRadius: 1.5,
+                height: '100%', display: 'flex', flexDirection: 'column', p: { xs: 1.75, md: 2 }, borderRadius: 1.5,
                 position: 'relative', overflow: 'visible',
                 bgcolor: featured ? NAVY : 'background.paper',
                 color: featured ? '#fff' : 'text.primary',
@@ -180,25 +220,25 @@ export default function InternalPricing() {
                 boxShadow: featured ? `0 20px 50px -16px ${alpha(BLUE, 0.45)}` : 'var(--shadow-md)',
               }}>
                 {plan.badge && (
-                  <Typography sx={{ fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', fontWeight: 700, color: GOLD, mb: 1.5 }}>
+                  <Typography sx={{ fontSize: 10.5, letterSpacing: '0.16em', textTransform: 'uppercase', fontWeight: 700, color: GOLD, mb: 0.5, lineHeight: '16px' }}>
                     {plan.badge}
                   </Typography>
                 )}
-                {!plan.badge && <Box sx={{ height: 24, mb: 1.5 }} />}
+                {!plan.badge && <Box sx={{ height: 16, mb: 0.5, display: { xs: 'none', sm: 'block' } }} />}
 
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <Typography sx={{ fontFamily: '"Fraunces", Georgia, serif', fontSize: 24, fontWeight: 600 }}>{plan.name}</Typography>
+                  <Typography sx={{ fontFamily: '"Fraunces", Georgia, serif', fontSize: { xs: 20, md: 22 }, fontWeight: 600, lineHeight: 1.2 }}>{plan.name}</Typography>
                   {isCurrent && <Chip label={t('subscription:internalPricing.currentPlan')} size="small" sx={{ ml: 'auto', fontWeight: 700, bgcolor: alpha(GOLD, 0.18), color: featured ? '#fff' : '#9a6500' }} />}
                 </Box>
 
-                <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.5, mt: 1.5, mb: 1 }}>
+                <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.5, mt: 0.75, mb: 0.5 }}>
                   {price === null ? (
-                    <Typography sx={{ fontFamily: '"Fraunces", serif', fontSize: 30, fontWeight: 600 }}>{t('subscription:price.onQuote')}</Typography>
+                    <Typography sx={{ fontFamily: '"Fraunces", serif', fontSize: 26, fontWeight: 600, lineHeight: 1.1 }}>{t('subscription:price.onQuote')}</Typography>
                   ) : price === 0 ? (
-                    <Typography sx={{ fontFamily: '"Fraunces", serif', fontSize: 30, fontWeight: 600 }}>{t('subscription:price.free')}</Typography>
+                    <Typography sx={{ fontFamily: '"Fraunces", serif', fontSize: 26, fontWeight: 600, lineHeight: 1.1 }}>{t('subscription:price.free')}</Typography>
                   ) : (
                     <>
-                      <Typography sx={{ fontFamily: '"Fraunces", serif', fontSize: memeMonnaie(currency, plan.currency) ? 30 : 28, fontWeight: 600, lineHeight: 1, whiteSpace: 'nowrap' }}>{formatPrice(price, plan.currency)}</Typography>
+                      <Typography sx={{ fontFamily: '"Fraunces", serif', fontSize: memeMonnaie(currency, plan.currency) ? 26 : 24, fontWeight: 600, lineHeight: 1, whiteSpace: 'nowrap' }}>{formatPrice(price, plan.currency)}</Typography>
                       <Typography sx={{ fontSize: 13, color: featured ? 'rgba(255,255,255,0.6)' : 'text.secondary' }}>{billing === 'monthly' ? t('subscription:price.perMonth') : t('subscription:price.perYear')}</Typography>
                     </>
                   )}
@@ -209,7 +249,7 @@ export default function InternalPricing() {
                   </Typography>
                 )}
 
-                <Typography sx={{ fontSize: 13.5, lineHeight: 1.5, color: featured ? 'rgba(255,255,255,0.72)' : 'text.secondary', mb: 2.5, minHeight: 44 }}>
+                <Typography sx={{ fontSize: 13, lineHeight: 1.45, color: featured ? 'rgba(255,255,255,0.72)' : 'text.secondary', mb: 1.25, minHeight: { xs: 0, md: 38 } }}>
                   {plan.tagline}
                 </Typography>
 
@@ -219,7 +259,7 @@ export default function InternalPricing() {
                   onClick={() => handleCTA(plan)}
                   endIcon={busy === plan.code ? <CircularProgress size={16} color="inherit" /> : (plan.code === 'enterprise' ? <OpenInNew sx={{ fontSize: 16 }} /> : <ArrowForward sx={{ fontSize: 16 }} />)}
                   sx={{
-                    py: 1.25, mb: 2.5, borderRadius: 1, textTransform: 'none', fontWeight: 700, fontSize: 14.5,
+                    py: 0.75, minHeight: 40, mb: 1.5, borderRadius: 1, textTransform: 'none', fontWeight: 700, fontSize: 14,
                     ...(featured
                       ? { bgcolor: GOLD, color: '#0f172a', '&:hover': { bgcolor: '#d97706' } }
                       : { bgcolor: BLUE, color: '#fff', '&:hover': { bgcolor: '#1d4ed8' } }),
@@ -229,27 +269,37 @@ export default function InternalPricing() {
                   {isCurrent ? t('subscription:internalPricing.yourPlan') : busy === plan.code ? t('subscription:redirecting') : plan.cta}
                 </Button>
 
-                <Stack spacing={1.1} sx={{ flex: 1 }}>
-                  {plan.features.map((f, i) => (
+                <Stack spacing={0.6} sx={{ flex: 1 }}>
+                  {shownFeatures.map((f, i) => (
                     <Box key={i} sx={{ display: 'flex', gap: 1, alignItems: 'flex-start' }}>
-                      <Check sx={{ fontSize: 17, color: featured ? GOLD : '#10b981', mt: '1px', flexShrink: 0 }} />
-                      <Typography sx={{ fontSize: 13, color: featured ? 'rgba(255,255,255,0.9)' : 'text.primary' }}>{avecPrixSiege(f, formatPrice(plan.seatPrice, plan.currency))}</Typography>
+                      <Check sx={{ fontSize: 16, color: featured ? GOLD : '#10b981', mt: '1px', flexShrink: 0 }} />
+                      <Typography sx={{ fontSize: 12.5, lineHeight: 1.4, color: featured ? 'rgba(255,255,255,0.9)' : 'text.primary' }}>{avecPrixSiege(f, formatPrice(plan.seatPrice, plan.currency))}</Typography>
                     </Box>
                   ))}
-                  {plan.missing.map((f, i) => (
+                  {shownMissing.map((f, i) => (
                     <Box key={`m${i}`} sx={{ display: 'flex', gap: 1, alignItems: 'flex-start', opacity: 0.5 }}>
-                      <Close sx={{ fontSize: 17, mt: '1px', flexShrink: 0 }} />
-                      <Typography sx={{ fontSize: 13, textDecoration: 'line-through' }}>{f}</Typography>
+                      <Close sx={{ fontSize: 16, mt: '1px', flexShrink: 0 }} />
+                      <Typography sx={{ fontSize: 12.5, lineHeight: 1.4, textDecoration: 'line-through' }}>{f}</Typography>
                     </Box>
                   ))}
                 </Stack>
+                {isPhone && allFeatureCount > MOBILE_FEATURES && (
+                  <Button
+                    size="small" onClick={() => setShowAllFeatures((v) => !v)}
+                    sx={{ alignSelf: 'flex-start', mt: 0.75, ml: -0.75, minHeight: 36, textTransform: 'none', fontWeight: 600, color: featured ? GOLD : 'primary.main' }}
+                  >
+                    {showAllFeatures
+                      ? t('subscription:internalPricing.showLessFeatures')
+                      : t('subscription:internalPricing.showAllFeatures', { count: allFeatureCount })}
+                  </Button>
+                )}
               </Box>
             </Grid>
           );
         })}
       </Grid>
 
-      <Alert severity="info" sx={{ mt: 4, borderRadius: 1.5 }}>
+      <Alert severity="info" sx={{ mt: { xs: 1.5, md: 2 }, borderRadius: 1.5, py: 0, fontSize: { xs: '0.75rem', md: '0.8125rem' }, '& .MuiAlert-icon': { py: 0.75 }, '& .MuiAlert-message': { py: 0.75 } }}>
         {t('subscription:internalPricing.securePayment')}
       </Alert>
 

@@ -113,7 +113,9 @@
     "nameField": "Name *",
     "typeField": "Type *",
     "parentOptional": "Parent account (optional)",
-    "noParent": "— None (root account) —"
+    "noParent": "— None (root account) —",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all"
   },
   "dashboard": {
     "loadError": "Error loading the dashboard",
@@ -521,7 +523,9 @@
     "creditBalance": "Credit balance",
     "debitBalanceHeader": "Debit balance",
     "creditBalanceHeader": "Credit balance",
-    "total": "TOTAL"
+    "total": "TOTAL",
+    "debitShort": "Dr",
+    "creditShort": "Cr"
   },
   "vatReport": {
     "title": "VAT return",

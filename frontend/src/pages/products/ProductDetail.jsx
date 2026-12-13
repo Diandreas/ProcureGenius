@@ -512,7 +512,7 @@ function ProductDetail() {
       {activeTab === 1 && (
         <Box sx={{ px: isMobile ? 1.5 : 0 }}>
           <NeumorphicPanel accent={typeConfig.color} sx={{ p: { xs: 1.5, sm: 2 } }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: { xs: 1, sm: 2 } }}>
               <Receipt sx={{ color: typeConfig.color, fontSize: 22 }} />
               <Typography sx={{ fontWeight: 700, fontSize: { xs: '0.95rem', sm: '1.1rem' } }}>
                 {t('products:tabs.invoices')}
@@ -534,7 +534,7 @@ function ProductDetail() {
       {activeTab === 2 && (
         <Box sx={{ px: isMobile ? 1.5 : 0 }}>
           <NeumorphicPanel accent={typeConfig.color} sx={{ p: { xs: 1.5, sm: 2 } }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: { xs: 1, sm: 2 } }}>
               <People sx={{ color: typeConfig.color, fontSize: 22 }} />
               <Typography sx={{ fontWeight: 700, fontSize: { xs: '0.95rem', sm: '1.1rem' } }}>
                 {t('products:tabs.clients')}
@@ -556,7 +556,7 @@ function ProductDetail() {
       {product?.product_type === 'physical' && activeTab === 3 && (
         <Box sx={{ px: isMobile ? 1.5 : 0 }}>
           <NeumorphicPanel accent={typeConfig.color} sx={{ p: { xs: 1.5, sm: 2 } }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: { xs: 1, sm: 2 } }}>
               <Warehouse sx={{ color: typeConfig.color, fontSize: 22 }} />
               <Typography sx={{ fontWeight: 700, fontSize: { xs: '0.95rem', sm: '1.1rem' } }}>{t('products:tabs.batches')}</Typography>
             </Box>
@@ -574,7 +574,7 @@ function ProductDetail() {
       {product?.product_type === 'physical' && activeTab === 4 && (
         <Box sx={{ px: isMobile ? 1.5 : 0 }}>
           <NeumorphicPanel accent={typeConfig.color} sx={{ p: { xs: 1.5, sm: 2 } }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: { xs: 1, sm: 2 } }}>
               <History sx={{ color: typeConfig.color, fontSize: 22 }} />
               <Typography sx={{ fontWeight: 700, fontSize: { xs: '0.95rem', sm: '1.1rem' } }}>
                 {t('products:tabs.movements')}

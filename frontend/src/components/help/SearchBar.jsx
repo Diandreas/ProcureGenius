@@ -146,6 +146,7 @@ const SearchBar = ({ autoFocus = false, onResultClick }) => {
     <Box sx={{ position: 'relative', width: '100%' }} ref={searchRef}>
       <TextField
         fullWidth
+        size="small"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         onKeyDown={handleKeyDown}

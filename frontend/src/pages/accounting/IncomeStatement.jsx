@@ -3,11 +3,19 @@ import {
   Box, Typography, TextField, Table, TableHead, TableBody, TableRow, TableCell,
   TableContainer, Paper, CircularProgress, Alert, Button, Card, CardContent, useTheme,
 } from '@mui/material';
+import { Refresh } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import accountingAPI from '../../services/accountingAPI';
 import useCurrency from '../../hooks/useCurrency';
 import { getNeumorphicShadow } from '../../styles/neumorphism/mixins';
 import AccountingNav from './AccountingNav';
+
+// Tableaux denses : en-tête de colonnes masqué sur téléphone, montants sur une ligne
+const DENSE_TABLE_SX = {
+  '& td, & th': { py: { xs: 0.5, sm: 0.75 }, px: { xs: 1.25, sm: 2 } },
+  '& thead': { display: { xs: 'none', sm: 'table-header-group' } },
+  '& td:last-child, & th:last-child': { whiteSpace: 'nowrap' },
+};
 
 export default function IncomeStatement() {
   const today = new Date().toISOString().slice(0, 10);
@@ -36,16 +44,22 @@ export default function IncomeStatement() {
   const isProfit = data && parseFloat(data.net_result) >= 0;
 
   return (
-    <Box p={{ xs: 2, sm: 3 }} maxWidth={720}>
+    <Box p={{ xs: 0.5, sm: 1.5 }} maxWidth={720}>
       <AccountingNav title={t('accounting:incomeStatement.title')} subtitle={t('accounting:incomeStatement.subtitle')} />
 
-      <Box display="flex" gap={2} mb={2} alignItems="center" flexWrap="wrap">
+      <Box display="flex" gap={1} mb={1.5} pt={0.5} alignItems="center" flexWrap={{ xs: 'wrap', sm: 'nowrap' }}>
         <TextField size="small" type="date" label={t('accounting:common.from')} InputLabelProps={{ shrink: true }}
-          value={start} onChange={(e) => setStart(e.target.value)} />
+          value={start} onChange={(e) => setStart(e.target.value)} sx={{ flex: { xs: '1 1 0', sm: '0 0 auto' }, minWidth: 0 }} />
         <TextField size="small" type="date" label={t('accounting:common.to')} InputLabelProps={{ shrink: true }}
-          value={end} onChange={(e) => setEnd(e.target.value)} />
-        <Button variant="contained" onClick={load} disabled={loading}>
-          {loading ? <CircularProgress size={20} /> : t('accounting:common.refresh')}
+          value={end} onChange={(e) => setEnd(e.target.value)} sx={{ flex: { xs: '1 1 0', sm: '0 0 auto' }, minWidth: 0 }} />
+        <Button variant="contained" onClick={load} disabled={loading} aria-label={t('accounting:common.refresh')}
+          sx={{ minWidth: { xs: 40, sm: 64 }, height: 40, px: { xs: 1, sm: 2 }, flexShrink: 0 }}>
+          {loading ? <CircularProgress size={20} /> : (
+            <>
+              <Refresh fontSize="small" sx={{ display: { xs: 'block', sm: 'none' } }} />
+              <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>{t('accounting:common.refresh')}</Box>
+            </>
+          )}
         </Button>
       </Box>
 
@@ -54,11 +68,11 @@ export default function IncomeStatement() {
       {data && (
         <>
           {/* Produits */}
-          <Paper elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, overflow: 'hidden', mb: 2 }}>
-            <Box sx={{ bgcolor: 'success.main', color: 'white', px: 2, py: 1 }}>
+          <Paper elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, overflow: 'hidden', mb: 1.5 }}>
+            <Box sx={{ bgcolor: 'success.main', color: 'white', px: { xs: 1.25, sm: 2 }, py: 0.75 }}>
               <Typography variant="subtitle1" fontWeight={700}>{t('accounting:incomeStatement.revenueSection')}</Typography>
             </Box>
-            <Table size="small">
+            <Table size="small" sx={DENSE_TABLE_SX}>
               <TableHead>
                 <TableRow sx={{ bgcolor: 'action.hover' }}>
                   <TableCell><strong>{t('accounting:common.code')}</strong></TableCell>
@@ -95,11 +109,11 @@ export default function IncomeStatement() {
           </Paper>
 
           {/* Charges */}
-          <Paper elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, overflow: 'hidden', mb: 2 }}>
-            <Box sx={{ bgcolor: 'error.main', color: 'white', px: 2, py: 1 }}>
+          <Paper elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, overflow: 'hidden', mb: 1.5 }}>
+            <Box sx={{ bgcolor: 'error.main', color: 'white', px: { xs: 1.25, sm: 2 }, py: 0.75 }}>
               <Typography variant="subtitle1" fontWeight={700}>{t('accounting:incomeStatement.expensesSection')}</Typography>
             </Box>
-            <Table size="small">
+            <Table size="small" sx={DENSE_TABLE_SX}>
               <TableHead>
                 <TableRow sx={{ bgcolor: 'action.hover' }}>
                   <TableCell><strong>{t('accounting:common.code')}</strong></TableCell>
@@ -137,17 +151,17 @@ export default function IncomeStatement() {
 
           {/* Résultat net */}
           <Card elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, borderTop: 4, borderTopColor: isProfit ? 'success.main' : 'error.main' }}>
-            <CardContent>
+            <CardContent sx={{ p: { xs: 1.25, sm: 2 }, '&:last-child': { pb: { xs: 1.25, sm: 2 } } }}>
               <Box display="flex" justifyContent="space-between" alignItems="center" gap={1} flexWrap="wrap">
                 <Box minWidth={0}>
-                  <Typography variant="h6" fontWeight={700}>
+                  <Typography variant="subtitle1" fontWeight={700}>
                     {isProfit ? t('accounting:incomeStatement.netProfit') : t('accounting:incomeStatement.netLoss')}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
                     {data.start_date} → {data.end_date}
                   </Typography>
                 </Box>
-                <Typography variant="h4" fontWeight={800} color={isProfit ? 'success.main' : 'error.main'} sx={{ fontSize: { xs: '1.6rem', sm: '2.125rem' } }}>
+                <Typography variant="h4" fontWeight={800} color={isProfit ? 'success.main' : 'error.main'} sx={{ fontSize: { xs: '1.4rem', sm: '1.8rem' } }}>
                   {isProfit ? '+' : '-'}{format(Math.abs(parseFloat(data.net_result)))}
                 </Typography>
               </Box>

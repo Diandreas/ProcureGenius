@@ -3,11 +3,19 @@ import {
   Box, Typography, TextField, Table, TableHead, TableBody, TableRow, TableCell,
   TableContainer, Paper, CircularProgress, Alert, Button, Card, CardContent, useTheme,
 } from '@mui/material';
+import { Refresh } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import accountingAPI from '../../services/accountingAPI';
 import useCurrency from '../../hooks/useCurrency';
 import { getNeumorphicShadow } from '../../styles/neumorphism/mixins';
 import AccountingNav from './AccountingNav';
+
+// Tableaux denses : en-tête de colonnes masqué sur téléphone, montants sur une ligne
+const DENSE_TABLE_SX = {
+  '& td, & th': { py: { xs: 0.5, sm: 0.75 }, px: { xs: 1.25, sm: 2 } },
+  '& thead': { display: { xs: 'none', sm: 'table-header-group' } },
+  '& td:last-child, & th:last-child': { whiteSpace: 'nowrap' },
+};
 
 export default function BalanceSheet() {
   const today = new Date().toISOString().slice(0, 10);
@@ -32,11 +40,11 @@ export default function BalanceSheet() {
   useEffect(() => { load(); }, []);
 
   const SectionTable = ({ title, lines, total, color }) => (
-    <Paper elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, overflow: 'hidden', mb: 2 }}>
-      <Box sx={{ bgcolor: `${color}.main`, color: 'white', px: 2, py: 1 }}>
+    <Paper elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, overflow: 'hidden', mb: 1.5 }}>
+      <Box sx={{ bgcolor: `${color}.main`, color: 'white', px: { xs: 1.25, sm: 2 }, py: 0.75 }}>
         <Typography variant="subtitle1" fontWeight={700}>{title}</Typography>
       </Box>
-      <Table size="small">
+      <Table size="small" sx={DENSE_TABLE_SX}>
         <TableHead>
           <TableRow sx={{ bgcolor: 'action.hover' }}>
             <TableCell><strong>{t('accounting:common.code')}</strong></TableCell>
@@ -74,14 +82,20 @@ export default function BalanceSheet() {
   );
 
   return (
-    <Box p={{ xs: 2, sm: 3 }} maxWidth={900}>
+    <Box p={{ xs: 0.5, sm: 1.5 }} maxWidth={900}>
       <AccountingNav title={t('accounting:balanceSheet.title')} subtitle={t('accounting:balanceSheet.subtitle')} />
 
-      <Box display="flex" gap={2} mb={2} alignItems="center" flexWrap="wrap">
+      <Box display="flex" gap={1} mb={1.5} pt={0.5} alignItems="center" flexWrap={{ xs: 'wrap', sm: 'nowrap' }}>
         <TextField size="small" type="date" label={t('accounting:balanceSheet.asOf')} InputLabelProps={{ shrink: true }}
-          value={endDate} onChange={(e) => setEndDate(e.target.value)} />
-        <Button variant="contained" onClick={load} disabled={loading}>
-          {loading ? <CircularProgress size={20} /> : t('accounting:common.refresh')}
+          value={endDate} onChange={(e) => setEndDate(e.target.value)} sx={{ flex: { xs: '1 1 0', sm: '0 0 auto' }, minWidth: 0 }} />
+        <Button variant="contained" onClick={load} disabled={loading} aria-label={t('accounting:common.refresh')}
+          sx={{ minWidth: { xs: 40, sm: 64 }, height: 40, px: { xs: 1, sm: 2 }, flexShrink: 0 }}>
+          {loading ? <CircularProgress size={20} /> : (
+            <>
+              <Refresh fontSize="small" sx={{ display: { xs: 'block', sm: 'none' } }} />
+              <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>{t('accounting:common.refresh')}</Box>
+            </>
+          )}
         </Button>
       </Box>
 
@@ -90,19 +104,19 @@ export default function BalanceSheet() {
       {data && (
         <>
           {data.is_balanced ? (
-            <Alert severity="success" sx={{ mb: 2 }}>
+            <Alert severity="success" sx={{ mb: 1.5, py: 0 }}>
               {t('accounting:balanceSheet.balanced', { amount: format(parseFloat(data.total_assets)) })}
             </Alert>
           ) : (
-            <Alert severity="warning" sx={{ mb: 2 }}>
+            <Alert severity="warning" sx={{ mb: 1.5, py: 0 }}>
               {t('accounting:balanceSheet.unbalanced', { assets: format(parseFloat(data.total_assets)), liabilities: format(parseFloat(data.total_passif)) })}
             </Alert>
           )}
 
-          <Box display="flex" gap={{ xs: 2, md: 3 }} flexWrap="wrap">
+          <Box display="flex" gap={{ xs: 1.5, md: 2 }} flexWrap="wrap">
             {/* Colonne Actif */}
             <Box flex={1} minWidth={{ xs: '100%', sm: 320 }}>
-              <Typography variant="h6" fontWeight={700} mb={1} color="primary.main">{t('accounting:balanceSheet.assetsHeading')}</Typography>
+              <Typography variant="subtitle1" fontWeight={700} mb={0.5} color="primary.main" sx={{ display: { xs: 'none', sm: 'block' } }}>{t('accounting:balanceSheet.assetsHeading')}</Typography>
               <SectionTable
                 title={t('accounting:balanceSheet.assets')}
                 lines={data.assets.lines}
@@ -110,7 +124,7 @@ export default function BalanceSheet() {
                 color="primary"
               />
               <Card elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, borderTop: 3, borderTopColor: 'primary.main' }}>
-                <CardContent sx={{ py: 1.5, '&:last-child': { pb: 1.5 } }}>
+                <CardContent sx={{ px: { xs: 1.25, sm: 2 }, py: 1, '&:last-child': { pb: 1 } }}>
                   <Box display="flex" justifyContent="space-between" alignItems="center">
                     <Typography variant="subtitle1" fontWeight={700}>{t('accounting:balanceSheet.totalAssets')}</Typography>
                     <Typography variant="h6" fontWeight={800} color="primary.main">
@@ -123,7 +137,7 @@ export default function BalanceSheet() {
 
             {/* Colonne Passif */}
             <Box flex={1} minWidth={{ xs: '100%', sm: 320 }}>
-              <Typography variant="h6" fontWeight={700} mb={1} color="warning.main">{t('accounting:balanceSheet.liabilitiesHeading')}</Typography>
+              <Typography variant="subtitle1" fontWeight={700} mb={0.5} color="warning.main" sx={{ display: { xs: 'none', sm: 'block' } }}>{t('accounting:balanceSheet.liabilitiesHeading')}</Typography>
               <SectionTable
                 title={t('accounting:balanceSheet.debts')}
                 lines={data.liabilities.lines}
@@ -138,11 +152,11 @@ export default function BalanceSheet() {
               />
 
               {/* Résultat net de l'exercice */}
-              <Paper elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, overflow: 'hidden', mb: 2 }}>
-                <Box sx={{ bgcolor: 'action.hover', px: 2, py: 1 }}>
+              <Paper elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, overflow: 'hidden', mb: 1.5 }}>
+                <Box sx={{ bgcolor: 'action.hover', px: { xs: 1.25, sm: 2 }, py: 0.75 }}>
                   <Typography variant="subtitle2" fontWeight={700}>{t('accounting:balanceSheet.yearResult')}</Typography>
                 </Box>
-                <Box px={2} py={1} display="flex" justifyContent="space-between">
+                <Box px={{ xs: 1.25, sm: 2 }} py={0.75} display="flex" justifyContent="space-between" gap={1}>
                   <Typography variant="body2">{t('accounting:balanceSheet.netResultFormula')}</Typography>
                   <Typography
                     variant="body2"
@@ -155,7 +169,7 @@ export default function BalanceSheet() {
               </Paper>
 
               <Card elevation={0} sx={{ border: 'none', borderRadius: 1.5, boxShadow: neu, borderTop: 3, borderTopColor: 'warning.main' }}>
-                <CardContent sx={{ py: 1.5, '&:last-child': { pb: 1.5 } }}>
+                <CardContent sx={{ px: { xs: 1.25, sm: 2 }, py: 1, '&:last-child': { pb: 1 } }}>
                   <Box display="flex" justifyContent="space-between" alignItems="center">
                     <Typography variant="subtitle1" fontWeight={700}>{t('accounting:balanceSheet.totalLiabilities')}</Typography>
                     <Typography variant="h6" fontWeight={800} color="warning.main">
@@ -167,7 +181,7 @@ export default function BalanceSheet() {
             </Box>
           </Box>
 
-          <Typography variant="caption" color="text.secondary" display="block" mt={2}>
+          <Typography variant="caption" color="text.secondary" display="block" mt={1}>
             {t('accounting:balanceSheet.asOfFooter', { date: data.as_of })}
           </Typography>
         </>
