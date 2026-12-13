@@ -4,7 +4,7 @@ android {
     namespace = "cloud.mirlab.procura"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "cloud.mirlab.procura"
+        applicationId "procura.mirlab"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 2

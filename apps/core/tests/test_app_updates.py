@@ -27,7 +27,7 @@ class AppUpdatesTests(TestCase):
         (self.media / 'app-updates' / 'manifest.json').write_text(json.dumps(m))
 
     def post(self, **kw):
-        body = {'app_id': 'cloud.mirlab.procura', 'version_name': '1.261213.615', 'version_build': '1.0.1'}
+        body = {'app_id': 'procura.mirlab', 'version_name': '1.261213.615', 'version_build': '1.0.1'}
         body.update(kw)
         return self.client.post(self.url, json.dumps(body), content_type='application/json').json()
 

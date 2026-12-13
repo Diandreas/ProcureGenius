@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'cloud.mirlab.procura',
+  appId: 'procura.mirlab',
   appName: 'Procura',
   // Le bundle web est embarqué dans l'app (résultat de `vite build`).
   // Les appels API tapent le backend en ligne (voir src/services/api.js).

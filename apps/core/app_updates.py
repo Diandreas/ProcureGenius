@@ -22,7 +22,8 @@ from django.views.decorators.http import require_POST
 
 logger = logging.getLogger(__name__)
 
-APP_ID = 'cloud.mirlab.procura'
+# procura.mirlab = identifiant définitif (Play Store, Firebase) ; l'ancien reste accepté.
+APP_IDS = {'procura.mirlab', 'cloud.mirlab.procura'}
 SAFE_FILE = re.compile(r'^procura-web-[0-9.]+\.zip$')
 
 
@@ -58,7 +59,7 @@ def check_update(request):
         body = json.loads(request.body or b'{}')
     except ValueError:
         body = {}
-    if not isinstance(body, dict) or body.get('app_id') != APP_ID:
+    if not isinstance(body, dict) or body.get('app_id') not in APP_IDS:
         return _up_to_date('Application inconnue')
 
     manifest = _read_manifest()
