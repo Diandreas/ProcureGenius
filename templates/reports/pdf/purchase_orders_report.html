@@ -22,7 +22,7 @@
     <div class="stat-card success">
         <div class="label">Montant Total</div>
         <div class="value">{{ total_amount|floatformat:2 }}</div>
-        <div class="subvalue">{{ organization.currency|default:"CAD" }}</div>
+        <div class="subvalue">{{ organization.currency|currency_symbol }}</div>
     </div>
     <div class="stat-card warning">
         <div class="label">Coût Moyen</div>
@@ -66,7 +66,7 @@
             <tr>
                 <td><strong>{{ supplier.name|truncatewords:5 }}</strong></td>
                 <td class="text-center">{{ supplier.count }}</td>
-                <td class="text-right">{{ supplier.total|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
+                <td class="text-right">{{ supplier.total|money:organization.currency }}</td>
                 <td class="text-right">{{ supplier.percentage|floatformat:1 }}%</td>
             </tr>
             {% endfor %}
@@ -108,7 +108,7 @@
                     {% else %}{{ stat.status }}{% endif %}
                 </td>
                 <td class="text-center">{{ stat.count }}</td>
-                <td class="text-right">{{ stat.total|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
+                <td class="text-right">{{ stat.total|money:organization.currency }}</td>
                 <td class="text-right">{{ stat.percentage|floatformat:1 }}%</td>
             </tr>
             {% endfor %}
@@ -144,7 +144,7 @@
                     {% elif po.status == 'cancelled' %}<span class="badge danger">Annulé</span>
                     {% else %}{{ po.status }}{% endif %}
                 </td>
-                <td class="text-right">{{ po.total_amount|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
+                <td class="text-right">{{ po.total_amount|money:organization.currency }}</td>
             </tr>
             {% empty %}
             <tr>
@@ -158,7 +158,7 @@
 <div class="highlight-box" style="font-size: 10px;">
     <strong style="font-size: 11px;">📝 Résumé</strong>
     <div style="margin-top: 6px;">
-        <strong>{{ total_count }} bons</strong> pour <strong>{{ total_amount|floatformat:2 }} {{ organization.currency|default:"CAD" }}</strong>.
+        <strong>{{ total_count }} bons</strong> pour <strong>{{ total_amount|money:organization.currency }}</strong>.
         Performance: {{ reception_rate|floatformat:1 }}% réception.
         {% if concentration_risk %}⚠️ Concentration risquée.{% endif %}
     </div>

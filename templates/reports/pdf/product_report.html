@@ -1,4 +1,5 @@
 {% extends "reports/pdf/base_report.html" %}
+{% load invoice_filters %}
 
 {% block title %}Rapport Produit - {{ product.name|default:"Produit" }}{% endblock %}
 
@@ -37,8 +38,8 @@
                     <span class="badge danger">Inactif</span>
                 {% endif %}
             </div>
-            {% if product.price %}<div><span class="label">Prix de vente:</span> <span class="value">{{ product.price|default:0|floatformat:2 }} {{ organization.currency|default:"CAD" }}</span></div>{% endif %}
-            {% if product.cost_price %}<div><span class="label">Prix de revient:</span> <span class="value">{{ product.cost_price|default:0|floatformat:2 }} {{ organization.currency|default:"CAD" }}</span></div>{% endif %}
+            {% if product.price %}<div><span class="label">Prix de vente:</span> <span class="value">{{ product.price|default:0|money:organization.currency }}</span></div>{% endif %}
+            {% if product.cost_price %}<div><span class="label">Prix de revient:</span> <span class="value">{{ product.cost_price|default:0|money:organization.currency }}</span></div>{% endif %}
             {% if product.product_type == 'physical' %}
                 <div><span class="label">Stock actuel:</span> <span class="value">{{ current_stock|default:0 }} unités</span></div>
             {% endif %}
@@ -57,7 +58,7 @@
     <div class="stat-card primary">
         <div class="label">Revenu Généré</div>
         <div class="value">{{ total_revenue|floatformat:2 }} $</div>
-        <div class="subvalue">{{ organization.currency|default:"CAD" }}</div>
+        <div class="subvalue">{{ organization.currency|currency_symbol }}</div>
     </div>
     
     <div class="stat-card warning">
@@ -88,7 +89,7 @@
                 <td>{{ sp.supplier_reference|default:"-" }}</td>
                 <td class="text-right">
                     {% if sp.supplier_price %}
-                        {{ sp.supplier_price|floatformat:2 }} {{ organization.currency|default:"CAD" }}
+                        {{ sp.supplier_price|money:organization.currency }}
                     {% else %}
                         -
                     {% endif %}
@@ -134,8 +135,8 @@
                 <td>{% if sale.invoice and sale.invoice.client %}{{ sale.invoice.client.name|truncatewords:3|default:"-" }}{% else %}-{% endif %}</td>
                 <td>{% if sale.invoice and sale.invoice.issue_date %}{{ sale.invoice.issue_date|date:"d/m/Y" }}{% else %}-{% endif %}</td>
                 <td class="text-center">{{ sale.quantity|default:0 }}</td>
-                <td class="text-right">{{ sale.unit_price|default:0|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
-                <td class="text-right">{{ sale.total_price|default:0|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
+                <td class="text-right">{{ sale.unit_price|default:0|money:organization.currency }}</td>
+                <td class="text-right">{{ sale.total_price|default:0|money:organization.currency }}</td>
             </tr>
             {% empty %}
             <tr>
@@ -169,8 +170,8 @@
                 <td>{% if purchase.purchase_order and purchase.purchase_order.supplier %}{{ purchase.purchase_order.supplier.name|truncatewords:3|default:"-" }}{% else %}-{% endif %}</td>
                 <td>{% if purchase.purchase_order and purchase.purchase_order.created_at %}{{ purchase.purchase_order.created_at|date:"d/m/Y" }}{% else %}-{% endif %}</td>
                 <td class="text-center">{{ purchase.quantity|default:0 }}</td>
-                <td class="text-right">{{ purchase.unit_price|default:0|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
-                <td class="text-right">{{ purchase.total_price|default:0|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
+                <td class="text-right">{{ purchase.unit_price|default:0|money:organization.currency }}</td>
+                <td class="text-right">{{ purchase.total_price|default:0|money:organization.currency }}</td>
             </tr>
             {% empty %}
             <tr>
@@ -186,7 +187,7 @@
 <div class="highlight-box">
         <strong>Résumé de la performance du produit:</strong>
     <div style="margin-top: 8px;">
-        Ce produit a généré un revenu total de <strong>{{ total_revenue|default:0|floatformat:2 }} {{ organization.currency|default:"CAD" }}</strong> 
+        Ce produit a généré un revenu total de <strong>{{ total_revenue|default:0|money:organization.currency }}</strong> 
         avec <strong>{{ total_sold|default:0 }}</strong> unité(s) vendue(s).
         {% if product.product_type == 'physical' %}
             Le stock actuel est de <strong>{{ current_stock|default:0 }}</strong> unité(s).

@@ -1,4 +1,5 @@
 {% extends "reports/pdf/base_report.html" %}
+{% load invoice_filters %}
 
 {% block title %}Rapport Client - {{ client.name }}{% endblock %}
 
@@ -41,7 +42,7 @@
     <div class="stat-card primary">
         <div class="label">Total Facturé</div>
         <div class="value">{{ total_invoiced|floatformat:2 }} $</div>
-        <div class="subvalue">{{ organization.currency|default:"CAD" }}</div>
+        <div class="subvalue">{{ organization.currency|currency_symbol }}</div>
     </div>
     
     <div class="stat-card success">
@@ -81,7 +82,7 @@
                     {% else %}{{ stat.status }}{% endif %}
                 </td>
                 <td class="text-center">{{ stat.count }}</td>
-                <td class="text-right">{{ stat.total|default:0|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
+                <td class="text-right">{{ stat.total|default:0|money:organization.currency }}</td>
             </tr>
             {% endfor %}
         </tbody>
@@ -117,7 +118,7 @@
                     {% elif invoice.status == 'cancelled' %}<span class="badge danger">Annulée</span>
                     {% else %}{{ invoice.status }}{% endif %}
                 </td>
-                <td class="text-right">{{ invoice.total_amount|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
+                <td class="text-right">{{ invoice.total_amount|money:organization.currency }}</td>
             </tr>
             {% endfor %}
         </tbody>
@@ -129,9 +130,9 @@
 <div class="highlight-box">
     <strong>Résumé de la relation commerciale:</strong>
     <div style="margin-top: 8px;">
-        Ce client a généré un chiffre d'affaires total de <strong>{{ total_invoiced|floatformat:2 }} {{ organization.currency|default:"CAD" }}</strong> 
+        Ce client a généré un chiffre d'affaires total de <strong>{{ total_invoiced|money:organization.currency }}</strong> 
         sur un total de <strong>{{ total_invoices }}</strong> facture(s), avec une valeur moyenne de 
-        <strong>{{ avg_invoice_value|floatformat:2 }} {{ organization.currency|default:"CAD" }}</strong> par facture.
+        <strong>{{ avg_invoice_value|money:organization.currency }}</strong> par facture.
     </div>
 </div>
 

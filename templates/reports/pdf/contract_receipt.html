@@ -1,4 +1,5 @@
 {% extends "reports/pdf/base_report.html" %}
+{% load invoice_filters %}
 
 {% block title %}Reçu de Paiement {{ contract.contract_number }}{% endblock %}
 
@@ -118,7 +119,7 @@
 
     <div class="receipt-amount-box">
         <span style="font-size: 14pt;">MONTANT TOTAL REÇU / ENGAGÉ</span>
-        <span class="amount">{{ contract.total_value }} {{ contract.currency }}</span>
+        <span class="amount">{{ contract.total_value|money:contract.currency }}</span>
         <span class="status">Valide et Certifié</span>
     </div>
 

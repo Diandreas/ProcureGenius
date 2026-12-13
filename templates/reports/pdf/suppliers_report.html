@@ -1,4 +1,5 @@
 {% extends "reports/pdf/base_report.html" %}
+{% load invoice_filters %}
 
 {% block title %}Rapport des Fournisseurs{% endblock %}
 
@@ -21,7 +22,7 @@
     <div class="stat-card success">
         <div class="label">Volume Achats</div>
         <div class="value">{{ total_volume|floatformat:2 }}</div>
-        <div class="subvalue">{{ organization.currency|default:"CAD" }}</div>
+        <div class="subvalue">{{ organization.currency|currency_symbol }}</div>
     </div>
     <div class="stat-card warning">
         <div class="label">Note Moyenne</div>
@@ -69,7 +70,7 @@
                 <td><strong>{{ supplier.name|truncatewords:5 }}</strong></td>
                 <td class="text-center">{{ supplier.rating|floatformat:1 }} ⭐</td>
                 <td class="text-center">{{ supplier.po_count }}</td>
-                <td class="text-right">{{ supplier.volume|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
+                <td class="text-right">{{ supplier.volume|money:organization.currency }}</td>
                 <td class="text-right">{{ supplier.percentage|floatformat:1 }}%</td>
             </tr>
             {% endfor %}
@@ -154,7 +155,7 @@
     <strong style="font-size: 11px;">📝 Résumé Exécutif</strong>
     <div style="margin-top: 6px; line-height: 1.5;">
         <strong>{{ total_count }} fournisseurs</strong> ({{ active_count }} actifs).
-        Volume: <strong>{{ total_volume|floatformat:2 }} {{ organization.currency|default:"CAD" }}</strong>.
+        Volume: <strong>{{ total_volume|money:organization.currency }}</strong>.
         Note moyenne: <strong>{{ avg_rating|floatformat:1 }}/5.0 ⭐</strong>.
         Diversité: {{ local_percentage|floatformat:0 }}% locaux.
         {% if concentration_risk %}⚠️ Concentration à surveiller.{% endif %}

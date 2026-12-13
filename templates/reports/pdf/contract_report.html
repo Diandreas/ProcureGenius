@@ -1,4 +1,5 @@
 {% extends "reports/pdf/base_report.html" %}
+{% load invoice_filters %}
 
 {% block title %}Contrat {{ contract.contract_number }}{% endblock %}
 
@@ -269,7 +270,7 @@
     {% if contract.total_value %}
     <tr>
         <td>Montant total</td>
-        <td><strong>{{ contract.total_value|floatformat:2 }} {{ contract.currency }}</strong></td>
+        <td><strong>{{ contract.total_value|money:contract.currency }}</strong></td>
     </tr>
     {% endif %}
     {% if contract.payment_terms %}
@@ -332,7 +333,7 @@
             {% for item in contract.items.all %}
             <tr>
                 <td>{{ item.product.name }}</td>
-                <td class="text-right">{{ item.contracted_price }} {{ contract.currency }}</td>
+                <td class="text-right">{{ item.contracted_price|money:contract.currency }}</td>
                 <td class="text-right">{{ item.min_quantity }}</td>
             </tr>
             {% endfor %}

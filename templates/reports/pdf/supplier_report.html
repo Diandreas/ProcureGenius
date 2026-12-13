@@ -1,4 +1,5 @@
 {% extends "reports/pdf/base_report.html" %}
+{% load invoice_filters %}
 
 {% block title %}Rapport Fournisseur - {{ supplier.name }}{% endblock %}
 
@@ -40,7 +41,7 @@
     <div class="stat-card primary">
         <div class="label">Total Dépensé</div>
         <div class="value">{{ total_spent|floatformat:2 }} $</div>
-        <div class="subvalue">{{ organization.currency|default:"CAD" }}</div>
+        <div class="subvalue">{{ organization.currency|currency_symbol }}</div>
     </div>
     
     <div class="stat-card success">
@@ -80,7 +81,7 @@
                     {% else %}{{ stat.status }}{% endif %}
                 </td>
                 <td class="text-center">{{ stat.count }}</td>
-                <td class="text-right">{{ stat.total|default:0|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
+                <td class="text-right">{{ stat.total|default:0|money:organization.currency }}</td>
             </tr>
             {% endfor %}
         </tbody>
@@ -107,7 +108,7 @@
                 <td>{{ product.product_reference|default:"-" }}</td>
                 <td>{{ product.description|truncatewords:10 }}</td>
                 <td class="text-center">{{ product.total_qty|default:0 }}</td>
-                <td class="text-right">{{ product.total_value|default:0|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
+                <td class="text-right">{{ product.total_value|default:0|money:organization.currency }}</td>
             </tr>
             {% endfor %}
         </tbody>
@@ -141,7 +142,7 @@
                     {% elif po.status == 'cancelled' %}<span class="badge danger">Annulé</span>
                     {% else %}{{ po.status }}{% endif %}
                 </td>
-                <td class="text-right">{{ po.total_amount|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
+                <td class="text-right">{{ po.total_amount|money:organization.currency }}</td>
             </tr>
             {% endfor %}
         </tbody>

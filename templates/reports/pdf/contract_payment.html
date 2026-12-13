@@ -1,4 +1,5 @@
 {% extends "reports/pdf/base_report.html" %}
+{% load invoice_filters %}
 
 {% block title %}Contrat de Paiement {{ contract.contract_number }}{% endblock %}
 
@@ -82,7 +83,7 @@
     <p>Il est convenu par le présent document que la Partie Débitrice s'engage formellement et irrévocablement à payer à la Partie Créancière la somme stipulée ci-dessous au titre de : <strong>{{ contract.title }}</strong>.</p>
     
     <div class="amount-display">
-        MONTANT : {{ contract.total_value }} {{ contract.currency }}
+        MONTANT : {{ contract.total_value|money:contract.currency }}
     </div>
 
     <h2>2. Échéances et Modalités</h2>

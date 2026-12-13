@@ -1,4 +1,5 @@
 {% extends "reports/pdf/base_report.html" %}
+{% load invoice_filters %}
 
 {% block title %}Devis pour {{ contract.title }}{% endblock %}
 
@@ -97,7 +98,7 @@
             <tr>
                 <td>{{ item.product.name }}</td>
                 <td class="text-right">{{ item.min_quantity }}</td>
-                <td class="text-right">{{ item.contracted_price }} {{ contract.currency }}</td>
+                <td class="text-right">{{ item.contracted_price|money:contract.currency }}</td>
                 <td class="text-right">{% widthratio item.contracted_price 1 item.min_quantity %} {{ contract.currency }}</td>
             </tr>
             {% endfor %}
@@ -106,7 +107,7 @@
     {% endif %}
     
     <div class="quote-amount">
-        Total Estimé : {{ contract.total_value }} {{ contract.currency }}
+        Total Estimé : {{ contract.total_value|money:contract.currency }}
     </div>
 
     {% if generated_content %}

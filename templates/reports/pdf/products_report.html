@@ -1,4 +1,5 @@
 {% extends "reports/pdf/base_report.html" %}
+{% load invoice_filters %}
 
 {% block title %}Rapport des Produits{% endblock %}
 
@@ -21,7 +22,7 @@
     <div class="stat-card success">
         <div class="label">Valeur Stock</div>
         <div class="value">{{ stock_value|floatformat:2 }}</div>
-        <div class="subvalue">{{ organization.currency|default:"CAD" }}</div>
+        <div class="subvalue">{{ organization.currency|currency_symbol }}</div>
     </div>
     <div class="stat-card warning">
         <div class="label">Marge Moyenne</div>
@@ -47,7 +48,7 @@
             <tr>
                 <td><strong>{{ product.name|truncatewords:5 }}</strong></td>
                 <td class="text-center">{{ product.quantity_sold }}</td>
-                <td class="text-right">{{ product.revenue|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
+                <td class="text-right">{{ product.revenue|money:organization.currency }}</td>
                 <td class="text-right">{{ product.percentage|floatformat:1 }}%</td>
             </tr>
             {% endfor %}
@@ -92,7 +93,7 @@
         {% endif %}
         {% if dormant_stock_value > 0 %}
         <div style="background: #f5f5f5; padding: 8px; border-left: 3px solid #666; border-radius: 3px;">
-            <strong style="color: #666;">💤 Stock dormant: {{ dormant_stock_value|floatformat:2 }} {{ organization.currency|default:"CAD" }}</strong>
+            <strong style="color: #666;">💤 Stock dormant: {{ dormant_stock_value|money:organization.currency }}</strong>
             <div style="color: #666; margin-top: 3px;">→ {{ no_sales_count }} produits sans vente (180j+)</div>
         </div>
         {% endif %}
@@ -120,7 +121,7 @@
                 <td><strong>{{ product.name|truncatewords:4 }}</strong></td>
                 <td>{{ product.reference|default:"-" }}</td>
                 <td class="text-center">{{ product.get_product_type_display|default:"-" }}</td>
-                <td class="text-right">{{ product.price|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
+                <td class="text-right">{{ product.price|money:organization.currency }}</td>
                 <td class="text-right">
                     {% if product.product_type == 'physical' %}
                         {{ product.stock_quantity }}
@@ -144,7 +145,7 @@
     <strong style="font-size: 11px;">📝 Résumé Exécutif</strong>
     <div style="margin-top: 6px; line-height: 1.5;">
         <strong>{{ total_count }} produits</strong> ({{ active_count }} actifs).
-        Valeur stock: <strong>{{ stock_value|floatformat:2 }} {{ organization.currency|default:"CAD" }}</strong>.
+        Valeur stock: <strong>{{ stock_value|money:organization.currency }}</strong>.
         Marge moyenne: <strong>{{ avg_margin|floatformat:1 }}%</strong>.
         {% if out_of_stock_count > 0 %}⚠️ {{ out_of_stock_count }} ruptures.{% endif %}
         {% if low_stock_count > 0 %}⚠️ {{ low_stock_count }} en stock bas.{% endif %}
