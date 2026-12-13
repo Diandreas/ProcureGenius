@@ -253,7 +253,7 @@ function StockMovementsTab({ productId, productType }) {
                       label={movement.movement_type_display}
                       size="small"
                       color={getMovementTypeColor(movement.movement_type)}
-                      sx={{ height: 20, fontSize: '0.65rem' }}
+                      sx={{ height: 20, fontSize: '0.6875rem' }}
                     />
                   </Box>
 
@@ -271,7 +271,7 @@ function StockMovementsTab({ productId, productType }) {
                       </Typography>
                     </Box>
                     <Box textAlign="right">
-                      <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.65rem' }}>
+                      <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.6875rem' }}>
                         {movement.quantity_before} → <strong>{movement.quantity_after}</strong>
                       </Typography>
                     </Box>
@@ -284,19 +284,19 @@ function StockMovementsTab({ productId, productType }) {
                       <Stack spacing={0.5}>
                         {movement.reference_type_display && (
                           <Box>
-                            <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.65rem' }}>
+                            <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.6875rem' }}>
                               {movement.reference_type_display}
                               {movement.reference_number && `: ${movement.reference_number}`}
                             </Typography>
                           </Box>
                         )}
                         {movement.batch_number && (
-                          <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.65rem' }}>
+                          <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.6875rem' }}>
                             {t('stock:movements.batchLabel', { batch: movement.batch_number })}
                           </Typography>
                         )}
                         {movement.created_by_name && (
-                          <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.65rem' }}>
+                          <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.6875rem' }}>
                             {t('stock:movements.byLabel', { name: movement.created_by_name })}
                           </Typography>
                         )}

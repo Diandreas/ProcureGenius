@@ -1,11 +1,14 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { Box, Container, Typography, useTheme, Chip, Grid, Card, CardActionArea, Stack } from '@mui/material';
 import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import ArticleIcon from '@mui/icons-material/Article';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import { BLOG_POSTS, AUDIENCES } from '../../data/blogPosts';
+import { AUDIENCES, articlesDeLangue, cheminArticle } from '../../data/blogPosts';
+import { cheminSansLangue } from '../../seo/site';
+
+const LOCALE_DATE = { fr: 'fr-FR', en: 'en-US', de: 'de-DE' };
 import usePageMeta from '../../hooks/usePageMeta';
 
 // Catégories des articles (données en français) -> clés de traduction affichées dans l'interface
@@ -24,6 +27,10 @@ export default function Blog() {
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
   const navigate = useNavigate();
+  const location = useLocation();
+  // La langue des articles suit l'adresse : /blog (français), /en/blog, /de/blog
+  const langue = cheminSansLangue(location.pathname).langue || 'fr';
+  const posts = useMemo(() => articlesDeLangue(langue), [langue]);
   const [audience, setAudience] = useState('all');
   const { t } = useTranslation(['public']);
   const categoryLabel = (c) => (CATEGORY_KEYS[c] ? t(`public:blog.categories.${CATEGORY_KEYS[c]}`) : c);
@@ -42,11 +49,11 @@ export default function Blog() {
   const chipSx = { mb: 1.25, height: 22, borderRadius: 0.75, bgcolor: `${accent}14`, color: accent, fontWeight: 700, fontSize: '0.72rem' };
 
   const formatDate = (iso) =>
-    new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+    new Date(iso).toLocaleDateString(LOCALE_DATE[langue] || 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 
   const filtered = useMemo(
-    () => (audience === 'all' ? BLOG_POSTS : BLOG_POSTS.filter((p) => p.audience === audience)),
-    [audience],
+    () => (audience === 'all' ? posts : posts.filter((p) => p.audience === audience)),
+    [audience, posts],
   );
   const [featured, ...rest] = filtered;
 
@@ -100,7 +107,7 @@ export default function Blog() {
               elevation={0}
               sx={{ mb: { xs: 2, md: 2.5 }, borderRadius: 1.5, overflow: 'hidden', border: `1px solid ${borderColor}`, bgcolor: cardBg, transition: 'border-color 0.2s', '&:hover': { borderColor: `${accent}80` } }}
             >
-              <CardActionArea onClick={() => navigate(`/blog/${featured.slug}`)}>
+              <CardActionArea onClick={() => navigate(cheminArticle(featured))}>
                 <Grid container>
                   <Grid item xs={12} md={6}>
                     <Box
@@ -143,7 +150,7 @@ export default function Blog() {
                   elevation={0}
                   sx={{ height: '100%', borderRadius: 1.5, overflow: 'hidden', border: `1px solid ${borderColor}`, bgcolor: cardBg, transition: 'border-color 0.2s', '&:hover': { borderColor: `${accent}80` } }}
                 >
-                  <CardActionArea onClick={() => navigate(`/blog/${post.slug}`)} sx={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'stretch' }}>
+                  <CardActionArea onClick={() => navigate(cheminArticle(post))} sx={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'stretch' }}>
                     <Box sx={{ height: 160, borderBottom: `1px solid ${borderColor}`, backgroundImage: `url(${post.cover})`, backgroundSize: 'cover', backgroundPosition: 'top center' }} />
                     <Box sx={{ p: 2.5, flexGrow: 1 }}>
                       <Chip label={categoryLabel(post.category)} size="small" sx={chipSx} />

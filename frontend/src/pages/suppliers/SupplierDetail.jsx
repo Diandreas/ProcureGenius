@@ -501,7 +501,7 @@ function SupplierDetail() {
                         <Box sx={{ display: 'flex', gap: 1.25, alignItems: 'flex-start', p: 1.25, borderRadius: 1.5, boxShadow: th => neuShadows.shadowInset(th) }}>
                           <FIcon sx={{ fontSize: 18, color: 'primary.main', mt: 0.25, flexShrink: 0 }} />
                           <Box sx={{ minWidth: 0 }}>
-                            <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.68rem', fontWeight: 600 }}>{f.label}</Typography>
+                            <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.6875rem', fontWeight: 600 }}>{f.label}</Typography>
                             <Typography sx={{ fontWeight: 600, fontSize: '0.85rem', wordBreak: 'break-word' }}>{f.value}</Typography>
                           </Box>
                         </Box>
@@ -527,7 +527,7 @@ function SupplierDetail() {
                       <Grid item xs={4} key={i}>
                         <Box sx={{ p: 1.5, borderRadius: 1.5, textAlign: 'center', boxShadow: th => neuShadows.shadowInset(th) }}>
                           <Typography sx={{ fontWeight: 800, fontSize: { xs: '0.9rem', sm: '1.1rem' }, color: s.color, lineHeight: 1.1 }}>{s.value}</Typography>
-                          <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.65rem' }}>{s.label}</Typography>
+                          <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.6875rem' }}>{s.label}</Typography>
                         </Box>
                       </Grid>
                     ))}
@@ -559,7 +559,7 @@ function SupplierDetail() {
                       <Box key={i} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 1.25, borderRadius: 1.5, boxShadow: th => neuShadows.shadowInset(th) }}>
                         <Box>
                           <Typography sx={{ fontWeight: 600, fontSize: '0.82rem' }}>{r.label}</Typography>
-                          <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.65rem' }}>{Math.round(r.weight * 100)}% {t('suppliers:labels.ofScore', 'du score')}</Typography>
+                          <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.6875rem' }}>{Math.round(r.weight * 100)}% {t('suppliers:labels.ofScore', 'du score')}</Typography>
                         </Box>
                         <Typography sx={{ fontWeight: 800, color: 'warning.main', fontSize: '0.95rem' }}>{r.score}/5</Typography>
                       </Box>
@@ -656,7 +656,7 @@ function SupplierDetail() {
                           {formatDate(po.created_at)}
                         </Typography>
                       </Box>
-                      <Chip label={getStatusLabel(po.status)} color={getStatusColor(po.status)} size="small" sx={{ height: 22, fontSize: '0.68rem', fontWeight: 600 }} />
+                      <Chip label={getStatusLabel(po.status)} color={getStatusColor(po.status)} size="small" sx={{ height: 22, fontSize: '0.6875rem', fontWeight: 600 }} />
                       <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', whiteSpace: 'nowrap' }}>
                         {formatCurrency(po.total_amount || 0)}
                       </Typography>

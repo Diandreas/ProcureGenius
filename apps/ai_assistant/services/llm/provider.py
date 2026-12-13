@@ -28,6 +28,36 @@ DEFAULT_MODEL = "mistral-large-latest"
 DEFAULT_FALLBACK_MODEL = "mistral-small-latest"
 
 
+def _as_text(content) -> str:
+    """Contenu Mistral -> texte.
+
+    Selon le modèle, le contenu (complet ou fragment de stream) arrive en
+    chaîne OU en liste de morceaux ({type: "thinking"}, {type: "text", text}).
+    Une liste faisait planter "".join(...) en fin de réponse : l'écran
+    affichait « erreur » alors que la réponse était déjà là. On garde le
+    texte, on écarte la réflexion interne du modèle.
+    """
+    if content is None:
+        return ""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, (list, tuple)):
+        parts = []
+        for item in content:
+            if isinstance(item, str):
+                parts.append(item)
+                continue
+            kind = item.get("type") if isinstance(item, dict) else getattr(item, "type", None)
+            if kind in ("thinking", "reasoning"):
+                continue
+            text = item.get("text") if isinstance(item, dict) else getattr(item, "text", None)
+            if isinstance(text, str):
+                parts.append(text)
+        return "".join(parts)
+    text = getattr(content, "text", None)
+    return text if isinstance(text, str) else ""
+
+
 def _fallback_model() -> Optional[str]:
     from django.conf import settings
     model = getattr(settings, "MISTRAL_FALLBACK_MODEL", DEFAULT_FALLBACK_MODEL)
@@ -178,7 +208,7 @@ class MistralProvider:
                 choices = getattr(chunk, "choices", None)
                 if choices:
                     delta = choices[0].delta
-                    text = getattr(delta, "content", None)
+                    text = _as_text(getattr(delta, "content", None))
                     if text:
                         content_parts.append(text)
                         yield {"type": "delta", "content": text}
@@ -305,7 +335,7 @@ class MistralProvider:
 
         return {
             "success": True,
-            "content": msg.content or "",
+            "content": _as_text(msg.content),
             "tool_calls": tool_calls,
             "finish_reason": choice.finish_reason,
             "usage": usage,

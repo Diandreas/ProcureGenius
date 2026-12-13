@@ -184,11 +184,11 @@ function MobileBottomNav({ enabledModules = ['dashboard'], isAiLocked = false, o
                 },
               },
               '& .MuiBottomNavigationAction-label': {
-                fontSize: '0.625rem',
+                fontSize: '0.6875rem',
                 marginTop: '2px',
                 opacity: 0.8,
                 '&.Mui-selected': {
-                  fontSize: '0.65rem',
+                  fontSize: '0.6875rem',
                   fontWeight: 600,
                   opacity: 1,
                 },
@@ -231,7 +231,7 @@ function MobileBottomNav({ enabledModules = ['dashboard'], isAiLocked = false, o
             overlap="circular"
             sx={{
               '& .MuiBadge-badge': {
-                fontSize: '0.625rem',
+                fontSize: '0.6875rem',
                 height: 18,
                 minWidth: 18,
                 padding: '0 4px',
@@ -302,7 +302,7 @@ function MobileBottomNav({ enabledModules = ['dashboard'], isAiLocked = false, o
           <Box
             component="span"
             sx={{
-              fontSize: '0.625rem',
+              fontSize: '0.6875rem',
               mt: 0.5,
               color: isAIActive ? 'primary.main' : 'text.secondary',
               fontWeight: isAIActive ? 700 : 500,
@@ -338,11 +338,11 @@ function MobileBottomNav({ enabledModules = ['dashboard'], isAiLocked = false, o
                 },
               },
               '& .MuiBottomNavigationAction-label': {
-                fontSize: '0.625rem',
+                fontSize: '0.6875rem',
                 marginTop: '2px',
                 opacity: 0.8,
                 '&.Mui-selected': {
-                  fontSize: '0.65rem',
+                  fontSize: '0.6875rem',
                   fontWeight: 600,
                   opacity: 1,
                 },

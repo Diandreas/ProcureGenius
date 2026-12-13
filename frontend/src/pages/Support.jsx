@@ -156,7 +156,7 @@ function Support() {
                   <Box sx={{ flex: 1, minWidth: 0 }}>
                     <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 0.5 }}>
                       <Typography variant="subtitle1" fontWeight={700}>WhatsApp</Typography>
-                      <Chip label="Recommandé" size="small" sx={{ height: 20, fontSize: '0.65rem', bgcolor: alpha('#25D366', 0.12), color: '#16a34a' }} />
+                      <Chip label="Recommandé" size="small" sx={{ height: 20, fontSize: '0.6875rem', bgcolor: alpha('#25D366', 0.12), color: '#16a34a' }} />
                     </Stack>
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
                       Réponse rapide, envoi de captures d'écran possible

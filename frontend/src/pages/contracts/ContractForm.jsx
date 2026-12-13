@@ -476,10 +476,10 @@ function SectionEditor({ section, index, isRegenerating, onRegenerate, onContent
           {section.title}
         </Typography>
         {hasContent && section.is_ai_generated && (
-          <Chip label={t('contracts:wizard.editor.aiChip')} size="small" color="primary" variant="outlined" sx={{ fontSize: '0.65rem', height: 20 }} />
+          <Chip label={t('contracts:wizard.editor.aiChip')} size="small" color="primary" variant="outlined" sx={{ fontSize: '0.6875rem', height: 20 }} />
         )}
         {!hasContent && (
-          <Chip label={t('contracts:wizard.editor.empty')} size="small" color="warning" variant="outlined" sx={{ fontSize: '0.65rem', height: 20 }} />
+          <Chip label={t('contracts:wizard.editor.empty')} size="small" color="warning" variant="outlined" sx={{ fontSize: '0.6875rem', height: 20 }} />
         )}
       </AccordionSummary>
 

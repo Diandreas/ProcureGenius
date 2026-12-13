@@ -536,11 +536,11 @@ const GettingStartedWidget = ({ onDismiss, onStartTutorial }) => {
                                                             label={t('dashboard:gettingStarted.completed')}
                                                             size="small"
                                                             color="success"
-                                                            sx={{ height: 20, fontSize: '0.65rem' }}
+                                                            sx={{ height: 20, fontSize: '0.6875rem' }}
                                                         />
                                                     )}
                                                     {action.optional && !isCompleted && (
-                                                        <Chip label={t('dashboard:gettingStarted.optional')} size="small" sx={{ height: 20, fontSize: '0.65rem' }} />
+                                                        <Chip label={t('dashboard:gettingStarted.optional')} size="small" sx={{ height: 20, fontSize: '0.6875rem' }} />
                                                     )}
                                                 </Box>
                                                 <Typography

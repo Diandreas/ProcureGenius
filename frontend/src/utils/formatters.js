@@ -107,8 +107,16 @@ const STATUS_LABELS = {
   },
 };
 
+// Libellés remplacés à la volée (ex. « Proforma » au lieu de « Devis », cf. utils/quoteLabel.js)
+const STATUS_OVERRIDES = {};
+export const setStatusLabelOverride = (status, labelsByLang) => {
+  if (labelsByLang) STATUS_OVERRIDES[status] = labelsByLang;
+  else delete STATUS_OVERRIDES[status];
+};
+
 export const getStatusLabel = (status) => {
   const lang = (i18n.language || 'fr').slice(0, 2);
+  if (STATUS_OVERRIDES[status]) return STATUS_OVERRIDES[status][lang] || STATUS_OVERRIDES[status].fr;
   const labels = STATUS_LABELS[lang] || STATUS_LABELS.fr;
   return labels[status] || STATUS_LABELS.fr[status] || status;
 };

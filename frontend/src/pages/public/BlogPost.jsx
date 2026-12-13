@@ -1,12 +1,17 @@
 import React, { useEffect } from 'react';
 import { Box, Container, Typography, useTheme, Chip, Button, Divider } from '@mui/material';
 import { motion } from 'framer-motion';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
-import { getPostBySlug, BLOG_POSTS } from '../../data/blogPosts';
+import {
+  getPostBySlug, articlesDeLangue, cheminArticle, cheminBlog, langueArticle, traductionsArticle,
+} from '../../data/blogPosts';
+import { cheminSansLangue } from '../../seo/site';
+
+const LOCALE_DATE = { fr: 'fr-FR', en: 'en-US', de: 'de-DE' };
 import usePageMeta from '../../hooks/usePageMeta';
 
 // Catégories des articles (données en français) -> clés de traduction affichées dans l'interface
@@ -28,13 +33,23 @@ export default function BlogPost() {
   const categoryLabel = (c) => (CATEGORY_KEYS[c] ? t(`public:blog.categories.${CATEGORY_KEYS[c]}`) : c);
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
+  const location = useLocation();
+  const langueUrl = cheminSansLangue(location.pathname).langue || 'fr';
   const post = getPostBySlug(slug);
+  const langue = post ? langueArticle(post) : langueUrl;
+  const versions = post ? traductionsArticle(post) : [];
+  const alternates = versions.length > 1 ? [
+    ...versions.map((v) => ({ hreflang: langueArticle(v), chemin: cheminArticle(v) })),
+    { hreflang: 'x-default', chemin: cheminArticle(versions.find((v) => langueArticle(v) === 'fr') || post) },
+  ] : undefined;
 
   usePageMeta(post ? {
     title: post.title,
     description: post.excerpt,
     image: post.cover ? `https://procura.mirlab.cloud${post.cover}` : undefined,
-    path: `/blog/${post.slug}`,
+    path: cheminArticle(post),
+    canonical: cheminArticle(post),
+    alternates,
   } : {});
 
   useEffect(() => {
@@ -47,11 +62,16 @@ export default function BlogPost() {
   const borderColor = isDark ? 'rgba(255,255,255,0.08)' : '#e2e8f0';
   const accent = '#2563eb';
 
+  // Article ouvert sous une autre langue que la sienne (/en/blog/<slug français>…) : bonne adresse
+  if (post && langueArticle(post) !== langueUrl) {
+    return <Navigate to={cheminArticle(post)} replace />;
+  }
+
   if (!post) {
     return (
       <Container maxWidth="md" sx={{ py: { xs: 4, md: 6 }, textAlign: 'center' }}>
         <Typography variant="h4" sx={{ fontWeight: 800, color: headingColor, mb: 2 }}>{t('public:blog.notFound')}</Typography>
-        <Button variant="contained" onClick={() => navigate('/blog')} disableElevation sx={{ bgcolor: accent, textTransform: 'none', fontWeight: 600, borderRadius: 1, boxShadow: 'none' }}>
+        <Button variant="contained" onClick={() => navigate(cheminBlog(langueUrl))} disableElevation sx={{ bgcolor: accent, textTransform: 'none', fontWeight: 600, borderRadius: 1, boxShadow: 'none' }}>
           {t('public:blog.backToBlog')}
         </Button>
       </Container>
@@ -59,11 +79,12 @@ export default function BlogPost() {
   }
 
   const formatDate = (iso) =>
-    new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+    new Date(iso).toLocaleDateString(LOCALE_DATE[langue] || 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 
   // articles liés : priorité au même profil, complété par les autres
-  const sameAudience = BLOG_POSTS.filter((p) => p.slug !== post.slug && p.audience === post.audience);
-  const others = BLOG_POSTS.filter((p) => p.slug !== post.slug && p.audience !== post.audience);
+  const memeLangue = articlesDeLangue(langue);
+  const sameAudience = memeLangue.filter((p) => p.slug !== post.slug && p.audience === post.audience);
+  const others = memeLangue.filter((p) => p.slug !== post.slug && p.audience !== post.audience);
   const related = [...sameAudience, ...others].slice(0, 2);
 
   const renderBlock = (block, i) => {
@@ -145,7 +166,7 @@ export default function BlogPost() {
       <Container maxWidth="md">
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
 
-          <Button startIcon={<ArrowBackIcon />} onClick={() => navigate('/blog')} sx={{ color: mutedColor, textTransform: 'none', fontWeight: 600, mb: 1.5, ml: -1, borderRadius: 1, '&:hover': { color: accent } }}>
+          <Button startIcon={<ArrowBackIcon />} onClick={() => navigate(cheminBlog(langue))} sx={{ color: mutedColor, textTransform: 'none', fontWeight: 600, mb: 1.5, ml: -1, borderRadius: 1, '&:hover': { color: accent } }}>
             {t('public:blog.allArticles')}
           </Button>
 
@@ -171,6 +192,25 @@ export default function BlogPost() {
 
           {post.body.map(renderBlock)}
 
+          {/* Questions fréquentes (publiées aussi en FAQPage pour Google, voir seo-prerender.mjs) */}
+          {Array.isArray(post.faq) && post.faq.length > 0 && (
+            <Box component="section" sx={{ mt: 6 }}>
+              <Typography variant="h2" sx={{ fontSize: { xs: '1.4rem', md: '1.7rem' }, fontWeight: 800, color: headingColor, mb: 2.5, letterSpacing: '-0.01em' }}>
+                {t('public:blog.faqTitle', 'Questions fréquentes')}
+              </Typography>
+              {post.faq.map((f, i) => (
+                <Box key={i} sx={{ py: 2, borderTop: `1px solid ${borderColor}` }}>
+                  <Typography component="h3" sx={{ fontWeight: 700, color: headingColor, fontSize: '1.1rem', mb: 0.75, lineHeight: 1.35 }}>
+                    {f.q}
+                  </Typography>
+                  <Typography sx={{ color: textColor, fontSize: '1.05rem', lineHeight: 1.7 }}>
+                    {f.a}
+                  </Typography>
+                </Box>
+              ))}
+            </Box>
+          )}
+
           {/* Articles liés */}
           {related.length > 0 && (
             <>
@@ -182,7 +222,7 @@ export default function BlogPost() {
                 {related.map((r) => (
                   <Box
                     key={r.slug}
-                    onClick={() => navigate(`/blog/${r.slug}`)}
+                    onClick={() => navigate(cheminArticle(r))}
                     sx={{ cursor: 'pointer', borderRadius: 1.5, overflow: 'hidden', border: `1px solid ${borderColor}`, transition: 'border-color 0.2s', '&:hover': { borderColor: `${accent}80` } }}
                   >
                     <Box sx={{ height: 130, borderBottom: `1px solid ${borderColor}`, backgroundImage: `url(${r.cover})`, backgroundSize: 'cover', backgroundPosition: 'top center' }} />

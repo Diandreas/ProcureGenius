@@ -207,7 +207,7 @@ const MessageContent = ({ content, streaming = false, actionResults, actionButto
                   display: 'flex',
                   alignItems: 'center',
                   gap: 0.5,
-                  fontSize: '0.65rem',
+                  fontSize: '0.6875rem',
                   fontWeight: 500,
                 }}
               >

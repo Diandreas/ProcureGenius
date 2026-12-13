@@ -437,3 +437,19 @@ pre {
     cursor: var(--cursor-procura-pointer), pointer !important;
   }
 }
+
+/* Écrans tactiles (téléphone, tablette) : zone de toucher d'environ 44 px pour
+   les petits boutons, sans changer leur apparence. La zone invisible déborde
+   autour du bouton ; les boutons MUI (ButtonBase) sont déjà en position relative. */
+@media (pointer: coarse) {
+  .MuiIconButton-root::after,
+  .MuiButton-sizeSmall::after,
+  .MuiToggleButton-sizeSmall::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
+  }
+  .MuiButton-sizeSmall::after {
+    inset: -8px -4px;
+  }
+}

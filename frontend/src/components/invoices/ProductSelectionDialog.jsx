@@ -59,6 +59,7 @@ function ProductSelectionDialog({
   showVat = false,
   vatRates = [],
   vatExempt = false,
+  showDetails = false, // champ « Détails de l'article » (factures / proformas)
 }) {
   const { t } = useTranslation(['invoices', 'products', 'common']);
   const { format: formatCurrency } = useCurrency();
@@ -335,7 +336,22 @@ function ProductSelectionDialog({
                   }
                   sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
                 />
-              </Grid>
+              </Grid>              {showDetails && (
+                <Grid item xs={12}>
+                  <TextField
+                    fullWidth
+                    multiline
+                    minRows={2}
+                    label={t('invoices:labels.lineDetails', 'Détails de l\'article (optionnel)')}
+                    placeholder={t('invoices:labels.lineDetailsHint', 'Ex. : verres antireflet, indice 1.6, garantie 1 an…')}
+                    helperText={t('invoices:labels.lineDetailsHelp', 'Affiché sous la ligne de l\'article sur la facture / proforma.')}
+                    value={newItem.detailed_description || ''}
+                    onChange={(e) => setNewItem({ ...newItem, detailed_description: e.target.value })}
+                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                  />
+                </Grid>
+              )}
+
               <Grid item xs={12} sm={6}>
                 <TextField
                   fullWidth
@@ -458,7 +474,22 @@ function ProductSelectionDialog({
                   }
                   sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1 } }}
                 />
-              </Grid>
+              </Grid>              {showDetails && (
+                <Grid item xs={12}>
+                  <TextField
+                    fullWidth
+                    multiline
+                    minRows={2}
+                    label={t('invoices:labels.lineDetails', 'Détails de l\'article (optionnel)')}
+                    placeholder={t('invoices:labels.lineDetailsHint', 'Ex. : verres antireflet, indice 1.6, garantie 1 an…')}
+                    helperText={t('invoices:labels.lineDetailsHelp', 'Affiché sous la ligne de l\'article sur la facture / proforma.')}
+                    value={newItem.detailed_description || ''}
+                    onChange={(e) => setNewItem({ ...newItem, detailed_description: e.target.value })}
+                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                  />
+                </Grid>
+              )}
+
               <Grid item xs={12} sm={6}>
                 <TextField
                   fullWidth

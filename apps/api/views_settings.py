@@ -80,6 +80,63 @@ class OrganizationSettingsViewSet(viewsets.ModelViewSet):
                 return Response(avec_langue(serializer.data))
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+    @action(detail=False, methods=['get'], url_path='invoice-template-preview')
+    def invoice_template_preview(self, request):
+        """
+        Aperçu PDF d'un design de facture (Paramètres > Impression).
+        ?template=modern — utilise la dernière facture de l'organisation, ou un
+        exemple fictif créé dans une transaction ANNULÉE (rien n'est enregistré,
+        aucun numéro de facture n'est consommé).
+        """
+        from decimal import Decimal
+        from datetime import date, timedelta
+        from django.db import transaction
+        from django.http import HttpResponse
+        from django.utils import translation
+        from apps.invoicing.models import Invoice, InvoiceItem
+        from .services.pdf_generator_weasy import generate_invoice_pdf_weasy
+
+        org = request.user.organization
+        if not org:
+            return Response({'error': 'Aucune organisation'}, status=status.HTTP_400_BAD_REQUEST)
+        template = request.query_params.get('template') or None
+        language = (request.query_params.get('language')
+                    or getattr(request.user, 'preferred_language', None)
+                    or translation.get_language() or 'fr')
+
+        derniere = Invoice.objects.filter(organization=org).order_by('-created_at').first()
+        if derniere is not None:
+            pdf = generate_invoice_pdf_weasy(derniere, template, language=language).getvalue()
+        else:
+            class _Annuler(Exception):
+                pass
+            pdf = None
+            try:
+                with transaction.atomic():
+                    from apps.accounts.models import Client
+                    client = Client.objects.create(organization=org, name="Client exemple")
+                    inv = Invoice.objects.create(
+                        organization=org, client=client, created_by=request.user,
+                        title="Exemple de facture", description="Aperçu du modèle choisi",
+                        due_date=date.today() + timedelta(days=30), status='draft',
+                        subtotal=0, tax_amount=0, total_amount=0)
+                    for desc, qte, pu in (("Prestation de service", 1, Decimal('25000')),
+                                          ("Produit A", 2, Decimal('7500')),
+                                          ("Produit B", 3, Decimal('2000'))):
+                        InvoiceItem.objects.create(invoice=inv, description=desc, quantity=qte,
+                                                   unit_price=pu, total_price=pu * qte)
+                    if hasattr(inv, 'recalculate_totals'):
+                        inv.recalculate_totals()
+                    inv.refresh_from_db()
+                    pdf = generate_invoice_pdf_weasy(inv, template, language=language).getvalue()
+                    raise _Annuler()
+            except _Annuler:
+                pass
+
+        response = HttpResponse(pdf, content_type='application/pdf')
+        response['Content-Disposition'] = 'inline; filename="apercu-facture.pdf"'
+        return response
+
     @action(detail=False, methods=['post'], url_path='organization/upload_logo')
     def upload_logo(self, request):
         """Upload du logo de l'entreprise"""

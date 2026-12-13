@@ -77,6 +77,8 @@ import ContextualAIPanel from '../components/AI/ContextualAIPanel';
 import { useTranslation } from 'react-i18next';
 import useKeyboardShortcuts from '../hooks/useKeyboardShortcuts';
 import usePushPrompt from '../hooks/usePushPrompt';
+import api from '../services/api';
+import { applyQuoteLabel } from '../utils/quoteLabel';
 import PeriodSelector from '../components/dashboard/PeriodSelector';
 
 const drawerWidth = 240;
@@ -179,6 +181,15 @@ function MainLayout() {
   useKeyboardShortcuts();
   // Demander permission push au bon moment (après 1ère facture ou J+2)
   usePushPrompt();
+
+  // Appellation des devis (« Devis » ou « Facture proforma ») choisie dans les Paramètres
+  useEffect(() => {
+    let annule = false;
+    api.get('/settings/all/')
+      .then((res) => { if (!annule) applyQuoteLabel(res.data?.quoteLabel ?? res.data?.quote_label); })
+      .catch(() => { /* hors ligne : valeur gardée sur l'appareil */ });
+    return () => { annule = true; };
+  }, []);
 
   useEffect(() => {
     const handlePeriodChange = (event) => {

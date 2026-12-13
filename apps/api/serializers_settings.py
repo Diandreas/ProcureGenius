@@ -79,6 +79,7 @@ class OrganizationSettingsSerializer(CamelCaseSerializer):
             'print_margins',
             'include_qr_code',
             'print_colors',
+            'invoice_template', 'quote_label',
             # Sécurité
             'session_timeout',
             'require_strong_passwords',

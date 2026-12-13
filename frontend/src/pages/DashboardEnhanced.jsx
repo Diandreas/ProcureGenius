@@ -555,7 +555,7 @@ function DashboardEnhanced() {
                       <Typography sx={{ fontWeight: 800, fontSize: '0.95rem', lineHeight: 1.15, color: 'text.primary', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
                         {stat.value}
                       </Typography>
-                      <Typography sx={{ fontSize: '0.62rem', fontWeight: 600, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.04em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <Typography sx={{ fontSize: '0.6875rem', fontWeight: 600, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.04em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {stat.title}
                       </Typography>
                     </Box>
@@ -829,7 +829,7 @@ function DashboardEnhanced() {
                         {React.cloneElement(stat.icon, { sx: { fontSize: '1rem', color: stat.color } })}
                       </Box>
                       {comparison && compare && (
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25, color: comparison.color, fontSize: '0.68rem', fontWeight: 700 }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25, color: comparison.color, fontSize: '0.6875rem', fontWeight: 700 }}>
                           {comparison.icon}{comparison.value}%
                         </Box>
                       )}
@@ -837,7 +837,7 @@ function DashboardEnhanced() {
                     <Typography title={String(stat.value ?? '')} sx={{ fontWeight: 800, fontSize: '1.25rem', lineHeight: 1.15, color: 'text.primary', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', mb: 0.125 }}>
                       {stat.value}
                     </Typography>
-                    <Typography sx={{ fontSize: '0.68rem', fontWeight: 600, color: 'text.disabled', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                    <Typography sx={{ fontSize: '0.6875rem', fontWeight: 600, color: 'text.disabled', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                       {stat.title}
                     </Typography>
                   </CardContent>

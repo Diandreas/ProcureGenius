@@ -738,6 +738,15 @@ class Invoice(models.Model):
             self.created_by.organization if self.created_by_id else None
         )
 
+        # Devis appelés « Facture proforma » dans les Paramètres : numéros PRO-AAAA-xxxxx
+        if self.status == 'quote' and organization:
+            try:
+                from apps.invoicing.richtext import get_quote_label
+                if get_quote_label(organization) == 'proforma':
+                    prefix = "PRO"
+            except Exception:
+                pass
+
         if organization:
             number_prefix = f"{prefix}-{year}-"
             last_doc = Invoice.objects.filter(

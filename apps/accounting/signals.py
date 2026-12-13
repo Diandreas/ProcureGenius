@@ -477,3 +477,25 @@ def on_organization_created(sender, instance, created, **kwargs):
         setup_accounting_for_org(instance)
     except Exception:
         logger.exception("Plan comptable non initialisé pour l'organisation %s", instance.pk)
+
+
+
+# --- Suppression d'une facture / d'un paiement : la comptabilité suit ---
+# Sans cela, les écritures restaient orphelines (source_invoice/source_payment
+# passés à NULL) et faussaient la balance, le 411 et la caisse.
+from django.db.models.signals import pre_delete as _pre_delete
+from django.db.models import Q as _Q
+
+
+@receiver(_pre_delete, sender=Invoice)
+def on_invoice_delete_cleanup_entries(sender, instance, **kwargs):
+    from apps.accounting.models import JournalEntry
+    JournalEntry.objects.filter(
+        _Q(source_invoice=instance) | _Q(source_payment__invoice=instance)
+    ).delete()
+
+
+@receiver(_pre_delete, sender=Payment)
+def on_payment_delete_cleanup_entries(sender, instance, **kwargs):
+    from apps.accounting.models import JournalEntry
+    JournalEntry.objects.filter(source_payment=instance).delete()

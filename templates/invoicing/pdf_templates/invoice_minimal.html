@@ -2,7 +2,7 @@
 <html lang="{{ LANGUAGE_CODE|default:'fr' }}">
 <head>
     <meta charset="UTF-8">
-    <title>{% if invoice.status == "quote" %}{% trans "Quote" %}{% else %}{% trans "Invoice" %}{% endif %} {{ invoice.invoice_number }}</title>
+    <title>{% if invoice.status == "quote" %}{{ quote_word|default:"Devis" }}{% else %}{% if language == 'en' %}Invoice{% else %}Facture{% endif %}{% endif %} {{ invoice.invoice_number }}</title>
     <style>
         @page {
             {% if paper_size == 'thermal_80' %}
@@ -304,6 +304,14 @@
             text-transform: uppercase;
             letter-spacing: 0.8px;
         }
+    
+        /* Détails par article et description en texte enrichi */
+        .item-details { font-size: 7.6pt; color: #6b7280; margin-top: 2px; line-height: 1.35; font-weight: normal; white-space: normal; }
+        .rich p { margin: 0 0 3px 0; }
+        .rich ul, .rich ol { margin: 2px 0 3px 14px; padding: 0; }
+        .rich li { margin: 0 0 1px 0; }
+        .rich h1, .rich h2, .rich h3, .rich h4 { font-size: 10pt; margin: 3px 0; }
+        .rich blockquote { margin: 3px 0; padding-left: 6px; border-left: 2px solid #d1d5db; }
     </style>
 </head>
 <body>
@@ -341,7 +349,7 @@
 
     <!-- Invoice Title -->
     <div class="invoice-header">
-        <div class="invoice-title">{% if invoice.status == "quote" %}{% trans "Quote" %}{% else %}{% trans "Invoice" %}{% endif %}</div>
+        <div class="invoice-title">{% if invoice.status == "quote" %}{{ quote_word|default:"Devis" }}{% else %}{% if language == 'en' %}Invoice{% else %}Facture{% endif %}{% endif %}</div>
         <div class="invoice-number">{{ invoice.invoice_number }}</div>
         <div class="accent-line"></div>
     </div>
@@ -351,26 +359,26 @@
         <table class="info-row">
             <tr>
                 <td class="info-col">
-                    <div class="info-label">{% trans "Details" %}</div>
+                    <div class="info-label">{% if language == 'en' %}Details{% else %}Détails{% endif %}</div>
                     <div class="info-content">
-                        <p><strong>{% if invoice.title %}{{ invoice.title }}{% else %}{% trans "Untitled" %}{% endif %}</strong></p>
-                        {% if invoice.description %}<p>{{ invoice.description }}</p>{% endif %}
-                        {% if issue_date %}<p>{% trans "Issue Date" %}: {{ issue_date|date:"d/m/Y" }}</p>{% endif %}
-                        {% if due_date %}<p>{% trans "Due Date" %}: {{ due_date|date:"d/m/Y" }}</p>{% endif %}
+                        <p><strong>{% if invoice.title %}{{ invoice.title }}{% else %}{% if language == 'en' %}Untitled{% else %}Sans titre{% endif %}{% endif %}</strong></p>
+                        {% if description_html %}<div class="rich">{{ description_html|safe }}</div>{% endif %}
+                        {% if issue_date %}<p>{% if language == 'en' %}Issue Date{% else %}Date d'émission{% endif %}: {{ issue_date|date:"d/m/Y" }}</p>{% endif %}
+                        {% if due_date %}<p>{% if language == 'en' %}Due Date{% else %}Date d'échéance{% endif %}: {{ due_date|date:"d/m/Y" }}</p>{% endif %}
                         {% if invoice.status == 'paid' %}
-                        <p style="color: #10b981; font-weight: 600; margin-top: 8px;">{% trans "Status" %}: {% trans "PAID" %}</p>
+                        <p style="color: #10b981; font-weight: 600; margin-top: 8px;">{% if language == 'en' %}Status{% else %}Statut{% endif %}: {% if language == 'en' %}PAID{% else %}PAYÉE{% endif %}</p>
                         {% elif invoice.status == 'sent' %}
-                        <p style="color: {{ brand_color|default:'#2563eb' }}; font-weight: 600; margin-top: 8px;">{% trans "Status" %}: {% trans "SENT" %}</p>
+                        <p style="color: {{ brand_color|default:'#2563eb' }}; font-weight: 600; margin-top: 8px;">{% if language == 'en' %}Status{% else %}Statut{% endif %}: {% if language == 'en' %}SENT{% else %}ENVOYÉE{% endif %}</p>
                         {% elif invoice.status == 'draft' %}
-                        <p style="color: #666666; font-weight: 600; margin-top: 8px;">{% trans "Status" %}: {% trans "DRAFT" %}</p>
+                        <p style="color: #666666; font-weight: 600; margin-top: 8px;">{% if language == 'en' %}Status{% else %}Statut{% endif %}: {% if language == 'en' %}DRAFT{% else %}BROUILLON{% endif %}</p>
                         {% elif invoice.status == 'overdue' %}
-                        <p style="color: #ef4444; font-weight: 600; margin-top: 8px;">{% trans "Status" %}: {% trans "OVERDUE" %}</p>
+                        <p style="color: #ef4444; font-weight: 600; margin-top: 8px;">{% if language == 'en' %}Status{% else %}Statut{% endif %}: {% if language == 'en' %}OVERDUE{% else %}EN RETARD{% endif %}</p>
                         {% endif %}
                     </div>
                 </td>
                 {% if client %}
                 <td class="info-col">
-                    <div class="info-label">{% trans "Billed To" %}</div>
+                    <div class="info-label">{% if language == 'en' %}Billed To{% else %}Facturé à{% endif %}</div>
                     <div class="info-content">
                         <p><strong>{{ client.name }}</strong></p>
                         {% if client.email %}<p>{{ client.email }}</p>{% endif %}
@@ -386,25 +394,25 @@
     <table class="items-table">
         <thead>
             <tr>
-                <th style="width: 15%;">{% trans "Reference" %}</th>
-                <th style="width: 42%;">{% trans "Description" %}</th>
-                <th style="width: 12%;" class="text-center">{% trans "Qty" %}</th>
-                <th style="width: 15%;" class="text-right">{% trans "Unit Price" %}</th>
-                <th style="width: 16%;" class="text-right">{% trans "Total" %}</th>
+                <th style="width: 15%;">{% if language == 'en' %}Reference{% else %}Référence{% endif %}</th>
+                <th style="width: 42%;">{% if language == 'en' %}Description{% else %}Description{% endif %}</th>
+                <th style="width: 12%;" class="text-center">{% if language == 'en' %}Qty{% else %}Qté{% endif %}</th>
+                <th style="width: 15%;" class="text-right">{% if language == 'en' %}Unit Price{% else %}Prix unitaire{% endif %}</th>
+                <th style="width: 16%;" class="text-right">{% if language == 'en' %}Total{% else %}Total{% endif %}</th>
             </tr>
         </thead>
         <tbody>
             {% for item in items %}
             <tr>
                 <td>{{ item.product_reference|default:"—" }}</td>
-                <td>{{ item.description|default:"—" }}</td>
+                <td>{{ item.description|default:"—" }}{% if item.detailed_description %}<div class="item-details">{{ item.detailed_description|linebreaksbr }}</div>{% endif %}</td>
                 <td class="text-center">{{ item.quantity|default:0 }}</td>
                 <td class="text-right">{{ item.unit_price|default:0|money:organization.currency }}</td>
                 <td class="text-right">{{ item.quantity|default:0|mul:item.unit_price|default:0|money:organization.currency }}</td>
             </tr>
             {% empty %}
             <tr>
-                <td colspan="5" style="text-align: center; padding: 25px; color: #cccccc;">{% trans "No items" %}</td>
+                <td colspan="5" style="text-align: center; padding: 25px; color: #cccccc;">{% if language == 'en' %}No items{% else %}Aucun article{% endif %}</td>
             </tr>
             {% endfor %}
         </tbody>
@@ -459,22 +467,22 @@
                 {% if qr_code_base64 %}
                 <td class="footer-qr">
                     <img src="{{ qr_code_base64 }}" alt="QR Code">
-                    <div class="qr-caption">{% trans "Verification" %}</div>
+                    <div class="qr-caption">{% if language == 'en' %}Verification{% else %}Vérification{% endif %}</div>
                 </td>
                 {% endif %}
                 <td class="footer-details">
                     {% if organization.name %}<div class="footer-company">{{ organization.name }}</div>{% endif %}
                     <div class="footer-info">
                         {% if organization.address %}{{ organization.address|striptags|truncatewords:15 }}<br>{% endif %}
-                        {% if organization.phone %}{% trans "Phone" %}: {{ organization.phone }}{% endif %}
+                        {% if organization.phone %}{% if language == 'en' %}Phone{% else %}Téléphone{% endif %}: {{ organization.phone }}{% endif %}
                         {% if organization.email %} • Email: {{ organization.email }}{% endif %}
                         {# Coordonnées bancaires (optionnel) #}
                         {% if organization.bank_account %}
-                            <br><strong>{% trans "Bank" %}:</strong> {{ organization.bank_name|default:"" }}{% if organization.bank_name %} • {% endif %}{% trans "Account" %}: {{ organization.bank_account }}
+                            <br><strong>{% if language == 'en' %}Bank{% else %}Banque{% endif %}:</strong> {{ organization.bank_name|default:"" }}{% if organization.bank_name %} • {% endif %}{% if language == 'en' %}Account{% else %}Compte{% endif %}: {{ organization.bank_account }}
                         {% endif %}
                     </div>
                     <div class="footer-meta">
-                        {% trans "Document generated on" %} {% now "d/m/Y" %}
+                        {% if language == 'en' %}Document generated on{% else %}Document généré le{% endif %} {% now "d/m/Y" %}
                     </div>
                 </td>
             </tr>

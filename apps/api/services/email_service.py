@@ -1,4 +1,5 @@
 """
+from apps.invoicing.richtext import sanitize_html as _rt_html, html_to_text as _rt_text
 Service d'envoi d'emails pour les factures et documents
 """
 from django.core.mail import EmailMessage
@@ -19,7 +20,7 @@ class InvoiceEmailService:
     """Service pour envoyer des factures par email avec PDF attaché"""
 
     @staticmethod
-    def send_invoice_email(invoice, recipient_email=None, template_type='classic', custom_message=None, language='fr'):
+    def send_invoice_email(invoice, recipient_email=None, template_type=None, custom_message=None, language='fr'):
         """
         Envoie une facture par email avec le PDF en pièce jointe
 
@@ -252,7 +253,7 @@ Procura
                             </div>
                         </div>
 
-                        {f'<p><strong>{_("Description")}:</strong> {invoice.description}</p>' if invoice.description else ''}
+                        {f'<div><strong>{_("Description")}:</strong> {_rt_html(invoice.description)}</div>' if invoice.description else ''}
 
                         <p>{_('The PDF of your invoice is attached to this email.')}</p>
 
@@ -294,7 +295,7 @@ Procura
 {'- ' + due_date_label + ': ' + invoice.due_date.strftime('%d/%m/%Y') if hasattr(invoice, 'due_date') and invoice.due_date else ''}
 - {total_amount_label}: {invoice.total_amount:.2f} {getattr(invoice, 'currency', '') or 'XAF'}
 
-{f'{description_label}: {invoice.description}' if invoice.description else ''}
+{f'{description_label}: {_rt_text(invoice.description)}' if invoice.description else ''}
 
 {contact_us}
 

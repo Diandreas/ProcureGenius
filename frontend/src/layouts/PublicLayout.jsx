@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { cheminLangue } from '../seo/site';
 import { useSelector } from 'react-redux';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Box, Container, Typography, Button, Divider, useTheme } from '@mui/material';
@@ -11,6 +12,8 @@ import useLienPublic from '../hooks/useLienPublic';
 
 export default function PublicLayout() {
   const { t, i18n } = useTranslation(['landing', 'public']);
+  // Blog dans la langue affichée : /blog, /en/blog, /de/blog
+  const lienBlog = cheminLangue('/blog', (i18n.resolvedLanguage || i18n.language || 'fr').slice(0, 2));
   const lien = useLienPublic();
   const navigate = useNavigate();
   const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
@@ -133,7 +136,7 @@ export default function PublicLayout() {
                 </Button>
                 <Button
                   component="a"
-                  href="/blog"
+                  href={lienBlog}
                   sx={{
                     color: isDark ? 'rgba(255,255,255,0.8)' : 'rgba(0,0,0,0.7)',
                     textTransform: 'none',
@@ -220,7 +223,7 @@ export default function PublicLayout() {
           <Box component="nav" sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 1.5, rowGap: 0.25 }}>
             <Typography component="a" href="/help/faq" sx={footerLinkSx}>{t('landing:footer.faq')}</Typography>
             <Typography component="a" href={lien('/support')} sx={footerLinkSx}>{t('public:compactFooter.support')}</Typography>
-            <Typography component="a" href="/blog" sx={footerLinkSx}>{t('landing:nav.blog')}</Typography>
+            <Typography component="a" href={lienBlog} sx={footerLinkSx}>{t('landing:nav.blog')}</Typography>
             <Typography component="a" href={lien('/privacy')} sx={footerLinkSx}>{t('public:compactFooter.privacy')}</Typography>
             <Typography component="a" href={lien('/terms')} sx={footerLinkSx}>{t('public:compactFooter.terms')}</Typography>
           </Box>
@@ -275,7 +278,7 @@ export default function PublicLayout() {
               </Box>
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
                 <Typography sx={{ color: isDark ? '#fff' : '#0f172a', fontWeight: 700, fontSize: '0.9rem', mb: 1 }}>{t('landing:footer.resources')}</Typography>
-                <Typography component="a" href="/blog" sx={{ color: isDark ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.6)', fontSize: '0.85rem', textDecoration: 'none', '&:hover': { color: '#2563eb' } }}>{t('landing:nav.blog')}</Typography>
+                <Typography component="a" href={lienBlog} sx={{ color: isDark ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.6)', fontSize: '0.85rem', textDecoration: 'none', '&:hover': { color: '#2563eb' } }}>{t('landing:nav.blog')}</Typography>
                 <Typography component="a" href="/help" sx={{ color: isDark ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.6)', fontSize: '0.85rem', textDecoration: 'none', '&:hover': { color: '#2563eb' } }}>{t('landing:nav.documentation')}</Typography>
                 <Typography component="a" href="/help/faq" sx={{ color: isDark ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.6)', fontSize: '0.85rem', textDecoration: 'none', '&:hover': { color: '#2563eb' } }}>{t('landing:footer.faq')}</Typography>
                 <Typography component="a" href={lien('/support')} sx={{ color: isDark ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.6)', fontSize: '0.85rem', textDecoration: 'none', '&:hover': { color: '#2563eb' } }}>{t('landing:footer.support')}</Typography>

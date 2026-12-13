@@ -65,6 +65,7 @@ import {
   Payment,
   PictureAsPdf,
   Description,
+  WhatsApp,
   ChevronRight,
 } from '@mui/icons-material';
 import { useSnackbar } from 'notistack';
@@ -72,7 +73,7 @@ import { useTranslation } from 'react-i18next';
 import i18n from '../../i18n/config';
 import LoadingState from '../../components/LoadingState';
 import ErrorState from '../../components/ErrorState';
-import { invoicesAPI } from '../../services/api';
+import api, { invoicesAPI } from '../../services/api';
 import { offlineData } from '../../services/offline/entities';
 import { isOffline, newUuid } from '../../services/offline';
 import useOnline from '../../hooks/useOnline';
@@ -86,6 +87,7 @@ import { useHeader } from '../../contexts/HeaderContext';
 import usePdfViewer from '../../hooks/usePdfViewer';
 import PdfViewerDialog from '../../components/pdf/PdfViewerDialog';
 import { isNativePlatform } from '../../utils/platform';
+import { sanitizeHtml, isRichTextEmpty } from '../../utils/richText';
 import useVatSettings from '../../hooks/useVatSettings';
 import VatRateSelect from '../../components/invoices/VatRateSelect';
 import { computeVat, exemptionMentionKey, formatRate, hasLineRates, toNumber, LEGAL_MENTION_DEFAULTS } from '../../utils/vat';
@@ -116,7 +118,8 @@ function InvoiceDetail() {
   const [markPaidDialogOpen, setMarkPaidDialogOpen] = useState(false);
   const [addItemDialogOpen, setAddItemDialogOpen] = useState(false);
   const [pdfDialogOpen, setPdfDialogOpen] = useState(false);
-  const [selectedTemplate, setSelectedTemplate] = useState(TEMPLATE_TYPES.CLASSIC);
+  // Le modèle de facture se choisit une fois dans Paramètres > Impression.
+  const selectedTemplate = null;
   // Format d'impression : reglage « Taille du papier » de l'organisation, modifiable ici
   const [printFormat, setPrintFormat] = useState(defaultPrintFormat);
   const [printing, setPrinting] = useState(false);
@@ -400,6 +403,24 @@ function InvoiceDetail() {
     }
   };
 
+  // Envoi par WhatsApp : ouvre la conversation du client avec le message prêt et le lien
+  // vers le PDF (lien « cliquer pour discuter » officiel, aucune automatisation).
+  const handleSendWhatsApp = async () => {
+    // Ouvrir la fenêtre tout de suite (sinon le navigateur bloque l'ouverture après l'attente)
+    const fenetre = isNativePlatform() ? null : window.open('', '_blank');
+    try {
+      const { data } = await api.get(`/invoices/${id}/whatsapp-link/`);
+      const url = `https://wa.me/${data.phone || ''}?text=${encodeURIComponent(data.message)}`;
+      if (fenetre) fenetre.location.href = url; else window.open(url, '_blank');
+      if (!data.has_phone) {
+        enqueueSnackbar(t('invoices:messages.whatsappNoPhone', 'Le client n\'a pas de numéro : choisissez le contact dans WhatsApp.'), { variant: 'info' });
+      }
+    } catch (error) {
+      if (fenetre) fenetre.close();
+      enqueueSnackbar(t('invoices:messages.whatsappError', 'Impossible de préparer le message WhatsApp.'), { variant: 'error' });
+    }
+  };
+
   const handleSendEmail = async () => {
     if (!emailData.recipient_email) {
       enqueueSnackbar(t('invoices:messages.emailRequired'), { variant: 'error' });
@@ -556,14 +577,18 @@ function InvoiceDetail() {
             label={isOverdue() ? t('invoices:labels.daysOverdue', { days: getDaysOverdue() }) : getStatusLabel(invoice.status)}
             color={isOverdue() ? 'error' : getStatusColor(invoice.status)}
             size="small"
-            sx={{ fontSize: '0.65rem', height: 22, fontWeight: 600, '& .MuiChip-icon': { fontSize: '0.9rem' }, flexShrink: 0 }}
+            sx={{ fontSize: '0.6875rem', height: 22, fontWeight: 600, '& .MuiChip-icon': { fontSize: '0.9rem' }, flexShrink: 0 }}
           />
         </Box>
 
-        {invoice.description && (
-          <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.75rem', mt: 0.75, lineHeight: 1.4 }}>
-            {invoice.description}
-          </Typography>
+        {invoice.description && !isRichTextEmpty(invoice.description) && (
+          <Typography
+            component="div"
+            variant="body2"
+            color="text.secondary"
+            sx={{ fontSize: '0.8rem', mt: 0.75, lineHeight: 1.45, '& p': { m: 0 }, '& ul, & ol': { my: 0.25, pl: 2.5 }, '& h3': { fontSize: '0.9rem', my: 0.5 } }}
+            dangerouslySetInnerHTML={{ __html: sanitizeHtml(invoice.description) }}
+          />
         )}
 
         <Stack direction="row" spacing={0.5} justifyContent="center" sx={{ display: 'none' }}>
@@ -613,6 +638,19 @@ function InvoiceDetail() {
                 <Email sx={{ fontSize: '1.1rem' }} />
               </IconButton>
             </span>
+          </Tooltip>
+          <Tooltip title={t('invoices:buttons.sendWhatsApp', 'Envoyer par WhatsApp')} arrow>
+            <IconButton
+              size="small"
+              onClick={handleSendWhatsApp}
+              sx={{
+                bgcolor: '#e7f8ee', color: '#1faa53', width: 32, height: 32, borderRadius: 1,
+                '&:hover': { bgcolor: '#25d366', color: 'white', transform: 'translateY(-2px)' },
+                transition: 'all 0.2s',
+              }}
+            >
+              <WhatsApp sx={{ fontSize: '1.1rem' }} />
+            </IconButton>
           </Tooltip>
           <IconButton
             size="small"
@@ -800,6 +838,14 @@ function InvoiceDetail() {
             </Tooltip>
             <Button
               variant="outlined"
+              startIcon={<WhatsApp />}
+              onClick={handleSendWhatsApp}
+              sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600, color: '#1faa53', borderColor: '#25d366', '&:hover': { borderColor: '#1faa53', bgcolor: '#e7f8ee' } }}
+            >
+              {t('invoices:buttons.sendWhatsApp', 'WhatsApp')}
+            </Button>
+            <Button
+              variant="outlined"
               startIcon={<Edit />}
               onClick={handleEdit}
               sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600 }}
@@ -850,6 +896,13 @@ function InvoiceDetail() {
                 </MenuItem>,
                 'email'
               )}
+              {onlineOnly(
+                <MenuItem disabled={!online} onClick={() => { setAnchorEl(null); handleSendWhatsApp(); }}>
+                  <WhatsApp fontSize="small" sx={{ mr: 1, color: '#25d366' }} />
+                  {t('invoices:buttons.sendWhatsApp', 'Envoyer par WhatsApp')}
+                </MenuItem>,
+                'whatsapp'
+              )}
               {(['sent', 'pending'].includes(invoice.status) || isOverdue()) && onlineOnly(
                 <MenuItem disabled={!online} onClick={() => { setMarkPaidDialogOpen(true); setAnchorEl(null); }}>
                   <Payment fontSize="small" sx={{ mr: 1, color: 'success.main' }} />
@@ -894,7 +947,7 @@ function InvoiceDetail() {
                 label={isOverdue() ? t('invoices:labels.daysOverdue', { days: getDaysOverdue() }) : getStatusLabel(invoice.status)}
                 color={isOverdue() ? 'error' : getStatusColor(invoice.status)}
                 size="small"
-                sx={{ fontSize: '0.62rem', height: 22, fontWeight: 700, flexShrink: 0, '& .MuiChip-icon': { fontSize: '0.9rem' } }}
+                sx={{ fontSize: '0.6875rem', height: 22, fontWeight: 700, flexShrink: 0, '& .MuiChip-icon': { fontSize: '0.9rem' } }}
               />
             </Box>
             <Typography sx={{ fontWeight: 800, fontSize: '1.45rem', mt: 0.5, lineHeight: 1.2, letterSpacing: '-0.02em' }}>{formatCurrency(invoice.total_amount || 0)}</Typography>
@@ -916,10 +969,13 @@ function InvoiceDetail() {
                     onClick={() => item.product && navigate(`/products/${item.product}`)}>
                     {item.description}
                   </Typography>
-                  <Typography sx={{ fontSize: '0.68rem', color: 'text.disabled' }}>
+                  <Typography sx={{ fontSize: '0.6875rem', color: 'text.disabled' }}>
                     {item.quantity} × {formatCurrency(item.unit_price)}
                     {invoiceHasLineRates && ` · ${t('invoices:vat.rateShort', { rate: formatRate(item.tax_rate, i18n.language) })}`}
                   </Typography>
+                  {item.detailed_description && (
+                    <Typography sx={{ fontSize: '0.7rem', color: 'text.secondary', whiteSpace: 'pre-line' }}>{item.detailed_description}</Typography>
+                  )}
                 </Box>
                 <Typography sx={{ fontSize: '0.82rem', fontWeight: 700, whiteSpace: 'nowrap' }}>{formatCurrency(item.total_price)}</Typography>
               </Box>
@@ -962,7 +1018,7 @@ function InvoiceDetail() {
                   { label: t('invoices:payments.balance'), value: paymentsInfo.balance_due, color: paymentsInfo.balance_due <= 0 ? 'success.main' : 'error.main' },
                 ].map((b) => (
                   <Box key={b.label} sx={{ flex: 1, p: 1, borderRadius: 1.5, textAlign: 'center', boxShadow: th => neuShadows.shadowInset(th) }}>
-                    <Typography sx={{ fontSize: '0.58rem', color: 'text.secondary', textTransform: 'uppercase', display: 'block' }}>{b.label}</Typography>
+                    <Typography sx={{ fontSize: '0.6875rem', color: 'text.secondary', textTransform: 'uppercase', display: 'block' }}>{b.label}</Typography>
                     <Typography sx={{ fontWeight: 800, fontSize: '0.72rem', color: b.color }}>{formatCurrency(b.value)}</Typography>
                   </Box>
                 ))}
@@ -976,7 +1032,7 @@ function InvoiceDetail() {
                   <Box key={p.id} sx={{ display: 'flex', alignItems: 'center', gap: 1, p: 0.9, borderRadius: 1.5, boxShadow: th => neuShadows.shadowInset(th) }}>
                     <Box sx={{ flex: 1, minWidth: 0 }}>
                       <Typography sx={{ fontSize: '0.72rem', fontWeight: 600 }}>{formatDate(p.payment_date)} · {paymentMethodLabel(p.payment_method, t)}</Typography>
-                      {p.reference_number && <Typography sx={{ fontSize: '0.62rem', color: 'text.secondary' }}>{p.reference_number}</Typography>}
+                      {p.reference_number && <Typography sx={{ fontSize: '0.6875rem', color: 'text.secondary' }}>{p.reference_number}</Typography>}
                     </Box>
                     {p._pending && <Chip size="small" color={p._failed ? 'error' : 'warning'} variant="outlined" label={t(p._failed ? 'offline:status.failed' : 'offline:status.pending')} sx={{ height: 18, fontSize: '0.58rem', fontWeight: 700 }} />}
                     <Typography sx={{ fontSize: '0.78rem', fontWeight: 700, color: p._pending ? 'text.secondary' : 'success.main', whiteSpace: 'nowrap' }}>{formatCurrency(p.amount)}</Typography>
@@ -1095,6 +1151,9 @@ function InvoiceDetail() {
                           {item.product ? (
                             <Box component="span" onClick={() => navigate(`/products/${item.product}`)} sx={{ cursor: 'pointer', color: 'primary.main', '&:hover': { textDecoration: 'underline' } }}>{item.description}</Box>
                           ) : item.description}
+                          {item.detailed_description && (
+                            <Box sx={{ fontSize: '0.74rem', color: 'text.secondary', whiteSpace: 'pre-line', mt: 0.25 }}>{item.detailed_description}</Box>
+                          )}
                         </TableCell>
                         <TableCell align="right" sx={{ fontSize: '0.82rem' }}>{item.quantity}</TableCell>
                         <TableCell align="right" sx={{ fontSize: '0.82rem', whiteSpace: 'nowrap' }}>{formatCurrency(item.unit_price)}</TableCell>
@@ -1149,7 +1208,7 @@ function InvoiceDetail() {
                   ].map((b) => (
                     <Grid item xs={4} key={b.label}>
                       <Box sx={{ px: 1.5, py: 1, borderRadius: 1.5, textAlign: 'center', boxShadow: th => neuShadows.shadowInset(th) }}>
-                        <Typography sx={{ fontSize: '0.62rem', color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.03em', display: 'block' }}>{b.label}</Typography>
+                        <Typography sx={{ fontSize: '0.6875rem', color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.03em', display: 'block' }}>{b.label}</Typography>
                         <Typography sx={{ fontWeight: 800, fontSize: '0.95rem', color: b.color }}>{formatCurrency(b.value)}</Typography>
                       </Box>
                     </Grid>
@@ -1165,10 +1224,10 @@ function InvoiceDetail() {
                 <Table size="small" sx={{ '& td, & th': { borderColor: th => alpha(th.palette.divider, 0.5) } }}>
                   <TableHead>
                     <TableRow>
-                      <TableCell sx={{ fontWeight: 700, fontSize: '0.68rem', color: 'text.secondary' }}>{t('invoices:payments.columns.date')}</TableCell>
-                      <TableCell sx={{ fontWeight: 700, fontSize: '0.68rem', color: 'text.secondary' }}>{t('invoices:payments.columns.method')}</TableCell>
-                      <TableCell sx={{ fontWeight: 700, fontSize: '0.68rem', color: 'text.secondary' }}>{t('invoices:payments.columns.reference')}</TableCell>
-                      <TableCell align="right" sx={{ fontWeight: 700, fontSize: '0.68rem', color: 'text.secondary' }}>{t('invoices:payments.columns.amount')}</TableCell>
+                      <TableCell sx={{ fontWeight: 700, fontSize: '0.6875rem', color: 'text.secondary' }}>{t('invoices:payments.columns.date')}</TableCell>
+                      <TableCell sx={{ fontWeight: 700, fontSize: '0.6875rem', color: 'text.secondary' }}>{t('invoices:payments.columns.method')}</TableCell>
+                      <TableCell sx={{ fontWeight: 700, fontSize: '0.6875rem', color: 'text.secondary' }}>{t('invoices:payments.columns.reference')}</TableCell>
+                      <TableCell align="right" sx={{ fontWeight: 700, fontSize: '0.6875rem', color: 'text.secondary' }}>{t('invoices:payments.columns.amount')}</TableCell>
                       <TableCell />
                     </TableRow>
                   </TableHead>
@@ -1181,7 +1240,7 @@ function InvoiceDetail() {
                         <TableCell align="right" sx={{ fontSize: '0.85rem', fontWeight: 700, color: p._pending ? 'text.secondary' : 'success.main' }}>{formatCurrency(p.amount)}</TableCell>
                         <TableCell align="right" sx={{ py: 0.5 }}>
                           {p._pending ? (
-                            <Chip size="small" color={p._failed ? 'error' : 'warning'} variant="outlined" label={t(p._failed ? 'offline:status.failed' : 'offline:status.pending')} sx={{ height: 20, fontSize: '0.62rem', fontWeight: 700 }} />
+                            <Chip size="small" color={p._failed ? 'error' : 'warning'} variant="outlined" label={t(p._failed ? 'offline:status.failed' : 'offline:status.pending')} sx={{ height: 20, fontSize: '0.6875rem', fontWeight: 700 }} />
                           ) : (
                             <Tooltip title={!online ? t('offline:unavailable') : p.can_delete ? t('invoices:payments.deleteTooltip') : t('invoices:payments.deleteLocked')}>
                               <span><IconButton size="small" color="error" onClick={() => handleDeletePayment(p.id)} disabled={!online || !p.can_delete}><Delete fontSize="small" /></IconButton></span>
@@ -1347,19 +1406,7 @@ function InvoiceDetail() {
                 />
               </Grid>
               <Grid item xs={12}>
-                <FormControl fullWidth>
-                  <InputLabel>{t('invoices:fields.invoiceTemplate')}</InputLabel>
-                  <Select
-                    value={selectedTemplate}
-                    onChange={(e) => setSelectedTemplate(e.target.value)}
-                    label={t('invoices:fields.invoiceTemplate')}
-                  >
-                    <MenuItem value={TEMPLATE_TYPES.CLASSIC}>{t('invoices:templates.classic')}</MenuItem>
-                    <MenuItem value={TEMPLATE_TYPES.MODERN}>{t('invoices:templates.modern')}</MenuItem>
-                    <MenuItem value={TEMPLATE_TYPES.MINIMAL}>{t('invoices:templates.minimal')}</MenuItem>
-                    <MenuItem value={TEMPLATE_TYPES.PROFESSIONAL}>{t('invoices:templates.professional')}</MenuItem>
-                  </Select>
-                </FormControl>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{t('invoices:messages.templateFromSettings', 'Modèle de facture : celui choisi dans Paramètres > Impression.')}</Typography>
               </Grid>
               <Grid item xs={12}>
                 <TextField
@@ -1619,19 +1666,7 @@ function InvoiceDetail() {
         <DialogTitle>{t('invoices:dialogs.generatePdf')}</DialogTitle>
         <DialogContent>
           <Box sx={{ mt: 2 }}>
-            <FormControl fullWidth sx={{ mb: 2 }}>
-              <InputLabel>{t('invoices:fields.invoiceTemplate')}</InputLabel>
-              <Select
-                value={selectedTemplate}
-                onChange={(e) => setSelectedTemplate(e.target.value)}
-                label={t('invoices:fields.invoiceTemplate')}
-              >
-                <MenuItem value={TEMPLATE_TYPES.CLASSIC}>{t('invoices:templates.classic')}</MenuItem>
-                <MenuItem value={TEMPLATE_TYPES.MODERN}>{t('invoices:templates.modern')}</MenuItem>
-                <MenuItem value={TEMPLATE_TYPES.MINIMAL}>{t('invoices:templates.minimal')}</MenuItem>
-                <MenuItem value={TEMPLATE_TYPES.PROFESSIONAL}>{t('invoices:templates.professional')}</MenuItem>
-              </Select>
-            </FormControl>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{t('invoices:messages.templateFromSettings', 'Modèle de facture : celui choisi dans Paramètres > Impression.')}</Typography>
             <FormControl fullWidth sx={{ mb: 2 }}>
               <InputLabel>{t('invoices:print.format', "Format d'impression")}</InputLabel>
               <Select

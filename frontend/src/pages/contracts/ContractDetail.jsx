@@ -696,7 +696,7 @@ function ContractDetail() {
                         <Chip label={t('contracts:wizard.editor.article', { order: section.order })} size="small" sx={{ mr: 1.5, fontWeight: 700, minWidth: 55 }} />
                         <Typography variant="subtitle2" fontWeight={600}>{section.title}</Typography>
                         {section.is_ai_generated && (
-                          <Chip label={t('contracts:wizard.editor.aiChip')} size="small" color="primary" variant="outlined" sx={{ ml: 1, fontSize: '0.65rem', height: 20 }} />
+                          <Chip label={t('contracts:wizard.editor.aiChip')} size="small" color="primary" variant="outlined" sx={{ ml: 1, fontSize: '0.6875rem', height: 20 }} />
                         )}
                       </AccordionSummary>
                       <AccordionDetails>

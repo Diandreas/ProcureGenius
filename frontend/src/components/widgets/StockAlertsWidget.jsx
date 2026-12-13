@@ -81,7 +81,7 @@ const StockAlertsWidget = ({ period = 'last_30_days' }) => {
               background: activeTab === tab.key ? 'rgba(0,0,0,0.1)' : 'rgba(0,0,0,0.06)',
               borderRadius: 4,
               padding: '0 5px',
-              fontSize: '0.65rem',
+              fontSize: '0.6875rem',
             }}>
               {tab.count}
             </span>
