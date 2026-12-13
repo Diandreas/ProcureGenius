@@ -131,6 +131,25 @@ def human_date(day, lang: str) -> str:
     return f"{weekday} {day.day} {month} {day.year}"
 
 
+# Modules métier dont l'absence doit être expliquée (même identifiants que
+# apps.core.modules / l'API REST).
+_MODULE_LABELS = {
+    "invoices": {"fr": "factures et devis", "en": "invoices and quotes"},
+    "clients": {"fr": "clients", "en": "customers"},
+    "products": {"fr": "produits et stock", "en": "products and stock"},
+    "suppliers": {"fr": "fournisseurs", "en": "suppliers"},
+    "purchase-orders": {"fr": "bons de commande", "en": "purchase orders"},
+    "accounting": {"fr": "comptabilité", "en": "accounting"},
+}
+
+
+def _disabled_modules(ctx: Dict[str, Any], il: str) -> list:
+    modules = ctx.get("modules")
+    if not isinstance(modules, (list, tuple, set)):
+        return []
+    return [labels[il] for key, labels in _MODULE_LABELS.items() if key not in modules]
+
+
 def build_context_block(user_ctx: Optional[Dict[str, Any]], lang: str,
                         page_hint: str = "", today=None) -> str:
     """Bloc CONTEXTE dynamique, toujours placé à la FIN du prompt système."""
@@ -156,6 +175,11 @@ def build_context_block(user_ctx: Optional[Dict[str, Any]], lang: str,
             dec = "sans décimales" if not currency_decimals(currency) else "avec 2 décimales"
             lines.append(f"- Devise : {currency} ({dec}). Écrivez les montants ainsi : {example}")
         lines.append(f"- Aujourd'hui : {human_date(today, 'fr')} ({today.isoformat()})")
+        disabled = _disabled_modules(ctx, "fr")
+        if disabled:
+            lines.append(f"- Modules non activés pour ce compte : {', '.join(disabled)}. Si l'utilisateur demande "
+                         "ses données de ces modules, dites en une phrase que le module n'est pas activé, sans chiffre "
+                         "(les conseils généraux de gestion, TVA ou comptabilité restent possibles).")
         if page_hint:
             lines.append(f"- {page_hint}")
         lines.append(f"- Langue de réponse : {lang_name}. Répondez entièrement en {lang_name}"
@@ -169,6 +193,11 @@ def build_context_block(user_ctx: Optional[Dict[str, Any]], lang: str,
             dec = "no decimals" if not currency_decimals(currency) else "2 decimals"
             lines.append(f"- Currency: {currency} ({dec}). Write amounts like this: {example}")
         lines.append(f"- Today: {human_date(today, 'en')} ({today.isoformat()})")
+        disabled = _disabled_modules(ctx, "en")
+        if disabled:
+            lines.append(f"- Modules not enabled for this account: {', '.join(disabled)}. If the user asks for "
+                         "their data from these modules, say in one sentence that the module is not enabled, without "
+                         "figures (general business, VAT or accounting advice is still fine).")
         if page_hint:
             lines.append(f"- {page_hint}")
         lines.append(f"- Reply language: {lang_name}. Answer entirely in {lang_name}"

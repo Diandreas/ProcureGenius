@@ -148,7 +148,7 @@ const ConfirmationCard = ({ confirmation, draft, active, busy, onChoose, onLegac
                   const pu = num(it.unit_price ?? it.price);
                   return (
                     <tr key={i}>
-                      <Box component="td" sx={{ py: 0.5, pr: 1, borderBottom: 1, borderColor: 'divider', minWidth: 120 }}>
+                      <Box component="td" sx={{ py: 0.5, pr: 1, borderBottom: 1, borderColor: 'divider', minWidth: 120, fontVariantNumeric: 'normal' }}>
                         {it.description || it.name || it.product_name || t('aiChat:previewCard.defaultItem')}
                       </Box>
                       <Box component="td" sx={{ py: 0.5, pr: 1, textAlign: 'right', borderBottom: 1, borderColor: 'divider', whiteSpace: 'nowrap' }}>{q}</Box>

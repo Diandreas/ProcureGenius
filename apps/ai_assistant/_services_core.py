@@ -4179,7 +4179,9 @@ Donne un conseil professionnel pour optimiser cette relation fournisseur. Sois s
                     'items': products_qs.count()
                 }
 
-            if 'purchase_orders' in categories:
+            modules = user_context.get('modules') if isinstance(user_context, dict) else None
+            po_enabled = not isinstance(modules, (list, tuple, set)) or 'purchase-orders' in modules
+            if 'purchase_orders' in categories and po_enabled:
                 not_received = pos_qs.exclude(status__in=['received', 'invoiced', 'cancelled'])
                 stats['purchase_orders'] = {
                     'created_in_period': pos_qs_period.count(),
@@ -4530,39 +4532,57 @@ Donne un conseil professionnel pour optimiser cette relation fournisseur. Sois s
 
             threshold_date = timezone.now() - timedelta(days=inactive_days)
 
-            # Top clients par CA (factures payées)
-            top_clients = (
-                Invoice.objects.filter(organization=organization, status='paid')
-                .values('client__name')
-                .annotate(total=Sum('total_amount'), count=Count('id'))
-                .order_by('-total')[:top_count]
+            # Top clients par CA FACTURÉ (factures émises : envoyées, en
+            # attente, en retard ou payées ; brouillons, devis et annulées
+            # exclus). Avant : factures payées seulement, présentées comme
+            # « CA » (Durand 6 086 € au lieu de 7 945 € facturés).
+            from apps.invoicing.overdue import OPEN_INVOICE_STATUSES
+            from django.db.models import DecimalField, Value
+            from django.db.models.functions import Coalesce
+            today = timezone.localdate()
+            zero = Value(0, output_field=DecimalField(max_digits=15, decimal_places=2))
+            billed = (
+                Invoice.objects.filter(organization=organization,
+                                       status__in=list(OPEN_INVOICE_STATUSES) + ['paid'])
+                .annotate(paid_sum=Coalesce(Sum('payments__amount'), zero))
+                .select_related('client')
             )
+            per_client = {}
+            for inv in billed:
+                name = inv.client.name if inv.client else '?'
+                row = per_client.setdefault(name, {'name': name, 'total': 0.0, 'invoices': 0,
+                                                   'balance_due': 0.0, 'overdue_invoices': 0,
+                                                   'total_overdue': 0.0})
+                amount = float(inv.total_amount or 0)
+                row['total'] += amount
+                row['invoices'] += 1
+                if inv.status in OPEN_INVOICE_STATUSES:
+                    balance = max(amount - float(inv.paid_sum or 0), 0.0)
+                    row['balance_due'] += balance
+                    if inv.due_date and inv.due_date < today and balance > 0:
+                        row['overdue_invoices'] += 1
+                        row['total_overdue'] += balance
+            for row in per_client.values():
+                for key in ('total', 'balance_due', 'total_overdue'):
+                    row[key] = round(row[key], 2)
+            try:
+                top_n = max(1, min(int(top_count or 5), 20))
+            except (TypeError, ValueError):
+                top_n = 5
             top_list = [
-                {'name': c['client__name'], 'total': float(c['total'] or 0), 'invoices': c['count']}
-                for c in top_clients
+                {k: r[k] for k in ('name', 'total', 'invoices', 'balance_due')}
+                for r in sorted(per_client.values(), key=lambda r: -r['total'])[:top_n]
             ]
 
-            # Clients à risque (factures impayées en retard)
+            # Clients à risque : factures en retard (même règle que partout,
+            # cf. apps/invoicing/overdue.py), montant = solde restant dû.
             at_risk = []
             if include_at_risk:
-                overdue_clients = (
-                    Invoice.objects.filter(
-                        organization=organization,
-                        status__in=['sent', 'pending'],
-                        due_date__lt=timezone.now().date()
-                    )
-                    .values('client__name')
-                    .annotate(overdue_count=Count('id'), total_overdue=Sum('total_amount'))
-                    .order_by('-total_overdue')[:5]
-                )
                 at_risk = [
-                    {
-                        'name': c['client__name'],
-                        'overdue_invoices': c['overdue_count'],
-                        'total_overdue': float(c['total_overdue'] or 0)
-                    }
-                    for c in overdue_clients
-                ]
+                    {k: r[k] for k in ('name', 'overdue_invoices', 'total_overdue')}
+                    for r in sorted(per_client.values(), key=lambda r: -r['total_overdue'])
+                    if r['overdue_invoices']
+                ][:5]
 
             return {
                 'total': total,
@@ -4579,13 +4599,15 @@ Donne un conseil professionnel pour optimiser cette relation fournisseur. Sois s
             f"- Total : {stats['total']} client(s) ({stats['active']} actifs, {stats['inactive']} inactifs)",
         ]
         if stats['top_clients']:
-            lines.append(f"\n**Top {top_count} clients par CA :**")
+            lines.append(f"\n**Top {len(stats['top_clients'])} clients par CA facturé TTC (hors brouillons, devis, annulées) :**")
             for i, c in enumerate(stats['top_clients'], 1):
-                lines.append(f"  {i}. {c['name']} — {c['total']:,.2f} € ({c['invoices']} facture(s))")
+                lines.append(f"  {i}. {c['name']} — {_money(c['total'], user_context)} facturés "
+                             f"({c['invoices']} facture(s)), reste dû {_money(c['balance_due'], user_context)}")
         if stats['at_risk']:
             lines.append(f"\n**Clients avec factures en retard :**")
             for c in stats['at_risk']:
-                lines.append(f"  - {c['name']} : {c['overdue_invoices']} facture(s) en retard — {c['total_overdue']:,.2f} €")
+                lines.append(f"  - {c['name']} : {c['overdue_invoices']} facture(s) en retard — "
+                             f"{_money(c['total_overdue'], user_context)}")
 
         return {
             'success': True,
