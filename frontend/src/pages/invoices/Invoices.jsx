@@ -481,7 +481,7 @@ function Invoices() {
               {invoice.due_date ? t('invoices:labels.dueOn', { date: formatDate(invoice.due_date) }) : (invoice.issue_date ? formatDate(invoice.issue_date) : '')}
             </Typography>
             <Box className="inv-actions" sx={{ display: { xs: 'none', md: 'flex' }, gap: 0.5, opacity: 0, transition: 'opacity 0.2s' }}>
-              <IconButton size="small" onClick={async (e) => { e.stopPropagation(); try { const blob = await generateInvoicePDF(invoice); openSinglePDF(blob); } catch {} }}
+              <IconButton size="small" onClick={async (e) => { e.stopPropagation(); try { const blob = await generateInvoicePDF(invoice); openSinglePDF(blob); } catch { /* ignoré : échec de génération du PDF */ } }}
                 sx={{ width: 30, height: 30, borderRadius: 2, color: 'text.disabled', '&:hover': { color: 'success.main', bgcolor: alpha('#10b981', 0.1) } }}>
                 <PictureAsPdf sx={{ fontSize: 16 }} />
               </IconButton>

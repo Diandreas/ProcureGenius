@@ -79,7 +79,6 @@ export const getStatusColor = (status) => {
     quote: 'secondary',
     draft: 'default',
     sent: 'info',
-    pending: 'warning',
     paid: 'success',
     overdue: 'error',
     cancelled: 'error',

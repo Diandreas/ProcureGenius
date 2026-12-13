@@ -188,7 +188,7 @@ function PurchaseOrders() {
         };
       }
     }
-    setPdfDialogOpen(false);
+    setReportDialogOpen(false);
   };
 
   const getStatusColor = (status) => {

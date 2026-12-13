@@ -225,7 +225,7 @@ export default function OnboardingChecklist() {
         const d = await r.json();
         enabledModules = d.enabled_modules || [];
       }
-    } catch {}
+    } catch { /* ignoré : sans la liste des modules, aucune tâche n'est filtrée */ }
 
     // Filter tasks by module availability
     const availableTasks = ONBOARDING_TASKS.filter(t =>
