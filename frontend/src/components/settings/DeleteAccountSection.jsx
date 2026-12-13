@@ -16,6 +16,7 @@ import {
 import { DeleteForever as DeleteForeverIcon, WarningAmber as WarningIcon } from '@mui/icons-material';
 import api from '../../services/api';
 import { logout } from '../../store/slices/authSlice';
+import { forgetOfflineUser, getStore } from '../../services/offline/store';
 
 const CONFIRM_WORDS = ['SUPPRIMER', 'DELETE', 'LÖSCHEN', 'LOESCHEN'];
 
@@ -52,6 +53,13 @@ export default function DeleteAccountSection() {
     setError('');
     try {
       await api.post('/accounts/delete-account/', { password, confirm: confirm.trim().toUpperCase() });
+      // Compte supprimé : on efface aussi les données hors ligne de l'appareil
+      // (la déconnexion normale les garde pour le retour de l'utilisateur).
+      try {
+        const store = await getStore();
+        if (store) await store.clear();
+      } catch { /* stockage local indisponible : sans conséquence */ }
+      forgetOfflineUser();
       await dispatch(logout());
       navigate('/account-deletion?done=1', { replace: true });
     } catch (e) {

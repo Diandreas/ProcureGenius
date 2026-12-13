@@ -182,3 +182,65 @@ class TestDeleteAccountScopes:
         assert r.json()['scope'] == 'user'
         assert not CustomUser.objects.filter(pk=leaver.pk).exists()
         assert Organization.objects.filter(pk=org.pk).exists()
+
+
+@pytest.mark.django_db
+class TestDeleteAccountSafety:
+    def test_cross_org_link_aborts_without_touching_other_org(self):
+        """Un BC d'une autre organisation lié à un fournisseur de l'organisation
+        supprimée : rien n'est supprimé (409), surtout pas le BC étranger."""
+        org = Organization.objects.create(name='Solo')
+        user = make_user(org, 'solo')
+        supplier = Supplier.objects.create(name='Fournisseur A', organization=org)
+        other_org = Organization.objects.create(name='Autre')
+        other_user = make_user(other_org, 'other')
+        foreign_po = PurchaseOrder.objects.create(
+            title='BC étranger', created_by=other_user, supplier=supplier, status='draft',
+            subtotal=Decimal('10'), total_amount=Decimal('10'),
+        )
+        r = auth_client(user).post(URL, {'password': PWD, 'confirm': 'SUPPRIMER'}, format='json')
+        assert r.status_code == 409, r.content
+        assert PurchaseOrder.objects.filter(pk=foreign_po.pk).exists()
+        assert Organization.objects.filter(pk=org.pk).exists()
+        assert Supplier.objects.filter(pk=supplier.pk).exists()
+        assert CustomUser.objects.filter(pk=user.pk, is_active=True).exists()
+
+    def test_po_approved_in_other_org_is_kept_user_anonymized(self):
+        """Le seul membre a approuvé un BC d'une autre organisation : ce BC
+        reste ; le compte est anonymisé au lieu d'être supprimé."""
+        org = Organization.objects.create(name='Solo')
+        user = make_user(org, 'solo')
+        other_org = Organization.objects.create(name='Autre')
+        other_user = make_user(other_org, 'other')
+        other_supplier = Supplier.objects.create(name='Fournisseur B', organization=other_org)
+        foreign_po = PurchaseOrder.objects.create(
+            title='BC B', created_by=other_user, approved_by=user, supplier=other_supplier,
+            status='approved', subtotal=Decimal('10'), total_amount=Decimal('10'),
+        )
+        r = auth_client(user).post(URL, {'password': PWD, 'confirm': 'SUPPRIMER'}, format='json')
+        assert r.status_code == 200, r.content
+        assert not Organization.objects.filter(pk=org.pk).exists()
+        assert PurchaseOrder.objects.filter(pk=foreign_po.pk).exists()
+        user.refresh_from_db()
+        assert user.is_active is False
+        assert user.email == f'supprime-{user.pk}@procura.invalid'
+
+    def test_anonymized_user_personal_relations_purged(self):
+        from apps.accounts.models import UserPreferences
+        org = Organization.objects.create(name='Equipe')
+        make_user(org, 'owner')
+        leaver = make_user(org, 'leaver')
+        populate(org, leaver)
+        UserPreferences.objects.get_or_create(user=leaver)
+        r = auth_client(leaver).post(URL, {'password': PWD, 'confirm': 'SUPPRIMER'}, format='json')
+        assert r.status_code == 200
+        assert not UserPreferences.objects.filter(user_id=leaver.pk).exists()
+
+    def test_get_scope_does_not_consume_throttle(self):
+        org = Organization.objects.create(name='Org')
+        user = make_user(org, 'alice')
+        api = auth_client(user)
+        for _ in range(8):
+            assert api.get(URL).status_code == 200
+        r = api.post(URL, {'password': PWD, 'confirm': 'SUPPRIMER'}, format='json')
+        assert r.status_code == 200
