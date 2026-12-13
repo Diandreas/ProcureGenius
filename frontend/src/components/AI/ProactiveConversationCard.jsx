@@ -87,7 +87,7 @@ function ProactiveConversationCard({ conversation, onAccept, onDismiss }) {
                       size="small"
                       sx={{
                         height: 20,
-                        fontSize: '0.65rem',
+                        fontSize: '0.6875rem',
                         bgcolor: alpha(color, 0.1),
                         color: color,
                       }}

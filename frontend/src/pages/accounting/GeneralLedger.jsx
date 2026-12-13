@@ -211,15 +211,15 @@ export default function GeneralLedger() {
                 pt: isMobile ? 1 : 0
               }}>
                 <Box textAlign={isMobile ? "left" : "right"}>
-                  <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.65rem', display: 'block' }}>{t('accounting:common.debit')}</Typography>
+                  <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.6875rem', display: 'block' }}>{t('accounting:common.debit')}</Typography>
                   <Typography variant="body2" color="primary.main" fontWeight={700}>{format(parseFloat(acc.total_debit))}</Typography>
                 </Box>
                 <Box textAlign={isMobile ? "left" : "right"}>
-                  <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.65rem', display: 'block' }}>{t('accounting:common.credit')}</Typography>
+                  <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.6875rem', display: 'block' }}>{t('accounting:common.credit')}</Typography>
                   <Typography variant="body2" color="secondary.main" fontWeight={700}>{format(parseFloat(acc.total_credit))}</Typography>
                 </Box>
                 <Box textAlign={isMobile ? "right" : "right"}>
-                  <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.65rem', display: 'block' }}>{t('accounting:common.balance')}</Typography>
+                  <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.6875rem', display: 'block' }}>{t('accounting:common.balance')}</Typography>
                   <Typography variant="body2" fontWeight={800}
                     color={parseFloat(acc.solde) >= 0 ? 'success.main' : 'error.main'}>
                     {parseFloat(acc.solde) >= 0 ? '+' : ''}{format(parseFloat(acc.solde))}

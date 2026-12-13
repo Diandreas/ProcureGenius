@@ -162,7 +162,7 @@ const ListModal = ({ open, onClose, title, items, entityType }) => {
                 size="small"
                 sx={{
                   height: 20,
-                  fontSize: '0.65rem',
+                  fontSize: '0.6875rem',
                   fontWeight: 700,
                   textTransform: 'uppercase',
                   bgcolor: alpha(entityColor, 0.1),
@@ -202,7 +202,7 @@ const ListModal = ({ open, onClose, title, items, entityType }) => {
                 size="small"
                 sx={{
                   height: 20,
-                  fontSize: '0.65rem',
+                  fontSize: '0.6875rem',
                   fontWeight: 700,
                   textTransform: 'uppercase',
                   bgcolor: alpha(entityColor, 0.1),
@@ -555,7 +555,7 @@ const ListModal = ({ open, onClose, title, items, entityType }) => {
                         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2, ml: 2 }}>
                           {renderItemActions(item)}
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: 'text.disabled', transition: 'all 0.2s' }} className="arrow-icon">
-                            <Typography variant="caption" sx={{ fontWeight: 700, fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                            <Typography variant="caption" sx={{ fontWeight: 700, fontSize: '0.6875rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                               {t('common:buttons.details')}
                             </Typography>
                             <ArrowForward sx={{ fontSize: 14 }} />

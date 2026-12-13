@@ -53,11 +53,11 @@ export function NeumorphicKpis({ kpis, activeKey, onSelect }) {
             >
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: { xs: isTotal ? 'flex-start' : 'center', sm: 'flex-start' }, gap: 0.6, mb: { xs: isTotal ? 0 : 0.35, sm: 0.5 }, minWidth: 0 }}>
                 <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: kpi.color, flexShrink: 0 }} />
-                <Typography sx={{ fontSize: { xs: '0.62rem', sm: '0.68rem' }, fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.03em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <Typography sx={{ fontSize: { xs: '0.6875rem', sm: '0.6875rem' }, fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.03em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {kpi.label}
                 </Typography>
                 {isTotal && kpi.sub && (
-                  <Typography component="span" sx={{ display: { xs: 'inline', sm: 'none' }, fontSize: '0.68rem', color: 'text.disabled', whiteSpace: 'nowrap' }}>· {kpi.sub}</Typography>
+                  <Typography component="span" sx={{ display: { xs: 'inline', sm: 'none' }, fontSize: '0.6875rem', color: 'text.disabled', whiteSpace: 'nowrap' }}>· {kpi.sub}</Typography>
                 )}
               </Box>
               <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.75, justifyContent: { xs: isTotal ? 'flex-end' : 'center', sm: 'flex-start' }, minWidth: 0 }}>
@@ -65,7 +65,7 @@ export function NeumorphicKpis({ kpis, activeKey, onSelect }) {
                   {kpi.value}
                 </Typography>
                 {kpi.sub && (
-                  <Typography sx={{ display: { xs: 'none', md: 'block' }, fontSize: '0.68rem', color: 'text.disabled', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{kpi.sub}</Typography>
+                  <Typography sx={{ display: { xs: 'none', md: 'block' }, fontSize: '0.6875rem', color: 'text.disabled', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{kpi.sub}</Typography>
                 )}
               </Box>
             </Box>
@@ -121,7 +121,7 @@ const StatusPill = ({ status, showLabel }) => (
   <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, px: showLabel ? 0.75 : 0.5, py: 0.25, borderRadius: 1, bgcolor: alpha(status.color, 0.12), flexShrink: 0 }}>
     <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: status.color }} />
     {showLabel && (
-      <Typography sx={{ fontSize: '0.62rem', fontWeight: 700, color: status.color, textTransform: 'uppercase', letterSpacing: '0.04em', whiteSpace: 'nowrap' }}>
+      <Typography sx={{ fontSize: '0.6875rem', fontWeight: 700, color: status.color, textTransform: 'uppercase', letterSpacing: '0.04em', whiteSpace: 'nowrap' }}>
         {status.label}
       </Typography>
     )}

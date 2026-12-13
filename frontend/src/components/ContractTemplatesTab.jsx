@@ -192,7 +192,7 @@ function ContractTemplatesTab() {
                       label={template.is_active ? t('contracts:templates.active') : t('contracts:templates.inactive')}
                       size="small"
                       color={template.is_active ? 'success' : 'default'}
-                      sx={{ height: 20, fontSize: '0.65rem' }}
+                      sx={{ height: 20, fontSize: '0.6875rem' }}
                     />
                   </Box>
 

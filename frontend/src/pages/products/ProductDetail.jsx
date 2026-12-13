@@ -408,7 +408,7 @@ function ProductDetail() {
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1.25, borderRadius: 1.5, boxShadow: th => neuShadows.shadowInset(th) }}>
                           <Avatar sx={{ bgcolor: 'primary.main', width: 32, height: 32 }}><Business sx={{ fontSize: 18 }} /></Avatar>
                           <Box sx={{ minWidth: 0 }}>
-                            <Typography sx={{ fontSize: '0.62rem', color: 'text.secondary', textTransform: 'uppercase' }}>{t('products:labels.supplier')}</Typography>
+                            <Typography sx={{ fontSize: '0.6875rem', color: 'text.secondary', textTransform: 'uppercase' }}>{t('products:labels.supplier')}</Typography>
                             <Typography sx={{ fontSize: '0.82rem', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{product.supplier_name}</Typography>
                           </Box>
                         </Box>
@@ -419,7 +419,7 @@ function ProductDetail() {
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1.25, borderRadius: 1.5, boxShadow: th => neuShadows.shadowInset(th) }}>
                           <Avatar sx={{ bgcolor: 'warning.main', width: 32, height: 32 }}><Warehouse sx={{ fontSize: 18 }} /></Avatar>
                           <Box sx={{ minWidth: 0 }}>
-                            <Typography sx={{ fontSize: '0.62rem', color: 'text.secondary', textTransform: 'uppercase' }}>{t('products:labels.warehouse')}</Typography>
+                            <Typography sx={{ fontSize: '0.6875rem', color: 'text.secondary', textTransform: 'uppercase' }}>{t('products:labels.warehouse')}</Typography>
                             <Typography sx={{ fontSize: '0.82rem', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{product.warehouse_code ? `${product.warehouse_code} - ${product.warehouse_name}` : product.warehouse_name}</Typography>
                           </Box>
                         </Box>
@@ -435,7 +435,7 @@ function ProductDetail() {
                 <Grid container spacing={1.5}>
                   <Grid item xs={product.cost_price > 0 ? 4 : 12}>
                     <Box sx={{ p: 1.5, borderRadius: 1.5, textAlign: 'center', boxShadow: th => neuShadows.shadowInset(th) }}>
-                      <Typography sx={{ fontSize: '0.62rem', color: 'text.secondary', textTransform: 'uppercase' }}>{t('products:labels.price')}</Typography>
+                      <Typography sx={{ fontSize: '0.6875rem', color: 'text.secondary', textTransform: 'uppercase' }}>{t('products:labels.price')}</Typography>
                       <Typography sx={{ fontWeight: 800, fontSize: '1.05rem', color: 'primary.main' }}>{formatCurrency(product.price)}</Typography>
                     </Box>
                   </Grid>
@@ -443,13 +443,13 @@ function ProductDetail() {
                     <>
                       <Grid item xs={4}>
                         <Box sx={{ p: 1.5, borderRadius: 1.5, textAlign: 'center', boxShadow: th => neuShadows.shadowInset(th) }}>
-                          <Typography sx={{ fontSize: '0.62rem', color: 'text.secondary', textTransform: 'uppercase' }}>{t('products:detail.cost')}</Typography>
+                          <Typography sx={{ fontSize: '0.6875rem', color: 'text.secondary', textTransform: 'uppercase' }}>{t('products:detail.cost')}</Typography>
                           <Typography sx={{ fontWeight: 800, fontSize: '1.05rem', color: 'warning.main' }}>{formatCurrency(product.cost_price)}</Typography>
                         </Box>
                       </Grid>
                       <Grid item xs={4}>
                         <Box sx={{ p: 1.5, borderRadius: 1.5, textAlign: 'center', boxShadow: th => neuShadows.shadowInset(th) }}>
-                          <Typography sx={{ fontSize: '0.62rem', color: 'text.secondary', textTransform: 'uppercase' }}>{t('products:detail.margin')}</Typography>
+                          <Typography sx={{ fontSize: '0.6875rem', color: 'text.secondary', textTransform: 'uppercase' }}>{t('products:detail.margin')}</Typography>
                           <Typography sx={{ fontWeight: 800, fontSize: '1.05rem', color: 'success.main' }}>{Math.round(((product.price - product.cost_price) / product.price) * 100)}%</Typography>
                         </Box>
                       </Grid>
@@ -465,13 +465,13 @@ function ProductDetail() {
                   <Grid container spacing={1.5}>
                     <Grid item xs={6}>
                       <Box sx={{ p: 1.5, borderRadius: 1.5, textAlign: 'center', boxShadow: th => neuShadows.shadowInset(th) }}>
-                        <Typography sx={{ fontSize: '0.62rem', color: 'text.secondary', textTransform: 'uppercase' }}>{t('products:statistics.invoices')}</Typography>
+                        <Typography sx={{ fontSize: '0.6875rem', color: 'text.secondary', textTransform: 'uppercase' }}>{t('products:statistics.invoices')}</Typography>
                         <Typography sx={{ fontWeight: 800, fontSize: '1.2rem' }}>{statistics.sales_summary.total_invoices || 0}</Typography>
                       </Box>
                     </Grid>
                     <Grid item xs={6}>
                       <Box sx={{ p: 1.5, borderRadius: 1.5, textAlign: 'center', boxShadow: th => neuShadows.shadowInset(th) }}>
-                        <Typography sx={{ fontSize: '0.62rem', color: 'text.secondary', textTransform: 'uppercase' }}>{t('products:detail.revenueGenerated')}</Typography>
+                        <Typography sx={{ fontSize: '0.6875rem', color: 'text.secondary', textTransform: 'uppercase' }}>{t('products:detail.revenueGenerated')}</Typography>
                         <Typography sx={{ fontWeight: 800, fontSize: '1.2rem', color: 'success.main' }}>{formatCurrency(statistics.sales_summary.total_sales_amount || 0)}</Typography>
                       </Box>
                     </Grid>
@@ -492,7 +492,7 @@ function ProductDetail() {
                   <Typography sx={{ fontSize: '0.7rem', fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.05em', mb: 1.5 }}>{t('products:labels.stock')}</Typography>
                   <Box sx={{ width: 110, height: 110, mx: 'auto', borderRadius: '50%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', boxShadow: th => neuShadows.shadowInset(th), mb: 1.5 }}>
                     <Typography sx={{ fontWeight: 800, fontSize: '2rem', color: `${stockStatus}.main`, lineHeight: 1 }}>{product.stock_quantity}</Typography>
-                    <Typography sx={{ fontSize: '0.6rem', color: 'text.secondary', textTransform: 'uppercase' }}>{t('products:detail.units')}</Typography>
+                    <Typography sx={{ fontSize: '0.6875rem', color: 'text.secondary', textTransform: 'uppercase' }}>{t('products:detail.units')}</Typography>
                   </Box>
                   <Chip
                     label={product.stock_quantity === 0 ? t('products:stockStatus.outOfStock') : product.stock_quantity <= 10 ? t('products:stockStatus.low') : t('products:filters.inStock')}

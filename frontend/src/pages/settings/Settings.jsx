@@ -512,7 +512,7 @@ const Settings = () => {
           >
             {NAV_GROUPS.map((group) => [
               <MenuItem disabled key={group.label} sx={{ opacity: 1, py: 0.5 }}>
-                <Typography variant="caption" color="text.disabled" fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: '0.07em', fontSize: '0.65rem' }}>
+                <Typography variant="caption" color="text.disabled" fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: '0.07em', fontSize: '0.6875rem' }}>
                   {group.label}
                 </Typography>
               </MenuItem>,
@@ -546,7 +546,7 @@ const Settings = () => {
                 <Box key={gi}>
                   {gi > 0 && <Divider />}
                   <Box px={2} pt={gi === 0 ? 2 : 1.5} pb={0.5}>
-                    <Typography variant="caption" fontWeight={700} color="text.disabled" sx={{ textTransform: 'uppercase', letterSpacing: '0.08em', fontSize: '0.65rem' }}>
+                    <Typography variant="caption" fontWeight={700} color="text.disabled" sx={{ textTransform: 'uppercase', letterSpacing: '0.08em', fontSize: '0.6875rem' }}>
                       {group.label}
                     </Typography>
                   </Box>
@@ -847,7 +847,7 @@ const GeneralSection = ({ settings, onUpdate, onFileSelect, logoFormat, setLogoF
                   sx={{ width: '100%', height: '100%', objectFit: 'contain' }}
                 />
               ) : (
-                <Typography variant="caption" color="text.disabled" textAlign="center" px={0.5} sx={{ fontSize: '0.65rem' }}>
+                <Typography variant="caption" color="text.disabled" textAlign="center" px={0.5} sx={{ fontSize: '0.6875rem' }}>
                   {t('settings:general.logoPreview')}
                 </Typography>
               )}

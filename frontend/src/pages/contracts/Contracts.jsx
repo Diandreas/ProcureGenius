@@ -241,7 +241,7 @@ function Contracts() {
                 <Chip
                   label={getStatusLabel(contract.status)}
                   size="small"
-                  sx={{ height: 20, fontSize: '0.68rem', bgcolor: alpha(statusColor, 0.1), color: statusColor, border: `1px solid ${alpha(statusColor, 0.2)}` }}
+                  sx={{ height: 20, fontSize: '0.6875rem', bgcolor: alpha(statusColor, 0.1), color: statusColor, border: `1px solid ${alpha(statusColor, 0.2)}` }}
                 />
               </Box>
               {/* Date fin */}
@@ -313,7 +313,7 @@ function Contracts() {
                 <Chip
                   label={getStatusLabel(contract.status)}
                   size="small"
-                  sx={{ height: 22, fontSize: '0.68rem', fontWeight: 700, bgcolor: alpha(statusColor, 0.12), color: statusColor, border: 'none' }}
+                  sx={{ height: 22, fontSize: '0.6875rem', fontWeight: 700, bgcolor: alpha(statusColor, 0.12), color: statusColor, border: 'none' }}
                 />
                 <IconButton
                   className="contract-edit"

@@ -355,7 +355,7 @@ const ConversationsHistory = ({ open, onClose, conversations, onSelectConversati
             px: 1.5,
             mb: 0.75,
             color: 'text.disabled',
-            fontSize: '0.68rem',
+            fontSize: '0.6875rem',
             fontWeight: 600,
             textTransform: 'uppercase',
             letterSpacing: '0.08em',
@@ -1359,7 +1359,7 @@ function AIChat() {
 
                 {/* Quick Actions — rangées de chips compacts */}
                 <Box sx={{ mb: { xs: 2.5, sm: 3 } }}>
-                  <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.disabled', textTransform: 'uppercase', letterSpacing: '0.08em', fontSize: '0.65rem', mb: 1.5, display: 'block' }}>
+                  <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.disabled', textTransform: 'uppercase', letterSpacing: '0.08em', fontSize: '0.6875rem', mb: 1.5, display: 'block' }}>
                     {t('aiChat:quickActions.title')}
                   </Typography>
                   <Box sx={{
@@ -1604,7 +1604,7 @@ function AIChat() {
                             <Typography
                               variant="caption"
                               sx={{
-                                fontSize: '0.58rem',
+                                fontSize: '0.6875rem',
                                 opacity: 0.4,
                                 color: isUser ? '#fff' : 'text.secondary',
                               }}

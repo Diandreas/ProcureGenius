@@ -498,7 +498,7 @@ function ClientDetail() {
                   <Box key={i} sx={{ display: 'flex', gap: 1.25, alignItems: 'center', minHeight: 48, py: 0.5, borderBottom: i < arr.length - 1 ? th => `1px solid ${th.palette.divider}` : 'none' }}>
                     <FIcon sx={{ fontSize: 18, color: 'text.secondary', flexShrink: 0 }} />
                     <Box sx={{ minWidth: 0, flex: 1 }}>
-                      <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.68rem', fontWeight: 600, display: 'block', lineHeight: 1.2 }}>{f.label}</Typography>
+                      <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.6875rem', fontWeight: 600, display: 'block', lineHeight: 1.2 }}>{f.label}</Typography>
                       <Typography sx={{ fontWeight: 600, fontSize: '0.875rem', wordBreak: 'break-word', lineHeight: 1.35 }}>{f.value}</Typography>
                     </Box>
                     {f.href && (
@@ -530,7 +530,7 @@ function ClientDetail() {
                     <Grid item xs={6} sm={3} key={i}>
                       <Box sx={{ px: 1, py: 1, borderRadius: 1.5, textAlign: 'center', boxShadow: th => neuShadows.shadowInset(th) }}>
                         <Typography sx={{ fontWeight: 800, fontSize: { xs: '1rem', sm: '1.15rem' }, color: s.color, lineHeight: 1.1 }}>{s.value}</Typography>
-                        <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.65rem' }}>{s.label}</Typography>
+                        <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.6875rem' }}>{s.label}</Typography>
                       </Box>
                     </Grid>
                   ))}

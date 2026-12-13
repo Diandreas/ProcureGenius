@@ -28,7 +28,7 @@ export default function OfflineBadge({ record, compact = false }) {
           bgcolor: '#fff3cd',
           color: '#8a6d00',
           fontWeight: 600,
-          fontSize: '0.65rem',
+          fontSize: '0.6875rem',
           border: '1px solid #ffe69c',
           '& .MuiChip-icon': { color: '#b8860b', ml: compact ? 0.5 : undefined },
           '& .MuiChip-label': { px: compact ? 0 : 0.75 },

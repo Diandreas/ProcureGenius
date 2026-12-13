@@ -577,7 +577,7 @@ function InvoiceDetail() {
             label={isOverdue() ? t('invoices:labels.daysOverdue', { days: getDaysOverdue() }) : getStatusLabel(invoice.status)}
             color={isOverdue() ? 'error' : getStatusColor(invoice.status)}
             size="small"
-            sx={{ fontSize: '0.65rem', height: 22, fontWeight: 600, '& .MuiChip-icon': { fontSize: '0.9rem' }, flexShrink: 0 }}
+            sx={{ fontSize: '0.6875rem', height: 22, fontWeight: 600, '& .MuiChip-icon': { fontSize: '0.9rem' }, flexShrink: 0 }}
           />
         </Box>
 
@@ -947,7 +947,7 @@ function InvoiceDetail() {
                 label={isOverdue() ? t('invoices:labels.daysOverdue', { days: getDaysOverdue() }) : getStatusLabel(invoice.status)}
                 color={isOverdue() ? 'error' : getStatusColor(invoice.status)}
                 size="small"
-                sx={{ fontSize: '0.62rem', height: 22, fontWeight: 700, flexShrink: 0, '& .MuiChip-icon': { fontSize: '0.9rem' } }}
+                sx={{ fontSize: '0.6875rem', height: 22, fontWeight: 700, flexShrink: 0, '& .MuiChip-icon': { fontSize: '0.9rem' } }}
               />
             </Box>
             <Typography sx={{ fontWeight: 800, fontSize: '1.45rem', mt: 0.5, lineHeight: 1.2, letterSpacing: '-0.02em' }}>{formatCurrency(invoice.total_amount || 0)}</Typography>
@@ -969,7 +969,7 @@ function InvoiceDetail() {
                     onClick={() => item.product && navigate(`/products/${item.product}`)}>
                     {item.description}
                   </Typography>
-                  <Typography sx={{ fontSize: '0.68rem', color: 'text.disabled' }}>
+                  <Typography sx={{ fontSize: '0.6875rem', color: 'text.disabled' }}>
                     {item.quantity} × {formatCurrency(item.unit_price)}
                     {invoiceHasLineRates && ` · ${t('invoices:vat.rateShort', { rate: formatRate(item.tax_rate, i18n.language) })}`}
                   </Typography>
@@ -1018,7 +1018,7 @@ function InvoiceDetail() {
                   { label: t('invoices:payments.balance'), value: paymentsInfo.balance_due, color: paymentsInfo.balance_due <= 0 ? 'success.main' : 'error.main' },
                 ].map((b) => (
                   <Box key={b.label} sx={{ flex: 1, p: 1, borderRadius: 1.5, textAlign: 'center', boxShadow: th => neuShadows.shadowInset(th) }}>
-                    <Typography sx={{ fontSize: '0.58rem', color: 'text.secondary', textTransform: 'uppercase', display: 'block' }}>{b.label}</Typography>
+                    <Typography sx={{ fontSize: '0.6875rem', color: 'text.secondary', textTransform: 'uppercase', display: 'block' }}>{b.label}</Typography>
                     <Typography sx={{ fontWeight: 800, fontSize: '0.72rem', color: b.color }}>{formatCurrency(b.value)}</Typography>
                   </Box>
                 ))}
@@ -1032,7 +1032,7 @@ function InvoiceDetail() {
                   <Box key={p.id} sx={{ display: 'flex', alignItems: 'center', gap: 1, p: 0.9, borderRadius: 1.5, boxShadow: th => neuShadows.shadowInset(th) }}>
                     <Box sx={{ flex: 1, minWidth: 0 }}>
                       <Typography sx={{ fontSize: '0.72rem', fontWeight: 600 }}>{formatDate(p.payment_date)} · {paymentMethodLabel(p.payment_method, t)}</Typography>
-                      {p.reference_number && <Typography sx={{ fontSize: '0.62rem', color: 'text.secondary' }}>{p.reference_number}</Typography>}
+                      {p.reference_number && <Typography sx={{ fontSize: '0.6875rem', color: 'text.secondary' }}>{p.reference_number}</Typography>}
                     </Box>
                     {p._pending && <Chip size="small" color={p._failed ? 'error' : 'warning'} variant="outlined" label={t(p._failed ? 'offline:status.failed' : 'offline:status.pending')} sx={{ height: 18, fontSize: '0.58rem', fontWeight: 700 }} />}
                     <Typography sx={{ fontSize: '0.78rem', fontWeight: 700, color: p._pending ? 'text.secondary' : 'success.main', whiteSpace: 'nowrap' }}>{formatCurrency(p.amount)}</Typography>
@@ -1208,7 +1208,7 @@ function InvoiceDetail() {
                   ].map((b) => (
                     <Grid item xs={4} key={b.label}>
                       <Box sx={{ px: 1.5, py: 1, borderRadius: 1.5, textAlign: 'center', boxShadow: th => neuShadows.shadowInset(th) }}>
-                        <Typography sx={{ fontSize: '0.62rem', color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.03em', display: 'block' }}>{b.label}</Typography>
+                        <Typography sx={{ fontSize: '0.6875rem', color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.03em', display: 'block' }}>{b.label}</Typography>
                         <Typography sx={{ fontWeight: 800, fontSize: '0.95rem', color: b.color }}>{formatCurrency(b.value)}</Typography>
                       </Box>
                     </Grid>
@@ -1224,10 +1224,10 @@ function InvoiceDetail() {
                 <Table size="small" sx={{ '& td, & th': { borderColor: th => alpha(th.palette.divider, 0.5) } }}>
                   <TableHead>
                     <TableRow>
-                      <TableCell sx={{ fontWeight: 700, fontSize: '0.68rem', color: 'text.secondary' }}>{t('invoices:payments.columns.date')}</TableCell>
-                      <TableCell sx={{ fontWeight: 700, fontSize: '0.68rem', color: 'text.secondary' }}>{t('invoices:payments.columns.method')}</TableCell>
-                      <TableCell sx={{ fontWeight: 700, fontSize: '0.68rem', color: 'text.secondary' }}>{t('invoices:payments.columns.reference')}</TableCell>
-                      <TableCell align="right" sx={{ fontWeight: 700, fontSize: '0.68rem', color: 'text.secondary' }}>{t('invoices:payments.columns.amount')}</TableCell>
+                      <TableCell sx={{ fontWeight: 700, fontSize: '0.6875rem', color: 'text.secondary' }}>{t('invoices:payments.columns.date')}</TableCell>
+                      <TableCell sx={{ fontWeight: 700, fontSize: '0.6875rem', color: 'text.secondary' }}>{t('invoices:payments.columns.method')}</TableCell>
+                      <TableCell sx={{ fontWeight: 700, fontSize: '0.6875rem', color: 'text.secondary' }}>{t('invoices:payments.columns.reference')}</TableCell>
+                      <TableCell align="right" sx={{ fontWeight: 700, fontSize: '0.6875rem', color: 'text.secondary' }}>{t('invoices:payments.columns.amount')}</TableCell>
                       <TableCell />
                     </TableRow>
                   </TableHead>
@@ -1240,7 +1240,7 @@ function InvoiceDetail() {
                         <TableCell align="right" sx={{ fontSize: '0.85rem', fontWeight: 700, color: p._pending ? 'text.secondary' : 'success.main' }}>{formatCurrency(p.amount)}</TableCell>
                         <TableCell align="right" sx={{ py: 0.5 }}>
                           {p._pending ? (
-                            <Chip size="small" color={p._failed ? 'error' : 'warning'} variant="outlined" label={t(p._failed ? 'offline:status.failed' : 'offline:status.pending')} sx={{ height: 20, fontSize: '0.62rem', fontWeight: 700 }} />
+                            <Chip size="small" color={p._failed ? 'error' : 'warning'} variant="outlined" label={t(p._failed ? 'offline:status.failed' : 'offline:status.pending')} sx={{ height: 20, fontSize: '0.6875rem', fontWeight: 700 }} />
                           ) : (
                             <Tooltip title={!online ? t('offline:unavailable') : p.can_delete ? t('invoices:payments.deleteTooltip') : t('invoices:payments.deleteLocked')}>
                               <span><IconButton size="small" color="error" onClick={() => handleDeletePayment(p.id)} disabled={!online || !p.can_delete}><Delete fontSize="small" /></IconButton></span>
