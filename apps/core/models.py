@@ -416,6 +416,31 @@ class OrganizationSettings(models.Model):
         default=True,
         verbose_name=_("Impression couleur")
     )
+    # Design des factures PDF, choisi une fois dans les Paramètres : toutes les
+    # factures (téléchargement, email) l'utilisent.
+    INVOICE_TEMPLATES = [
+        ('classic', _('Classique')),
+        ('modern', _('Moderne')),
+        ('minimal', _('Minimaliste')),
+        ('professional', _('Professionnel')),
+        ('elegant', _('Élégant')),
+        ('bold', _('Coloré')),
+        ('compact', _('Compact')),
+    ]
+    invoice_template = models.CharField(
+        max_length=20,
+        choices=INVOICE_TEMPLATES,
+        default='classic',
+        verbose_name=_("Modèle de facture")
+    )
+    # Appellation des devis : certains clients préfèrent « Facture proforma »
+    QUOTE_LABELS = [('devis', _('Devis')), ('proforma', _('Facture proforma'))]
+    quote_label = models.CharField(
+        max_length=20,
+        choices=QUOTE_LABELS,
+        default='devis',
+        verbose_name=_("Appellation des devis")
+    )
 
     # Sauvegarde
     auto_backup = models.BooleanField(

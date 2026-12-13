@@ -5,6 +5,7 @@ from apps.accounts.auth_api_views import ThrottledObtainAuthToken
 from . import views
 from . import quick_create_views
 from . import views_settings
+from . import views_whatsapp
 from . import views_onboarding
 from apps.accounts import api_views as accounts_api_views
 from apps.accounts import auth_api_views
@@ -32,6 +33,9 @@ router.register(r'print-templates', views_settings.PrintTemplateViewSet, basenam
 router.register(r'print-configurations', views_settings.PrintConfigurationViewSet, basename='print-configurations')
 
 urlpatterns = [
+    # Envoi des factures par WhatsApp (avant router.urls) + lien public signé vers le PDF
+    path('invoices/<uuid:pk>/whatsapp-link/', views_whatsapp.invoice_whatsapp_link, name='invoice_whatsapp_link'),
+    path('public/invoice-pdf/<str:token>/', views_whatsapp.public_invoice_pdf, name='public_invoice_pdf'),
     # Price History (before router.urls to avoid conflict)
     path('purchase-orders/items/price-history/', views.PriceHistoryView.as_view(), name='price-history'),
 

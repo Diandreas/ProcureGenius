@@ -16,7 +16,26 @@ class InvoiceWeasyPDFGenerator:
     et professionnels pour vos factures.
     """
 
-    def generate_invoice_pdf(self, invoice, template_type='classic', language='fr'):
+    @staticmethod
+    def resolve_invoice_template(invoice, template_type=None):
+        """Modèle à utiliser : celui demandé s'il existe, sinon celui choisi
+        dans les Paramètres de l'organisation, sinon « classic »."""
+        import os
+        valides = ('classic', 'modern', 'minimal', 'professional', 'elegant', 'bold', 'compact')
+        if template_type in valides:
+            return template_type
+        try:
+            from apps.core.models import OrganizationSettings
+            org = getattr(invoice, 'organization', None) or getattr(getattr(invoice, 'created_by', None), 'organization', None)
+            reglage = OrganizationSettings.objects.filter(organization=org).values_list('invoice_template', flat=True).first()
+            if reglage in valides:
+                return reglage
+        except Exception:
+            pass
+        return 'classic'
+
+    def generate_invoice_pdf(self, invoice, template_type=None, language='fr'):
+        template_type = self.resolve_invoice_template(invoice, template_type)
         """
         Génère un PDF pour une facture donnée en utilisant HTML/CSS et WeasyPrint
 
@@ -69,6 +88,16 @@ class InvoiceWeasyPDFGenerator:
         except Exception as e:
             print(f"✗ Erreur ventilation TVA: {e}")
             context.update({'vat_breakdown': [], 'vat_exempt': False, 'vat_exempt_mention': '', 'vat_labels': {}})
+
+        # Description en texte enrichi (nettoyée) + appellation des devis (« Devis » ou « Facture proforma »)
+        try:
+            from apps.invoicing.richtext import sanitize_html, quote_wording
+            context['description_html'] = sanitize_html(getattr(invoice, 'description', '') or '')
+            org = getattr(invoice, 'organization', None) or getattr(getattr(invoice, 'created_by', None), 'organization', None)
+            context.update(quote_wording(org, language))
+        except Exception as e:
+            print(f"✗ Erreur description/appellation: {e}")
+            context.setdefault('description_html', '')
 
         # Détecter le format thermal et utiliser le template approprié
         paper_size = org_data.get('paper_size', 'A4')
@@ -575,7 +604,7 @@ class PurchaseOrderWeasyPDFGenerator:
         return None
 
 
-def generate_invoice_pdf_weasy(invoice, template_type='classic', language='fr'):
+def generate_invoice_pdf_weasy(invoice, template_type=None, language='fr'):
     """
     Fonction utilitaire pour générer un PDF de facture avec WeasyPrint
 

@@ -569,7 +569,7 @@ class InvoiceItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = InvoiceItem
         fields = [
-            'id', 'product', 'product_reference', 'product_name', 'batch', 'batch_number', 'description', 'quantity',
+            'id', 'product', 'product_reference', 'product_name', 'batch', 'batch_number', 'description', 'detailed_description', 'quantity',
             'unit_price', 'discount_percent', 'tax_rate', 'total_price'
         ]
         read_only_fields = ['id', 'total_price', 'product_name', 'batch_number']
@@ -736,6 +736,11 @@ class InvoiceSerializer(ModuleAwareSerializerMixin, serializers.ModelSerializer)
             representation['created_by'] = representation.pop('created_by_detail')
         
         return representation
+
+    def validate_description(self, value):
+        """Description en texte enrichi : on ne garde que la mise en forme sûre."""
+        from apps.invoicing.richtext import sanitize_html, looks_like_html
+        return sanitize_html(value) if looks_like_html(value) else (value or '')
 
     def create(self, validated_data):
         items_data = validated_data.pop('items', [])

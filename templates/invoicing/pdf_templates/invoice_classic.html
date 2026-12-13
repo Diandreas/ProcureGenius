@@ -2,7 +2,7 @@
 <html lang="{{ LANGUAGE_CODE|default:'fr' }}">
 <head>
     <meta charset="UTF-8">
-    <title>{% if invoice.status == "quote" %}{% trans "Quote" %}{% else %}{% trans "Invoice" %}{% endif %} {{ invoice.invoice_number }}</title>
+    <title>{% if invoice.status == "quote" %}{{ quote_word|default:"Devis" }}{% else %}{% if language == 'en' %}Invoice{% else %}Facture{% endif %}{% endif %} {{ invoice.invoice_number }}</title>
     <style>
         @page {
             {% if paper_size == 'thermal_80' %}
@@ -256,6 +256,14 @@
             font-size: 6pt;
             color: #999;
         }
+    
+        /* Détails par article et description en texte enrichi */
+        .item-details { font-size: 7.6pt; color: #6b7280; margin-top: 2px; line-height: 1.35; font-weight: normal; white-space: normal; }
+        .rich p { margin: 0 0 3px 0; }
+        .rich ul, .rich ol { margin: 2px 0 3px 14px; padding: 0; }
+        .rich li { margin: 0 0 1px 0; }
+        .rich h1, .rich h2, .rich h3, .rich h4 { font-size: 10pt; margin: 3px 0; }
+        .rich blockquote { margin: 3px 0; padding-left: 6px; border-left: 2px solid #d1d5db; }
     </style>
 </head>
 <body>
@@ -297,25 +305,25 @@
 
     <!-- Invoice / Quote Title -->
     <div class="invoice-title">
-        <h1>{% if invoice.status == "quote" %}{% trans "QUOTE" %}{% else %}{% trans "INVOICE" %}{% endif %}</h1>
+        <h1>{% if invoice.status == "quote" %}{{ quote_title|default:"DEVIS" }}{% else %}{% if language == 'en' %}INVOICE{% else %}FACTURE{% endif %}{% endif %}</h1>
         <div class="invoice-number">{{ invoice.invoice_number }}</div>
     </div>
 
     <!-- Info Grid -->
     <div class="info-grid">
         <div class="info-box">
-            <h3>{% trans "Invoice Details" %}</h3>
+            <h3>{% if language == 'en' %}Invoice Details{% else %}Détails de la facture{% endif %}</h3>
             <div class="content">
-                <strong>{% if invoice.title %}{{ invoice.title }}{% else %}{% trans "Untitled" %}{% endif %}</strong>
-                {% if invoice.description %}{{ invoice.description }}<br>{% endif %}
-                {% if issue_date %}{% trans "Issue Date" %}: {{ issue_date|date:"d/m/Y" }}<br>{% endif %}
-                {% if due_date %}{% trans "Due Date" %}: {{ due_date|date:"d/m/Y" }}{% endif %}
+                <strong>{% if invoice.title %}{{ invoice.title }}{% else %}{% if language == 'en' %}Untitled{% else %}Sans titre{% endif %}{% endif %}</strong>
+                {% if description_html %}<div class="rich">{{ description_html|safe }}</div>{% endif %}
+                {% if issue_date %}{% if language == 'en' %}Issue Date{% else %}Date d'émission{% endif %}: {{ issue_date|date:"d/m/Y" }}<br>{% endif %}
+                {% if due_date %}{% if language == 'en' %}Due Date{% else %}Date d'échéance{% endif %}: {{ due_date|date:"d/m/Y" }}{% endif %}
             </div>
         </div>
 
         {% if client %}
         <div class="info-box">
-            <h3>{% trans "Client" %}</h3>
+            <h3>{% if language == 'en' %}Client{% else %}Client{% endif %}</h3>
             <div class="content">
                 <strong>{{ client.name }}</strong>
                 {% if client.email %}{{ client.email }}<br>{% endif %}
@@ -329,25 +337,25 @@
     <table>
         <thead>
             <tr>
-                <th style="width: 15%;">{% trans "Reference" %}</th>
-                <th style="width: 40%;">{% trans "Description" %}</th>
-                <th class="text-center" style="width: 10%;">{% trans "Qty" %}</th>
-                <th class="text-right" style="width: 15%;">{% trans "Unit Price" %}</th>
-                <th class="text-right" style="width: 20%;">{% trans "Total" %}</th>
+                <th style="width: 15%;">{% if language == 'en' %}Reference{% else %}Référence{% endif %}</th>
+                <th style="width: 40%;">{% if language == 'en' %}Description{% else %}Description{% endif %}</th>
+                <th class="text-center" style="width: 10%;">{% if language == 'en' %}Qty{% else %}Qté{% endif %}</th>
+                <th class="text-right" style="width: 15%;">{% if language == 'en' %}Unit Price{% else %}Prix unitaire{% endif %}</th>
+                <th class="text-right" style="width: 20%;">{% if language == 'en' %}Total{% else %}Total{% endif %}</th>
             </tr>
         </thead>
         <tbody>
             {% for item in items %}
             <tr>
                 <td>{{ item.product_reference|default:"-" }}</td>
-                <td>{{ item.description|default:"-" }}</td>
+                <td>{{ item.description|default:"-" }}{% if item.detailed_description %}<div class="item-details">{{ item.detailed_description|linebreaksbr }}</div>{% endif %}</td>
                 <td class="text-center">{{ item.quantity|default:0 }}</td>
                 <td class="text-right">{{ item.unit_price|default:0|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
                 <td class="text-right">{{ item.quantity|default:0|mul:item.unit_price|default:0|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
             </tr>
             {% empty %}
             <tr>
-                <td colspan="5" style="text-align: center; color: #999; padding: 20px;">{% trans "No items" %}</td>
+                <td colspan="5" style="text-align: center; color: #999; padding: 20px;">{% if language == 'en' %}No items{% else %}Aucun article{% endif %}</td>
             </tr>
             {% endfor %}
         </tbody>
@@ -357,12 +365,12 @@
     <div class="totals">
         <table class="totals-table">
             <tr>
-                <td>{% trans "Subtotal" %}</td>
+                <td>{% if language == 'en' %}Subtotal{% else %}Sous-total{% endif %}</td>
                 <td>{{ subtotal|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
             </tr>
             {% if discount_amount > 0 %}
             <tr style="color:#c0392b;font-weight:600;">
-                <td>{% trans "Discount" %}{% if discount_type == "percent" %} ({{ discount_value|floatformat:"-2" }}%){% endif %}</td>
+                <td>{% if language == 'en' %}Discount{% else %}Remise{% endif %}{% if discount_type == "percent" %} ({{ discount_value|floatformat:"-2" }}%){% endif %}</td>
                 <td>−{{ discount_amount|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
             </tr>
             {% endif %}
@@ -379,12 +387,12 @@
             {% endfor %}
             {% elif tax_amount > 0 %}
             <tr>
-                <td>{% trans "Taxes" %}</td>
+                <td>{% if language == 'en' %}Taxes{% else %}Taxes{% endif %}</td>
                 <td>{{ tax_amount|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
             </tr>
             {% endif %}
             <tr>
-                <td>{% trans "TOTAL" %}</td>
+                <td>{% if language == 'en' %}TOTAL{% else %}TOTAL{% endif %}</td>
                 <td>{{ total_amount|floatformat:2 }} {{ organization.currency|default:"CAD" }}</td>
             </tr>
             {% if vat_exempt_mention %}
@@ -398,7 +406,7 @@
         {% if qr_code_base64 %}
         <div class="qr-code">
             <img src="{{ qr_code_base64 }}" alt="QR Code">
-            <div class="label">{% trans "Verification" %}</div>
+            <div class="label">{% if language == 'en' %}Verification{% else %}Vérification{% endif %}</div>
         </div>
         {% endif %}
 
@@ -415,11 +423,11 @@
             {# Coordonnées bancaires (optionnel) #}
             {% if organization.bank_account %}
             <div style="margin-top: 5px;">
-                <strong>{% trans "Bank" %}:</strong> {{ organization.bank_name|default:"" }}{% if organization.bank_name %} • {% endif %}{% trans "Account" %}: {{ organization.bank_account }}
+                <strong>{% if language == 'en' %}Bank{% else %}Banque{% endif %}:</strong> {{ organization.bank_name|default:"" }}{% if organization.bank_name %} • {% endif %}{% if language == 'en' %}Account{% else %}Compte{% endif %}: {{ organization.bank_account }}
             </div>
             {% endif %}
             <div class="footer-meta">
-                {% trans "Generated on" %} {% now "d/m/Y à H:i" %}
+                {% if language == 'en' %}Generated on{% else %}Généré le{% endif %} {% now "d/m/Y à H:i" %}
             </div>
         </div>
     </div>

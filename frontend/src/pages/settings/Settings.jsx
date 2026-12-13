@@ -85,6 +85,8 @@ import { useModules } from '../../contexts/ModuleContext';
 import { settingsAPI } from '../../services/settingsAPI';
 import { refreshOrgTaxSettings } from '../../hooks/useOrgTaxSettings';
 import { printTemplatesAPI } from '../../services/printTemplatesAPI';
+import InvoiceTemplatePicker from '../../components/settings/InvoiceTemplatePicker';
+import { applyQuoteLabel } from '../../utils/quoteLabel';
 import { printConfigurationsAPI } from '../../services/printConfigurationsAPI';
 import ModulesManager from '../../components/settings/ModulesManager';
 import PushNotificationSettings from '../../components/settings/PushNotificationSettings';
@@ -202,6 +204,7 @@ const Settings = () => {
 
       await Promise.all(promises);
       refreshOrgTaxSettings(); // taux et régime de TVA utilisés par les achats et les dépenses
+      if (settings?.quoteLabel) applyQuoteLabel(settings.quoteLabel); // « Devis » ou « Proforma » partout
 
       showSnackbar(t('settings:saveSuccess'), 'success');
     } catch (error) {
@@ -1208,6 +1211,31 @@ const PrintSection = ({ settings, printTemplate, printConfiguration, onUpdateTem
 
   return (
     <Box>
+      {/* Modèle de facture (design) avec aperçu */}
+      <Box sx={{ mb: 3 }}>
+        <InvoiceTemplatePicker
+          value={settings?.invoiceTemplate}
+          brandColor={settings?.brandColor}
+          onChange={(v) => onUpdate('invoiceTemplate', v)}
+        />
+      </Box>
+      {/* Appellation des devis : « Devis » ou « Facture proforma » */}
+      <Box sx={{ mb: 3, maxWidth: 520 }}>
+        <FormControl fullWidth size="small">
+          <InputLabel>{t('settings:print.quoteLabel', 'Appellation des devis')}</InputLabel>
+          <Select
+            value={settings?.quoteLabel || 'devis'}
+            onChange={(e) => onUpdate('quoteLabel', e.target.value)}
+            label={t('settings:print.quoteLabel', 'Appellation des devis')}
+          >
+            <MenuItem value="devis">{t('settings:print.quoteLabelDevis', 'Devis (DEV-2026-00001)')}</MenuItem>
+            <MenuItem value="proforma">{t('settings:print.quoteLabelProforma', 'Facture proforma (PRO-2026-00001)')}</MenuItem>
+          </Select>
+        </FormControl>
+        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5, ml: 0.5 }}>
+          {t('settings:print.quoteLabelHelp', 'Nom utilisé dans l\'application et sur les PDF pour les documents envoyés avant la facture. Les numéros déjà attribués ne changent pas.')}
+        </Typography>
+      </Box>
       <Grid container spacing={2}>
         {/* Format de papier */}
         <Grid item xs={12} md={6}>

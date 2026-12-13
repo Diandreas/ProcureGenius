@@ -1551,7 +1551,7 @@ class InvoiceViewSet(IdempotentCreateMixin, OrganizationFilterMixin, viewsets.Mo
 
         # Email du destinataire (par défaut: client, sinon fourni dans la requête)
         recipient_email = request.data.get('recipient_email') or request.data.get('email')
-        template_type = request.data.get('template', 'classic')
+        template_type = request.data.get('template') or None  # None = modèle des Paramètres
         custom_message = request.data.get('custom_message')
         
         # Récupérer la langue depuis la requête (header Accept-Language ou paramètre)
@@ -1748,7 +1748,7 @@ class InvoiceViewSet(IdempotentCreateMixin, OrganizationFilterMixin, viewsets.Mo
             from django.http import HttpResponse
 
             invoice = self.get_object()
-            template_type = request.query_params.get('template', 'classic')
+            template_type = request.query_params.get('template') or None  # None = modèle des Paramètres
 
             # Langue : priorité au paramètre explicite, sinon préférence de
             # l'utilisateur, sinon langue active de la requête (LocaleMiddleware).

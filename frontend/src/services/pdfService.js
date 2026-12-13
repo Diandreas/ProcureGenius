@@ -47,7 +47,7 @@ export const TEMPLATE_TYPES = {
 };
 
 // Generate Invoice PDF
-export const generateInvoicePDF = async (invoiceData, selectedTemplate = 'classic') => {
+export const generateInvoicePDF = async (invoiceData, selectedTemplate = null) => {
   // Hors ligne (natif ou navigateur) ou facture BROUILLON non synchronisee : le PDF backend
   // n'est pas joignable -> on genere un PDF local epure cote client (version
   // rapide / provisoire). On evite ainsi de bloquer l'utilisateur.
@@ -85,7 +85,7 @@ export const generateInvoicePDF = async (invoiceData, selectedTemplate = 'classi
     // Try to call backend API for PDF generation
     try {
       const response = await api.get(`/invoices/${invoiceData.id}/pdf/`, {
-        params: { template: selectedTemplate },
+        params: selectedTemplate ? { template: selectedTemplate } : {}, // sans modèle : celui des Paramètres
         responseType: 'blob',
       });
 
@@ -213,7 +213,7 @@ export const generatePurchaseOrderPDF = async (purchaseOrderData, selectedTempla
     // Try to call backend API for PDF generation
     try {
       const response = await api.get(`/purchase-orders/${purchaseOrderData.id}/pdf/`, {
-        params: { template: selectedTemplate },
+        params: selectedTemplate ? { template: selectedTemplate } : {}, // sans modèle : celui des Paramètres
         responseType: 'blob',
       });
 

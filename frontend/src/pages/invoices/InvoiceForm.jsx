@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { getPaymentMethods } from '../../constants/paymentMethods';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -66,6 +66,8 @@ import ProductSelectionDialog from '../../components/invoices/ProductSelectionDi
 import VatRateSelect from '../../components/invoices/VatRateSelect';
 import useVatSettings from '../../hooks/useVatSettings';
 import { computeVat, deriveLegacyRate, formatRate, hasLineRates, roundMoney, toNumber } from '../../utils/vat';
+import RichTextEditor from '../../components/common/RichTextEditor';
+import { textToHtml, isRichTextEmpty } from '../../utils/richText';
 
 function InvoiceForm() {
   const { t, i18n } = useTranslation(['invoices', 'common']);
@@ -79,7 +81,7 @@ function InvoiceForm() {
   const [bulkRate, setBulkRate] = useState(null);
   const defaultLineRate = vatExempt ? 0 : (bulkRate ?? toNumber(vatSettings.defaultTaxRate));
   const emptyItem = () => ({
-    description: '', quantity: 1, unit_price: 0, product_reference: '', product: null, batch: null, batch_number: '',
+    description: '', detailed_description: '', quantity: 1, unit_price: 0, product_reference: '', product: null, batch: null, batch_number: '',
     discount_percent: 0, tax_rate: defaultLineRate,
   });
   const { id } = useParams();
@@ -117,6 +119,7 @@ function InvoiceForm() {
   const [editingItemIndex, setEditingItemIndex] = useState(-1);
   const [newItem, setNewItem] = useState({
     description: '',
+    detailed_description: '',
     quantity: 1,
     unit_price: 0,
     product_reference: '',
@@ -167,6 +170,38 @@ function InvoiceForm() {
     }));
     enqueueSnackbar(t('invoices:messages.demoPrefilled'), { variant: 'info' });
   }, [fromDemo, isEdit]);
+
+  // Titre et description remplis automatiquement à partir des éléments de la
+  // facture (comme sur le logiciel du Centre Julianna) : on n'a plus besoin de
+  // les saisir. Seulement en création, jamais par-dessus un texte tapé à la
+  // main (on reprend la main si l'utilisateur vide le champ).
+  const titleTouched = useRef(false);
+  const descriptionTouched = useRef(false);
+  useEffect(() => {
+    if (isEdit || fromDemo) return;
+    const names = [...new Set(items.map((i) => (i.description || '').trim()).filter(Boolean))];
+    const title = names.slice(0, 3).join(', ') + (names.length > 3 ? ` (+${names.length - 3})` : '');
+    const description = textToHtml(items
+      .filter((i) => (i.description || '').trim())
+      .map((i) => `${i.quantity} × ${i.description}`)
+      .join('\n'));
+    setFormData((prev) => ({
+      ...prev,
+      title: titleTouched.current ? prev.title : title,
+      description: descriptionTouched.current ? prev.description : description,
+    }));
+  }, [items, isEdit, fromDemo]);
+
+  const handleTitleChange = (e) => {
+    const value = e.target.value;
+    titleTouched.current = value.trim() !== '';
+    setFormData((prev) => ({ ...prev, title: value }));
+  };
+  // Éditeur de texte enrichi : seule une saisie de l'utilisateur bloque le remplissage auto.
+  const handleDescriptionChange = (html, source) => {
+    if (source === 'user') descriptionTouched.current = !isRichTextEmpty(html);
+    setFormData((prev) => (prev.description === html ? prev : { ...prev, description: html }));
+  };
 
   // Pre-select client from URL
   useEffect(() => {
@@ -232,7 +267,7 @@ function InvoiceForm() {
       const invoice = response.data;
       setFormData({
         title: invoice.title || '',
-        description: invoice.description || '',
+        description: textToHtml(invoice.description || ''),
         client: invoice.client,
         contract: invoice.contract,
         issue_date: invoice.issue_date ? invoice.issue_date.split('T')[0] : new Date().toISOString().split('T')[0],
@@ -479,6 +514,7 @@ function InvoiceForm() {
           product: (item.product && item.product.id) ? item.product.id : item.product,
           batch: (item.batch && item.batch.id) ? item.batch.id : item.batch,
           description: item.description,
+          detailed_description: item.detailed_description || '',
           quantity: item.quantity,
           unit_price: item.unit_price,
           product_reference: item.product_reference,
@@ -586,6 +622,11 @@ function InvoiceForm() {
             <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.75rem', lineHeight: 1.4 }}>
               {item.description}
             </Typography>
+            {item.detailed_description && (
+              <Typography variant="caption" color="text.secondary" sx={{ display: 'block', whiteSpace: 'pre-line', fontSize: '0.7rem' }}>
+                {item.detailed_description}
+              </Typography>
+            )}
           </Box>
           <Typography variant="body2" sx={{ fontSize: '0.8rem', fontWeight: 600, letterSpacing: '-0.01em' }}>
             {formatCurrency(item.total_price)}
@@ -753,19 +794,15 @@ function InvoiceForm() {
                     fullWidth
                     label={t('invoices:labels.invoiceTitleField')}
                     value={formData.title}
-                    onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                    onChange={handleTitleChange}
                     size="small"
                     sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
                   />
-                  <TextField
-                    fullWidth
+                  <RichTextEditor
                     label={t('invoices:labels.description')}
-                    multiline
-                    rows={2}
                     value={formData.description}
-                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    size="small"
-                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                    onChange={handleDescriptionChange}
+                    minHeight={80}
                   />
                   <Grid container spacing={1}>
                     <Grid item xs={formData.status === 'paid' ? 12 : 6}>
@@ -1053,19 +1090,16 @@ function InvoiceForm() {
                         fullWidth
                         label={t('invoices:labels.invoiceTitleField')}
                         value={formData.title}
-                        onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                        onChange={handleTitleChange}
                         sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
                       />
                     </Grid>
                     <Grid item xs={12}>
-                      <TextField
-                        fullWidth
+                      <RichTextEditor
                         label={t('invoices:labels.description')}
-                        multiline
-                        rows={3}
                         value={formData.description}
-                        onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                        sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+                        onChange={handleDescriptionChange}
+                        placeholder={t('invoices:labels.descriptionRichHint', 'Description (gras, listes, titres…)')}
                       />
                     </Grid>
                     <Grid item xs={12} sm={formData.status === 'paid' ? 12 : 6}>
@@ -1136,7 +1170,14 @@ function InvoiceForm() {
                         {items.map((item, index) => (
                           <TableRow key={index} hover>
                             <TableCell>{item.product_reference || '-'}</TableCell>
-                            <TableCell>{item.description}</TableCell>
+                            <TableCell>
+                              {item.description}
+                              {item.detailed_description && (
+                                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', whiteSpace: 'pre-line', mt: 0.25 }}>
+                                  {item.detailed_description}
+                                </Typography>
+                              )}
+                            </TableCell>
                             <TableCell align="right">{item.quantity}</TableCell>
                             <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>{formatCurrency(item.unit_price)}</TableCell>
                             {!vatExempt && (
@@ -1456,6 +1497,7 @@ function InvoiceForm() {
         onCreateService={() => setServiceDialogOpen(true)}
         editingItemIndex={editingItemIndex}
         showVat
+        showDetails
         vatRates={vatRateOptions}
         vatExempt={vatExempt}
       />

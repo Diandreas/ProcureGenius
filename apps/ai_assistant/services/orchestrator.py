@@ -475,9 +475,13 @@ class Orchestrator:
                 messages, tools=None if is_last else tools, tool_choice="auto"
             ):
                 if event["type"] == "delta":
-                    call_text_parts.append(event["content"])
-                    yield {"type": "text_delta", "content": event["content"]}
+                    piece = _content_to_text(event["content"])
+                    if not piece:
+                        continue
+                    call_text_parts.append(piece)
+                    yield {"type": "text_delta", "content": piece}
                 elif event["type"] == "final":
+                    event["content"] = _content_to_text(event.get("content"))
                     llm_final = event
 
             if llm_final is None:  # défensif : le provider émet toujours 'final'
@@ -859,12 +863,42 @@ def _truncate_data(data, max_items: int = 20):
     return data
 
 
+def _content_to_text(content) -> str:
+    """Réponse du modèle -> texte.
+
+    Certains modèles Mistral (raisonnement) renvoient le contenu en LISTE de
+    morceaux ({type: "thinking"}, {type: "text", text: ...}) et non en chaîne :
+    le code appelait alors .strip() sur une liste et la démo répondait
+    « une erreur est survenue ». On garde le texte, on écarte la réflexion.
+    """
+    if content is None:
+        return ""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, (list, tuple)):
+        parts = []
+        for item in content:
+            if isinstance(item, str):
+                parts.append(item)
+                continue
+            kind = item.get("type") if isinstance(item, dict) else getattr(item, "type", None)
+            if kind in ("thinking", "reasoning"):
+                continue
+            text = item.get("text") if isinstance(item, dict) else getattr(item, "text", None)
+            if isinstance(text, str):
+                parts.append(text)
+        return "".join(parts)
+    text = getattr(content, "text", None)
+    return text if isinstance(text, str) else str(content)
+
+
 def _looks_like_raw_json(content: Optional[str]) -> bool:
     """Détecte une réponse qui n'est qu'un JSON brut recopié (pas de reformulation).
 
     Arrive surtout avec le modèle de repli (rate-limit) qui suit moins bien
     l'instruction de synthèse et recopie le blob de données au lieu de répondre.
     """
+    content = _content_to_text(content)
     if not content:
         return False
     stripped = content.strip()
@@ -894,9 +928,13 @@ def _deterministic_summary(tool_results: List[Dict[str, Any]]) -> str:
 async def _acomplete(provider, messages, tools=None, tool_choice="auto"):
     """Appelle provider.complete dans un thread (le SDK Mistral est synchrone)."""
     from asgiref.sync import sync_to_async
-    return await sync_to_async(provider.complete)(
+    res = await sync_to_async(provider.complete)(
         messages=messages, tools=tools, tool_choice=tool_choice
     )
+    # Contenu toujours rendu en texte (voir _content_to_text).
+    if isinstance(res, dict) and "content" in res:
+        res["content"] = _content_to_text(res.get("content"))
+    return res
 
 
 # Instance partagée (légère ; provider/registry construits paresseusement).
