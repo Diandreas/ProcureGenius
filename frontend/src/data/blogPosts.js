@@ -62,7 +62,7 @@ export const BLOG_POSTS = [
       ]},
       { type: 'p', text: "Ces deux documents sont exigés en fin d'exercice. Bonne nouvelle : si tes ventes, tes achats et tes paiements sont notés au fil de l'eau, ils se construisent presque tout seuls." },
       { type: 'h2', text: "Garder les preuves : la règle d'or" },
-      { type: 'p', text: "Chaque ligne de ta compta doit pouvoir être justifiée par un document : facture de vente, facture d'achat, reçu, relevé bancaire, SMS de paiement Mobile Money. Range-les au même endroit, mois par mois. Dans l'espace OHADA comme en France, ces pièces se conservent dix ans." },
+      { type: 'p', text: "Chaque ligne de ta compta doit pouvoir être justifiée par un document : facture de vente, facture d'achat, reçu, relevé bancaire, SMS de paiement Mobile Money. Range-les au même endroit, mois par mois. En France, la règle est de dix ans ; dans l'espace OHADA, l'Acte uniforme relatif au droit comptable prévoit lui aussi une conservation longue (dix ans pour les pièces justificatives) : vérifie avec ton comptable." },
       { type: 'h2', text: "La routine de 15 minutes par semaine" },
       { type: 'list', items: [
         "Enregistre toutes les factures de la semaine, ventes et achats.",
@@ -81,7 +81,7 @@ export const BLOG_POSTS = [
       { q: "Est-ce que je dois tenir une comptabilité si je suis une toute petite entreprise ?", a: "Oui, toute entreprise doit suivre ses recettes et ses dépenses. Mais les obligations varient selon la taille : dans l'espace OHADA, le SYSCOHADA prévoit un système allégé, le système minimal de trésorerie, pour les très petites entités. Ton comptable ou ton centre des impôts te dira ce qui s'applique à toi." },
       { q: "Quelle est la différence entre bénéfice et trésorerie ?", a: "Le bénéfice, c'est ce que tu gagnes sur une période (ventes moins charges). La trésorerie, c'est l'argent réellement disponible aujourd'hui. Une entreprise peut être bénéficiaire et manquer de trésorerie si ses clients paient en retard." },
       { q: "Débit et crédit, ça veut dire quoi ?", a: "Ce sont les deux colonnes où l'on enregistre chaque opération. Chaque mouvement d'argent est noté deux fois : d'où il vient et où il va. Un logiciel de comptabilité fait cette double écriture automatiquement." },
-      { q: "Combien de temps faut-il garder ses factures ?", a: "Dix ans, aussi bien dans l'espace OHADA qu'en France. Garde-les classées par mois, en papier ou en version numérique." },
+      { q: "Combien de temps faut-il garder ses factures ?", a: "En France, dix ans ; dans l'espace OHADA, l'Acte uniforme comptable prévoit aussi dix ans pour les pièces justificatives. Fais confirmer par ton comptable. Garde-les classées par mois, en papier ou en version numérique." },
     ],
   },
 
@@ -226,7 +226,7 @@ export const BLOG_POSTS = [
         "La date limite et les conditions de paiement, avec les moyens acceptés (espèces, virement, Mobile Money…).",
       ]},
       { type: 'h2', text: "Au Cameroun : ce qu'on ajoute" },
-      { type: 'p', text: "Au Cameroun, la facture doit notamment faire apparaître ton numéro d'identifiant unique (NIU), attribué par l'administration fiscale, et ton numéro d'immatriculation au registre du commerce (RCCM). Pour la TVA, c'est le taux de 19,25 % qui s'applique dans le cas général. Les règles évoluent : vérifie la liste à jour auprès de la Direction générale des impôts ou de ton comptable." },
+      { type: 'p', text: "Au Cameroun, la facture doit identifier clairement les deux parties : en pratique, ton numéro d'identifiant unique (NIU) attribué par l'administration fiscale et ton numéro d'immatriculation au registre du commerce (RCCM). Pour que ton client puisse déduire la TVA, la Direction générale des impôts exige des factures conformes, émises via son système de facturation, et le taux de 19,25 % s'applique dans le cas général. Les règles évoluent : vérifie la liste à jour auprès de la DGI ou de ton comptable." },
       { type: 'h2', text: "En France : ce qu'on ajoute" },
       { type: 'list', items: [
         "Ton numéro SIREN ou SIRET et, si tu y es assujetti, ton numéro de TVA intracommunautaire.",
@@ -1604,7 +1604,7 @@ export const BLOG_POSTS = [
         "Bei Geschäftskunden zusätzlich eine Pauschale von 40 Euro (§ 288 Abs. 5 BGB). Sie wird allerdings auf spätere Kosten der Rechtsverfolgung, etwa für einen Anwalt, angerechnet.",
       ]},
       { type: 'p', text: "Der Basiszinssatz ändert sich nach § 247 BGB jeweils zum 1. Januar und 1. Juli und wird von der Deutschen Bundesbank veröffentlicht. Prüfen Sie den aktuellen Wert dort, bevor Sie Zinsen berechnen (Stand: Dezember 2026)." },
-      { type: 'p', text: "Ein Rechenbeispiel mit einem angenommenen Basiszinssatz von 2 %: Ihre Rechnung an eine GmbH über 2.400 Euro ist seit 30 Tagen im Verzug. Der Zinssatz beträgt dann 11 % pro Jahr. Das ergibt 2.400 € × 11 % ÷ 365 × 30 Tage = rund 21,70 Euro Zinsen. Dazu kommen 40 Euro Pauschale. Zusammen also gut 60 Euro, die Sie zusätzlich fordern können." },
+      { type: 'p', text: "Ein Rechenbeispiel mit dem Basiszinssatz von 1,52 % (gültig seit 1. Juli 2026): Ihre Rechnung an eine GmbH über 2.400 Euro ist seit 30 Tagen im Verzug. Der Zinssatz beträgt dann 10,52 % pro Jahr. Das ergibt 2.400 € × 10,52 % ÷ 365 × 30 Tage = rund 20,75 Euro Zinsen. Dazu kommen 40 Euro Pauschale. Zusammen also gut 60 Euro, die Sie zusätzlich fordern können." },
       { type: 'p', text: "Ob Sie diese Beträge tatsächlich verlangen, ist Ihre Entscheidung. Bei einem langjährigen Stammkunden, der einmal vergessen hat zu zahlen, verzichten viele bewusst darauf. Bei wiederholt säumigen Kunden ist der Hinweis auf Zinsen und Pauschale oft ein wirksamer Anstoß." },
       { type: 'h2', text: "Mahnstufen: ein bewährter Ablauf" },
       { type: 'p', text: "Drei Mahnungen schreibt das Gesetz nicht vor. Eine einzige Mahnung genügt, um den Verzug auszulösen. In der Praxis hat sich trotzdem ein gestufter Ablauf bewährt, weil er der Geschäftsbeziehung Raum lässt:" },
@@ -2175,3 +2175,242 @@ export const traductionDans = (p, langue) => traductionsArticle(p).find((x) => l
 export const fondArticle = (p) => (p && p.cover
   ? `url(${p.cover}) top center / cover no-repeat`
   : 'linear-gradient(135deg, #eef3fb 0%, #dbe7fd 100%)');
+
+// ── Sources officielles de chaque article (liens ouverts et vérifiés le 13/12/2026) ──
+export const SOURCES_ARTICLES = {
+  "comptabilite-pour-les-nuls": [
+    { label: "Quels sont les délais de conservation des documents pour les entreprises ? (Service Public Entreprendre)", url: "https://entreprendre.service-public.gouv.fr/vosdroits/F10029" },
+    { label: "Entreprises : connaître vos obligations comptables (Bpifrance Création)", url: "https://bpifrance-creation.fr/encyclopedie/entreprises-connaitre-vos-obligations-comptables" },
+    { label: "Acte uniforme relatif au droit comptable et à l'information financière (AUDCIF) et SYSCOHADA révisé (ohada.org)", url: "https://www.ohada.org/acte-uniforme-relatif-au-droit-comptable-et-a-linformation-financiere/" },
+  ],
+  "syscohada-pour-les-nuls": [
+    { label: "Acte uniforme relatif au droit comptable et à l'information financière (AUDCIF) : SYSCOHADA révisé, en vigueur au 1er janvier 2018 (ohada.org)", url: "https://www.ohada.org/acte-uniforme-relatif-au-droit-comptable-et-a-linformation-financiere/" },
+    { label: "History of OHADA : les 17 États membres (ohada.org, en anglais)", url: "https://www.ohada.org/en/history-of-ohada/" },
+  ],
+  "tva-expliquee-simplement": [
+    { label: "La Taxe sur la Valeur Ajoutée (TVA) : ce que vous devez savoir – taux de 19,25 %, déduction, crédit de TVA (DGI Cameroun, impots.cm, PDF)", url: "https://impots.cm/sites/default/files/documents/FICHE%20TVA.pdf" },
+    { label: "La TVA et les droits d'accises au Cameroun – dépliant (DGI Cameroun, impots.cm, PDF)", url: "https://www.impots.cm/sites/default/files/documents/ok%20DEPLIANT%20TVA%20et%20DA.pdf" },
+    { label: "TVA – Liquidation – Taux – Généralités : taux de 20 % et taux réduits (BOFiP, impots.gouv.fr)", url: "https://bofip.impots.gouv.fr/bofip/1380-PGP.html/identifiant=BOI-TVA-LIQ-10-20240821" },
+  ],
+  "mentions-obligatoires-facture": [
+    { label: "Mentions obligatoires sur une facture (Service Public Entreprendre)", url: "https://entreprendre.service-public.gouv.fr/vosdroits/F31808" },
+    { label: "Factures : quelles sont vos obligations ? Numérotation, avoir, facturation électronique, conservation (Bpifrance Création)", url: "https://bpifrance-creation.fr/encyclopedie/gerer-lentreprise/gestion-financiere-comptable/factures-quelles-sont-vos-obligations" },
+    { label: "Je passe à la facturation électronique (impots.gouv.fr)", url: "https://www.impots.gouv.fr/professionnel/je-passe-la-facturation-electronique" },
+    { label: "La Taxe sur la Valeur Ajoutée (TVA) : ce que vous devez savoir – obligation de délivrer des factures conformes (DGI Cameroun, impots.cm, PDF)", url: "https://impots.cm/sites/default/files/documents/FICHE%20TVA.pdf" },
+  ],
+  "devis-facture-proforma-difference": [
+    { label: "Devis obligatoire : activités concernées, contenu, durée de validité, « bon pour accord » (Service Public Entreprendre)", url: "https://entreprendre.service-public.gouv.fr/vosdroits/F31144" },
+    { label: "Factures : quelles sont vos obligations ? Différence entre devis et facture (Bpifrance Création)", url: "https://bpifrance-creation.fr/encyclopedie/gerer-lentreprise/gestion-financiere-comptable/factures-quelles-sont-vos-obligations" },
+    { label: "Mentions obligatoires sur une facture (Service Public Entreprendre)", url: "https://entreprendre.service-public.gouv.fr/vosdroits/F31808" },
+  ],
+  "calculer-prix-de-vente-et-marge": [
+    { label: "Taux de marque : définition et formule (Bpifrance Création)", url: "https://bpifrance-creation.fr/taux-marque" },
+    { label: "Coefficient multiplicateur : définition (Bpifrance Création)", url: "https://bpifrance-creation.fr/coefficient-multiplicateur" },
+    { label: "Seuil de rentabilité : définition et calcul (Bpifrance Création)", url: "https://bpifrance-creation.fr/encyclopedie/previsions-financieres-business-plan/previsions-financieres/seuil-rentabilite" },
+    { label: "Fiche TVA, Cameroun : taux général de 19,25 % (DGI, impots.cm)", url: "https://impots.cm/sites/default/files/documents/FICHE%20TVA.pdf" },
+  ],
+  "tresorerie-entreprise-rentable-sans-argent": [
+    { label: "Le besoin en fonds de roulement (BFR) (Bpifrance Création)", url: "https://bpifrance-creation.fr/encyclopedie/previsions-financieres-business-plan/previsions-financieres/besoin-fonds-roulement" },
+    { label: "Le plan de trésorerie (Bpifrance Création)", url: "https://bpifrance-creation.fr/encyclopedie/previsions-financieres-business-plan/previsions-financieres/plan-tresorerie-projet" },
+    { label: "Indicateurs de gestion : fonds de roulement, BFR, trésorerie (Bpifrance Création)", url: "https://bpifrance-creation.fr/encyclopedie/piloter-lentreprise/finance-pilotage-economique/indicateurs-gestion" },
+  ],
+  "paiements-mobile-money-suivi": [
+    { label: "Compte bancaire de l'entrepreneur individuel (Service Public Entreprendre)", url: "https://entreprendre.service-public.gouv.fr/vosdroits/F37368" },
+    { label: "Acte uniforme OHADA relatif au droit comptable et à l'information financière (AUDCIF), art. 16-17 : enregistrement opération par opération sur pièce justificative (biblio.ohada.org)", url: "https://biblio.ohada.org/doc_num.php?explnum_id=2061" },
+  ],
+  "inventaire-stock-fin-annee": [
+    { label: "Acte uniforme OHADA relatif au droit comptable (AUDCIF 2017) : art. 7 (exercice = année civile), art. 16 (inventaire physique), art. 37 (coût d'acquisition des marchandises), art. 42 (recensement à la clôture) (biblio.ohada.org)", url: "https://biblio.ohada.org/doc_num.php?explnum_id=2061" },
+    { label: "Entreprises : connaître vos obligations comptables, inventaire annuel (Bpifrance Création)", url: "https://bpifrance-creation.fr/encyclopedie/entreprises-connaitre-vos-obligations-comptables" },
+  ],
+  "combien-tu-as-gagne-ce-mois": [
+    { label: "Indicateurs de gestion à suivre (Bpifrance Création)", url: "https://bpifrance-creation.fr/encyclopedie/piloter-lentreprise/finance-pilotage-economique/indicateurs-gestion" },
+    { label: "Le plan de trésorerie (Bpifrance Création)", url: "https://bpifrance-creation.fr/encyclopedie/previsions-financieres-business-plan/previsions-financieres/plan-tresorerie-projet" },
+    { label: "Le besoin en fonds de roulement (BFR) : crédit clients et relances (Bpifrance Création)", url: "https://bpifrance-creation.fr/encyclopedie/previsions-financieres-business-plan/previsions-financieres/besoin-fonds-roulement" },
+  ],
+  "facture-pro-modele-minimaliste": [
+    { label: "Mentions obligatoires sur une facture (entreprendre.service-public.gouv.fr)", url: "https://entreprendre.service-public.gouv.fr/vosdroits/F31808" },
+    { label: "À partir de quand suis-je concerné par la réforme de la facturation électronique ? (impots.gouv.fr)", url: "https://impots.gouv.fr/professionnel/questions/partir-de-quand-suis-je-concerne-par-la-reforme-de-la-facturation" },
+    { label: "Délais de paiement entre professionnels et pénalités de retard (entreprendre.service-public.gouv.fr)", url: "https://entreprendre.service-public.gouv.fr/vosdroits/F33343" },
+  ],
+  "creer-une-facture-en-parlant-a-une-ia": [
+    { label: "Mentions obligatoires sur une facture (entreprendre.service-public.gouv.fr)", url: "https://entreprendre.service-public.gouv.fr/vosdroits/F31808" },
+    { label: "BOI-TVA-LIQ-10 – TVA : liquidation, taux, généralités (bofip.impots.gouv.fr)", url: "https://bofip.impots.gouv.fr/bofip/1380-PGP.html/identifiant=BOI-TVA-LIQ-10-20240821" },
+    { label: "À partir de quand suis-je concerné par la réforme de la facturation électronique ? (impots.gouv.fr)", url: "https://impots.gouv.fr/professionnel/questions/partir-de-quand-suis-je-concerne-par-la-reforme-de-la-facturation" },
+  ],
+  "relancer-les-impayes-sans-passer-pour-le-mechant": [
+    { label: "Délais de paiement entre professionnels et pénalités de retard (entreprendre.service-public.gouv.fr)", url: "https://entreprendre.service-public.gouv.fr/vosdroits/F33343" },
+    { label: "Taux des pénalités de retard et indemnité forfaitaire de 40 € (bpifrance-creation.fr)", url: "https://bpifrance-creation.fr/boiteaoutils/taux-penalites-retard" },
+    { label: "Acte uniforme OHADA portant organisation des procédures simplifiées de recouvrement et des voies d'exécution – injonction de payer (ohada.org)", url: "https://www.ohada.org/en/organizing-simplified-recovery-procedures-and-measures-of-execution/" },
+  ],
+  "gerer-son-stock-sans-carnet": [
+    { label: "Rotation du stock – définition et calcul (bpifrance-creation.fr)", url: "https://bpifrance-creation.fr/rotation-du-stock" },
+    { label: "Le besoin en fonds de roulement (BFR) – poids des stocks dans la trésorerie (bpifrance-creation.fr)", url: "https://bpifrance-creation.fr/encyclopedie/previsions-financieres-business-plan/previsions-financieres/besoin-fonds-roulement" },
+  ],
+  "la-compta-qui-se-fait-toute-seule": [
+    { label: "Obligations comptables d'une société commerciale (entreprendre.service-public.gouv.fr)", url: "https://entreprendre.service-public.gouv.fr/vosdroits/F37169" },
+    { label: "Publication de l'Acte uniforme OHADA relatif au droit comptable et à l'information financière (AUDCIF) et du SYSCOHADA révisé (ohada.com)", url: "https://www.ohada.com/actualite/3349/publication-du-nouvel-acte-uniforme-relatif-au-droit-comptable-et-a-linformation-financiere-audcif.html" },
+  ],
+  "une-seule-app-pour-tout-gerer": [
+    { label: "Acte uniforme OHADA relatif au droit comptable et à l'information financière (AUDCIF), annexé du SYSCOHADA révisé (ohada.org)", url: "https://www.ohada.org/acte-uniforme-relatif-au-droit-comptable-et-a-linformation-financiere-audcif/" },
+    { label: "Tout savoir sur la facturation : obligations, conservation 10 ans, facture électronique (entreprendre.service-public.gouv.fr)", url: "https://entreprendre.service-public.gouv.fr/vosdroits/F23208" },
+    { label: "Je passe à la facturation électronique, généralisation effective depuis le 1er septembre 2026 (impots.gouv.fr)", url: "https://www.impots.gouv.fr/professionnel/je-passe-la-facturation-electronique" },
+  ],
+  "devis-qui-se-transforme-en-facture": [
+    { label: "Devis obligatoire : activités concernées et valeur du devis accepté (entreprendre.service-public.gouv.fr)", url: "https://entreprendre.service-public.gouv.fr/vosdroits/F31144" },
+    { label: "Mentions obligatoires sur une facture (entreprendre.service-public.gouv.fr)", url: "https://entreprendre.service-public.gouv.fr/vosdroits/F31808" },
+    { label: "Tout savoir sur la facturation (entreprendre.service-public.gouv.fr)", url: "https://entreprendre.service-public.gouv.fr/vosdroits/F23208" },
+  ],
+  "bookkeeping-for-beginners": [
+    { label: "IRS Publication 583 – Starting a Business and Keeping Records (irs.gov)", url: "https://www.irs.gov/publications/p583" },
+    { label: "IRS – Recordkeeping for small businesses (irs.gov)", url: "https://www.irs.gov/businesses/small-businesses-self-employed/recordkeeping" },
+    { label: "IRS – How long should I keep records? (irs.gov)", url: "https://www.irs.gov/businesses/small-businesses-self-employed/how-long-should-i-keep-records" },
+    { label: "SBA – Manage your business: manage your finances and start with a balance sheet (sba.gov)", url: "https://www.sba.gov/business-guide/manage-your-business/manage-your-finances" },
+  ],
+  "chart-of-accounts-explained": [
+    { label: "IRS Publication 583 – Bookkeeping systems, balance sheet and income statement (irs.gov)", url: "https://www.irs.gov/publications/p583" },
+    { label: "IRS – Recordkeeping: any system that clearly shows income and expenses (irs.gov)", url: "https://www.irs.gov/businesses/small-businesses-self-employed/recordkeeping" },
+    { label: "IRS – About Schedule C (Form 1040), Profit or Loss from Business (irs.gov)", url: "https://www.irs.gov/forms-pubs/about-schedule-c-form-1040" },
+    { label: "SBA – Manage your business: balance sheet, assets, liabilities and equity (sba.gov)", url: "https://www.sba.gov/business-guide/manage-your-business/manage-your-finances" },
+  ],
+  "sales-tax-for-small-business": [
+    { label: "South Dakota v. Wayfair, Inc., No. 17-494 – Supreme Court docket, judgment of June 21, 2018 (supremecourt.gov)", url: "https://www.supremecourt.gov/docket/docketfiles/html/public/17-494.html" },
+    { label: "South Dakota v. Wayfair, Inc., 585 U.S. (2018) – full opinion text (Cornell LII)", url: "https://www.law.cornell.edu/supremecourt/text/17-494" },
+    { label: "Streamlined Sales Tax – Remote Seller State Guidance, economic nexus thresholds by state (streamlinedsalestax.org)", url: "https://streamlinedsalestax.org/for-businesses/remote-seller-faqs/remote-seller-state-guidance" },
+  ],
+  "how-to-write-an-invoice": [
+    { label: "IRS Publication 583 – Starting a Business and Keeping Records (irs.gov)", url: "https://www.irs.gov/publications/p583" },
+    { label: "About Form W-9 – Request for Taxpayer Identification Number and Certification (irs.gov)", url: "https://www.irs.gov/forms-pubs/about-form-w-9" },
+    { label: "IRS – Recordkeeping for small businesses (irs.gov)", url: "https://www.irs.gov/businesses/small-businesses-self-employed/recordkeeping" },
+  ],
+  "estimate-quote-pro-forma-invoice": [
+    { label: "Pro Forma Invoice – International Trade Administration (trade.gov)", url: "https://www.trade.gov/pro-forma-invoice" },
+    { label: "IRS Publication 583 – Starting a Business and Keeping Records (irs.gov)", url: "https://www.irs.gov/publications/p583" },
+  ],
+  "markup-vs-margin-pricing": [
+    { label: "Break-even point analysis – U.S. Small Business Administration (sba.gov)", url: "https://www.sba.gov/breakevenpointcalculator" },
+    { label: "IRS Publication 334 – Tax Guide for Small Business (irs.gov)", url: "https://www.irs.gov/publications/p334" },
+  ],
+  "why-profitable-businesses-run-out-of-cash": [
+    { label: "How Net 30 Accounts Help Conserve Business Cash Flow – SBA (sba.gov)", url: "https://www.sba.gov/blog/how-net-30-accounts-help-conserve-business-cash-flow" },
+    { label: "Manage your finances – SBA business guide (sba.gov)", url: "https://www.sba.gov/business-guide/manage-your-business/manage-your-finances" },
+    { label: "Write your business plan (financial projections) – SBA (sba.gov)", url: "https://www.sba.gov/business-guide/plan-your-business/write-your-business-plan" },
+  ],
+  "track-customer-payments": [
+    { label: "IRS Publication 583 – Starting a Business and Keeping Records (irs.gov)", url: "https://www.irs.gov/publications/p583" },
+    { label: "IRS Publication 334 – Tax Guide for Small Business (irs.gov)", url: "https://www.irs.gov/publications/p334" },
+    { label: "Manage your finances – accepting payments (sba.gov)", url: "https://www.sba.gov/business-guide/manage-your-business/manage-your-finances" },
+  ],
+  "year-end-inventory-count": [
+    { label: "IRS Publication 538 – Accounting Periods and Methods (Inventories)", url: "https://www.irs.gov/publications/p538" },
+    { label: "26 CFR § 1.471-3 – Inventories at cost (Cornell LII)", url: "https://www.law.cornell.edu/cfr/text/26/1.471-3" },
+    { label: "26 CFR § 1.471-2 – Valuation of inventories (Cornell LII)", url: "https://www.law.cornell.edu/cfr/text/26/1.471-2" },
+  ],
+  "buchhaltung-fuer-anfaenger": [
+    { label: "§ 147 AO – Ordnungsvorschriften für die Aufbewahrung von Unterlagen (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/ao_1977/__147.html" },
+    { label: "§ 146 AO – Ordnungsvorschriften für die Buchführung und für Aufzeichnungen (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/ao_1977/__146.html" },
+    { label: "§ 141 AO – Buchführungspflicht bestimmter Steuerpflichtiger (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/ao_1977/__141.html" },
+    { label: "§ 4 EStG – Gewinnbegriff, Einnahmen-Überschuss-Rechnung (Abs. 3) (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/estg/__4.html" },
+    { label: "§ 242 HGB – Pflicht zur Aufstellung von Bilanz und GuV (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/hgb/__242.html" },
+  ],
+  "skr03-skr04-einfach-erklaert": [
+    { label: "DATEV – Kontenrahmen: Begriffserklärung (SKR 03 / SKR 04)", url: "https://www.datev.de/web/de/berufsgruppenuebergreifend/ratgeber/rechnungswesen/datev-standard-kontenrahmen" },
+    { label: "DATEV-Kontenrahmen SKR 03 (Prozessgliederungsprinzip), gültig für 2026 – PDF", url: "https://www.datev.de/content/dam/markenassets/themen-und-produktgruppen/zielgruppen/mandant/unternehmer/branche/bau/11174%20SKR03%20BilrUg.pdf" },
+    { label: "DATEV-Kontenrahmen SKR 04 (Abschlussgliederungsprinzip), gültig für 2026 – PDF", url: "https://www.datev.de/content/dam/markenassets/themen-und-produktgruppen/zielgruppen/mandant/unternehmer/branche/bau/11175%20SKR04%20BilrUg.pdf" },
+    { label: "§ 266 HGB – Gliederung der Bilanz (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/hgb/__266.html" },
+  ],
+  "umsatzsteuer-einfach-erklaert": [
+    { label: "§ 12 UStG – Steuersätze (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/ustg_1980/__12.html" },
+    { label: "§ 15 UStG – Vorsteuerabzug (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/ustg_1980/__15.html" },
+    { label: "§ 18 UStG – Besteuerungsverfahren, Umsatzsteuer-Voranmeldung (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/ustg_1980/__18.html" },
+    { label: "§ 19 UStG – Besteuerung der Kleinunternehmer (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/ustg_1980/__19.html" },
+  ],
+  "rechnung-pflichtangaben": [
+    { label: "§ 14 UStG – Ausstellung von Rechnungen (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/ustg_1980/__14.html" },
+    { label: "§ 33 UStDV – Rechnungen über Kleinbeträge (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/ustdv_1980/__33.html" },
+    { label: "§ 14a UStG – Zusätzliche Pflichten bei bestimmten Umsätzen (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/ustg_1980/__14a.html" },
+    { label: "§ 27 UStG – Allgemeine Übergangsvorschriften, Abs. 38 zur E-Rechnung (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/ustg_1980/__27.html" },
+    { label: "IHK Frankfurt am Main – E-Rechnungspflicht: Fristen und Formate", url: "https://www.frankfurt-main.ihk.de/recht/uebersicht-alle-rechtsthemen/steuerrecht/umsatzsteuer-national/e-rechnungspflicht-ab-2025-6055774" },
+  ],
+  "angebot-kostenvoranschlag-proforma-rechnung": [
+    { label: "§ 145 BGB – Bindung an den Antrag (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/bgb/__145.html" },
+    { label: "§ 632 BGB – Vergütung; Kostenanschlag im Zweifel nicht zu vergüten (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/bgb/__632.html" },
+    { label: "§ 649 BGB – Kostenanschlag (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/bgb/__649.html" },
+    { label: "§ 14 UStG – Ausstellung von Rechnungen (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/ustg_1980/__14.html" },
+    { label: "IHK Fulda – Export- und Proformarechnung (ihk.de)", url: "https://www.ihk.de/fulda/international/export-import/export-und-proformarechnung-2501682" },
+  ],
+  "verkaufspreis-kalkulieren": [
+    { label: "Sparkasse – Handelsspanne und Kalkulationszuschlag berechnen (sparkasse.de)", url: "https://www.sparkasse.de/fk/ratgeber/unternehmenssteuerung/handelsspanne.html" },
+    { label: "§ 12 UStG – Steuersätze, Regelsatz 19 % (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/ustg_1980/__12.html" },
+    { label: "§ 3 PAngV – Pflicht zur Angabe des Gesamtpreises (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/pangv_2022/__3.html" },
+    { label: "§ 2 PAngV – Begriffsbestimmungen, Gesamtpreis inkl. Umsatzsteuer (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/pangv_2022/__2.html" },
+  ],
+  "liquiditaet-planen": [
+    { label: "§ 17 InsO – Zahlungsunfähigkeit (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/inso/__17.html" },
+    { label: "Gründerplattform (BusinessPilot GmbH, mit Unterstützung der KfW) – Liquiditätsplanung (gruenderplattform.de)", url: "https://gruenderplattform.de/unternehmensfuehrung/liquiditaetsplanung" },
+    { label: "IHK Hannover – Liquiditätsplanung (ihk.de)", url: "https://www.ihk.de/hannover/hauptnavigation/gruendung-sicherung-nachfolge/unternehmenssicherung/liquiditaetsplanung-5281932" },
+  ],
+  "zahlungseingaenge-im-griff": [
+    { label: "§ 4 EStG – Gewinnbegriff, Betriebsausgaben (Abs. 4) (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/estg/__4.html" },
+    { label: "§ 146 AO – Ordnungsvorschriften für die Buchführung (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/ao_1977/__146.html" },
+    { label: "§ 147 AO – Aufbewahrung von Unterlagen (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/ao_1977/__147.html" },
+  ],
+  "inventur-jahresende": [
+    { label: "§ 240 HGB – Inventar (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/hgb/__240.html" },
+    { label: "§ 241 HGB – Inventurvereinfachungsverfahren (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/hgb/__241.html" },
+    { label: "§ 253 HGB – Zugangs- und Folgebewertung (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/hgb/__253.html" },
+    { label: "§ 255 HGB – Bewertungsmaßstäbe, Anschaffungskosten (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/hgb/__255.html" },
+  ],
+  "mahnung-schreiben": [
+    { label: "§ 286 BGB – Verzug des Schuldners (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/bgb/__286.html" },
+    { label: "§ 288 BGB – Verzugszinsen und sonstiger Verzugsschaden (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/bgb/__288.html" },
+    { label: "Basiszinssatz nach § 247 BGB (Deutsche Bundesbank)", url: "https://www.bundesbank.de/de/bundesbank/organisation/agb-und-regelungen/basiszinssatz-607820" },
+  ],
+  "stornorechnung-rechnungskorrektur": [
+    { label: "§ 31 UStDV – Rechnung (Abs. 5: Rechnungsberichtigung) (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/ustdv_1980/__31.html" },
+    { label: "§ 14 UStG – Ausstellung von Rechnungen (Abs. 6: Verordnungsermächtigung) (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/ustg_1980/__14.html" },
+    { label: "§ 146 AO – Ordnungsvorschriften für Buchführung und Aufzeichnungen (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/ao_1977/__146.html" },
+    { label: "§ 147 AO – Ordnungsvorschriften für die Aufbewahrung von Unterlagen (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/ao_1977/__147.html" },
+    { label: "§ 14b UStG – Aufbewahrung von Rechnungen (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/ustg_1980/__14b.html" },
+  ],
+  "e-rechnung-pflicht-was-tun": [
+    { label: "§ 14 UStG – Ausstellung von Rechnungen, Definition der elektronischen Rechnung (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/ustg_1980/__14.html" },
+    { label: "§ 27 UStG – Übergangsvorschriften, Abs. 38 zur E-Rechnung (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/ustg_1980/__27.html" },
+    { label: "Elektronische Rechnungen (E-Rechnung) – IHK München", url: "https://www.ihk-muenchen.de/elektronische-rechnung/" },
+    { label: "Obligatorische E-Rechnungen für inländische B2B-Umsätze – IHK Region Stuttgart", url: "https://www.ihk.de/stuttgart/fuer-unternehmen/recht-und-steuern/steuerrecht/steuermeldungen/e-rechnungen-5864496" },
+  ],
+  "gobd-einfach-erklaert": [
+    { label: "§ 145 AO – Allgemeine Anforderungen an Buchführung und Aufzeichnungen (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/ao_1977/__145.html" },
+    { label: "§ 146 AO – Ordnungsvorschriften für Buchführung und Aufzeichnungen (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/ao_1977/__146.html" },
+    { label: "§ 147 AO – Ordnungsvorschriften für die Aufbewahrung von Unterlagen (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/ao_1977/__147.html" },
+    { label: "§ 257 HGB – Aufbewahrung von Unterlagen, Aufbewahrungsfristen (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/hgb/__257.html" },
+    { label: "Ordnungsgemäße Buchführung: GoBD – IHK München", url: "https://www.ihk-muenchen.de/de/Service/Recht-und-Steuern/Steuerrecht/Finanzverwaltung/Grunds%C3%A4tze-zur-elektronischen-Buchf%C3%BChrung-(GOBD)/" },
+  ],
+  "angebot-schreiben-das-ueberzeugt": [
+    { label: "§ 145 BGB – Bindung an den Antrag (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/bgb/__145.html" },
+    { label: "§ 147 BGB – Annahmefrist (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/bgb/__147.html" },
+    { label: "§ 148 BGB – Bestimmung einer Annahmefrist (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/bgb/__148.html" },
+    { label: "§ 632 BGB – Vergütung (Abs. 3: Kostenanschlag) (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/bgb/__632.html" },
+    { label: "§ 649 BGB – Kostenanschlag (gesetze-im-internet.de)", url: "https://www.gesetze-im-internet.de/bgb/__649.html" },
+  ],
+  "skonto-richtig-nutzen": [
+    { label: "§ 14 UStG – Ausstellung von Rechnungen (Abs. 4 Satz 1 Nr. 7: im Voraus vereinbarte Entgeltminderung) – gesetze-im-internet.de", url: "https://www.gesetze-im-internet.de/ustg_1980/__14.html" },
+    { label: "§ 17 UStG – Änderung der Bemessungsgrundlage – gesetze-im-internet.de", url: "https://www.gesetze-im-internet.de/ustg_1980/__17.html" },
+    { label: "§ 20 UStG – Berechnung der Steuer nach vereinnahmten Entgelten – gesetze-im-internet.de", url: "https://www.gesetze-im-internet.de/ustg_1980/__20.html" },
+    { label: "§ 34a UStDV – Rechnungen für Kleinunternehmer – gesetze-im-internet.de", url: "https://www.gesetze-im-internet.de/ustdv_1980/__34a.html" },
+  ],
+  "kleinunternehmer-rechnung-muster": [
+    { label: "§ 19 UStG – Steuerbefreiung für Kleinunternehmer – gesetze-im-internet.de", url: "https://www.gesetze-im-internet.de/ustg_1980/__19.html" },
+    { label: "§ 34a UStDV – Rechnungen für Kleinunternehmer – gesetze-im-internet.de", url: "https://www.gesetze-im-internet.de/ustdv_1980/__34a.html" },
+    { label: "§ 14c UStG – Unrichtiger oder unberechtigter Steuerausweis – gesetze-im-internet.de", url: "https://www.gesetze-im-internet.de/ustg_1980/__14c.html" },
+    { label: "§ 33 UStDV – Rechnungen über Kleinbeträge – gesetze-im-internet.de", url: "https://www.gesetze-im-internet.de/ustdv_1980/__33.html" },
+    { label: "§ 14b UStG – Aufbewahrung von Rechnungen – gesetze-im-internet.de", url: "https://www.gesetze-im-internet.de/ustg_1980/__14b.html" },
+  ],
+  "lagerbestand-optimieren": [
+    { label: "§ 240 HGB – Inventar – gesetze-im-internet.de", url: "https://www.gesetze-im-internet.de/hgb/__240.html" },
+    { label: "§ 241 HGB – Inventurvereinfachungsverfahren – gesetze-im-internet.de", url: "https://www.gesetze-im-internet.de/hgb/__241.html" },
+    { label: "§ 241a HGB – Befreiung von der Pflicht zur Buchführung und Erstellung eines Inventars – gesetze-im-internet.de", url: "https://www.gesetze-im-internet.de/hgb/__241a.html" },
+    { label: "§ 141 AO – Buchführungspflicht bestimmter Steuerpflichtiger – gesetze-im-internet.de", url: "https://www.gesetze-im-internet.de/ao_1977/__141.html" },
+    { label: "§ 257 HGB – Aufbewahrung von Unterlagen, Aufbewahrungsfristen – gesetze-im-internet.de", url: "https://www.gesetze-im-internet.de/hgb/__257.html" },
+  ],
+};
+export const sourcesArticle = (p) => (p && (p.sources || SOURCES_ARTICLES[p.slug])) || [];

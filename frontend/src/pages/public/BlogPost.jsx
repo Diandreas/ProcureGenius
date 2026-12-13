@@ -7,7 +7,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import {
-  getPostBySlug, articlesDeLangue, cheminArticle, cheminBlog, langueArticle, traductionsArticle, fondArticle,
+  getPostBySlug, articlesDeLangue, cheminArticle, cheminBlog, langueArticle, traductionsArticle, fondArticle, sourcesArticle,
 } from '../../data/blogPosts';
 import { cheminSansLangue } from '../../seo/site';
 
@@ -193,6 +193,24 @@ export default function BlogPost() {
           )}
 
           {post.body.map(renderBlock)}
+
+          {/* Sources officielles (liens vérifiés) */}
+          {sourcesArticle(post).length > 0 && (
+            <Box component="section" sx={{ mt: 5, p: 2, borderRadius: 1.5, border: `1px solid ${borderColor}` }}>
+              <Typography component="h2" sx={{ fontWeight: 800, color: headingColor, fontSize: '1.05rem', mb: 1 }}>
+                {t('public:blog.sourcesTitle', langue === 'de' ? 'Quellen' : 'Sources')}
+              </Typography>
+              <Box component="ul" sx={{ pl: 2.5, m: 0 }}>
+                {sourcesArticle(post).map((src) => (
+                  <Typography key={src.url} component="li" sx={{ color: textColor, fontSize: '0.92rem', lineHeight: 1.6, mb: 0.5 }}>
+                    <Box component="a" href={src.url} target="_blank" rel="noopener noreferrer" sx={{ color: accent, wordBreak: 'break-word' }}>
+                      {src.label}
+                    </Box>
+                  </Typography>
+                ))}
+              </Box>
+            </Box>
+          )}
 
           {/* Questions fréquentes (publiées aussi en FAQPage pour Google, voir seo-prerender.mjs) */}
           {Array.isArray(post.faq) && post.faq.length > 0 && (
