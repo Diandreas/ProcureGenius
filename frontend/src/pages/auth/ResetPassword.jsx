@@ -4,17 +4,13 @@
 import React, { useState } from 'react';
 import { Link as RouterLink, useSearchParams, useNavigate } from 'react-router-dom';
 import {
-  Box, TextField, Button, Typography, Alert, CircularProgress,
-  Link, InputAdornment, IconButton,
+  Box, TextField, Button, Alert, CircularProgress, InputAdornment, IconButton,
 } from '@mui/material';
-import { Lock as LockIcon, Visibility, VisibilityOff, ArrowBack } from '@mui/icons-material';
-import { authAPI } from '../../services/api';
+import { Visibility, VisibilityOff } from '@mui/icons-material';
 import { useTranslation, Trans } from 'react-i18next';
-
-const BG = '#e0e5ec';
-const SHADOW_OUT = '12px 12px 30px #b8bec7, -12px -12px 30px #ffffff';
-const SHADOW_IN = 'inset 4px 4px 10px #b8bec7, inset -4px -4px 10px #ffffff';
-const ACCENT = '#2563eb';
+import { authAPI } from '../../services/api';
+import AuthShell from '../../components/auth/AuthShell';
+import { BackToLogin } from './ForgotPassword';
 
 export default function ResetPassword() {
   const { t } = useTranslation(['auth', 'common']);
@@ -49,96 +45,82 @@ export default function ResetPassword() {
     }
   };
 
+  const subtitle = !invalidLink && !done
+    ? <Trans t={t} i18nKey="auth:resetPassword.page.forAccount" values={{ email }} components={{ strong: <strong /> }} />
+    : null;
+
   return (
-    <Box sx={{
-      minHeight: '100vh', display: 'flex', alignItems: 'center',
-      justifyContent: 'center', background: BG, p: 3,
-    }}>
-      <Box sx={{
-        width: '100%', maxWidth: 420, p: 4, borderRadius: '6px',
-        background: BG, boxShadow: SHADOW_OUT,
-      }}>
-        <Typography variant="h5" sx={{ fontWeight: 800, color: '#2c3344', mb: 1 }}>
-          {t('auth:resetPassword.page.title')}
-        </Typography>
-
-        {invalidLink ? (
-          <Alert severity="error" sx={{ borderRadius: '6px', mt: 2,
-            background: BG, boxShadow: SHADOW_IN, border: 'none' }}>
-            {t('auth:resetPassword.page.invalidLink')}
-          </Alert>
-        ) : done ? (
-          <Alert severity="success" sx={{ borderRadius: '6px', mt: 2,
-            background: BG, boxShadow: SHADOW_IN, border: 'none' }}>
-            {t('auth:resetPassword.page.success')}
-          </Alert>
-        ) : (
-          <Box component="form" onSubmit={handleSubmit}>
-            <Typography sx={{ color: '#7b8499', mb: 3, fontSize: '0.9rem' }}>
-              <Trans t={t} i18nKey="auth:resetPassword.page.forAccount" values={{ email }} components={{ strong: <strong /> }} />
-            </Typography>
-            {error && (
-              <Alert severity="error" sx={{ borderRadius: '6px', mb: 2,
-                background: BG, boxShadow: SHADOW_IN, border: 'none' }}>
-                {error}
-              </Alert>
-            )}
-            <TextField
-              fullWidth required type={show ? 'text' : 'password'}
-              label={t('auth:resetPassword.page.newPassword')} value={pwd}
-              onChange={(e) => setPwd(e.target.value)} autoFocus
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <LockIcon sx={{ color: ACCENT, fontSize: 20 }} />
-                  </InputAdornment>
-                ),
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton onClick={() => setShow(!show)} edge="end" size="small">
-                      {show ? <VisibilityOff sx={{ fontSize: 18 }} /> : <Visibility sx={{ fontSize: 18 }} />}
-                    </IconButton>
-                  </InputAdornment>
-                ),
-              }}
-              sx={{ mb: 2 }}
-            />
-            <TextField
-              fullWidth required type={show ? 'text' : 'password'}
-              label={t('auth:resetPassword.page.confirmPassword')} value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <LockIcon sx={{ color: ACCENT, fontSize: 20 }} />
-                  </InputAdornment>
-                ),
-              }}
-              sx={{ mb: 3 }}
-            />
-            <Button
-              type="submit" fullWidth size="large" disabled={loading}
-              sx={{
-                py: 1.4, borderRadius: '4px', background: BG,
-                boxShadow: SHADOW_OUT, color: ACCENT, fontWeight: 700,
-                textTransform: 'none', '&:active': { boxShadow: SHADOW_IN },
-              }}
-            >
-              {loading ? <CircularProgress size={22} /> : t('auth:resetPassword.page.submit')}
-            </Button>
-          </Box>
-        )}
-
-        <Box sx={{ mt: 3, textAlign: 'center' }}>
-          <Link component={RouterLink} to="/login" sx={{
-            display: 'inline-flex', alignItems: 'center', gap: 0.5,
-            color: '#7b8499', textDecoration: 'none', fontSize: '0.85rem',
-            fontWeight: 600,
-          }}>
-            <ArrowBack sx={{ fontSize: 16 }} /> {t('auth:resetPassword.page.backToLogin')}
-          </Link>
+    <AuthShell
+      title={t('auth:resetPassword.page.title')}
+      subtitle={subtitle}
+      footer={<BackToLogin label={t('auth:resetPassword.page.backToLogin')} />}
+    >
+      {invalidLink ? (
+        <Box sx={{ mt: 2 }}>
+          <Alert severity="error">{t('auth:resetPassword.page.invalidLink')}</Alert>
+          <Button
+            component={RouterLink}
+            to="/forgot-password"
+            fullWidth
+            variant="outlined"
+            sx={{ mt: 2, py: 1, fontWeight: 600, textTransform: 'none', borderRadius: 1 }}
+          >
+            {t('auth:login.forgotPassword')}
+          </Button>
         </Box>
-      </Box>
-    </Box>
+      ) : done ? (
+        <Alert severity="success" sx={{ mt: 2 }}>{t('auth:resetPassword.page.success')}</Alert>
+      ) : (
+        <Box component="form" onSubmit={handleSubmit}>
+          {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+          <TextField
+            fullWidth
+            required
+            size="small"
+            type={show ? 'text' : 'password'}
+            autoComplete="new-password"
+            label={t('auth:resetPassword.page.newPassword')}
+            value={pwd}
+            onChange={(e) => setPwd(e.target.value)}
+            autoFocus
+            InputProps={{
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconButton
+                    size="small"
+                    edge="end"
+                    aria-label={t(show ? 'auth:shell.hidePassword' : 'auth:shell.showPassword')}
+                    onClick={() => setShow(!show)}
+                  >
+                    {show ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
+                  </IconButton>
+                </InputAdornment>
+              ),
+            }}
+            sx={{ mb: 2 }}
+          />
+          <TextField
+            fullWidth
+            required
+            size="small"
+            type={show ? 'text' : 'password'}
+            autoComplete="new-password"
+            label={t('auth:resetPassword.page.confirmPassword')}
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+          />
+          <Button
+            type="submit"
+            fullWidth
+            variant="contained"
+            disableElevation
+            disabled={loading}
+            sx={{ mt: 2, py: 1.1, fontWeight: 600, textTransform: 'none', borderRadius: 1 }}
+          >
+            {loading ? <CircularProgress size={20} sx={{ color: 'white' }} /> : t('auth:resetPassword.page.submit')}
+          </Button>
+        </Box>
+      )}
+    </AuthShell>
   );
 }

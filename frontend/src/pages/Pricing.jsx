@@ -103,7 +103,7 @@ const Pricing = () => {
   // Palette sobre qui suit le thème clair / sombre (comme la landing).
   const isDark = theme.palette.mode === 'dark';
   const pal = isDark ? {
-    bg: '#0f172a', bgSection: '#111b2e', card: '#16223b', title: '#f1f5f9',
+    bg: 'rgba(255,255,255,0.02)', bgSection: 'rgba(255,255,255,0.04)', card: 'rgba(255,255,255,0.04)', title: '#f1f5f9',
     body: 'rgba(241,245,249,0.68)', faint: 'rgba(241,245,249,0.5)', border: 'rgba(255,255,255,0.08)',
     featured: '#0b1220', featuredBorder: alpha(BLUE, 0.6),
   } : {
@@ -127,10 +127,10 @@ const Pricing = () => {
   };
 
   return (
-    <Box sx={{ bgcolor: pal.bg, minHeight: '100vh', color: pal.title }}>
+    <Box sx={{ minHeight: '100vh', color: pal.title }}>
 
       {/* ── En-tête ───────────────────────────────────────────────────────── */}
-      <Container maxWidth="lg" sx={{ pt: { xs: 4, md: 7 }, pb: { xs: 3, md: 4 } }}>
+      <Container maxWidth="lg" sx={{ pt: { xs: 1, md: 3 }, pb: { xs: 3, md: 4 } }}>
         <Grid container spacing={{ xs: 2, md: 4 }} alignItems="flex-end">
           <Grid item xs={12} md={7}>
             <Typography sx={eyebrow}>{t('subscription:pricing.eyebrow')}</Typography>
@@ -160,7 +160,7 @@ const Pricing = () => {
 
             {/* Bascule mensuel / annuel (seulement si Stripe a des prix annuels) */}
             {annuelDisponible && (
-            <Box sx={{ display: 'inline-flex', mt: 2, p: '3px', border: `1px solid ${pal.border}`, borderRadius: 1, bgcolor: pal.bgSection }}>
+            <Box sx={{ display: 'inline-flex', mt: 2, p: '3px', border: `1px solid ${pal.border}`, borderRadius: 1, bgcolor: isDark ? 'rgba(255,255,255,0.03)' : '#f1f5f9' }}>
               {[['monthly', t('subscription:billing.monthly')], ['yearly', t('subscription:billing.yearly')]].map(([val, label]) => (
                 <Box
                   key={val}
@@ -168,7 +168,7 @@ const Pricing = () => {
                   sx={{
                     px: 2, py: 0.6, borderRadius: 0.75, cursor: 'pointer', fontSize: 13, fontWeight: 600,
                     transition: 'all .2s',
-                    bgcolor: billing === val ? pal.card : 'transparent',
+                    bgcolor: billing === val ? (isDark ? 'rgba(255,255,255,0.08)' : '#fff') : 'transparent',
                     border: `1px solid ${billing === val ? pal.border : 'transparent'}`,
                     color: billing === val ? pal.title : pal.faint,
                   }}
@@ -236,7 +236,7 @@ const Pricing = () => {
                   )}
                 </Box>
                 {(billing === 'yearly' || enDevise) && (
-                <Box sx={{ mb: 1 }}>
+                <Box sx={{ mb: price > 0 ? 1 : { xs: 0, lg: 1 }, minHeight: { lg: 18 } }}>
                   {billing === 'yearly' && price !== null && price > 0 && (
                     <Typography sx={{ fontSize: 12, color: featured ? '#93c5fd' : BLUE, fontWeight: 600 }}>
                       {t('subscription:pricing.yearlyEquivalent', { monthly: prix(price / 12, plan.currency), saved: prix(plan.priceMonthly * 12 - price, plan.currency) })}
@@ -262,7 +262,7 @@ const Pricing = () => {
                   endIcon={plan.code === 'enterprise' ? <WhatsApp sx={{ fontSize: 16 }} /> : <NorthEast sx={{ fontSize: 15 }} />}
                   sx={{
                     fontSize: 13.5, py: 0.9, mb: 2,
-                    ...(featured || plan.code === 'business' ? btnPrimary : btnSecondary),
+                    ...(featured ? btnPrimary : btnSecondary),
                   }}
                 >
                   {loading === plan.code ? t('subscription:redirecting') : plan.cta}
@@ -289,7 +289,7 @@ const Pricing = () => {
       </Container>
 
       {/* ── Bandeau Afrique ───────────────────────────────────────────────── */}
-      <Box sx={{ bgcolor: pal.bgSection, borderTop: `1px solid ${pal.border}`, borderBottom: `1px solid ${pal.border}`, py: { xs: 4, md: 5 } }}>
+      <Box sx={{ bgcolor: pal.bg, borderTop: `1px solid ${pal.border}`, borderBottom: `1px solid ${pal.border}`, py: { xs: 4, md: 5 } }}>
         <Container maxWidth="lg">
           <Grid container spacing={{ xs: 2, md: 4 }} alignItems="center">
             <Grid item xs={12} md={8}>

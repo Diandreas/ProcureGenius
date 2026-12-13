@@ -1,31 +1,52 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
-  Box, Container, Typography, Paper, Grid, useTheme, Button, alpha,
-  TextField, Alert, CircularProgress, Divider,
+  Box, Container, Typography, Grid, Button, TextField, Alert, CircularProgress, Stack, useTheme,
 } from '@mui/material';
-import { Email, WhatsApp, YouTube, SupportAgent, Send, CheckCircle } from '@mui/icons-material';
-import { motion } from 'framer-motion';
+import { EmailOutlined, WhatsApp, YouTube, Send, CheckCircleOutline } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import ReCAPTCHA from 'react-google-recaptcha';
 import api from '../../services/api';
 import usePageMeta from '../../hooks/usePageMeta';
 
-const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY || '';
+// Clé publique reCAPTCHA v2. Absente (dev, ou déploiement sans captcha) :
+// on n'affiche pas le widget — sinon il plante toute la page avec
+// « Missing required parameters: sitekey » — et on n'exige pas de jeton.
+// Le serveur reste seul juge : si RECAPTCHA_SECRET_KEY y est configurée,
+// il refuse toujours un message sans jeton valide.
+const RECAPTCHA_SITE_KEY = (import.meta.env.VITE_RECAPTCHA_SITE_KEY || '').trim();
+
+const EMPTY_FORM = { name: '', email: '', subject: '', message: '' };
+
+const cardSx = {
+  p: 2.5,
+  borderRadius: 1.5,
+  border: '1px solid',
+  borderColor: 'divider',
+  bgcolor: 'background.paper',
+};
+
+function ChannelIcon({ children }) {
+  return (
+    <Box sx={{
+      width: 36, height: 36, borderRadius: 1, flexShrink: 0,
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      bgcolor: 'action.hover', color: 'primary.main',
+    }}>
+      {children}
+    </Box>
+  );
+}
 
 export default function PublicSupport() {
   const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
   const { t } = useTranslation(['public']);
   usePageMeta({ page: 'support', path: '/support' });
   const recaptchaRef = useRef(null);
 
-  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
+  const [form, setForm] = useState(EMPTY_FORM);
   const [sending, setSending] = useState(false);
   const [success, setSuccess] = useState(false);
   const [formError, setFormError] = useState('');
-
-  useEffect(() => {
-  }, [t]);
 
   const handleChange = (e) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -36,227 +57,170 @@ export default function PublicSupport() {
     e.preventDefault();
     setFormError('');
 
-    const recaptchaToken = recaptchaRef.current?.getValue();
-    if (!recaptchaToken) {
-      setFormError(t('public:support.form.recaptchaRequired'));
-      return;
+    let recaptchaToken = '';
+    if (RECAPTCHA_SITE_KEY) {
+      recaptchaToken = recaptchaRef.current?.getValue() || '';
+      if (!recaptchaToken) {
+        setFormError(t('public:support.form.recaptchaRequired'));
+        return;
+      }
     }
 
     setSending(true);
     try {
       await api.post('/contact/', {
         ...form,
-        recaptcha_token: recaptchaToken,
+        ...(recaptchaToken ? { recaptcha_token: recaptchaToken } : {}),
       });
       setSuccess(true);
-      setForm({ name: '', email: '', subject: '', message: '' });
-      recaptchaRef.current?.reset();
+      setForm(EMPTY_FORM);
     } catch (err) {
-      const msg = err.response?.data?.error || t('public:support.form.errorTitle');
-      setFormError(msg);
-      recaptchaRef.current?.reset();
+      setFormError(err.response?.data?.error || t('public:support.form.errorTitle'));
     } finally {
+      recaptchaRef.current?.reset();
       setSending(false);
     }
   };
 
-  const inputSx = {
-    '& .MuiOutlinedInput-root': {
-      borderRadius: 1,
-      bgcolor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)',
-      '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: '#2563eb' },
-      '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: '#2563eb' },
-    },
-  };
-
   return (
-    <Box sx={{ width: '100%', py: { xs: 8, md: 12 }, position: 'relative' }}>
-      <Box sx={{ position: 'absolute', top: -100, right: -100, width: 600, height: 600, background: 'radial-gradient(circle, rgba(37,99,235,0.05) 0%, transparent 70%)', borderRadius: '50%', zIndex: 0 }} />
+    <Box sx={{ width: '100%', py: { xs: 4, md: 6 } }}>
+      <Container maxWidth="lg">
+        {/* En-tête */}
+        <Box sx={{ mb: { xs: 3, md: 4 }, maxWidth: 680 }}>
+          <Typography sx={{ fontSize: '0.8rem', fontWeight: 600, color: 'primary.main', mb: 1 }}>
+            {t('public:support.badge')}
+          </Typography>
+          <Typography component="h1" sx={{ fontWeight: 800, fontSize: { xs: '1.75rem', md: '2.125rem' }, letterSpacing: '-0.02em', lineHeight: 1.2, mb: 1 }}>
+            {t('public:support.title')}
+          </Typography>
+          <Typography color="text.secondary" sx={{ fontSize: '0.95rem', lineHeight: 1.6 }}>
+            {t('public:support.intro')}
+          </Typography>
+        </Box>
 
-      <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 1 }}>
-        {/* Header */}
-        <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-          <Box sx={{ textAlign: 'center', mb: 8, maxWidth: 800, mx: 'auto' }}>
-            <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, px: 2, py: 1, borderRadius: 2, bgcolor: alpha('#2563eb', 0.1), color: '#2563eb', mb: 3 }}>
-              <SupportAgent fontSize="small" />
-              <Typography variant="body2" fontWeight="bold">{t('public:support.badge')}</Typography>
-            </Box>
-            <Typography variant="h2" sx={{ fontWeight: 800, mb: 3, fontSize: { xs: '2.5rem', md: '3.5rem' }, letterSpacing: '-0.02em' }}>
-              {t('public:support.title')}
-            </Typography>
-            <Typography sx={{ fontSize: '1.2rem', color: isDark ? 'rgba(255,255,255,0.7)' : 'text.secondary' }}>
-              {t('public:support.intro')}
-            </Typography>
-          </Box>
-        </motion.div>
-
-        <Grid container spacing={4} justifyContent="center" sx={{ maxWidth: 1000, mx: 'auto' }}>
-          {/* Email */}
-          <Grid item xs={12} md={6}>
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.1 }}>
-              <Paper sx={{ p: { xs: 4, md: 5 }, height: '100%', borderRadius: 2, bgcolor: isDark ? 'rgba(255,255,255,0.03)' : '#ffffff', border: `1px solid ${isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'}`, boxShadow: isDark ? 'none' : '0 20px 40px rgba(0,0,0,0.04)', '&:hover': { borderColor: '#2563eb', transform: 'translateY(-4px)' }, transition: 'all 0.3s ease' }}>
-                <Box sx={{ width: 64, height: 64, borderRadius: 2, bgcolor: alpha('#2563eb', 0.1), display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 3 }}>
-                  <Email sx={{ fontSize: 32, color: '#2563eb' }} />
+        <Grid container spacing={{ xs: 2, md: 3 }} alignItems="flex-start">
+          {/* Canaux de contact */}
+          <Grid item xs={12} md={5}>
+            <Stack spacing={2}>
+              <Box sx={cardSx}>
+                <Box sx={{ display: 'flex', gap: 1.5, mb: 1.5 }}>
+                  <ChannelIcon><EmailOutlined fontSize="small" /></ChannelIcon>
+                  <Box>
+                    <Typography sx={{ fontWeight: 700, fontSize: '0.95rem' }}>{t('public:support.email.title')}</Typography>
+                    <Typography color="text.secondary" sx={{ fontSize: '0.85rem', lineHeight: 1.5 }}>
+                      {t('public:support.email.desc')}
+                    </Typography>
+                  </Box>
                 </Box>
-                <Typography variant="h5" fontWeight="bold" gutterBottom>{t('public:support.email.title')}</Typography>
-                <Typography color="text.secondary" sx={{ mb: 4, minHeight: 48, fontSize: '1rem', lineHeight: 1.6 }}>
-                  {t('public:support.email.desc')}
-                </Typography>
-                <Button href="mailto:report.makeitreal@gmail.com" variant="outlined" fullWidth size="large"
-                  sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600, borderColor: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.1)', color: isDark ? '#fff' : 'text.primary', '&:hover': { borderColor: '#2563eb', bgcolor: alpha('#2563eb', 0.05) } }}>
+                <Button href="mailto:report.makeitreal@gmail.com" variant="outlined" fullWidth
+                  sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600 }}>
                   report.makeitreal@gmail.com
                 </Button>
-              </Paper>
-            </motion.div>
-          </Grid>
+              </Box>
 
-          {/* WhatsApp */}
-          <Grid item xs={12} md={6}>
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.2 }}>
-              <Paper sx={{ p: { xs: 4, md: 5 }, height: '100%', borderRadius: 2, bgcolor: isDark ? 'rgba(255,255,255,0.03)' : '#ffffff', border: `1px solid ${isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'}`, boxShadow: isDark ? 'none' : '0 20px 40px rgba(0,0,0,0.04)', '&:hover': { borderColor: '#10b981', transform: 'translateY(-4px)' }, transition: 'all 0.3s ease' }}>
-                <Box sx={{ width: 64, height: 64, borderRadius: 2, bgcolor: alpha('#10b981', 0.1), display: 'flex', alignItems: 'center', justifyContent: 'center', mb: 3 }}>
-                  <WhatsApp sx={{ fontSize: 32, color: '#10b981' }} />
+              <Box sx={cardSx}>
+                <Box sx={{ display: 'flex', gap: 1.5, mb: 1.5 }}>
+                  <ChannelIcon><WhatsApp fontSize="small" /></ChannelIcon>
+                  <Box>
+                    <Typography sx={{ fontWeight: 700, fontSize: '0.95rem' }}>{t('public:support.whatsapp.title')}</Typography>
+                    <Typography color="text.secondary" sx={{ fontSize: '0.85rem', lineHeight: 1.5 }}>
+                      {t('public:support.whatsapp.desc')}
+                    </Typography>
+                  </Box>
                 </Box>
-                <Typography variant="h5" fontWeight="bold" gutterBottom>{t('public:support.whatsapp.title')}</Typography>
-                <Typography color="text.secondary" sx={{ mb: 4, minHeight: 48, fontSize: '1rem', lineHeight: 1.6 }}>
-                  {t('public:support.whatsapp.desc')}
-                </Typography>
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                  <Button href="https://wa.me/237693427913" target="_blank" rel="noopener" variant="contained" fullWidth size="large"
-                    sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600, bgcolor: '#10b981', color: '#fff', '&:hover': { bgcolor: '#059669' }, boxShadow: '0 8px 16px rgba(16,185,129,0.2)' }}>
-                    🇨🇲 +237 693 42 79 13
+                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '1fr', lg: '1fr 1fr' }, gap: 1 }}>
+                  <Button href="https://wa.me/237693427913" target="_blank" rel="noopener" variant="outlined"
+                    sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600 }}>
+                    +237 693 42 79 13
                   </Button>
-                  <Button href="https://wa.me/447575894429" target="_blank" rel="noopener" variant="outlined" fullWidth size="large"
-                    sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600, borderColor: '#10b981', color: '#10b981', '&:hover': { borderColor: '#059669', bgcolor: alpha('#10b981', 0.05) } }}>
-                    🇬🇧 +44 7575 894429
+                  <Button href="https://wa.me/447575894429" target="_blank" rel="noopener" variant="outlined"
+                    sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600 }}>
+                    +44 7575 894429
                   </Button>
                 </Box>
-              </Paper>
-            </motion.div>
-          </Grid>
+              </Box>
 
-          {/* Contact Form */}
-          <Grid item xs={12}>
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.3 }}>
-              <Paper sx={{ p: { xs: 4, md: 6 }, borderRadius: 2, bgcolor: isDark ? 'rgba(255,255,255,0.03)' : '#ffffff', border: `1px solid ${isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)'}`, boxShadow: isDark ? 'none' : '0 20px 40px rgba(0,0,0,0.04)' }}>
-                <Box sx={{ mb: 4 }}>
-                  <Typography variant="h5" fontWeight="bold" gutterBottom>{t('public:support.form.title')}</Typography>
-                  <Typography color="text.secondary">{t('public:support.form.subtitle')}</Typography>
-                </Box>
-
-                {success ? (
-                  <Box sx={{ textAlign: 'center', py: 6 }}>
-                    <CheckCircle sx={{ fontSize: 64, color: '#10b981', mb: 2 }} />
-                    <Typography variant="h5" fontWeight="bold" gutterBottom>{t('public:support.form.successTitle')}</Typography>
-                    <Typography color="text.secondary" sx={{ mb: 4 }}>{t('public:support.form.successDesc')}</Typography>
-                    <Button variant="outlined" onClick={() => setSuccess(false)} sx={{ borderRadius: 1, textTransform: 'none' }}>
-                      {t('public:support.form.sendAnother')}
-                    </Button>
-                  </Box>
-                ) : (
-                  <Box component="form" onSubmit={handleSubmit}>
-                    <Grid container spacing={3}>
-                      <Grid item xs={12} sm={6}>
-                        <TextField
-                          label={t('public:support.form.name')}
-                          name="name"
-                          value={form.name}
-                          onChange={handleChange}
-                          required
-                          fullWidth
-                          sx={inputSx}
-                        />
-                      </Grid>
-                      <Grid item xs={12} sm={6}>
-                        <TextField
-                          label={t('public:support.form.email')}
-                          name="email"
-                          type="email"
-                          value={form.email}
-                          onChange={handleChange}
-                          required
-                          fullWidth
-                          sx={inputSx}
-                        />
-                      </Grid>
-                      <Grid item xs={12}>
-                        <TextField
-                          label={t('public:support.form.subject')}
-                          name="subject"
-                          value={form.subject}
-                          onChange={handleChange}
-                          required
-                          fullWidth
-                          sx={inputSx}
-                        />
-                      </Grid>
-                      <Grid item xs={12}>
-                        <TextField
-                          label={t('public:support.form.message')}
-                          name="message"
-                          value={form.message}
-                          onChange={handleChange}
-                          required
-                          fullWidth
-                          multiline
-                          rows={5}
-                          placeholder={t('public:support.form.messagePlaceholder')}
-                          sx={inputSx}
-                        />
-                      </Grid>
-
-                      {/* reCAPTCHA */}
-                      <Grid item xs={12}>
-                        <Box sx={{ display: 'flex', justifyContent: { xs: 'center', sm: 'flex-start' } }}>
-                          <ReCAPTCHA
-                            ref={recaptchaRef}
-                            sitekey={RECAPTCHA_SITE_KEY}
-                            theme={isDark ? 'dark' : 'light'}
-                          />
-                        </Box>
-                      </Grid>
-
-                      {formError && (
-                        <Grid item xs={12}>
-                          <Alert severity="error" sx={{ borderRadius: 2 }}>{formError}</Alert>
-                        </Grid>
-                      )}
-
-                      <Grid item xs={12}>
-                        <Button
-                          type="submit"
-                          variant="contained"
-                          size="large"
-                          disabled={sending}
-                          startIcon={sending ? <CircularProgress size={18} color="inherit" /> : <Send />}
-                          sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600, bgcolor: '#2563eb', '&:hover': { bgcolor: '#1d4ed8' }, boxShadow: '0 8px 16px rgba(37,99,235,0.25)', px: 4 }}
-                        >
-                          {sending ? t('public:support.form.sending') : t('public:support.form.submit')}
-                        </Button>
-                      </Grid>
-                    </Grid>
-                  </Box>
-                )}
-              </Paper>
-            </motion.div>
-          </Grid>
-
-          {/* YouTube */}
-          <Grid item xs={12}>
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.4 }}>
-              <Paper sx={{ p: { xs: 4, md: 5 }, borderRadius: 2, display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, alignItems: 'center', gap: 4, bgcolor: isDark ? 'rgba(255,255,255,0.01)' : 'rgba(0,0,0,0.02)', border: `1px dashed ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)'}` }}>
-                <Box sx={{ width: 80, height: 80, borderRadius: '50%', bgcolor: alpha('#ef4444', 0.1), display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <YouTube sx={{ fontSize: 40, color: '#ef4444' }} />
-                </Box>
-                <Box sx={{ flexGrow: 1, textAlign: { xs: 'center', sm: 'left' } }}>
-                  <Typography variant="h5" fontWeight="bold" gutterBottom>{t('public:support.youtube.title')}</Typography>
-                  <Typography color="text.secondary" sx={{ fontSize: '1rem', lineHeight: 1.6 }}>
-                    {t('public:support.youtube.desc')}
-                    <Box component="span" sx={{ fontWeight: 'bold', color: 'text.primary', ml: 1 }}>{t('public:support.youtube.comingSoon')}</Box>
+              <Box sx={{ ...cardSx, bgcolor: 'transparent', display: 'flex', gap: 1.5 }}>
+                <ChannelIcon><YouTube fontSize="small" /></ChannelIcon>
+                <Box>
+                  <Typography sx={{ fontWeight: 700, fontSize: '0.95rem' }}>{t('public:support.youtube.title')}</Typography>
+                  <Typography color="text.secondary" sx={{ fontSize: '0.85rem', lineHeight: 1.5 }}>
+                    {t('public:support.youtube.desc')}{' '}
+                    <Box component="span" sx={{ fontWeight: 600, color: 'text.primary' }}>{t('public:support.youtube.comingSoon')}</Box>
                   </Typography>
                 </Box>
-              </Paper>
-            </motion.div>
+              </Box>
+            </Stack>
+          </Grid>
+
+          {/* Formulaire */}
+          <Grid item xs={12} md={7}>
+            <Box sx={{ ...cardSx, p: { xs: 2.5, md: 3 } }}>
+              <Typography component="h2" sx={{ fontWeight: 700, fontSize: '1.05rem', mb: 0.5 }}>
+                {t('public:support.form.title')}
+              </Typography>
+              <Typography color="text.secondary" sx={{ fontSize: '0.85rem', mb: 2.5 }}>
+                {t('public:support.form.subtitle')}
+              </Typography>
+
+              {success ? (
+                <Box sx={{ textAlign: 'center', py: 4 }}>
+                  <CheckCircleOutline sx={{ fontSize: 40, color: 'success.main', mb: 1 }} />
+                  <Typography sx={{ fontWeight: 700, fontSize: '1rem', mb: 0.5 }}>{t('public:support.form.successTitle')}</Typography>
+                  <Typography color="text.secondary" sx={{ fontSize: '0.875rem', mb: 2.5 }}>{t('public:support.form.successDesc')}</Typography>
+                  <Button variant="outlined" onClick={() => setSuccess(false)} sx={{ borderRadius: 1, textTransform: 'none' }}>
+                    {t('public:support.form.sendAnother')}
+                  </Button>
+                </Box>
+              ) : (
+                <Box component="form" onSubmit={handleSubmit}>
+                  <Grid container spacing={2}>
+                    <Grid item xs={12} sm={6}>
+                      <TextField size="small" label={t('public:support.form.name')} name="name"
+                        value={form.name} onChange={handleChange} required fullWidth autoComplete="name" />
+                    </Grid>
+                    <Grid item xs={12} sm={6}>
+                      <TextField size="small" label={t('public:support.form.email')} name="email" type="email"
+                        value={form.email} onChange={handleChange} required fullWidth autoComplete="email" />
+                    </Grid>
+                    <Grid item xs={12}>
+                      <TextField size="small" label={t('public:support.form.subject')} name="subject"
+                        value={form.subject} onChange={handleChange} required fullWidth />
+                    </Grid>
+                    <Grid item xs={12}>
+                      <TextField size="small" label={t('public:support.form.message')} name="message"
+                        value={form.message} onChange={handleChange} required fullWidth multiline minRows={5}
+                        placeholder={t('public:support.form.messagePlaceholder')} />
+                    </Grid>
+
+                    {RECAPTCHA_SITE_KEY && (
+                      <Grid item xs={12}>
+                        <ReCAPTCHA ref={recaptchaRef} sitekey={RECAPTCHA_SITE_KEY} theme={theme.palette.mode === 'dark' ? 'dark' : 'light'} />
+                      </Grid>
+                    )}
+
+                    {formError && (
+                      <Grid item xs={12}>
+                        <Alert severity="error">{formError}</Alert>
+                      </Grid>
+                    )}
+
+                    <Grid item xs={12}>
+                      <Button
+                        type="submit"
+                        variant="contained"
+                        disableElevation
+                        disabled={sending}
+                        startIcon={sending ? <CircularProgress size={16} color="inherit" /> : <Send fontSize="small" />}
+                        sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600, px: 3 }}
+                      >
+                        {sending ? t('public:support.form.sending') : t('public:support.form.submit')}
+                      </Button>
+                    </Grid>
+                  </Grid>
+                </Box>
+              )}
+            </Box>
           </Grid>
         </Grid>
       </Container>

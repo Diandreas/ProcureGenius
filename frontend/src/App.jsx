@@ -941,8 +941,6 @@ function App() {
                             path="/landing"
                             element={NATIVE_APP ? <Navigate to="/login" replace /> : <Landing />}
                           />
-                          <Route path="/forgot-password" element={<ForgotPassword />} />
-                          <Route path="/reset-password" element={<ResetPassword />} />
                           <Route path="/sourcing/public/:token" element={<PublicBidSubmission />} />
                           <Route path="/pricing" element={<Pricing />} />
                           <Route path="/subscription/success" element={<SubscriptionSuccess />} />
@@ -970,6 +968,13 @@ function App() {
                               <Route path="*" element={<Navigate to={`/${lng}`} replace />} />
                             </Route>
                           ))}
+                        </Route>
+
+                        {/* Mot de passe oublié / réinitialisation : même cadre que la connexion,
+                            accessibles aussi connecté (lien reçu par e-mail). */}
+                        <Route element={<AuthLayout />}>
+                          <Route path="/forgot-password" element={<ForgotPassword />} />
+                          <Route path="/reset-password" element={<ResetPassword />} />
                         </Route>
 
                         {/* Auth Routes — inaccessibles si déjà connecté (-> dashboard) */}

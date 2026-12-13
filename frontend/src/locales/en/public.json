@@ -187,5 +187,23 @@
     "support": "Support",
     "privacy": "Privacy",
     "terms": "Terms"
+  },
+  "legal": {
+    "toc": "Contents"
+  },
+  "subscriptionSuccess": {
+    "badge": "Subscription activated",
+    "title": "Welcome to {{plan}}!",
+    "defaultPlan": "your new plan",
+    "desc": "Your subscription is now active. You have access to all the features of your plan.",
+    "reference": "Reference: {{ref}}…",
+    "redirecting": "Redirecting you to your dashboard…",
+    "cta": "Go to dashboard"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "message": "Sorry, the page you are looking for doesn't exist or has been moved.",
+    "home": "Back to home",
+    "support": "Contact support"
   }
 }

@@ -39,6 +39,7 @@ export default function Blog() {
   const cardBg = isDark ? 'rgba(255,255,255,0.04)' : '#ffffff';
   const borderColor = isDark ? 'rgba(255,255,255,0.08)' : '#e2e8f0';
   const accent = '#2563eb';
+  const chipSx = { mb: 1.25, height: 22, borderRadius: 0.75, bgcolor: `${accent}14`, color: accent, fontWeight: 700, fontSize: '0.72rem' };
 
   const formatDate = (iso) =>
     new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -50,26 +51,26 @@ export default function Blog() {
   const [featured, ...rest] = filtered;
 
   return (
-    <Box sx={{ py: { xs: 6, md: 10 }, minHeight: '100vh' }}>
+    <Box sx={{ pt: { xs: 1, md: 3 }, pb: { xs: 5, md: 8 }, minHeight: '100vh' }}>
       <Container maxWidth="lg">
-        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
 
           {/* En-tête */}
-          <Box sx={{ mb: { xs: 5, md: 7 }, textAlign: 'center' }}>
-            <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, p: 1, px: 2, mb: 2, borderRadius: 2, bgcolor: `${accent}12` }}>
-              <ArticleIcon sx={{ color: accent, fontSize: 20 }} />
-              <Typography sx={{ color: accent, fontWeight: 700, fontSize: '0.85rem' }}>{t('public:blog.badge')}</Typography>
-            </Box>
-            <Typography variant="h1" sx={{ fontSize: { xs: '2rem', md: '3rem' }, fontWeight: 800, letterSpacing: '-0.02em', color: headingColor, mb: 1.5 }}>
+          <Box sx={{ mb: { xs: 2.5, md: 3 } }}>
+            <Typography sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: accent, mb: 1 }}>
+              <ArticleIcon sx={{ fontSize: 15 }} />
+              {t('public:blog.badge')}
+            </Typography>
+            <Typography variant="h1" sx={{ fontSize: { xs: '1.75rem', sm: '2.1rem', md: '2.5rem' }, fontWeight: 800, lineHeight: 1.15, letterSpacing: '-0.025em', color: headingColor, mb: 1 }}>
               {t('public:blog.title')}
             </Typography>
-            <Typography sx={{ color: textColor, fontSize: { xs: '1rem', md: '1.15rem' }, maxWidth: 640, mx: 'auto' }}>
+            <Typography sx={{ color: textColor, fontSize: { xs: '0.95rem', md: '1.05rem' }, lineHeight: 1.6, maxWidth: 640 }}>
               {t('public:blog.subtitle')}
             </Typography>
           </Box>
 
           {/* Filtre par profil */}
-          <Stack direction="row" spacing={1.2} useFlexGap flexWrap="wrap" justifyContent="center" sx={{ mb: 5 }}>
+          <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mb: { xs: 2.5, md: 3 } }}>
             {AUDIENCES.map((a) => {
               const active = audience === a.key;
               return (
@@ -78,9 +79,10 @@ export default function Blog() {
                   label={t(`public:blog.audiences.${a.key}`)}
                   onClick={() => setAudience(a.key)}
                   sx={{
-                    fontWeight: 700,
-                    fontSize: '0.85rem',
-                    px: 0.5,
+                    fontWeight: 600,
+                    fontSize: '0.8rem',
+                    height: 30,
+                    borderRadius: 1,
                     cursor: 'pointer',
                     bgcolor: active ? accent : (isDark ? 'rgba(255,255,255,0.05)' : '#fff'),
                     color: active ? '#fff' : (isDark ? 'rgba(255,255,255,0.8)' : '#475569'),
@@ -96,15 +98,15 @@ export default function Blog() {
           {featured && (
             <Card
               elevation={0}
-              sx={{ mb: 5, borderRadius: 2, overflow: 'hidden', border: `1px solid ${borderColor}`, bgcolor: cardBg }}
+              sx={{ mb: { xs: 2, md: 2.5 }, borderRadius: 1.5, overflow: 'hidden', border: `1px solid ${borderColor}`, bgcolor: cardBg, transition: 'border-color 0.2s', '&:hover': { borderColor: `${accent}80` } }}
             >
               <CardActionArea onClick={() => navigate(`/blog/${featured.slug}`)}>
                 <Grid container>
                   <Grid item xs={12} md={6}>
                     <Box
                       sx={{
-                        height: { xs: 220, md: '100%' },
-                        minHeight: { md: 320 },
+                        height: { xs: 180, md: '100%' },
+                        minHeight: { md: 260 },
                         backgroundImage: `url(${featured.cover})`,
                         backgroundSize: 'cover',
                         backgroundPosition: 'top center',
@@ -112,12 +114,12 @@ export default function Blog() {
                     />
                   </Grid>
                   <Grid item xs={12} md={6}>
-                    <Box sx={{ p: { xs: 3, md: 5 } }}>
-                      <Chip label={categoryLabel(featured.category)} size="small" sx={{ mb: 2, bgcolor: `${accent}15`, color: accent, fontWeight: 700 }} />
-                      <Typography variant="h2" sx={{ fontSize: { xs: '1.4rem', md: '1.8rem' }, fontWeight: 800, color: headingColor, mb: 1.5, lineHeight: 1.2 }}>
+                    <Box sx={{ p: { xs: 2.5, md: 4 } }}>
+                      <Chip label={categoryLabel(featured.category)} size="small" sx={chipSx} />
+                      <Typography variant="h2" sx={{ fontSize: { xs: '1.25rem', md: '1.6rem' }, fontWeight: 800, letterSpacing: '-0.02em', color: headingColor, mb: 1, lineHeight: 1.2 }}>
                         {featured.title}
                       </Typography>
-                      <Typography sx={{ color: textColor, fontSize: '1rem', mb: 3, lineHeight: 1.6 }}>
+                      <Typography sx={{ color: textColor, fontSize: '0.95rem', mb: 2, lineHeight: 1.6 }}>
                         {featured.excerpt}
                       </Typography>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, color: textColor, fontSize: '0.85rem' }}>
@@ -134,21 +136,21 @@ export default function Blog() {
           )}
 
           {/* Autres articles */}
-          <Grid container spacing={4}>
+          <Grid container spacing={{ xs: 2, md: 2.5 }}>
             {rest.map((post) => (
               <Grid item xs={12} sm={6} md={4} key={post.slug}>
                 <Card
                   elevation={0}
-                  sx={{ height: '100%', borderRadius: 2, overflow: 'hidden', border: `1px solid ${borderColor}`, bgcolor: cardBg, transition: 'transform 0.2s, box-shadow 0.2s', '&:hover': { transform: 'translateY(-4px)', boxShadow: isDark ? '0 12px 32px rgba(0,0,0,0.3)' : '0 12px 32px rgba(15,23,42,0.08)' } }}
+                  sx={{ height: '100%', borderRadius: 1.5, overflow: 'hidden', border: `1px solid ${borderColor}`, bgcolor: cardBg, transition: 'border-color 0.2s', '&:hover': { borderColor: `${accent}80` } }}
                 >
                   <CardActionArea onClick={() => navigate(`/blog/${post.slug}`)} sx={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'stretch' }}>
-                    <Box sx={{ height: 180, backgroundImage: `url(${post.cover})`, backgroundSize: 'cover', backgroundPosition: 'top center' }} />
-                    <Box sx={{ p: 3, flexGrow: 1 }}>
-                      <Chip label={categoryLabel(post.category)} size="small" sx={{ mb: 1.5, bgcolor: `${accent}12`, color: accent, fontWeight: 700, fontSize: '0.72rem' }} />
-                      <Typography sx={{ fontSize: '1.15rem', fontWeight: 800, color: headingColor, mb: 1, lineHeight: 1.25 }}>
+                    <Box sx={{ height: 160, borderBottom: `1px solid ${borderColor}`, backgroundImage: `url(${post.cover})`, backgroundSize: 'cover', backgroundPosition: 'top center' }} />
+                    <Box sx={{ p: 2.5, flexGrow: 1 }}>
+                      <Chip label={categoryLabel(post.category)} size="small" sx={chipSx} />
+                      <Typography sx={{ fontSize: '1.05rem', fontWeight: 700, color: headingColor, mb: 1, lineHeight: 1.25 }}>
                         {post.title}
                       </Typography>
-                      <Typography sx={{ color: textColor, fontSize: '0.9rem', mb: 2, lineHeight: 1.5 }}>
+                      <Typography sx={{ color: textColor, fontSize: '0.875rem', mb: 1.5, lineHeight: 1.5 }}>
                         {post.excerpt}
                       </Typography>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, color: textColor, fontSize: '0.8rem' }}>

@@ -187,5 +187,23 @@
     "support": "Support",
     "privacy": "Confidentialité",
     "terms": "CGU"
+  },
+  "legal": {
+    "toc": "Sommaire"
+  },
+  "subscriptionSuccess": {
+    "badge": "Abonnement activé",
+    "title": "Bienvenue sur {{plan}} !",
+    "defaultPlan": "votre nouveau plan",
+    "desc": "Votre abonnement est maintenant actif. Vous avez accès à toutes les fonctionnalités de votre plan.",
+    "reference": "Référence : {{ref}}…",
+    "redirecting": "Redirection automatique vers votre tableau de bord…",
+    "cta": "Aller au tableau de bord"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "message": "Désolé, la page que vous recherchez n'existe pas ou a été déplacée.",
+    "home": "Retour à l'accueil",
+    "support": "Contacter le support"
   }
 }

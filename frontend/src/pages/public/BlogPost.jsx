@@ -49,9 +49,9 @@ export default function BlogPost() {
 
   if (!post) {
     return (
-      <Container maxWidth="md" sx={{ py: 12, textAlign: 'center' }}>
+      <Container maxWidth="md" sx={{ py: { xs: 4, md: 6 }, textAlign: 'center' }}>
         <Typography variant="h4" sx={{ fontWeight: 800, color: headingColor, mb: 2 }}>{t('public:blog.notFound')}</Typography>
-        <Button variant="contained" onClick={() => navigate('/blog')} sx={{ bgcolor: accent, textTransform: 'none', fontWeight: 700 }}>
+        <Button variant="contained" onClick={() => navigate('/blog')} disableElevation sx={{ bgcolor: accent, textTransform: 'none', fontWeight: 600, borderRadius: 1, boxShadow: 'none' }}>
           {t('public:blog.backToBlog')}
         </Button>
       </Container>
@@ -70,21 +70,21 @@ export default function BlogPost() {
     switch (block.type) {
       case 'h2':
         return (
-          <Typography key={i} variant="h2" sx={{ fontSize: { xs: '1.4rem', md: '1.7rem' }, fontWeight: 800, color: headingColor, mt: 5, mb: 2, letterSpacing: '-0.01em' }}>
+          <Typography key={i} variant="h2" sx={{ fontSize: { xs: '1.25rem', md: '1.5rem' }, fontWeight: 800, color: headingColor, mt: 4, mb: 1.5, lineHeight: 1.25, letterSpacing: '-0.015em' }}>
             {block.text}
           </Typography>
         );
       case 'p':
         return (
-          <Typography key={i} sx={{ color: textColor, fontSize: '1.08rem', lineHeight: 1.75, mb: 2.5 }}>
+          <Typography key={i} sx={{ color: textColor, fontSize: { xs: '1rem', md: '1.05rem' }, lineHeight: 1.7, mb: 2 }}>
             {block.text}
           </Typography>
         );
       case 'list':
         return (
-          <Box key={i} component="ul" sx={{ pl: 3, mb: 3 }}>
+          <Box key={i} component="ul" sx={{ pl: 3, mb: 2.5 }}>
             {block.items.map((it, j) => (
-              <Typography key={j} component="li" sx={{ color: textColor, fontSize: '1.05rem', lineHeight: 1.7, mb: 1 }}>
+              <Typography key={j} component="li" sx={{ color: textColor, fontSize: { xs: '1rem', md: '1.05rem' }, lineHeight: 1.65, mb: 0.75 }}>
                 {it}
               </Typography>
             ))}
@@ -92,24 +92,24 @@ export default function BlogPost() {
         );
       case 'quote':
         return (
-          <Box key={i} sx={{ borderLeft: `4px solid ${accent}`, pl: 3, py: 1, my: 4, bgcolor: `${accent}08`, borderRadius: '0 8px 8px 0' }}>
-            <Typography sx={{ color: headingColor, fontSize: '1.25rem', fontWeight: 600, fontStyle: 'italic', lineHeight: 1.5 }}>
+          <Box key={i} sx={{ borderLeft: `3px solid ${accent}`, pl: 2.5, py: 0.5, my: 3 }}>
+            <Typography sx={{ color: headingColor, fontSize: { xs: '1.05rem', md: '1.15rem' }, fontWeight: 600, lineHeight: 1.5 }}>
               {block.text}
             </Typography>
           </Box>
         );
       case 'image':
         return (
-          <Box key={i} sx={{ my: 4 }}>
+          <Box key={i} sx={{ my: 3 }}>
             <Box
               component="img"
               src={block.src}
               alt={block.alt}
               loading="lazy"
-              sx={{ width: '100%', borderRadius: 2, border: `1px solid ${borderColor}`, boxShadow: isDark ? '0 16px 40px rgba(0,0,0,0.4)' : '0 16px 40px rgba(15,23,42,0.1)' }}
+              sx={{ width: '100%', display: 'block', borderRadius: 1.5, border: `1px solid ${borderColor}` }}
             />
             {block.caption && (
-              <Typography sx={{ color: mutedColor, fontSize: '0.85rem', textAlign: 'center', mt: 1.5, fontStyle: 'italic' }}>
+              <Typography sx={{ color: mutedColor, fontSize: '0.8rem', textAlign: 'center', mt: 1 }}>
                 {block.caption}
               </Typography>
             )}
@@ -117,19 +117,20 @@ export default function BlogPost() {
         );
       case 'cta':
         return (
-          <Box key={i} sx={{ my: 5, p: { xs: 3, md: 4 }, borderRadius: 2, textAlign: 'center', background: accent }}>
-            <Typography sx={{ color: '#fff', fontSize: '1.3rem', fontWeight: 800, mb: 2 }}>
+          <Box key={i} sx={{ my: 4, p: { xs: 2.5, md: 3 }, borderRadius: 1.5, textAlign: 'center', border: `1px solid ${borderColor}`, bgcolor: isDark ? 'rgba(255,255,255,0.04)' : '#f8fafc' }}>
+            <Typography sx={{ color: headingColor, fontSize: { xs: '1.1rem', md: '1.2rem' }, fontWeight: 800, letterSpacing: '-0.01em', mb: 1.5 }}>
               {t('public:blog.cta.title')}
             </Typography>
             <Button
               variant="contained"
+              disableElevation
               endIcon={<ArrowForwardIcon />}
               onClick={() => navigate(block.href)}
-              sx={{ bgcolor: '#fff', color: accent, textTransform: 'none', fontWeight: 800, fontSize: '1rem', px: 4, py: 1.2, borderRadius: 1, '&:hover': { bgcolor: '#f1f5f9' } }}
+              sx={{ bgcolor: accent, color: '#fff', textTransform: 'none', fontWeight: 600, fontSize: '0.95rem', px: 2.5, py: 1, borderRadius: 1, boxShadow: 'none', '&:hover': { bgcolor: '#1d4ed8', boxShadow: 'none' } }}
             >
               {block.text}
             </Button>
-            <Typography sx={{ color: 'rgba(255,255,255,0.85)', fontSize: '0.8rem', mt: 1.5 }}>
+            <Typography sx={{ color: mutedColor, fontSize: '0.8rem', mt: 1 }}>
               {t('public:blog.cta.trial')}
             </Typography>
           </Box>
@@ -140,21 +141,21 @@ export default function BlogPost() {
   };
 
   return (
-    <Box sx={{ py: { xs: 5, md: 8 }, minHeight: '100vh' }}>
+    <Box sx={{ pt: { xs: 0, md: 2 }, pb: { xs: 5, md: 8 }, minHeight: '100vh' }}>
       <Container maxWidth="md">
-        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
 
-          <Button startIcon={<ArrowBackIcon />} onClick={() => navigate('/blog')} sx={{ color: mutedColor, textTransform: 'none', fontWeight: 600, mb: 3, '&:hover': { color: accent } }}>
+          <Button startIcon={<ArrowBackIcon />} onClick={() => navigate('/blog')} sx={{ color: mutedColor, textTransform: 'none', fontWeight: 600, mb: 1.5, ml: -1, borderRadius: 1, '&:hover': { color: accent } }}>
             {t('public:blog.allArticles')}
           </Button>
 
-          <Chip label={categoryLabel(post.category)} size="small" sx={{ mb: 2.5, bgcolor: `${accent}15`, color: accent, fontWeight: 700 }} />
+          <Chip label={categoryLabel(post.category)} size="small" sx={{ mb: 1.5, height: 22, borderRadius: 0.75, bgcolor: `${accent}14`, color: accent, fontWeight: 700, fontSize: '0.72rem' }} />
 
-          <Typography variant="h1" sx={{ fontSize: { xs: '1.9rem', md: '2.7rem' }, fontWeight: 800, color: headingColor, mb: 2, lineHeight: 1.15, letterSpacing: '-0.02em' }}>
+          <Typography variant="h1" sx={{ fontSize: { xs: '1.65rem', sm: '2rem', md: '2.3rem' }, fontWeight: 800, color: headingColor, mb: 1.5, lineHeight: 1.15, letterSpacing: '-0.025em' }}>
             {post.title}
           </Typography>
 
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, color: mutedColor, fontSize: '0.9rem', mb: 4 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, color: mutedColor, fontSize: '0.85rem', mb: 3 }}>
             <span>{formatDate(post.date)}</span>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
               <AccessTimeIcon sx={{ fontSize: 16 }} /> {post.readingTime}
@@ -165,7 +166,7 @@ export default function BlogPost() {
             component="img"
             src={post.cover}
             alt={post.title}
-            sx={{ width: '100%', borderRadius: 2, border: `1px solid ${borderColor}`, mb: 5, boxShadow: isDark ? '0 20px 50px rgba(0,0,0,0.45)' : '0 20px 50px rgba(15,23,42,0.12)' }}
+            sx={{ width: '100%', display: 'block', borderRadius: 1.5, border: `1px solid ${borderColor}`, mb: 4 }}
           />
 
           {post.body.map(renderBlock)}
@@ -173,20 +174,20 @@ export default function BlogPost() {
           {/* Articles liés */}
           {related.length > 0 && (
             <>
-              <Divider sx={{ my: 6, borderColor }} />
-              <Typography sx={{ fontWeight: 800, fontSize: '1.3rem', color: headingColor, mb: 3 }}>
+              <Divider sx={{ my: { xs: 4, md: 5 }, borderColor }} />
+              <Typography sx={{ fontWeight: 800, fontSize: '1.15rem', letterSpacing: '-0.01em', color: headingColor, mb: 2 }}>
                 {t('public:blog.related')}
               </Typography>
-              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 3 }}>
+              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
                 {related.map((r) => (
                   <Box
                     key={r.slug}
                     onClick={() => navigate(`/blog/${r.slug}`)}
-                    sx={{ cursor: 'pointer', borderRadius: 2, overflow: 'hidden', border: `1px solid ${borderColor}`, transition: 'transform 0.2s', '&:hover': { transform: 'translateY(-3px)' } }}
+                    sx={{ cursor: 'pointer', borderRadius: 1.5, overflow: 'hidden', border: `1px solid ${borderColor}`, transition: 'border-color 0.2s', '&:hover': { borderColor: `${accent}80` } }}
                   >
-                    <Box sx={{ height: 140, backgroundImage: `url(${r.cover})`, backgroundSize: 'cover', backgroundPosition: 'top center' }} />
-                    <Box sx={{ p: 2.5 }}>
-                      <Typography sx={{ fontWeight: 700, color: headingColor, fontSize: '1rem', lineHeight: 1.3 }}>
+                    <Box sx={{ height: 130, borderBottom: `1px solid ${borderColor}`, backgroundImage: `url(${r.cover})`, backgroundSize: 'cover', backgroundPosition: 'top center' }} />
+                    <Box sx={{ p: 2 }}>
+                      <Typography sx={{ fontWeight: 700, color: headingColor, fontSize: '0.95rem', lineHeight: 1.35 }}>
                         {r.title}
                       </Typography>
                     </Box>

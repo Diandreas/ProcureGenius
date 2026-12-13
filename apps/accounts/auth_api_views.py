@@ -654,19 +654,32 @@ def api_contact(request):
     recaptcha_token = request.data.get('recaptcha_token', '').strip()
 
     # Basic validation
-    if not all([name, email, subject, message, recaptcha_token]):
+    if not all([name, email, subject, message]):
         return Response({'error': 'Tous les champs sont requis.'}, status=status.HTTP_400_BAD_REQUEST)
 
-    # Verify reCAPTCHA with Google
+    # Verify reCAPTCHA with Google — mandatory whenever a secret is configured.
+    # Without a secret (dev, or a deployment with no captcha) the frontend shows
+    # no widget either; the form then relies on ContactRateThrottle alone.
     import os
-    recaptcha_secret = os.getenv('RECAPTCHA_SECRET_KEY', '')
-    verify_response = requests.post(
-        'https://www.google.com/recaptcha/api/siteverify',
-        data={'secret': recaptcha_secret, 'response': recaptcha_token}
-    )
-    verify_data = verify_response.json()
-    if not verify_data.get('success'):
-        return Response({'error': 'Vérification reCAPTCHA échouée. Veuillez réessayer.'}, status=status.HTTP_400_BAD_REQUEST)
+    import logging
+    recaptcha_secret = os.getenv('RECAPTCHA_SECRET_KEY', '').strip()
+    if recaptcha_secret:
+        if not recaptcha_token:
+            return Response({'error': 'Vérification reCAPTCHA requise.'}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            verify_response = requests.post(
+                'https://www.google.com/recaptcha/api/siteverify',
+                data={'secret': recaptcha_secret, 'response': recaptcha_token},
+                timeout=10,
+            )
+            verify_data = verify_response.json()
+        except Exception as e:
+            logging.getLogger(__name__).error(f"reCAPTCHA verification error: {e}")
+            verify_data = {}
+        if not verify_data.get('success'):
+            return Response({'error': 'Vérification reCAPTCHA échouée. Veuillez réessayer.'}, status=status.HTTP_400_BAD_REQUEST)
+    else:
+        logging.getLogger(__name__).warning("RECAPTCHA_SECRET_KEY not set: contact form accepted without captcha.")
 
     # Send email
     try:

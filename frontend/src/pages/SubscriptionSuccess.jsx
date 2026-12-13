@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Container, Typography, Button, CircularProgress, Chip } from '@mui/material';
-import { CheckCircle, Rocket } from '@mui/icons-material';
+import { Box, Container, Typography, Button, CircularProgress } from '@mui/material';
+import { CheckCircleOutline } from '@mui/icons-material';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import subscriptionAPI from '../services/subscriptionAPI';
 
 const SubscriptionSuccess = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation(['public']);
   const [params] = useSearchParams();
   const sessionId = params.get('session_id');
   const [status, setStatus] = useState(null);
@@ -33,37 +35,51 @@ const SubscriptionSuccess = () => {
     return () => clearTimeout(redirectTimer);
   }, [sessionId, navigate]);
 
-  const planName = status?.subscription?.plan?.name || 'votre nouveau plan';
+  const planName = status?.subscription?.plan?.name || t('public:subscriptionSuccess.defaultPlan');
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: '#f8fafc', display: 'flex', alignItems: 'center' }}>
+    <Box sx={{ py: { xs: 6, md: 10 } }}>
       <Container maxWidth="sm">
-        <Box textAlign="center" sx={{ p: 6, bgcolor: 'white', borderRadius: 1.5, boxShadow: '0 8px 32px rgba(0,0,0,0.08)' }}>
+        <Box
+          sx={{
+            p: { xs: 3, sm: 4 },
+            textAlign: 'center',
+            bgcolor: 'background.paper',
+            border: '1px solid',
+            borderColor: 'divider',
+            borderRadius: 1.5,
+          }}
+        >
           {loading ? (
-            <CircularProgress size={64} />
+            <Box sx={{ py: 4 }}><CircularProgress size={32} /></Box>
           ) : (
             <>
-              <CheckCircle sx={{ fontSize: 80, color: '#10b981', mb: 2 }} />
-              <Chip icon={<Rocket />} label="Abonnement activé !" color="success" sx={{ mb: 3, fontWeight: 700, fontSize: 14, px: 1 }} />
-              <Typography variant="h4" fontWeight={800} gutterBottom>
-                Bienvenue sur {planName} !
+              <CheckCircleOutline sx={{ fontSize: 40, color: 'success.main', mb: 1.5 }} />
+              <Typography sx={{ fontSize: '0.8rem', fontWeight: 600, color: 'success.main', mb: 0.5 }}>
+                {t('public:subscriptionSuccess.badge')}
               </Typography>
-              <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
-                Votre abonnement est maintenant actif. Vous avez accès à toutes les fonctionnalités de votre plan.
+              <Typography component="h1" sx={{ fontSize: { xs: '1.375rem', sm: '1.5rem' }, fontWeight: 700, mb: 1 }}>
+                {t('public:subscriptionSuccess.title', { plan: planName })}
               </Typography>
-              {sessionId && (
-                <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 3 }}>
-                  Référence : {sessionId.slice(0, 20)}...
-                </Typography>
-              )}
+              <Typography color="text.secondary" sx={{ fontSize: '0.9rem', lineHeight: 1.6, mb: 2.5 }}>
+                {t('public:subscriptionSuccess.desc')}
+              </Typography>
               <Button
                 variant="contained"
-                size="large"
+                disableElevation
                 onClick={() => navigate('/dashboard')}
-                sx={{ borderRadius: 1, fontWeight: 700, px: 5, py: 1.5, bgcolor: '#6366f1', '&:hover': { bgcolor: '#4f46e5' } }}
+                sx={{ borderRadius: 1, fontWeight: 600, textTransform: 'none', px: 3 }}
               >
-                Aller au tableau de bord
+                {t('public:subscriptionSuccess.cta')}
               </Button>
+              <Typography sx={{ fontSize: '0.75rem', color: 'text.secondary', mt: 2 }}>
+                {t('public:subscriptionSuccess.redirecting')}
+              </Typography>
+              {sessionId && (
+                <Typography sx={{ fontSize: '0.7rem', color: 'text.disabled', mt: 0.5 }}>
+                  {t('public:subscriptionSuccess.reference', { ref: sessionId.slice(0, 20) })}
+                </Typography>
+              )}
             </>
           )}
         </Box>

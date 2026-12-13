@@ -187,5 +187,23 @@
     "support": "Support",
     "privacy": "Datenschutz",
     "terms": "AGB"
+  },
+  "legal": {
+    "toc": "Inhalt"
+  },
+  "subscriptionSuccess": {
+    "badge": "Abonnement aktiviert",
+    "title": "Willkommen bei {{plan}}!",
+    "defaultPlan": "Ihrem neuen Tarif",
+    "desc": "Ihr Abonnement ist jetzt aktiv. Sie haben Zugriff auf alle Funktionen Ihres Tarifs.",
+    "reference": "Referenz: {{ref}}…",
+    "redirecting": "Sie werden automatisch zu Ihrem Dashboard weitergeleitet…",
+    "cta": "Zum Dashboard"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "message": "Die gesuchte Seite existiert leider nicht oder wurde verschoben.",
+    "home": "Zur Startseite",
+    "support": "Support kontaktieren"
   }
 }
