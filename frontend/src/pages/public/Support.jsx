@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Box, Container, Typography, Paper, Grid, useTheme, Button, alpha,
-  TextField, Alert, CircularProgress, Divider,
+  TextField, Alert, CircularProgress,
 } from '@mui/material';
 import { Email, WhatsApp, YouTube, SupportAgent, Send, CheckCircle } from '@mui/icons-material';
 import { motion } from 'framer-motion';
@@ -10,7 +10,10 @@ import ReCAPTCHA from 'react-google-recaptcha';
 import api from '../../services/api';
 import usePageMeta from '../../hooks/usePageMeta';
 
-const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY || '';
+// Repli uniquement si l'endpoint de configuration est injoignable : la source
+// de vérité est le backend (GET /contact/config/), qui n'active le captcha que
+// si les deux clés (site + secrète) sont configurées.
+const FALLBACK_RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY || '';
 
 export default function PublicSupport() {
   const theme = useTheme();
@@ -23,9 +26,25 @@ export default function PublicSupport() {
   const [sending, setSending] = useState(false);
   const [success, setSuccess] = useState(false);
   const [formError, setFormError] = useState('');
+  // null = configuration en cours de chargement ; '' = captcha désactivé.
+  const [recaptchaSiteKey, setRecaptchaSiteKey] = useState(null);
 
   useEffect(() => {
-  }, [t]);
+    let cancelled = false;
+    api.get('/contact/config/')
+      .then(({ data }) => {
+        if (cancelled) return;
+        const enabled = Boolean(data?.captcha_enabled && data?.recaptcha_site_key);
+        setRecaptchaSiteKey(enabled ? data.recaptcha_site_key : '');
+      })
+      .catch(() => {
+        if (!cancelled) setRecaptchaSiteKey(FALLBACK_RECAPTCHA_SITE_KEY);
+      });
+    return () => { cancelled = true; };
+  }, []);
+
+  const configLoading = recaptchaSiteKey === null;
+  const captchaEnabled = Boolean(recaptchaSiteKey);
 
   const handleChange = (e) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -36,17 +55,22 @@ export default function PublicSupport() {
     e.preventDefault();
     setFormError('');
 
-    const recaptchaToken = recaptchaRef.current?.getValue();
-    if (!recaptchaToken) {
-      setFormError(t('public:support.form.recaptchaRequired'));
-      return;
+    if (configLoading) return;
+
+    let recaptchaToken = '';
+    if (captchaEnabled) {
+      recaptchaToken = recaptchaRef.current?.getValue() || '';
+      if (!recaptchaToken) {
+        setFormError(t('public:support.form.recaptchaRequired'));
+        return;
+      }
     }
 
     setSending(true);
     try {
       await api.post('/contact/', {
         ...form,
-        recaptcha_token: recaptchaToken,
+        ...(captchaEnabled ? { recaptcha_token: recaptchaToken } : {}),
       });
       setSuccess(true);
       setForm({ name: '', email: '', subject: '', message: '' });
@@ -205,16 +229,18 @@ export default function PublicSupport() {
                         />
                       </Grid>
 
-                      {/* reCAPTCHA */}
-                      <Grid item xs={12}>
-                        <Box sx={{ display: 'flex', justifyContent: { xs: 'center', sm: 'flex-start' } }}>
-                          <ReCAPTCHA
-                            ref={recaptchaRef}
-                            sitekey={RECAPTCHA_SITE_KEY}
-                            theme={isDark ? 'dark' : 'light'}
-                          />
-                        </Box>
-                      </Grid>
+                      {/* reCAPTCHA : affiché seulement si le backend l'exige */}
+                      {captchaEnabled && (
+                        <Grid item xs={12}>
+                          <Box sx={{ display: 'flex', justifyContent: { xs: 'center', sm: 'flex-start' } }}>
+                            <ReCAPTCHA
+                              ref={recaptchaRef}
+                              sitekey={recaptchaSiteKey}
+                              theme={isDark ? 'dark' : 'light'}
+                            />
+                          </Box>
+                        </Grid>
+                      )}
 
                       {formError && (
                         <Grid item xs={12}>
@@ -227,7 +253,7 @@ export default function PublicSupport() {
                           type="submit"
                           variant="contained"
                           size="large"
-                          disabled={sending}
+                          disabled={sending || configLoading}
                           startIcon={sending ? <CircularProgress size={18} color="inherit" /> : <Send />}
                           sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600, bgcolor: '#2563eb', '&:hover': { bgcolor: '#1d4ed8' }, boxShadow: '0 8px 16px rgba(37,99,235,0.25)', px: 4 }}
                         >

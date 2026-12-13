@@ -46,6 +46,7 @@ urlpatterns = [
     path('auth/google/', auth_api_views.api_google_login, name='api_google_login'),
     path('auth/change-password/', auth_api_views.api_change_password, name='api_change_password'),
     path('contact/', auth_api_views.api_contact, name='api_contact'),
+    path('contact/config/', auth_api_views.api_contact_config, name='api_contact_config'),
 
     # Accounts & User management APIs
     path('accounts/profile/', accounts_api_views.api_profile, name='api_profile'),
