@@ -7,6 +7,7 @@ Services IA avancés — Features game-changer pour PME
 - Relances intelligentes automatiques
 """
 import logging
+import re
 from typing import Dict, Any, List, Optional
 from decimal import Decimal
 from datetime import datetime, timedelta, date
@@ -20,6 +21,49 @@ logger = logging.getLogger(__name__)
 # « ferme » : pas de mise en demeure ni de menace de contentieux pour une
 # petite somme.
 _SMALL_REMINDER_AMOUNTS = {'default': 150, 'XOF': 100000, 'XAF': 100000, 'GNF': 1500000}
+
+# Numéro de facture dans un texte libre (« FA-2026-0008 », « F2026-12 »...).
+INVOICE_NUMBER_RE = re.compile(r'\b[A-Z]{1,6}-?\d{2,4}(?:-\d{1,6})+\b|\b[A-Z]{1,6}-\d{3,8}\b', re.IGNORECASE)
+
+
+def _resolve_invoice_refs(organization, invoice_ref):
+    """Factures de l'organisation désignées par `invoice_ref` (un ou plusieurs numéros).
+
+    Correspondance exacte (sans casse) d'abord, puis partielle si elle ne
+    désigne qu'une facture (« 0008 »). Synchrone. Renvoie
+    {'invoices': [...], 'not_found': [...]}.
+    """
+    from apps.invoicing.models import Invoice
+    refs = [m.group(0) for m in INVOICE_NUMBER_RE.finditer(invoice_ref or '')]
+    if not refs:
+        refs = [r for r in re.split(r'[\s,;]+|\bet\b|\band\b', invoice_ref or '') if r.strip()]
+    base = Invoice.objects.filter(organization=organization).select_related('client')
+    found, not_found, seen = [], [], set()
+    for ref in dict.fromkeys(r.strip() for r in refs):
+        inv = base.filter(invoice_number__iexact=ref).first()
+        if inv is None:
+            partial = list(base.filter(invoice_number__icontains=ref)[:2])
+            inv = partial[0] if len(partial) == 1 else None
+        if inv is None:
+            not_found.append(ref)
+        elif inv.pk not in seen:
+            seen.add(inv.pk)
+            found.append(inv)
+    return {'invoices': found, 'not_found': not_found}
+
+
+def _not_overdue_note(inv, today, user_context):
+    """Phrase expliquant pourquoi une facture désignée n'est pas à relancer."""
+    from apps.ai_assistant._services_core import _money
+    if inv.status == 'paid':
+        return f"La facture {inv.invoice_number} ({inv.client.name if inv.client else 'N/A'}) est déjà payée."
+    if inv.status in ('draft', 'cancelled', 'quote'):
+        label = {'draft': 'un brouillon', 'cancelled': 'annulée', 'quote': 'un devis'}[inv.status]
+        return f"La facture {inv.invoice_number} est {label} : elle ne peut pas être relancée."
+    due = inv.due_date.strftime('%d/%m/%Y') if inv.due_date else 'non renseignée'
+    balance = _money(float(inv.get_balance_due() or 0), user_context)
+    return (f"La facture {inv.invoice_number} ({inv.client.name if inv.client else 'N/A'}, "
+            f"solde {balance}) n'est pas encore échue (échéance : {due}) : pas de relance à ce stade.")
 
 
 # Prévision de trésorerie : au-delà de ce retard, une créance est incertaine
@@ -995,7 +1039,7 @@ class AdvancedAIActions:
                 invoice_ref = params.get('invoice_number')
                 client_ref = (params.get('client_name') or '').strip()
                 from django.utils import timezone as dj_tz
-                from apps.invoicing.overdue import overdue_q
+                from apps.invoicing.overdue import overdue_q, is_invoice_overdue
                 from apps.ai_assistant._services_core import _money, _match_clients
                 today = dj_tz.localdate()
 
@@ -1006,9 +1050,39 @@ class AdvancedAIActions:
                 if organization is None:
                     return {'success': False, 'error': "Organisation inconnue."}
                 overdue_filter = Q(organization=organization) & overdue_q(today)
+                # Un numéro de facture explicite PRIME sur le client : le
+                # modèle reprenait le client de la conversation (« Cabinet
+                # Durand ») en plus du numéro d'une facture d'un autre client
+                # et le double filtre ne trouvait rien. On retrouve la ou les
+                # factures par leur numéro, on ignore client_name / min_days
+                # pour elles et on signale l'écart de client.
+                notes = []
+                explicit_numbers = []
                 if invoice_ref:
-                    overdue_filter &= Q(invoice_number__icontains=invoice_ref)
-                if client_ref:
+                    explicit = _resolve_invoice_refs(organization, invoice_ref)
+                    if explicit['not_found'] and not explicit['invoices']:
+                        return {
+                            'success': False,
+                            'error': f"Facture {', '.join(explicit['not_found'])} introuvable.",
+                        }
+                    explicit_numbers = [inv.invoice_number for inv in explicit['invoices']]
+                    for ref in explicit['not_found']:
+                        notes.append(f"Facture {ref} introuvable.")
+                    not_overdue = [inv for inv in explicit['invoices']
+                                   if not is_invoice_overdue(inv, today)]
+                    for inv in not_overdue:
+                        notes.append(_not_overdue_note(inv, today, user_context))
+                    if client_ref:
+                        wanted = {c.id for c in _match_clients(organization, client_ref)}
+                        for inv in explicit['invoices']:
+                            if inv.client_id and inv.client_id not in wanted:
+                                notes.append(
+                                    f"La facture {inv.invoice_number} est au nom de "
+                                    f"{inv.client.name} (et non de « {client_ref} ») : "
+                                    f"le brouillon est préparé pour {inv.client.name}.")
+                    overdue_filter &= Q(pk__in=[inv.pk for inv in explicit['invoices']])
+                    min_days = 0
+                elif client_ref:
                     overdue_filter &= Q(client__in=_match_clients(organization, client_ref))
 
                 overdue = (Invoice.objects.filter(overdue_filter).select_related('client')
@@ -1080,11 +1154,19 @@ class AdvancedAIActions:
                     })
 
                 if not invoices_data:
+                    if explicit_numbers:
+                        return {
+                            'success': True,
+                            'message': ' '.join(notes) + " Aucune relance à préparer.",
+                            'data': {'entity_type': 'smart_reminder', 'overdue_count': 0,
+                                     'invoice_numbers': explicit_numbers, 'sent': 0},
+                        }
                     return {
                         'success': True,
                         'message': "Aucune facture en retard : toutes les factures échues sont réglées.",
                         'data': {'entity_type': 'smart_reminder', 'overdue_count': 0}
                     }
+                notes_text = ('\n' + ' '.join(notes) + '\n') if notes else ''
 
                 total_overdue = round(sum(i['amount'] for i in invoices_data), 2)
                 for inv in invoices_data:
@@ -1093,7 +1175,8 @@ class AdvancedAIActions:
                 # ── Mode liste ──
                 if action == 'list':
                     lines = [
-                        f"**{len(invoices_data)} facture(s) en retard — total dû : {_money(total_overdue, user_context)}**\n",
+                        f"**{len(invoices_data)} facture(s) en retard — total dû : {_money(total_overdue, user_context)}**\n"
+                        + notes_text,
                         "| Client | Facture | Solde dû | Échéance | Retard | Niveau | Relances |",
                         "|---|---|---|---|---|---|---|",
                     ]
@@ -1130,16 +1213,20 @@ class AdvancedAIActions:
                         f"**{len(emails)} brouillon(s) de relance préparé(s) — non envoyés.** "
                         f"Total concerné : {_money(total_overdue, user_context)}. "
                         "Commencez votre réponse par la mention « Brouillon — non envoyé, à relire avant envoi » "
-                        "(traduite dans la langue de réponse), puis recopiez l'objet et le texte de chaque "
+                        "(traduite dans la langue de réponse), puis recopiez la ligne Client, l'objet et le texte de chaque "
                         "brouillon (3 au plus) : l'utilisateur les copie dans sa messagerie, l'assistant ne peut "
                         "pas les envoyer (ne proposez pas de les envoyer). Le nombre de relances déjà envoyées "
-                        "est indiqué pour chaque facture : s'il vaut 0, ne parlez d'aucune relance précédente.\n",
+                        "est indiqué pour chaque facture : s'il vaut 0, ne parlez d'aucune relance précédente.\n"
+                        + (("Remarque à reprendre en une phrase courte après le brouillon : " + notes_text)
+                           if notes_text else ''),
                     ]
                     for email, inv in zip(emails, invoices_data):
                         sent = inv['previous_reminders_sent']
                         history = (f"Relances déjà envoyées : {sent} (dernière le {inv['last_reminder']})"
                                    if sent else "Relances déjà envoyées : aucune (première relance)")
-                        lines.append(f"---\n**À :** {email['to']}\n**Objet :** {email['subject']}\n"
+                        lines.append(f"---\n**Client :** {inv['client']} — facture {inv['invoice_number']}, "
+                                     f"solde {inv['amount_display']}, {inv['days_late']} jours de retard\n"
+                                     f"**À :** {email['to']}\n**Objet :** {email['subject']}\n"
                                      f"_{history} — ton : {inv['level_name'].lower()}_\n\n{email['body']}\n")
 
                     return {
@@ -1151,6 +1238,11 @@ class AdvancedAIActions:
                             'drafts_only': True,
                             'sent': 0,
                             'emails': emails,
+                            'invoices': [{k: inv[k] for k in ('invoice_number', 'client', 'amount',
+                                                               'amount_display', 'days_late', 'level',
+                                                               'level_name', 'previous_reminders_sent')}
+                                         for inv in invoices_data],
+                            'notes': notes,
                         }
                     }
 
