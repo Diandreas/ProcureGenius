@@ -3,7 +3,7 @@ Authentication API Views
 Handles user registration, login, and OAuth integration
 """
 from rest_framework import status
-from rest_framework.decorators import api_view, permission_classes, throttle_classes
+from rest_framework.decorators import api_view, authentication_classes, permission_classes, throttle_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.authtoken.models import Token
@@ -637,6 +637,28 @@ def api_change_password(request):
     return Response({'success': True, 'token': token.key})
 
 
+@api_view(['GET'])
+@authentication_classes([])
+@permission_classes([AllowAny])
+def api_contact_config(request):
+    """
+    Configuration publique du formulaire de contact (source unique de vérité
+    pour la clé de site reCAPTCHA).
+
+    GET /api/v1/contact/config/
+    Réponse : { recaptcha_site_key, captcha_enabled }
+    captcha_enabled n'est vrai que si les deux clés sont configurées.
+    """
+    from .captcha import captcha_actif, cles_recaptcha
+
+    actif = captcha_actif()
+    cle_site, _cle_secrete = cles_recaptcha()
+    return Response({
+        'recaptcha_site_key': cle_site if actif else '',
+        'captcha_enabled': actif,
+    })
+
+
 @api_view(['POST'])
 @permission_classes([AllowAny])
 @throttle_classes([ContactRateThrottle])
@@ -646,26 +668,31 @@ def api_contact(request):
 
     POST /api/v1/contact/
     Body: { name, email, subject, message, recaptcha_token }
+
+    Le captcha n'est exigé que si RECAPTCHA_SITE_KEY et RECAPTCHA_SECRET_KEY
+    sont toutes deux configurées (voir apps/accounts/captcha.py).
     """
-    name = request.data.get('name', '').strip()
-    email = request.data.get('email', '').strip()
-    subject = request.data.get('subject', '').strip()
-    message = request.data.get('message', '').strip()
-    recaptcha_token = request.data.get('recaptcha_token', '').strip()
+    import logging
+    from .captcha import MESSAGE_CLES_INCOMPLETES, captcha_actif, cles_incompletes, cles_recaptcha
+
+    logger = logging.getLogger(__name__)
+
+    name = str(request.data.get('name', '') or '').strip()
+    email = str(request.data.get('email', '') or '').strip()
+    subject = str(request.data.get('subject', '') or '').strip()
+    message = str(request.data.get('message', '') or '').strip()
+    recaptcha_token = str(request.data.get('recaptcha_token', '') or '').strip()
 
     # Basic validation
     if not all([name, email, subject, message]):
         return Response({'error': 'Tous les champs sont requis.'}, status=status.HTTP_400_BAD_REQUEST)
 
-    # Verify reCAPTCHA with Google — mandatory whenever a secret is configured.
-    # Without a secret (dev, or a deployment with no captcha) the frontend shows
-    # no widget either; the form then relies on ContactRateThrottle alone.
-    import os
-    import logging
-    recaptcha_secret = os.getenv('RECAPTCHA_SECRET_KEY', '').strip()
-    if recaptcha_secret:
+    if captcha_actif():
         if not recaptcha_token:
-            return Response({'error': 'Vérification reCAPTCHA requise.'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'error': 'Veuillez valider le reCAPTCHA.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Verify reCAPTCHA with Google
+        _cle_site, recaptcha_secret = cles_recaptcha()
         try:
             verify_response = requests.post(
                 'https://www.google.com/recaptcha/api/siteverify',
@@ -673,13 +700,14 @@ def api_contact(request):
                 timeout=10,
             )
             verify_data = verify_response.json()
-        except Exception as e:
-            logging.getLogger(__name__).error(f"reCAPTCHA verification error: {e}")
+        except (requests.RequestException, ValueError) as exc:
+            logger.error("Vérification reCAPTCHA impossible : %s", exc)
             verify_data = {}
         if not verify_data.get('success'):
             return Response({'error': 'Vérification reCAPTCHA échouée. Veuillez réessayer.'}, status=status.HTTP_400_BAD_REQUEST)
-    else:
-        logging.getLogger(__name__).warning("RECAPTCHA_SECRET_KEY not set: contact form accepted without captcha.")
+    elif cles_incompletes():
+        # Une seule clé : on accepte sans captcha plutôt que de tout refuser.
+        logger.warning("%s Message de contact accepté sans captcha.", MESSAGE_CLES_INCOMPLETES)
 
     # Send email
     try:
@@ -708,6 +736,5 @@ def api_contact(request):
         return Response({'success': True, 'message': 'Votre message a été envoyé avec succès.'})
 
     except Exception as e:
-        import logging
-        logging.getLogger(__name__).error(f"Contact email error: {e}")
+        logger.error(f"Contact email error: {e}")
         return Response({'error': 'Erreur lors de l\'envoi du message. Veuillez réessayer.'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

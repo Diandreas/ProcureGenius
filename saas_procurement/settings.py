@@ -386,6 +386,40 @@ EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
 DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'noreply@procura.mirlab.cloud')
 
+# reCAPTCHA v2 du formulaire de contact public.
+# Les DEUX clés doivent être configurées ensemble, ou aucune : le captcha n'est
+# exigé que si les deux sont présentes (voir apps/accounts/captcha.py et le
+# check système accounts.W001). La clé de site est servie au front par
+# GET /api/v1/contact/config/ (source unique de vérité).
+RECAPTCHA_SECRET_KEY = os.getenv('RECAPTCHA_SECRET_KEY', '')
+
+
+def _lire_cle_env_frontend(nom):
+    """Lit simplement une variable dans frontend/.env (si présent), sans dépendance."""
+    chemin = BASE_DIR / 'frontend' / '.env'
+    try:
+        with open(chemin, encoding='utf-8') as fichier:
+            for ligne in fichier:
+                ligne = ligne.strip()
+                if not ligne or ligne.startswith('#') or '=' not in ligne:
+                    continue
+                cle, valeur = ligne.split('=', 1)
+                if cle.strip().removeprefix('export ').strip() == nom:
+                    return valeur.strip().strip('"').strip("'")
+    except OSError:
+        pass
+    return ''
+
+
+# Repli (compatibilité) : si RECAPTCHA_SITE_KEY manque côté backend, on reprend
+# la clé de site du front (VITE_RECAPTCHA_SITE_KEY, variable d'environnement
+# puis frontend/.env) pour continuer d'exiger le captcha.
+RECAPTCHA_SITE_KEY = (
+    os.getenv('RECAPTCHA_SITE_KEY', '')
+    or os.getenv('VITE_RECAPTCHA_SITE_KEY', '')
+    or _lire_cle_env_frontend('VITE_RECAPTCHA_SITE_KEY')
+)
+
 # Mistral AI configuration
 MISTRAL_API_KEY = os.getenv('MISTRAL_API_KEY', '')
 
