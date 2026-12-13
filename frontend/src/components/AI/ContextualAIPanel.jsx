@@ -15,6 +15,7 @@ import {
   CircularProgress,
   Divider,
   Fab,
+  Tooltip,
   alpha,
   useTheme,
 } from '@mui/material';
@@ -173,26 +174,63 @@ export default function ContextualAIPanel() {
 
   return (
     <>
-      {/* Floating button — desktop uniquement (cache sur mobile) */}
-      <Fab
-        onClick={() => setOpen(true)}
-        sx={{
-          position: 'fixed',
-          display: { xs: 'none', md: 'inline-flex' },
-          bottom: 24,
-          right: 20,
-          zIndex: 1200,
-          bgcolor: ctx.color,
-          color: 'white',
-          width: 52,
-          height: 52,
-          boxShadow: `0 4px 20px ${alpha(ctx.color, 0.45)}`,
-          '&:hover': { bgcolor: ctx.color, filter: 'brightness(1.1)', transform: 'scale(1.05)' },
-          transition: 'all 0.2s',
-        }}
-      >
-        <AutoAwesome sx={{ fontSize: 22 }} />
-      </Fab>
+      {/* Bouton flottant — ordinateur uniquement : tete de la mascotte Procura,
+          sobre (rond blanc, bordure fine), petit badge IA a la couleur du contexte */}
+      <Tooltip title={t('title')} placement="left" arrow>
+        <Fab
+          onClick={() => setOpen(true)}
+          aria-label={t('title')}
+          sx={{
+            position: 'fixed',
+            display: { xs: 'none', md: 'inline-flex' },
+            bottom: 24,
+            right: 20,
+            zIndex: 1200,
+            width: 56,
+            height: 56,
+            p: 0,
+            bgcolor: 'background.paper',
+            border: '1px solid',
+            borderColor: 'divider',
+            boxShadow: '0 2px 10px rgba(15, 23, 42, 0.12)',
+            overflow: 'visible',
+            '&:hover': {
+              bgcolor: 'background.paper',
+              borderColor: ctx.color,
+              boxShadow: `0 4px 14px ${alpha(ctx.color, 0.28)}`,
+            },
+            transition: 'border-color 0.2s, box-shadow 0.2s',
+          }}
+        >
+          <Box
+            component="img"
+            src="/mascote/head.png"
+            alt=""
+            draggable={false}
+            sx={{ width: 50, height: 50, borderRadius: '50%', objectFit: 'cover', display: 'block' }}
+          />
+          <Box
+            aria-hidden
+            sx={{
+              position: 'absolute',
+              right: -2,
+              bottom: -2,
+              width: 20,
+              height: 20,
+              borderRadius: '50%',
+              bgcolor: ctx.color,
+              color: 'common.white',
+              border: '2px solid',
+              borderColor: 'background.paper',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <AutoAwesome sx={{ fontSize: 11 }} />
+          </Box>
+        </Fab>
+      </Tooltip>
 
       {/* Drawer */}
       <Drawer
