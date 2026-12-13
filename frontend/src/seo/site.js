@@ -18,10 +18,11 @@ export const PAGES_MULTILINGUES = [
   { cle: 'support', chemin: '/support' },
   { cle: 'privacy', chemin: '/privacy' },
   { cle: 'terms', chemin: '/terms' },
+  { cle: 'blog', chemin: '/blog' },
 ];
 
-/** Pages publiques en français seulement (le blog est rédigé en français). */
-export const PAGES_FR = [{ cle: 'blog', chemin: '/blog' }];
+/** Pages publiques en français seulement (aucune pour l'instant : le blog existe en fr, en et de). */
+export const PAGES_FR = [];
 
 const PREFIXE = /^\/(en|de)(?=\/|$)/;
 

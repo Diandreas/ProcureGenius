@@ -4,7 +4,8 @@ import { Check, Translate } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { cheminLangue, estMultilingue } from '../../seo/site';
+import { cheminLangue, cheminSansLangue, estMultilingue } from '../../seo/site';
+import { getPostBySlug, traductionDans, cheminArticle, cheminBlog } from '../../data/blogPosts';
 import { LANGUES } from '../../i18n/config';
 import { changeLanguage } from '../../store/slices/settingsSlice';
 
@@ -30,6 +31,14 @@ export default function LanguageSwitcher({ sx }) {
     } else {
       i18n.changeLanguage(code);
       try { localStorage.setItem('appLanguage', code); } catch { /* stockage bloqué */ }
+    }
+    // Article du blog : sa version dans la langue choisie, sinon la liste du blog de cette langue
+    const article = cheminSansLangue(location.pathname).chemin.match(/^\/blog\/([^/]+)\/?$/);
+    if (article) {
+      const post = getPostBySlug(article[1]);
+      const cible = post && traductionDans(post, code);
+      navigate(cible ? cheminArticle(cible) : cheminBlog(code));
+      return;
     }
     // Page publique : aller à son adresse dans la langue choisie (/pricing -> /en/pricing)
     if (estMultilingue(location.pathname)) {

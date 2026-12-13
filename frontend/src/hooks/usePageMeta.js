@@ -27,10 +27,10 @@ function upsertLink(rel, href, hreflang) {
   el.setAttribute('href', href);
 }
 
-function applyMeta({ titre, description, image, path, langue, imageAlt }) {
+function applyMeta({ titre, description, image, path, langue, imageAlt, canonical, alternates }) {
   const base = cheminSansLangue(path || window.location.pathname).chemin;
-  const multilingue = estMultilingue(base);
-  const url = `${SITE}${multilingue ? cheminLangue(base, langue) : base}`;
+  const multilingue = !alternates && estMultilingue(base);
+  const url = canonical ? `${SITE}${canonical}` : `${SITE}${multilingue ? cheminLangue(base, langue) : base}`;
   const finalImage = image || imagePartage(langue);
 
   if (titre) document.title = titre;
@@ -48,7 +48,10 @@ function applyMeta({ titre, description, image, path, langue, imageAlt }) {
 
   // Versions de la page dans les autres langues (hreflang)
   document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => el.remove());
-  if (multilingue) {
+  if (alternates && alternates.length > 1) {
+    // Versions traduites fournies par la page (ex. article du blog)
+    alternates.forEach((a) => upsertLink('alternate', `${SITE}${a.chemin}`, a.hreflang));
+  } else if (multilingue) {
     LANGUES_SEO.forEach((l) => upsertLink('alternate', `${SITE}${cheminLangue(base, l)}`, l));
     upsertLink('alternate', `${SITE}${base}`, 'x-default');
   }
@@ -62,7 +65,7 @@ function applyMeta({ titre, description, image, path, langue, imageAlt }) {
  * Les pages publiques sont aussi pré-générées au build (seo-prerender.mjs) : les
  * robots et les aperçus de partage qui n'exécutent pas le JS voient les mêmes balises.
  */
-export default function usePageMeta({ page, title, description, image, path } = {}) {
+export default function usePageMeta({ page, title, description, image, path, canonical, alternates } = {}) {
   const { t, i18n } = useTranslation('seo');
   const langue = (i18n.resolvedLanguage || i18n.language || 'fr').slice(0, 2);
   const titre = title ? `${title} | Procura` : (page ? t(`seo:pages.${page}.title`) : t('seo:pages.home.title'));
@@ -70,10 +73,10 @@ export default function usePageMeta({ page, title, description, image, path } = 
   const imageAlt = t('seo:imageAlt');
 
   useEffect(() => {
-    applyMeta({ titre, description: desc, image, path, langue, imageAlt });
+    applyMeta({ titre, description: desc, image, path, langue, imageAlt, canonical, alternates });
     return () => applyMeta({
       titre: t('seo:pages.home.title'), description: t('seo:pages.home.description'), langue, imageAlt,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [titre, desc, image, path, langue]);
+  }, [titre, desc, image, path, langue, canonical, JSON.stringify(alternates || null)]);
 }

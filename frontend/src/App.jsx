@@ -967,6 +967,8 @@ function App() {
                               <Route path="support" element={<PublicSupport />} />
                               <Route path="privacy" element={<PrivacyPolicy />} />
                               <Route path="terms" element={<TermsOfService />} />
+                              <Route path="blog" element={<Blog />} />
+                              <Route path="blog/:slug" element={<BlogPost />} />
                               <Route path="*" element={<Navigate to={`/${lng}`} replace />} />
                             </Route>
                           ))}
