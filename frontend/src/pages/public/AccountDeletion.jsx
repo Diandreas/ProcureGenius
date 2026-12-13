@@ -13,7 +13,7 @@ import usePageMeta from '../../hooks/usePageMeta';
 import useLienPublic from '../../hooks/useLienPublic';
 
 // Adresse déjà publiée dans la politique de confidentialité (PrivacyPolicy.jsx)
-const PRIVACY_EMAIL = 'privacy@procuregenius.com';
+const PRIVACY_EMAIL = 'procura.mirlab@gmail.com';
 
 export default function AccountDeletion() {
   const theme = useTheme();

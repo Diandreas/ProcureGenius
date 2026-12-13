@@ -131,9 +131,9 @@ export default function PublicSupport() {
                     </Typography>
                   </Box>
                 </Box>
-                <Button href="mailto:report.makeitreal@gmail.com" variant="outlined" fullWidth
+                <Button href="mailto:procura.mirlab@gmail.com" variant="outlined" fullWidth
                   sx={{ borderRadius: 1, textTransform: 'none', fontWeight: 600 }}>
-                  report.makeitreal@gmail.com
+                  procura.mirlab@gmail.com
                 </Button>
               </Box>
 

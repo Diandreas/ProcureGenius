@@ -49,7 +49,7 @@ export default function PrivacyPolicy() {
           <Typography sx={{ fontSize: 'inherit', fontWeight: 600, color: 'text.primary', mb: 0.25 }}>
             {t('public:privacy.footer.protected')}
           </Typography>
-          {t('public:privacy.footer.exerciseRights')} <strong>report.makeitreal@gmail.com</strong>
+          {t('public:privacy.footer.exerciseRights')} <strong>procura.mirlab@gmail.com</strong>
         </>
       )}
     />

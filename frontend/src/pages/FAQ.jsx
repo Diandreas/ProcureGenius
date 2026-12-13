@@ -524,7 +524,7 @@ const FAQ = () => {
           variant="contained"
           size="small"
           sx={{ minHeight: 36 }}
-          onClick={() => window.open('mailto:report.makeitreal@gmail.com', '_blank')}
+          onClick={() => window.open('mailto:procura.mirlab@gmail.com', '_blank')}
         >
           {t('help:faq.contactSupport', 'Contacter le support')}
         </Button>

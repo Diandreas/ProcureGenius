@@ -41,7 +41,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 const WHATSAPP_NUMBER = '+237693427913';
-const SUPPORT_EMAIL = 'report.makeitreal@gmail.com';
+const SUPPORT_EMAIL = 'procura.mirlab@gmail.com';
 
 function Support() {
   const navigate = useNavigate();

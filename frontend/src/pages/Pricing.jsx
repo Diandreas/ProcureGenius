@@ -372,7 +372,7 @@ const Pricing = () => {
           </Button>
           <Button
             disableElevation
-            onClick={() => { window.location.href = 'mailto:report.makeitreal@gmail.com'; }}
+            onClick={() => { window.location.href = 'mailto:procura.mirlab@gmail.com'; }}
             sx={{ ...btnSecondary, fontSize: 14, px: 2.5, py: 1 }}
           >
             {t('subscription:pricing.contact.email')}

@@ -385,6 +385,8 @@ EMAIL_USE_TLS = True
 EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
 DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'noreply@procura.mirlab.cloud')
+# Boîte qui reçoit les messages du formulaire de contact et les demandes (suppression de compte…)
+CONTACT_EMAIL = os.getenv('CONTACT_EMAIL', 'procura.mirlab@gmail.com')
 
 # reCAPTCHA v2 du formulaire de contact public.
 # Les DEUX clés doivent être configurées ensemble, ou aucune : le captcha n'est

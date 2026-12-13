@@ -714,7 +714,8 @@ def api_contact(request):
         from django.core.mail import send_mail
         from django.conf import settings
 
-        recipient = settings.DEFAULT_FROM_EMAIL
+        # Destinataire des messages de contact (boîte suivie par l'équipe Procura)
+        recipient = getattr(settings, 'CONTACT_EMAIL', '') or settings.DEFAULT_FROM_EMAIL
         email_subject = f'[Procura Contact] {subject}'
         email_body = (
             f"Nouveau message via le formulaire de contact Procura\n"
@@ -726,13 +727,14 @@ def api_contact(request):
             f"{message}\n"
         )
 
-        send_mail(
+        from django.core.mail import EmailMessage
+        EmailMessage(
             subject=email_subject,
-            message=email_body,
+            body=email_body,
             from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[recipient],
-            fail_silently=False,
-        )
+            to=[recipient],
+            reply_to=[email],  # « Répondre » écrit directement au visiteur
+        ).send(fail_silently=False)
         return Response({'success': True, 'message': 'Votre message a été envoyé avec succès.'})
 
     except Exception as e:

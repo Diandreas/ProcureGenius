@@ -159,7 +159,7 @@ const TutorialButton = ({
 
           <Divider />
 
-          <MenuItem onClick={() => window.open('mailto:report.makeitreal@gmail.com', '_blank')}>
+          <MenuItem onClick={() => window.open('mailto:procura.mirlab@gmail.com', '_blank')}>
             <ListItemIcon>
               <Support fontSize="small" />
             </ListItemIcon>
@@ -274,7 +274,7 @@ const TutorialButton = ({
 
         <Divider sx={{ my: 1 }} />
 
-        <MenuItem onClick={() => { handleCloseMenu(); window.open('mailto:report.makeitreal@gmail.com', '_blank'); }}>
+        <MenuItem onClick={() => { handleCloseMenu(); window.open('mailto:procura.mirlab@gmail.com', '_blank'); }}>
           <ListItemIcon>
             <Support fontSize="small" />
           </ListItemIcon>
