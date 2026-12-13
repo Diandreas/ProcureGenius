@@ -450,8 +450,12 @@ class Subscription(models.Model):
         if self.status == 'past_due':
             from django.conf import settings
             grace = getattr(settings, 'PAST_DUE_GRACE_DAYS', 7)
-            since = self.past_due_since or timezone.now()
-            return timezone.now() < since + timedelta(days=grace)
+            # save() renseigne toujours past_due_since ; une valeur absente
+            # (mise à jour en masse via .update()) ne doit pas valoir un délai
+            # de grâce sans fin.
+            if not self.past_due_since:
+                return False
+            return timezone.now() < self.past_due_since + timedelta(days=grace)
         return False
 
     @property

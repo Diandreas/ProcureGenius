@@ -43,12 +43,36 @@ class Command(BaseCommand):
             status__in=open_statuses, activated_at__isnull=True, trans_id__isnull=False,
         )
 
-        stale = base.filter(created_at__lt=now - timedelta(hours=25))
-        count_stale = stale.count()
-        if count_stale and not dry_run:
-            stale.update(status=FapshiPayment.STATUS_EXPIRED, updated_at=now)
-        if count_stale:
-            self.stdout.write(f"{count_stale} paiement(s) de plus de 25 h marqué(s) EXPIRED.")
+        # Liens de plus de 25 h : une DERNIÈRE vérification avant de les clore.
+        # Les marquer EXPIRED à l'aveugle perdait un paiement réussi juste avant
+        # l'expiration dont le webhook et les vérifications précédentes avaient
+        # échoué (Fapshi indisponible) : plus personne ne le revérifiait.
+        stale = list(base.filter(created_at__lt=now - timedelta(hours=25)).order_by('created_at')[:limit])
+        count_expired = 0
+        for payment in stale:
+            if dry_run:
+                self.stdout.write(f"[dry-run] dernière vérification puis EXPIRED : {payment.external_id}")
+                continue
+            try:
+                updated = fapshi_service.refresh_payment(payment, force=True)
+            except fapshi_service.FapshiError as e:
+                if e.status_code not in (400, 404):
+                    # Fapshi injoignable : on réessaiera au prochain passage.
+                    self.stdout.write(self.style.WARNING(f"{payment.external_id} : vérification impossible ({e})"))
+                    continue
+                updated = payment  # transaction inconnue chez Fapshi
+            except ValueError:
+                updated = payment
+            if updated.activated_at or updated.status == FapshiPayment.STATUS_SUCCESSFUL:
+                continue
+            FapshiPayment.objects.filter(
+                pk=payment.pk, activated_at__isnull=True,
+                status__in=open_statuses,
+            ).update(status=FapshiPayment.STATUS_EXPIRED, updated_at=timezone.now())
+            count_expired += 1
+            time.sleep(0.2)
+        if count_expired:
+            self.stdout.write(f"{count_expired} paiement(s) de plus de 25 h marqué(s) EXPIRED.")
 
         pending = base.filter(
             created_at__gte=now - timedelta(hours=25),

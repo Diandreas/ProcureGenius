@@ -370,7 +370,24 @@ def _activate_locked(payment):
 
     now = timezone.now()
     days = 365 if payment.billing_period == 'yearly' else 30
-    sub = Subscription.objects.filter(organization=payment.organization).first()
+    # Verrou sur l'abonnement AVANT de lire la fin de période : deux paiements
+    # distincts de la même organisation confirmés en même temps (deux liens
+    # payés, webhook + verify) liraient sinon la même date de fin et l'un des
+    # deux prolongements serait perdu (payé mais non crédité).
+    sub = Subscription.objects.select_for_update().filter(organization=payment.organization).first()
+    if sub and sub.stripe_subscription_id:
+        # Lien Mobile Money payé APRÈS la souscription d'un abonnement par carte
+        # (le garde-fou d'initiate ne vaut qu'au moment de la création du lien).
+        # Activer écraserait l'abonnement Stripe, qui continuerait de prélever :
+        # on N'active PAS, on trace pour remboursement / crédit manuel.
+        payment.error_message = (
+            "Paiement reçu alors qu'un abonnement par carte est actif : "
+            "non appliqué, à rembourser ou créditer manuellement."
+        )
+        payment.save(update_fields=['error_message', 'updated_at'])
+        logger.error("Fapshi : paiement %s (org=%s) reçu avec un abonnement Stripe actif — NON appliqué",
+                     payment.external_id, payment.organization_id)
+        return
     start = now
     # Renouvellement anticipé du même plan : on prolonge à partir de la fin de
     # la période déjà payée au lieu de perdre les jours restants.

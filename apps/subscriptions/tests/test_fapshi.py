@@ -331,6 +331,25 @@ class FapshiWebhookTests(FapshiBase):
         self.assertEqual(resp.status_code, 200)
         self.assertTrue(resp.data['activated'])
 
+    def test_unauthenticated_webhook_flood_is_throttled(self):
+        # Sans secret configuré : des webhooks en rafale ne doivent pas épuiser
+        # le quota payment-status de Fapshi (6/min par transaction).
+        body = self.status_data(self.payment, status='PENDING')
+        with patch(REQUEST, return_value=http(body)) as req:
+            for _ in range(5):
+                resp = self.anon.post(self.url, body, format='json')
+                self.assertEqual(resp.status_code, 200)
+        self.assertEqual(req.call_count, 1)
+
+    @override_settings(FAPSHI_WEBHOOK_SECRET='s3cr3t-wh')
+    def test_authenticated_webhook_bypasses_throttle(self):
+        FapshiPayment.objects.filter(pk=self.payment.pk).update(last_checked_at=timezone.now())
+        body = self.status_data(self.payment)
+        with patch(REQUEST, return_value=http(body)) as req:
+            resp = self.anon.post(self.url, body, format='json', HTTP_X_WH_SECRET='s3cr3t-wh')
+        req.assert_called_once()
+        self.assertTrue(resp.data['activated'])
+
     def test_fapshi_down_still_answers_200(self):
         import requests as real_requests
         with patch(REQUEST, side_effect=real_requests.Timeout()):
@@ -353,11 +372,69 @@ class FapshiLifecycleTests(FapshiBase):
 
     def test_reconcile_expires_old_links(self):
         resp, _ = self.initiate()
+        payment = FapshiPayment.objects.get(external_id=resp.data['ref'])
         FapshiPayment.objects.update(created_at=timezone.now() - timedelta(hours=30))
-        with patch(REQUEST) as req:
+        with patch(REQUEST, return_value=http(self.status_data(payment, status='CREATED'))) as req, \
+                patch('apps.subscriptions.management.commands.fapshi_reconcile.time.sleep'):
             call_command('fapshi_reconcile', stdout=MagicMock())
-        req.assert_not_called()
+        req.assert_called_once()  # une dernière vérification avant de clore
         self.assertEqual(FapshiPayment.objects.get().status, 'EXPIRED')
+
+    def test_reconcile_last_check_recovers_success_before_expiring(self):
+        resp, _ = self.initiate()
+        payment = FapshiPayment.objects.get(external_id=resp.data['ref'])
+        FapshiPayment.objects.update(created_at=timezone.now() - timedelta(hours=30),
+                                     last_checked_at=timezone.now())
+        with patch(REQUEST, return_value=http(self.status_data(payment))), \
+                patch('apps.subscriptions.management.commands.fapshi_reconcile.time.sleep'):
+            call_command('fapshi_reconcile', stdout=MagicMock())
+        payment.refresh_from_db()
+        self.assertEqual(payment.status, 'SUCCESSFUL')
+        self.assertIsNotNone(payment.activated_at)
+
+    def test_reconcile_keeps_old_link_open_when_fapshi_down(self):
+        import requests as real_requests
+        self.initiate()
+        FapshiPayment.objects.update(created_at=timezone.now() - timedelta(hours=30))
+        with patch(REQUEST, side_effect=real_requests.Timeout()):
+            call_command('fapshi_reconcile', stdout=MagicMock())
+        self.assertEqual(FapshiPayment.objects.get().status, 'CREATED')
+
+    def test_two_paid_links_both_credited(self):
+        # Deux liens payés pour le même plan : les deux périodes s'additionnent.
+        r1, _ = self.initiate(trans_id='aaa111BBB')
+        p1 = FapshiPayment.objects.get(external_id=r1.data['ref'])
+        FapshiPayment.objects.filter(pk=p1.pk).update(status='FAILED')  # force un 2e lien
+        r2, _ = self.initiate(trans_id='ccc222DDD')
+        p2 = FapshiPayment.objects.get(external_id=r2.data['ref'])
+        self.assertNotEqual(p1.pk, p2.pk)
+        from apps.subscriptions.fapshi_service import apply_status
+        apply_status(p1, self.status_data(p1))
+        apply_status(p2, self.status_data(p2))
+        self.sub.refresh_from_db()
+        self.assertGreater(self.sub.current_period_end, timezone.now() + timedelta(days=59))
+
+    def test_link_paid_after_card_subscription_is_not_applied(self):
+        resp, _ = self.initiate()
+        payment = FapshiPayment.objects.get(external_id=resp.data['ref'])
+        # Entre-temps, l'organisation a souscrit par carte.
+        Subscription.objects.filter(pk=self.sub.pk).update(
+            stripe_subscription_id='sub_card', status='active', plan=self.business,
+            payment_method='stripe',
+        )
+        from apps.subscriptions.fapshi_service import apply_status
+        updated = apply_status(payment, self.status_data(payment))
+        self.assertEqual(updated.status, 'SUCCESSFUL')
+        self.assertIsNone(updated.activated_at)
+        self.assertIn('carte', updated.error_message)
+        self.sub.refresh_from_db()
+        self.assertEqual((self.sub.plan.code, self.sub.stripe_subscription_id), ('business', 'sub_card'))
+        self.assertFalse(SubscriptionPayment.objects.exists())
+
+    def test_past_due_without_start_date_has_no_endless_grace(self):
+        Subscription.objects.filter(pk=self.sub.pk).update(status='past_due', past_due_since=None)
+        self.sub.refresh_from_db()
+        self.assertFalse(self.sub.is_active_or_trial)
 
     def _paid_sub(self, end):
         self.sub.status = 'active'

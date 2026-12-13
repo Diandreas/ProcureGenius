@@ -912,11 +912,13 @@ def fapshi_webhook(request):
     from . import fapshi_service
 
     secret = getattr(settings, 'FAPSHI_WEBHOOK_SECRET', '') or ''
+    authenticated = False
     if secret:
         received = request.META.get('HTTP_X_WH_SECRET', '') or ''
         if not hmac.compare_digest(received.encode('utf-8'), secret.encode('utf-8')):
             logger.warning("Webhook Fapshi rejeté : x-wh-secret absent ou invalide")
             return Response({'error': 'forbidden'}, status=status.HTTP_403_FORBIDDEN)
+        authenticated = True
 
     if not fapshi_service.is_configured():
         return Response({'received': True, 'ignored': 'not configured'})
@@ -928,7 +930,11 @@ def fapshi_webhook(request):
         return Response({'received': True, 'ignored': 'unknown transaction'})
 
     try:
-        payment = fapshi_service.refresh_payment(payment, force=True)
+        # Sans secret, n'importe qui peut appeler ce webhook avec un transId
+        # connu : on garde alors la limite de 10 s par transaction (sinon des
+        # appels en rafale épuisent le quota Fapshi de 6 requêtes/min et
+        # bloquent la vérification légitime du client).
+        payment = fapshi_service.refresh_payment(payment, force=authenticated)
     except (fapshi_service.FapshiError, ValueError):
         logger.warning("Webhook Fapshi : vérification de %s impossible, rattrapage par le cron", payment.external_id)
         return Response({'received': True, 'verified': False})
