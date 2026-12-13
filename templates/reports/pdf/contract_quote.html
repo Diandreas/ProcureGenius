@@ -4,7 +4,7 @@
 {% block title %}Devis pour {{ contract.title }}{% endblock %}
 
 {% block report_title %}DEVIS N° {{ contract.contract_number }}{% endblock %}
-{% block report_subtitle %}Valable 30 jours | Date : {% now "d/m/Y" %}{% endblock %}
+{% block report_subtitle %}Valable 30 jours<span class="sep">·</span>Date : {% now "d/m/Y" %}{% endblock %}
 
 {% block extra_styles %}
 <style>
@@ -96,7 +96,7 @@
             {% for item in contract.items.all %}
             <tr>
                 <td>{{ item.product.name }}</td>
-                <td class="text-right">{{ item.min_quantity }}</td>
+                <td class="text-right">{{ item.min_quantity|num }}</td>
                 <td class="text-right">{{ item.contracted_price|money:contract.currency }}</td>
                 <td class="text-right">{{ item.contracted_price|mul:item.min_quantity|money:contract.currency }}</td>
             </tr>

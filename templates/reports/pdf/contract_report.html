@@ -7,7 +7,7 @@
 {% block report_subtitle %}
     {{ contract.get_contract_type_display }}
     <br>
-    Réf. : {{ contract.contract_number }}  •  Date : {{ contract.created_at|date:"d F Y" }}
+    Réf. : {{ contract.contract_number }}<span class="sep">·</span>Date : {{ contract.created_at|date:"d F Y" }}
 {% endblock %}
 
 {% block extra_styles %}
@@ -327,7 +327,7 @@
             <tr>
                 <td>{{ item.product.name }}</td>
                 <td class="text-right">{{ item.contracted_price|money:contract.currency }}</td>
-                <td class="text-right">{{ item.min_quantity }}</td>
+                <td class="text-right">{{ item.min_quantity|num }}</td>
             </tr>
             {% endfor %}
         </tbody>
@@ -384,7 +384,7 @@
 </div>
 
 <div class="contract-footer-notice">
-    {{ contract.counterpart_display }}  •  Contrat N° {{ contract.contract_number }}
+    {{ contract.counterpart_display }}<span class="sep">·</span>Contrat N° {{ contract.contract_number }}
     <br>
     Tout avenant ou modification devra être établi par écrit, daté et signé des deux parties pour être valide.
 </div>

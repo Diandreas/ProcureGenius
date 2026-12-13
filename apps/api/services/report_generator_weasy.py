@@ -1464,10 +1464,6 @@ def generate_products_report_pdf(products, user=None, date_start=None, date_end=
     return report_generator.generate_products_report(products, user, date_start, date_end)
 
 
-def generate_clients_report_pdf(clients, user=None, date_start=None, date_end=None):
-    return report_generator.generate_clients_report(clients, user, date_start, date_end)
-
-
-def generate_products_report_pdf(products, user=None, date_start=None, date_end=None):
-    return report_generator.generate_products_report(products, user, date_start, date_end)
+def generate_suppliers_report_pdf(suppliers, user=None, date_start=None, date_end=None):
+    return report_generator.generate_suppliers_report(suppliers, user, date_start, date_end)
 

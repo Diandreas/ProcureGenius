@@ -4,7 +4,7 @@
 {% block title %}Contrat de Paiement {{ contract.contract_number }}{% endblock %}
 
 {% block report_title %}CONTRAT DE PAIEMENT{% endblock %}
-{% block report_subtitle %}Réf : {{ contract.contract_number }} | Date : {% now "d/m/Y" %}{% endblock %}
+{% block report_subtitle %}Réf : {{ contract.contract_number }}<span class="sep">·</span>Date : {% now "d/m/Y" %}{% endblock %}
 
 {% block extra_styles %}
 <style>

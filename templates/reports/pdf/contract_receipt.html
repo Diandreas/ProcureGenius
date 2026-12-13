@@ -4,7 +4,7 @@
 {% block title %}Reçu de Paiement {{ contract.contract_number }}{% endblock %}
 
 {% block report_title %}REÇU DE CONTRAT / PAIEMENT{% endblock %}
-{% block report_subtitle %}Reçu N° : REC-{{ contract.contract_number }} | Date d'émission : {% now "d/m/Y" %}{% endblock %}
+{% block report_subtitle %}Reçu N° : REC-{{ contract.contract_number }}<span class="sep">·</span>Date d'émission : {% now "d/m/Y" %}{% endblock %}
 
 {% block extra_styles %}
 <style>
