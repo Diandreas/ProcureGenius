@@ -4,11 +4,16 @@ import { CheckCircle, Rocket, HourglassTop, ErrorOutline } from '@mui/icons-mate
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import subscriptionAPI from '../services/subscriptionAPI';
+import { isNativePlatform } from '../utils/platform';
 
 // Vérification espacée (Fapshi limite payment-status à 6 requêtes/min par
 // transaction ; le serveur met aussi en cache 10 s).
 const POLL_INTERVAL_MS = 6000;
 const MAX_POLLS = 20; // ~2 minutes, puis bouton « Vérifier à nouveau »
+// Carte : dans l'app native, on arrive ici AVANT d'avoir payé (la page Stripe
+// est ouverte dans un onglet in-app) : 24 s ne suffisaient pas.
+const STRIPE_POLL_MS = 4000;
+const STRIPE_MAX_POLLS = 30; // ~2 minutes
 
 /**
  * Retour de paiement.
@@ -92,10 +97,11 @@ const SubscriptionSuccess = () => {
     }
     setState('pending');
     polls.current += 1;
-    if (polls.current < 6) {
-      timer.current = setTimeout(checkStripe, 4000);
+    if (polls.current < STRIPE_MAX_POLLS) {
+      timer.current = setTimeout(checkStripe, STRIPE_POLL_MS);
     } else {
-      setState('error');
+      // Toujours en attente (pas une erreur) : bouton « Vérifier à nouveau ».
+      setStopped(true);
     }
   }, [sessionId, loadPlanName]);
 
@@ -110,6 +116,23 @@ const SubscriptionSuccess = () => {
     alive.current = true;
     start();
     return () => { alive.current = false; clearTimeout(timer.current); };
+  }, [start]);
+
+  // App native : à la fermeture de l'onglet de paiement in-app, on revérifie
+  // tout de suite (sans attendre la prochaine vérification espacée).
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  useEffect(() => {
+    if (!isNativePlatform()) return undefined;
+    let handle;
+    let cancelled = false;
+    import('@capacitor/browser')
+      .then(({ Browser }) => Browser.addListener('browserFinished', () => {
+        if (alive.current && stateRef.current !== 'success') start();
+      }))
+      .then((h) => { if (cancelled) h?.remove(); else handle = h; })
+      .catch(() => { /* plugin indisponible */ });
+    return () => { cancelled = true; handle?.remove(); };
   }, [start]);
 
   // Redirection automatique vers le tableau de bord après succès.

@@ -3,6 +3,28 @@
  * Handles all subscription-related API calls
  */
 import api from './api';
+import { isNativePlatform } from '../utils/platform';
+
+/**
+ * Ouvre une page de paiement externe (Stripe Checkout, Fapshi).
+ * - Web : redirection classique (retour sur /subscription/success).
+ * - App native (Capacitor) : une navigation externe de la WebView part dans
+ *   le navigateur système, où l'utilisateur n'est pas connecté, et l'app
+ *   restait figée sur « redirection… ». On ouvre un onglet in-app
+ *   (@capacitor/browser) et l'appelant suit la vérification DANS l'app.
+ * Retourne true si la page a été ouverte dans l'app (pas de redirection).
+ */
+const ouvrirPagePaiement = async (url) => {
+  if (isNativePlatform()) {
+    try {
+      const { Browser } = await import('@capacitor/browser');
+      await Browser.open({ url });
+      return true;
+    } catch { /* plugin indisponible : redirection classique */ }
+  }
+  window.location.href = url;
+  return false;
+};
 
 const subscriptionAPI = {
   /**
@@ -95,10 +117,11 @@ const subscriptionAPI = {
       billing_period: billingPeriod,
       extra_seats: extraSeats,
     });
-    if (response.data.checkout_url) {
-      window.location.href = response.data.checkout_url;
+    const data = { ...response.data };
+    if (data.checkout_url) {
+      data.openedInApp = await ouvrirPagePaiement(data.checkout_url);
     }
-    return response.data;
+    return data;
   },
 
   /**
@@ -140,10 +163,11 @@ const subscriptionAPI = {
       plan_code: planCode,
       billing_cycle: billingPeriod,
     });
-    if (response.data.payment_url) {
-      window.location.href = response.data.payment_url;
+    const data = { ...response.data };
+    if (data.payment_url) {
+      data.openedInApp = await ouvrirPagePaiement(data.payment_url);
     }
-    return response.data;
+    return data;
   },
 
   /**

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import subscriptionAPI from '../services/subscriptionAPI';
 
 /**
@@ -16,6 +17,7 @@ export default function usePaiementFormule({ moyensPaiement, onError }) {
   const [choix, setChoix] = useState(null); // { plan, periode }
   const [busy, setBusy] = useState(null);   // 'mobile_money' | 'card' | null
   const [planEnCours, setPlanEnCours] = useState(null); // code de la formule en cours de paiement
+  const navigate = useNavigate();
 
   const mobileMoneyPour = (plan) => Boolean(
     moyensPaiement?.mobile_money && String(plan?.currency || '').toUpperCase() === 'XAF',
@@ -25,10 +27,24 @@ export default function usePaiementFormule({ moyensPaiement, onError }) {
     setBusy(methode);
     setPlanEnCours(plan.code);
     try {
+      let res;
       if (methode === 'mobile_money') {
-        await subscriptionAPI.createFapshiCheckout(plan.code, periode);
+        res = await subscriptionAPI.createFapshiCheckout(plan.code, periode);
       } else {
-        await subscriptionAPI.createStripeCheckout(plan.code, periode);
+        res = await subscriptionAPI.createStripeCheckout(plan.code, periode);
+      }
+      if (res?.openedInApp) {
+        // App native : la page de paiement est ouverte dans un onglet in-app ;
+        // on suit la vérification ici (session connectée), sans attendre la
+        // redirection de retour qui s'ouvre côté web.
+        setBusy(null);
+        setPlanEnCours(null);
+        setChoix(null);
+        const query = methode === 'mobile_money'
+          ? `provider=fapshi&ref=${encodeURIComponent(res.ref || '')}`
+          : `session_id=${encodeURIComponent(res.session_id || '')}`;
+        navigate(`/subscription/success?${query}`);
+        return;
       }
       // Redirection en cours : on garde l'état « occupé ».
     } catch (err) {

@@ -92,7 +92,8 @@ export default function PaymentMethodDialog({
           ))}
         </Stack>
       </DialogContent>
-      <DialogActions sx={{ px: 3, pb: 2 }}>
+      {/* Encoche / barre de gestes (app native, mobile) : bouton hors de la zone système. */}
+      <DialogActions sx={{ px: 3, pb: 'calc(16px + env(safe-area-inset-bottom, 0px))' }}>
         <Button onClick={onClose} disabled={Boolean(busy)}>{t('common:buttons.cancel')}</Button>
       </DialogActions>
     </Dialog>
