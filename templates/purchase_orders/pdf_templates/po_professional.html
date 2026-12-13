@@ -324,7 +324,7 @@
 
             <!-- Informations entreprise -->
             <div class="company-info">
-                <div class="company-name">{{ organization.name|default:"{% trans "Your Company" %}" }}</div>
+                <div class="company-name">{% if organization.name %}{{ organization.name }}{% else %}{% trans "Your Company" %}{% endif %}</div>
                 <div class="company-details">
                     {% if organization.address %}<div>{{ organization.address }}</div>{% endif %}
                     {% if organization.phone %}<div>{% trans "Tel" %}: {{ organization.phone }}</div>{% endif %}

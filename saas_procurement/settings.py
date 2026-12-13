@@ -263,6 +263,7 @@ USE_TZ = True
 LANGUAGES = [
     ('fr', 'Français'),
     ('en', 'English'),
+    ('de', 'Deutsch'),
 ]
 
 LOCALE_PATHS = [
