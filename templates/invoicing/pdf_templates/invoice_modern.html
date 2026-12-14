@@ -53,10 +53,18 @@
         }
 
         .logo {
-            max-width: 110px;
-            max-height: 45px;
+            max-width: 190px;
+            max-height: 76px;
             margin-bottom: 10px;
         }
+
+        .brand { display: table; }
+        .company-logo { display: table-cell; vertical-align: middle; padding-right: 14px; }
+        .company-logo .logo { display: block; max-width: 170px; max-height: 84px; margin: 0; }
+        .brand-text { display: table-cell; vertical-align: middle; }
+        .brand-stack, .brand-stack .company-logo, .brand-stack .brand-text { display: block; }
+        .brand-stack .company-logo { padding: 0 0 10px; }
+        .brand-stack .company-logo .logo { max-width: 240px; max-height: 80px; }
 
         .company-name {
             font-size: 16pt;
@@ -306,9 +314,7 @@
     <table class="header">
         <tr>
             <td class="header-left">
-                {% if logo_base64 %}
-                <img src="{{ logo_base64 }}" alt="Logo" class="logo">
-                {% endif %}
+                <div class="brand brand-{{ logo_base64|logo_layout }}">{% if logo_base64 %}<div class="company-logo"><img src="{{ logo_base64 }}" alt="Logo" class="logo"></div>{% endif %}<div class="brand-text">
                 {% if organization.name %}
                 <div class="company-name">{{ organization.name }}</div>
                 <div class="company-info">
@@ -335,6 +341,7 @@
                     {% endif %}
                 </div>
                 {% endif %}
+                </div></div>
             </td>
             <td class="header-right">
                 <div class="invoice-badge">{% if invoice.status == "quote" %}{{ quote_title|default:"DEVIS" }}{% else %}{% if language == 'en' %}INVOICE{% else %}FACTURE{% endif %}{% endif %}</div>

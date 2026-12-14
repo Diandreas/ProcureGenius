@@ -115,3 +115,23 @@ def pct(value, decimals=1):
     if text is None:
         return value
     return f'{text}%' if _lang() == 'en' else f'{text} %'
+
+
+@register.filter
+def logo_layout(data_uri):
+    """'stack' (logo au-dessus du nom) pour un logo large, 'side' (à côté) sinon.
+
+    Lit les dimensions de l'image encodée en data URI ; en cas de doute -> 'side'.
+    """
+    try:
+        import base64
+        import io
+        from PIL import Image
+        if not data_uri or ';base64,' not in str(data_uri):
+            return 'side'
+        raw = base64.b64decode(str(data_uri).split(';base64,', 1)[1])
+        with Image.open(io.BytesIO(raw)) as img:
+            w, h = img.size
+        return 'stack' if h and w / h > 1.8 else 'side'
+    except Exception:
+        return 'side'
