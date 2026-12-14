@@ -215,7 +215,7 @@ const InventoryList = () => {
                     sx={{
                         cursor: 'pointer',
                         height: '100%',
-                        borderRadius: 3,
+                        borderRadius: 1.5,
                         background: `linear-gradient(145deg, ${alpha(theme.palette.background.paper, 0.95)} 0%, ${alpha(stockColor, 0.03)} 50%, ${alpha(theme.palette.background.paper, 0.95)} 100%)`,
                         boxShadow: `0 4px 20px ${alpha(stockColor, 0.08)}, 0 2px 8px ${alpha(theme.palette.common.black, 0.04)}`,
                         backdropFilter: 'blur(20px)',
@@ -253,7 +253,7 @@ const InventoryList = () => {
                                     width: isMobile ? 48 : 52,
                                     height: isMobile ? 48 : 52,
                                     bgcolor: stockColor,
-                                    borderRadius: 2,
+                                    borderRadius: 1.5,
                                     boxShadow: `0 4px 12px ${alpha(stockColor, 0.3)}`
                                 }}
                             >
@@ -282,7 +282,7 @@ const InventoryList = () => {
                         </Box>
 
                         {/* Price Section */}
-                        <Box sx={{ mb: 1.5, py: 1, px: 1.5, borderRadius: 2, bgcolor: alpha(theme.palette.primary.main, 0.06) }}>
+                        <Box sx={{ mb: 1.5, py: 1, px: 1.5, borderRadius: 1.5, bgcolor: alpha(theme.palette.primary.main, 0.06) }}>
                             <Typography
                                 variant="h6"
                                 sx={{
@@ -380,10 +380,10 @@ const InventoryList = () => {
                                 value={Math.min(100, (med.stock_quantity / ((med.low_stock_threshold || 10) * 2)) * 100)}
                                 sx={{
                                     height: 6,
-                                    borderRadius: 3,
+                                    borderRadius: 1.5,
                                     bgcolor: alpha(stockColor, 0.1),
                                     '& .MuiLinearProgress-bar': {
-                                        borderRadius: 3,
+                                        borderRadius: 1.5,
                                         background: `linear-gradient(90deg, ${stockColor}, ${alpha(stockColor, 0.7)})`,
                                     }
                                 }}
@@ -404,7 +404,7 @@ const InventoryList = () => {
                 onClick={() => handleQuickFilterClick(filterKey)}
                 sx={{
                     cursor: 'pointer',
-                    borderRadius: 3,
+                    borderRadius: 1.5,
                     height: '100%',
                     background: `linear-gradient(135deg, ${alpha(color, 0.12)} 0%, ${alpha(color, 0.04)} 100%)`,
                     border: '2px solid',
@@ -476,7 +476,7 @@ const InventoryList = () => {
                     startIcon={<AddIcon />}
                     onClick={() => navigate('/healthcare/pharmacy/dispense/new')}
                     sx={{
-                        borderRadius: 3,
+                        borderRadius: 1.5,
                         px: 3,
                         py: 1.5,
                         fontWeight: 700,
@@ -520,7 +520,7 @@ const InventoryList = () => {
                     display: 'flex',
                     alignItems: 'center',
                     gap: 1,
-                    borderRadius: 3,
+                    borderRadius: 1.5,
                     border: '1px solid',
                     borderColor: 'divider',
                     bgcolor: 'background.paper',
@@ -565,7 +565,7 @@ const InventoryList = () => {
                     sx={{
                         p: 2.5,
                         mb: 3,
-                        borderRadius: 3,
+                        borderRadius: 1.5,
                         border: '1px solid',
                         borderColor: 'divider',
                         bgcolor: alpha(theme.palette.primary.main, 0.02),
@@ -730,7 +730,7 @@ const InventoryList = () => {
                     sx={{
                         mt: 4,
                         p: 2,
-                        borderRadius: 3,
+                        borderRadius: 1.5,
                         border: '1px solid',
                         borderColor: 'divider',
                         display: 'flex',

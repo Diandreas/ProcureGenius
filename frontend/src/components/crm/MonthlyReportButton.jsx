@@ -30,8 +30,9 @@ const moisPrecedent = () => {
  * Fichier Excel « patients financiers » du mois : par patient, ce qu'il a dépensé à chaque
  * passage et ce qu'il a acheté, avec l'envoi automatique mensuel par e-mail.
  * Réservé aux administrateurs : le bouton n'apparaît pas pour les autres comptes.
+ * `renderTrigger(ouvrir)` remplace le bouton (ex. une entrée de menu) ; la fenêtre reste la même.
  */
-export default function MonthlyReportButton({ size = 'small' }) {
+export default function MonthlyReportButton({ size = 'small', renderTrigger }) {
   const { enqueueSnackbar } = useSnackbar();
   const [autorise, setAutorise] = useState(false);
   const [ouvert, setOuvert] = useState(false);
@@ -92,9 +93,11 @@ export default function MonthlyReportButton({ size = 'small' }) {
 
   return (
     <>
-      <Button size={size} variant="outlined" startIcon={<DownloadIcon />} onClick={() => setOuvert(true)}>
-        Rapport patients
-      </Button>
+      {renderTrigger ? renderTrigger(() => setOuvert(true)) : (
+        <Button size={size} variant="outlined" startIcon={<DownloadIcon />} onClick={() => setOuvert(true)}>
+          Rapport patients
+        </Button>
+      )}
       <Dialog open={ouvert} onClose={() => setOuvert(false)} maxWidth="sm" fullWidth>
         <DialogTitle>Patients financiers — rapport par période</DialogTitle>
         <DialogContent dividers>

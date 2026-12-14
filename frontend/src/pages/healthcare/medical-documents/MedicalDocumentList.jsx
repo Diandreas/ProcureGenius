@@ -14,6 +14,7 @@ import {
 import { useSnackbar } from 'notistack';
 import medicalDocumentsAPI from '../../../services/medicalDocumentsAPI';
 import BackButton from '../../../components/navigation/BackButton';
+import { EmptyState } from '../../../components/healthcare/HealthUI';
 
 const DOCUMENT_TYPES = [
   { value: 'referral', label: 'Référence médicale', color: '#2563eb' },
@@ -79,8 +80,7 @@ export default function MedicalDocumentList() {
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2, flexWrap: 'wrap', gap: 1 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <BackButton />
-          <DocIcon color="primary" />
-          <Typography variant="h5" fontWeight={700}>Documents Médicaux</Typography>
+          <Typography variant="h5" fontWeight={700}>Documents médicaux</Typography>
         </Box>
         <Button
           variant="contained" startIcon={<AddIcon />}
@@ -111,15 +111,15 @@ export default function MedicalDocumentList() {
       {loading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}><CircularProgress /></Box>
       ) : documents.length === 0 ? (
-        <Card sx={{ p: 4, textAlign: 'center', borderRadius: 2 }}>
-          <Typography color="text.secondary">Aucun document médical</Typography>
+        <Card variant="outlined" sx={{ borderRadius: 1.5 }}>
+          <EmptyState title="Aucun document médical" description="Certificats, ordonnances et comptes rendus apparaîtront ici." />
         </Card>
       ) : isMobile ? (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
           {documents.map(doc => {
             const cfg = typeConfig(doc.document_type);
             return (
-              <Card key={doc.id} sx={{ borderRadius: 2 }} onClick={() => navigate(`/healthcare/medical-documents/${doc.id}/edit`)}>
+              <Card key={doc.id} sx={{ borderRadius: 1.5 }} onClick={() => navigate(`/healthcare/medical-documents/${doc.id}/edit`)}>
                 <CardContent sx={{ pb: '12px !important' }}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
                     <Typography variant="subtitle1" fontWeight={600}>{doc.patient_details?.name || '—'}</Typography>
@@ -142,7 +142,7 @@ export default function MedicalDocumentList() {
           })}
         </Box>
       ) : (
-        <TableContainer component={Paper} sx={{ borderRadius: 2 }}>
+        <TableContainer component={Paper} sx={{ borderRadius: 1.5 }}>
           <Table size="small">
             <TableHead>
               <TableRow sx={{ '& th': { fontWeight: 700 } }}>

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
   Box, Grid, Typography, Container, Paper, alpha, Tabs, Tab, Chip,
   CircularProgress, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-  LinearProgress, Tooltip as MuiTooltip,
+  LinearProgress, Tooltip as MuiTooltip, Card, CardContent, Skeleton,
 } from '@mui/material';
 import { SafeTab } from '../components/safe';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -39,8 +39,8 @@ import {
   PieChart, Pie, Cell, BarChart, Bar, LineChart, Line,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LabelList,
 } from 'recharts';
-import StatCard from '../components/analytics/StatCard';
-import NestedStatCard from '../components/analytics/NestedStatCard';
+import PageHeader from '../components/common/PageHeader';
+import useCurrentUser from '../hooks/useCurrentUser';
 import DateRangeSelector from '../components/analytics/DateRangeSelector';
 import BatchAlertCard from '../components/inventory/BatchAlertCard';
 import AnniversairesDuJour from '../components/crm/AnniversairesDuJour';
@@ -50,6 +50,7 @@ import inventoryAnalyticsAPI from '../services/inventoryAnalyticsAPI';
 import api from '../services/api';
 import { settingsAPI } from '../services/settingsAPI';
 import dayjs from 'dayjs';
+import NavIcon from '../components/NavIcon';
 
 const formatCurrency = (value) =>
   new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'XAF', minimumFractionDigits: 0 }).format(value || 0);
@@ -60,7 +61,9 @@ const formatHours = (h) => {
   return `${h.toFixed(1)} h`;
 };
 
-const COLORS = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316'];
+// Palette sobre : nuances du bleu d'action puis gris ardoise (catégories des graphiques)
+const COLORS = ['#2563eb', '#60a5fa', '#1e40af', '#93c5fd', '#64748b', '#94a3b8', '#334155', '#cbd5e1'];
+const ACCENT = '#2563eb';
 
 const ACTIVITY_LABELS = {
   healthcare_consultation: 'Consultation',
@@ -88,35 +91,112 @@ const PARTAGE_VIDE = {
 };
 const getActivityLabel = (type) => ACTIVITY_LABELS[type] || `Autres (${type || 'non défini'})`;
 
-const QuickLink = ({ title, description, icon, color, to, navigate }) => (
+const QuickLink = ({ title, description, icon, iconSrc, to, navigate }) => (
   <Paper
     elevation={0}
     onClick={() => navigate(to)}
     sx={{
-      p: 2, display: 'flex', alignItems: 'center', gap: 2,
-      cursor: 'pointer', border: '1px solid', borderColor: 'divider', borderRadius: 2,
-      transition: 'all 0.2s ease',
-      '&:hover': { borderColor: color, transform: 'translateY(-1px)', boxShadow: t => `0 4px 12px ${alpha(color, 0.15)}` }
+      p: 1.5, display: 'flex', alignItems: 'center', gap: 1.5,
+      cursor: 'pointer', border: '1px solid', borderColor: 'divider', borderRadius: 1.5,
+      transition: 'border-color 0.15s ease',
+      '&:hover': { borderColor: 'primary.main' },
     }}
   >
-    <Box sx={{ p: 1, borderRadius: 1.5, bgcolor: alpha(color, 0.1) }}>
-      {React.cloneElement(icon, { sx: { fontSize: 24, color } })}
+    <Box sx={{ width: 32, height: 32, borderRadius: 1, bgcolor: 'action.hover', color: 'text.secondary', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+      {iconSrc ? <NavIcon src={iconSrc} size={22} /> : React.cloneElement(icon, { sx: { fontSize: 18 } })}
     </Box>
-    <Box flex={1}>
-      <Typography variant="subtitle2" fontWeight="700">{title}</Typography>
+    <Box flex={1} minWidth={0}>
+      <Typography variant="subtitle2" fontWeight={600}>{title}</Typography>
       <Typography variant="caption" color="text.secondary">{description}</Typography>
     </Box>
-    <ArrowForwardIcon sx={{ fontSize: 18, color: 'text.disabled' }} />
+    <ArrowForwardIcon sx={{ fontSize: 16, color: 'text.disabled' }} />
   </Paper>
 );
 
+// Indicateur : surface plate, libellé discret, valeur en noir. La couleur n'est plus
+// un code par indicateur (12 couleurs se disputaient l'écran) : une seule teinte d'accent.
+const StatCard = ({ title, value, icon, iconSrc, subtitle, loading, onClick }) => (
+  <Card
+    onClick={onClick}
+    sx={{ height: '100%', cursor: onClick ? 'pointer' : 'default', '&:hover': onClick ? { borderColor: 'primary.main' } : {} }}
+  >
+    <CardContent>
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mb: 1 }}>
+        <Typography variant="body2" color="text.secondary" fontWeight={500} sx={{ lineHeight: 1.35 }}>
+          {title}
+        </Typography>
+        {iconSrc ? (
+          <Box sx={{ my: -0.5, display: "flex" }}><NavIcon src={iconSrc} size={28} /></Box>
+        ) : icon && (
+          <Box sx={{ color: 'text.disabled', display: 'flex', '& .MuiSvgIcon-root': { fontSize: 18 } }}>
+            {icon}
+          </Box>
+        )}
+      </Box>
+      {loading ? (
+        <Skeleton variant="text" width="60%" sx={{ fontSize: '1.5rem' }} />
+      ) : (
+        <Typography sx={{ fontSize: { xs: '1.125rem', sm: '1.375rem' }, fontWeight: 600, letterSpacing: '-0.01em', lineHeight: 1.3, color: 'text.primary' }}>
+          {value}
+        </Typography>
+      )}
+      {subtitle && !loading && (
+        <Typography variant="caption" color="text.secondary" display="block" mt={0.5}>
+          {subtitle}
+        </Typography>
+      )}
+    </CardContent>
+  </Card>
+);
+
+// Indicateur composé : total + sous-montants (les lignes sont de vrais sous-ensembles du total).
+const NestedStatCard = ({ title, value, icon, iconSrc, loading, breakdownItems = [], footnote }) => (
+  <Card sx={{ height: '100%' }}>
+    <CardContent>
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mb: 1 }}>
+        <Typography variant="body2" color="text.secondary" fontWeight={500}>{title}</Typography>
+        {iconSrc ? <Box sx={{ my: -0.5, display: "flex" }}><NavIcon src={iconSrc} size={28} /></Box> : icon && <Box sx={{ color: 'text.disabled', display: 'flex', '& .MuiSvgIcon-root': { fontSize: 18 } }}>{icon}</Box>}
+      </Box>
+      {loading ? (
+        <Skeleton variant="text" width="60%" sx={{ fontSize: '1.5rem' }} />
+      ) : (
+        <>
+          <Typography sx={{ fontSize: { xs: '1.125rem', sm: '1.375rem' }, fontWeight: 600, letterSpacing: '-0.01em', lineHeight: 1.3 }}>
+            {value}
+          </Typography>
+          {breakdownItems.length > 0 && (
+            <Box sx={{ mt: 1, pt: 1, borderTop: '1px solid', borderColor: 'divider' }}>
+              {breakdownItems.map((child, i) => (
+                <Box key={i} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 1 }}>
+                  <Typography variant="caption" color="text.secondary" sx={{ pl: child.indent ? 1.5 : 0 }}>
+                    {child.label}
+                  </Typography>
+                  <Typography variant="caption" color="text.primary" fontWeight={500} sx={{ whiteSpace: 'nowrap' }}>
+                    {child.value}
+                  </Typography>
+                </Box>
+              ))}
+            </Box>
+          )}
+          {footnote && (
+            <Typography variant="caption" color="text.secondary" display="block" mt={0.75}>
+              {footnote}
+            </Typography>
+          )}
+        </>
+      )}
+    </CardContent>
+  </Card>
+);
+
 const SectionTitle = ({ children }) => (
-  <Typography variant="h6" fontWeight="700" mb={2} mt={1}>{children}</Typography>
+  <Typography component="h3" sx={{ fontSize: '0.9375rem', fontWeight: 600, mb: 1.5 }}>{children}</Typography>
 );
 
 const Dashboard = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { user } = useCurrentUser();
   const [searchParams, setSearchParams] = useSearchParams();
   const tabValue = parseInt(searchParams.get('tab') || '0', 10);
   const handleTabChange = (e, v) => setSearchParams({ tab: v });
@@ -302,32 +382,28 @@ const Dashboard = () => {
   }));
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', py: { xs: 2, md: 4 }, pb: { xs: 10, md: 4 } }}>
-      <Container maxWidth="xl" disableGutters={false} sx={{ px: { xs: 1.5, sm: 3 } }}>
+    <Box>
+      <Box>
         {/* Rappel : anniversaires du jour à souhaiter (Suivi patients) */}
         <AnniversairesDuJour />
-        {/* Header */}
-        <Box mb={2} display="flex" alignItems="flex-start" justifyContent="space-between" flexWrap="wrap" gap={1.5}>
-          {/* Le titre de la page est deja affiche par le header de l'application :
-              on ne le repete pas ici. On garde seulement la periode analysee,
-              qui est l'information reellement utile a cote du selecteur. */}
-          <Box>
-            <Typography variant="overline" color="text.secondary" sx={{ letterSpacing: '0.08em', lineHeight: 1.4, display: 'block' }}>
-              Période analysée
-            </Typography>
-            <Typography variant="subtitle2" fontWeight={600} sx={{ display: { xs: 'none', sm: 'block' } }}>
-              {dateRange.start_date} → {dateRange.end_date}
-            </Typography>
-          </Box>
-          <DateRangeSelector
-            startDate={dateRange.start_date}
-            endDate={dateRange.end_date}
-            onChange={setDateRange}
-          />
-        </Box>
+        {/* En-tête : salutation, centre et période analysée, sélecteur à droite */}
+        <PageHeader
+          title={user?.first_name ? `Bonjour, ${user.first_name}` : 'Tableau de bord'}
+          subtitle={[
+            user?.organization?.name,
+            `Période du ${dayjs(dateRange.start_date).format('DD/MM/YYYY')} au ${dayjs(dateRange.end_date).format('DD/MM/YYYY')}`,
+          ].filter(Boolean).join(' · ')}
+          actions={(
+            <DateRangeSelector
+              startDate={dateRange.start_date}
+              endDate={dateRange.end_date}
+              onChange={setDateRange}
+            />
+          )}
+        />
 
         {/* Tabs — icônes seules sur mobile, icône+texte sur desktop */}
-        <Paper elevation={0} sx={{ mb: 2, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+        <Paper elevation={0} sx={{ mb: 2, border: '1px solid', borderColor: 'divider', borderRadius: 1.5 }}>
           <Tabs value={tabValue} onChange={handleTabChange} variant="scrollable" scrollButtons="auto"
             sx={{ px: { xs: 0.5, sm: 2 }, minHeight: { xs: 44, sm: 48 } }}>
             <SafeTab icon={<AssessmentIcon />} iconPosition="start"
@@ -351,80 +427,87 @@ const Dashboard = () => {
         {/* ── TAB 0 : ACTIVITÉ ── */}
         {tabValue === 0 && (
           <>
-            <Grid container spacing={{ xs: 1.5, sm: 2, md: 3 }} mb={3}>
-              <Grid item xs={6} sm={6} md={3}>
-                <StatCard title="Chiffre d'Affaires" value={loading ? '...' : formatCurrency(financial.total_revenue)}
+            <SectionTitle>Activité de la période</SectionTitle>
+            <Grid container spacing={{ xs: 1.5, md: 2 }} mb={1.5}>
+              <Grid item xs={6} md={3}>
+                <StatCard title="Chiffre d'affaires" value={formatCurrency(financial.total_revenue)}
                   icon={<MoneyIcon />} color="#2563eb" loading={loading} />
               </Grid>
-              <Grid item xs={6} sm={6} md={3}>
-                <StatCard title="Consultations" value={loading ? '...' : actVol?.consultations?.total ?? 0}
+              <Grid item xs={6} md={3}>
+                <StatCard title="Consultations" iconSrc="/icon/consultation.svg" value={actVol?.consultations?.total ?? 0}
                   icon={<MedicalIcon />} color="#10b981" loading={loading}
                   subtitle="Sur la période sélectionnée" />
               </Grid>
-              <Grid item xs={6} sm={6} md={3}>
-                <StatCard title="Patients uniques (période)" value={loading ? '...' : totalUniquePatients}
+              <Grid item xs={6} md={3}>
+                <StatCard title="Patients uniques" value={totalUniquePatients}
                   icon={<PeopleIcon />} color="#8b5cf6" loading={loading}
-                  subtitle="Même base que l'onglet Patients" />
+                  />
               </Grid>
-              <Grid item xs={6} sm={6} md={3}>
-                <StatCard title="Nouveaux Patients Reçus" value={loading ? '...' : actVol?.new_patients?.total ?? 0}
+              <Grid item xs={6} md={3}>
+                <StatCard title="Attente moyenne" value={`${Math.round(perf.avg_wait_time_minutes ?? 0)} min`}
+                  icon={<ClockIcon />} color="#ef4444" loading={loading} />
+              </Grid>
+            </Grid>
+            <Grid container spacing={{ xs: 1.5, md: 2 }} mb={3}>
+              <Grid item xs={6} md={3}>
+                <StatCard title="Nouveaux patients" value={actVol?.new_patients?.total ?? 0}
                   icon={<HospitalIcon />} color="#14b8a6" loading={loading} />
               </Grid>
-              <Grid item xs={6} sm={6} md={3}>
-                <StatCard title="Patients Récurrents" value={loading ? '...' : patients?.recurring ?? 0}
+              <Grid item xs={6} md={3}>
+                <StatCard title="Patients récurrents" value={patients?.recurring ?? 0}
                   icon={<PeopleIcon />} color="#f97316" loading={loading}
                   subtitle="≥ 2 jours d'activité sur la période" />
               </Grid>
-              <Grid item xs={6} sm={6} md={3}>
-                <StatCard title="Coût Moyen / Patient" value={loading ? '...' : formatCurrency(financial.avg_cost_per_patient)}
+              <Grid item xs={6} md={3}>
+                <StatCard title="Panier moyen par patient" value={formatCurrency(financial.avg_cost_per_patient)}
                   icon={<MoneyIcon />} color="#f59e0b" loading={loading} />
               </Grid>
-              <Grid item xs={6} sm={6} md={3}>
-                <StatCard title="Temps d'Attente Moyen" value={loading ? '...' : `${Math.round(perf.avg_wait_time_minutes ?? 0)} min`}
-                  icon={<ClockIcon />} color="#ef4444" loading={loading} />
-              </Grid>
-              <Grid item xs={6} sm={6} md={3}>
-                <StatCard title="Durée Moy. Consultation" value={loading ? '...' : `${Math.round(perf.avg_consultation_duration_minutes ?? 0)} min`}
+              <Grid item xs={6} md={3}>
+                <StatCard title="Durée moyenne de consultation" value={`${Math.round(perf.avg_consultation_duration_minutes ?? 0)} min`}
                   icon={<ScheduleIcon />} color="#ec4899" loading={loading} />
               </Grid>
-              <Grid item xs={6} sm={6} md={3}>
-                <StatCard title="Actes Médicaux" value={loading ? '...' : actVol?.medical_acts?.total ?? 0}
-                  icon={<AssessmentIcon />} color="#6366f1" loading={loading}
-                  subtitle="Pro-pharmacie ordonnance + Soins divers" />
-              </Grid>
-              <Grid item xs={12} sm={6} md={3}>
-                <NestedStatCard title="CA Laboratoire"
-                  value={loading ? '...' : formatCurrency((financial.lab_exams_revenue || 0) + (financial.lab_kit_revenue || 0))}
+            </Grid>
+
+            <SectionTitle>Chiffre d'affaires par service</SectionTitle>
+            <Grid container spacing={{ xs: 1.5, md: 2 }} mb={3}>
+              <Grid item xs={12} sm={6} md={4} lg={2.4}>
+                <NestedStatCard title="CA Laboratoire" iconSrc="/icon/laboratory.svg"
+                  value={formatCurrency((financial.lab_exams_revenue || 0) + (financial.lab_kit_revenue || 0))}
                   icon={<ScienceIcon />} color="#ef4444" loading={loading}
                   breakdownItems={[
                     { label: 'Examens', value: formatCurrency(financial.lab_exams_revenue) },
-                    { label: `dont Sous-traitance (${financial.subcontract_count ?? 0} ex.)`, value: formatCurrency(financial.subcontract_revenue), indent: true },
-                    { label: 'Kits de prélèvement', value: formatCurrency(financial.lab_kit_revenue) },
+                    { label: `dont sous-traitance (${financial.subcontract_count ?? 0})`, value: formatCurrency(financial.subcontract_revenue), indent: true },
+                    { label: 'Kits', value: formatCurrency(financial.lab_kit_revenue) },
                   ]}
                   footnote={loading || !partage.soustraitanceCentre ? '' : `Net centre sur sous-traitance (${partage.soustraitanceCentre} %) : ${formatCurrency((financial.subcontract_revenue || 0) * (partage.soustraitanceCentre / 100))}`} />
               </Grid>
-              <Grid item xs={12} sm={6} md={3}>
-                <StatCard title="CA Imagerie médicale"
-                  value={loading ? '...' : formatCurrency(imagingRevenue)}
+              <Grid item xs={12} sm={6} md={4} lg={2.4}>
+                <StatCard title="CA Imagerie" iconSrc="/icon/imaging.svg"
+                  value={formatCurrency(imagingRevenue)}
                   icon={<BiotechIcon />} color="#8b5cf6" loading={loading}
-                  subtitle={loading ? '' : `Net centre (30%) : ${formatCurrency(imagingCenterNet)} · Médecin (15%) : ${formatCurrency(imagingDoctorShare)}`} />
+                  subtitle={loading || !partage.imagerieCentre ? '' : `Net centre (${partage.imagerieCentre} %) : ${formatCurrency(imagingCenterNet)}${partage.imagerieMedecin ? ` · Médecin (${partage.imagerieMedecin} %) : ${formatCurrency(imagingDoctorShare)}` : ''}`} />
               </Grid>
-              <Grid item xs={12} sm={6} md={3}>
-                <StatCard title="CA Maternité"
-                  value={loading ? '...' : formatCurrency(maternityRevenue)}
+              <Grid item xs={12} sm={6} md={4} lg={2.4}>
+                <StatCard title="CA Maternité" iconSrc="/icon/maternity.svg"
+                  value={formatCurrency(maternityRevenue)}
                   icon={<MaternityIcon />} color="#ec4899" loading={loading} />
               </Grid>
-              <Grid item xs={12} sm={6} md={3}>
-                <StatCard title="CA Vaccination"
-                  value={loading ? '...' : formatCurrency(vaccinationRevenue)}
+              <Grid item xs={12} sm={6} md={4} lg={2.4}>
+                <StatCard title="CA Vaccination" iconSrc="/icon/vaccination.svg"
+                  value={formatCurrency(vaccinationRevenue)}
                   icon={<VaccinesIcon />} color="#0ea5e9" loading={loading} />
+              </Grid>
+              <Grid item xs={12} sm={6} md={4} lg={2.4}>
+                <StatCard title="Actes médicaux" iconSrc="/icon/dispensing.svg" value={actVol?.medical_acts?.total ?? 0}
+                  icon={<AssessmentIcon />} color="#6366f1" loading={loading}
+                  subtitle="Pro-pharmacie ordonnance + Soins divers" />
               </Grid>
             </Grid>
 
             {/* Tableau sous-traitance par laboratoire */}
             {(financial.subcontract_by_lab?.length > 0) && (
-              <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 3 }, border: '1px solid', borderColor: 'divider', borderRadius: 2, mb: 3 }}>
-                <SectionTitle>Sous-traitance par Laboratoire</SectionTitle>
+              <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 1.5, mb: 3 }}>
+                <SectionTitle>Sous-traitance par laboratoire</SectionTitle>
                 <TableContainer>
                   <Table size="small">
                     <TableHead>
@@ -450,15 +533,15 @@ const Dashboard = () => {
 
             {/* Timeline CA */}
             {revenueTimeline.length > 0 && (
-              <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 3 }, border: '1px solid', borderColor: 'divider', borderRadius: 2, mb: 3 }}>
-                <SectionTitle>Évolution du Chiffre d'Affaires</SectionTitle>
+              <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 1.5, mb: 3 }}>
+                <SectionTitle>Évolution du chiffre d'affaires</SectionTitle>
                 <ResponsiveContainer width="100%" height={200}>
                   <LineChart data={revenueTimeline}>
-                    <CartesianGrid strokeDasharray="3 3" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
                     <XAxis dataKey="date" tick={{ fontSize: 11 }} />
                     <YAxis tick={{ fontSize: 11 }} tickFormatter={v => `${(v / 1000).toFixed(0)}k`} />
                     <Tooltip formatter={(v) => formatCurrency(v)} />
-                    <Line type="monotone" dataKey="revenue" stroke="#2563eb" strokeWidth={2} dot={false} name="CA" />
+                    <Line isAnimationActive={false} type="monotone" dataKey="revenue" stroke="#2563eb" strokeWidth={2} dot={false} name="CA" />
                   </LineChart>
                 </ResponsiveContainer>
               </Paper>
@@ -466,15 +549,15 @@ const Dashboard = () => {
 
             {/* Consultations timeline */}
             {(actVol?.consultations?.timeline || []).length > 0 && (
-              <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 3 }, border: '1px solid', borderColor: 'divider', borderRadius: 2, mb: 3 }}>
-                <SectionTitle>Évolution des Consultations</SectionTitle>
+              <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 1.5, mb: 3 }}>
+                <SectionTitle>Évolution des consultations</SectionTitle>
                 <ResponsiveContainer width="100%" height={200}>
                   <BarChart data={actVol.consultations.timeline}>
-                    <CartesianGrid strokeDasharray="3 3" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
                     <XAxis dataKey="date" tick={{ fontSize: 11 }} />
                     <YAxis tick={{ fontSize: 11 }} />
                     <Tooltip />
-                    <Bar dataKey="count" fill="#10b981" name="Consultations" radius={[3, 3, 0, 0]} />
+                    <Bar isAnimationActive={false} dataKey="count" fill={ACCENT} name="Consultations" radius={[3, 3, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </Paper>
@@ -482,19 +565,19 @@ const Dashboard = () => {
 
             {/* Patients timeline */}
             {patientsTimeline.length > 0 && (
-              <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 3 }, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
-                <SectionTitle>Évolution du Nombre de Patients par Jour</SectionTitle>
+              <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 1.5 }}>
+                <SectionTitle>Patients reçus par jour</SectionTitle>
                 <Typography variant="caption" color="text.secondary" display="block" mb={1}>
                   Patients uniques enregistrés à l'accueil (toutes activités)
                 </Typography>
                 <ResponsiveContainer width="100%" height={220}>
                   <LineChart data={patientsTimeline}>
-                    <CartesianGrid strokeDasharray="3 3" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
                     <XAxis dataKey="date" tick={{ fontSize: 11 }} />
                     <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
                     <Tooltip />
                     <Legend />
-                    <Line type="monotone" dataKey="count" stroke="#8b5cf6" strokeWidth={2} dot={false} name="Patients / jour" />
+                    <Line isAnimationActive={false} type="monotone" dataKey="count" stroke={ACCENT} strokeWidth={2} dot={false} name="Patients / jour" />
                   </LineChart>
                 </ResponsiveContainer>
               </Paper>
@@ -509,13 +592,13 @@ const Dashboard = () => {
             <Grid container spacing={{ xs: 1.5, sm: 2, md: 3 }} mb={2}>
               <Grid item xs={6} sm={6} md={3}>
                 <StatCard title="CA Total (factures payées)"
-                  value={loading ? '...' : formatCurrency(revenueData?.total_stats?.total_revenue)}
+                  value={formatCurrency(revenueData?.total_stats?.total_revenue)}
                   icon={<MoneyIcon />} color="#2563eb" loading={loading}
                   subtitle="Par date de facturation" />
               </Grid>
               <Grid item xs={6} sm={6} md={3}>
                 <StatCard title="CA Encaissé (période)"
-                  value={loading ? '...' : formatCurrency(financial.collected_revenue)}
+                  value={formatCurrency(financial.collected_revenue)}
                   icon={<MoneyIcon />} color="#0891b2" loading={loading}
                   subtitle={loading
                     ? ''
@@ -525,23 +608,23 @@ const Dashboard = () => {
               </Grid>
               <Grid item xs={6} sm={6} md={3}>
                 <StatCard title="Payé via Mobile Money"
-                  value={loading ? '...' : formatCurrency(financial?.mobile_money_revenue)}
+                  value={formatCurrency(financial?.mobile_money_revenue)}
                   icon={<PhoneAndroidIcon />} color="#f97316" loading={loading}
                   subtitle={loading ? '' : `${financial?.mobile_money_count ?? 0} facture(s) · espèces : ${formatCurrency(financial?.cash_revenue)}`} />
               </Grid>
               <Grid item xs={6} sm={6} md={3}>
-                <StatCard title="Factures Payées"
-                  value={loading ? '...' : revenueData?.total_stats?.total_invoices ?? 0}
+                <StatCard title="Factures Payées" iconSrc="/icon/bill.png"
+                  value={revenueData?.total_stats?.total_invoices ?? 0}
                   icon={<CheckCircleIcon />} color="#10b981" loading={loading} />
               </Grid>
               <Grid item xs={6} sm={6} md={3}>
                 <StatCard title="Montant Moyen / Facture"
-                  value={loading ? '...' : formatCurrency(revenueData?.total_stats?.avg_invoice_amount)}
+                  value={formatCurrency(revenueData?.total_stats?.avg_invoice_amount)}
                   icon={<AssessmentIcon />} color="#f59e0b" loading={loading} />
               </Grid>
               <Grid item xs={6} sm={6} md={3}>
-                <StatCard title="CA Consultations"
-                  value={loading ? '...' : formatCurrency(consultationRevenue)}
+                <StatCard title="CA Consultations" iconSrc="/icon/consultation.svg"
+                  value={formatCurrency(consultationRevenue)}
                   icon={<MedicalIcon />} color="#8b5cf6" loading={loading}
                   subtitle={loading || !partage.consultationNet ? '' : `Net centre : ${formatCurrency(consultationNetRevenue)} (${partage.consultationNet} F/consultation, reste = primes médecin)`} />
               </Grid>
@@ -550,27 +633,27 @@ const Dashboard = () => {
             <Grid container spacing={{ xs: 1.5, sm: 2, md: 3 }} mb={2}>
               <Grid item xs={6} md={4}>
                 <StatCard title="CA Jour (Permanence 08h01-17h00)"
-                  value={loading ? '...' : formatCurrency(financial?.day_revenue)}
+                  value={formatCurrency(financial?.day_revenue)}
                   icon={<ScheduleIcon />} color="#f59e0b" loading={loading}
                   subtitle={`${financial?.day_invoices_count ?? 0} facture(s)`} />
               </Grid>
               <Grid item xs={6} md={4}>
                 <StatCard title="CA Nuit (Garde 17h01-08h00)"
-                  value={loading ? '...' : formatCurrency(financial?.night_revenue)}
+                  value={formatCurrency(financial?.night_revenue)}
                   icon={<ScheduleIcon />} color="#6366f1" loading={loading}
                   subtitle={`${financial?.night_invoices_count ?? 0} facture(s)`} />
               </Grid>
               <Grid item xs={12} md={4}>
                 <StatCard title="CA Total (Jour + Nuit)"
-                  value={loading ? '...' : formatCurrency(financial?.total_revenue)}
+                  value={formatCurrency(financial?.total_revenue)}
                   icon={<MoneyIcon />} color="#2563eb" loading={loading} />
               </Grid>
             </Grid>
             {/* KPI cards — ligne 2 : détail par flux (blocs parent/enfant pour les sous-ensembles réels) */}
             <Grid container spacing={2} mb={3}>
               <Grid item xs={12} sm={6} md={3}>
-                <NestedStatCard title="CA Laboratoire"
-                  value={loading ? '...' : formatCurrency(labRevenue)}
+                <NestedStatCard title="CA Laboratoire" iconSrc="/icon/laboratory.svg"
+                  value={formatCurrency(labRevenue)}
                   icon={<ScienceIcon />} color="#ef4444" loading={loading}
                   breakdownItems={[
                     { label: `dont Sous-traitance (${subcontractingInfo.count ?? 0} ex.)`, value: formatCurrency(subcontractingInfo.revenue), indent: true },
@@ -578,24 +661,24 @@ const Dashboard = () => {
                   footnote={loading || !partage.soustraitanceCentre ? '' : `Net centre sur sous-traitance (${partage.soustraitanceCentre} %) : ${formatCurrency(subcontractCenterNet)}${partage.soustraitancePartenaire ? ` · ${partage.partenaireNom || 'Partenaires'} (${partage.soustraitancePartenaire} %) : ${formatCurrency(subcontractPartnerShare)}` : ''}`} />
               </Grid>
               <Grid item xs={12} sm={6} md={3}>
-                <StatCard title="CA Imagerie médicale"
-                  value={loading ? '...' : formatCurrency(imagingRevenue)}
+                <StatCard title="CA Imagerie" iconSrc="/icon/imaging.svg"
+                  value={formatCurrency(imagingRevenue)}
                   icon={<BiotechIcon />} color="#8b5cf6" loading={loading}
-                  subtitle={loading ? '' : `Net centre (30%) : ${formatCurrency(imagingCenterNet)} · Médecin (15%) : ${formatCurrency(imagingDoctorShare)}`} />
+                  subtitle={loading || !partage.imagerieCentre ? '' : `Net centre (${partage.imagerieCentre} %) : ${formatCurrency(imagingCenterNet)}${partage.imagerieMedecin ? ` · Médecin (${partage.imagerieMedecin} %) : ${formatCurrency(imagingDoctorShare)}` : ''}`} />
               </Grid>
               <Grid item xs={12} sm={6} md={3}>
-                <StatCard title="CA Maternité"
-                  value={loading ? '...' : formatCurrency(maternityRevenue)}
+                <StatCard title="CA Maternité" iconSrc="/icon/maternity.svg"
+                  value={formatCurrency(maternityRevenue)}
                   icon={<MaternityIcon />} color="#ec4899" loading={loading} />
               </Grid>
               <Grid item xs={12} sm={6} md={3}>
-                <StatCard title="CA Vaccination"
-                  value={loading ? '...' : formatCurrency(vaccinationRevenue)}
+                <StatCard title="CA Vaccination" iconSrc="/icon/vaccination.svg"
+                  value={formatCurrency(vaccinationRevenue)}
                   icon={<VaccinesIcon />} color="#0ea5e9" loading={loading} />
               </Grid>
               <Grid item xs={12} sm={6} md={3}>
-                <NestedStatCard title="CA Pro-pharmacie & Médicaments"
-                  value={loading ? '...' : formatCurrency(pharmacyRevenue)}
+                <NestedStatCard title="CA Pro-pharmacie & Médicaments" iconSrc="/icon/pharmacy.svg"
+                  value={formatCurrency(pharmacyRevenue)}
                   icon={<HospitalIcon />} color="#10b981" loading={loading}
                   breakdownItems={[
                     { label: 'dont Vente comptoir pure', value: formatCurrency(pharmacyOnlyRevenue), indent: true },
@@ -607,38 +690,38 @@ const Dashboard = () => {
             {/* KPI cards — ligne 3 : Soins / Chirurgie / Hospitalisation */}
             <Grid container spacing={2} mb={1}>
               <Grid item xs={6} md={4}>
-                <StatCard title="CA Soins"
-                  value={loading ? '...' : formatCurrency(soinsRevenue)}
+                <StatCard title="CA Soins" iconSrc="/icon/consultation.svg"
+                  value={formatCurrency(soinsRevenue)}
                   icon={<SoinsIcon />} color="#8b5cf6" loading={loading} />
               </Grid>
               <Grid item xs={6} md={4}>
                 <StatCard title="CA Chirurgie"
-                  value={loading ? '...' : formatCurrency(chirurgieRevenue)}
+                  value={formatCurrency(chirurgieRevenue)}
                   icon={<MedicalIcon />} color="#ec4899" loading={loading} />
               </Grid>
               <Grid item xs={12} md={4}>
-                <StatCard title="CA Hospitalisation"
-                  value={loading ? '...' : formatCurrency(hospitalisationRevenue)}
+                <StatCard title="CA Hospitalisation" iconSrc="/icon/hospitalization.svg"
+                  value={formatCurrency(hospitalisationRevenue)}
                   icon={<HospitalIcon />} color="#0891b2" loading={loading} />
               </Grid>
             </Grid>
             {/* KPI cards — ligne 3bis : indicateurs Hospitalisation */}
             <Grid container spacing={2} mb={3}>
               <Grid item xs={6} md={4}>
-                <StatCard title="Patients Hospitalisés"
-                  value={loading ? '...' : hospitalization?.patients_count ?? 0}
+                <StatCard title="Patients Hospitalisés" iconSrc="/icon/hospitalization.svg"
+                  value={hospitalization?.patients_count ?? 0}
                   icon={<HospitalIcon />} color="#0891b2" loading={loading}
                   subtitle="Sur la période sélectionnée" />
               </Grid>
               <Grid item xs={6} md={4}>
                 <StatCard title="Durée Moyenne Séjour"
-                  value={loading ? '...' : `${hospitalization?.avg_stay_days ?? 0} j`}
+                  value={`${hospitalization?.avg_stay_days ?? 0} j`}
                   icon={<ClockIcon />} color="#0891b2" loading={loading}
                   subtitle="Sorties sur la période" />
               </Grid>
               <Grid item xs={12} md={4}>
                 <StatCard title="Lits Occupés"
-                  value={loading ? '...' : hospitalization?.beds_occupied ?? 0}
+                  value={hospitalization?.beds_occupied ?? 0}
                   icon={<HospitalIcon />} color="#0891b2" loading={loading}
                   subtitle="Actuellement (temps réel)" />
               </Grid>
@@ -647,13 +730,13 @@ const Dashboard = () => {
             <Grid container spacing={3}>
               {/* Revenue by activity - pie + table */}
               <Grid item xs={12} md={5}>
-                <Paper elevation={0} sx={{ p: 3, border: '1px solid', borderColor: 'divider', borderRadius: 2, height: '100%' }}>
+                <Paper elevation={0} sx={{ p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 1.5, height: '100%' }}>
                   <SectionTitle>CA par Activité</SectionTitle>
                   {loading ? <CircularProgress size={32} /> : mergedActivity.length > 0 ? (
                     <>
                       <ResponsiveContainer width="100%" height={220}>
                         <PieChart>
-                          <Pie data={mergedActivity.map(a => ({ name: a._label || getActivityLabel(a.activity_type), value: parseFloat(a.revenue || 0) }))}
+                          <Pie isAnimationActive={false} data={mergedActivity.map(a => ({ name: a._label || getActivityLabel(a.activity_type), value: parseFloat(a.revenue || 0) }))}
                             cx="50%" cy="50%" outerRadius={80} dataKey="value" label={({ percent }) => `${(percent * 100).toFixed(0)}%`}
                             labelLine={true}>
                             {mergedActivity.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
@@ -695,15 +778,15 @@ const Dashboard = () => {
 
               {/* Lab sub-categories */}
               <Grid item xs={12} md={7}>
-                <Paper elevation={0} sx={{ p: 3, border: '1px solid', borderColor: 'divider', borderRadius: 2, height: '100%' }}>
+                <Paper elevation={0} sx={{ p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 1.5, height: '100%' }}>
                   <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
                     <Typography variant="h6" fontWeight="700" mt={1}>CA Laboratoire par Catégorie</Typography>
-                    <Chip label={formatCurrency(labServiceData?.total_revenue || 0)} color="error" size="small" />
+                    <Chip label={formatCurrency(labServiceData?.total_revenue || 0)} variant="outlined" size="small" />
                   </Box>
                   {loading ? <CircularProgress size={32} /> : (
                     <>
                       <Box mb={2}>
-                        <QuickLink title="Voir détail des revenus par service" description="Analyse complète par service/produit"
+                        <QuickLink title="Voir détail des revenus par service" iconSrc="/icon/analysis.png" description="Analyse complète par service/produit"
                           icon={<ChartIcon />} color="#2563eb" to={`/healthcare/analytics/revenue?start_date=${dateRange.start_date}&end_date=${dateRange.end_date}`} navigate={navigate} />
                       </Box>
                       {labCategories.length > 0 ? (() => {
@@ -766,10 +849,10 @@ const Dashboard = () => {
             {(loading || pharmacyRevenue > 0) && (
               <Grid container spacing={3} mt={1}>
                 <Grid item xs={12}>
-                  <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 3 }, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+                  <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 1.5 }}>
                     <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
                       <SectionTitle>CA Pro-pharmacie & Médicaments — par Catégorie</SectionTitle>
-                      <Chip label={formatCurrency(pharmacyTotalRevenue || pharmacyRevenue)} color="success" size="small" />
+                      <Chip label={formatCurrency(pharmacyTotalRevenue || pharmacyRevenue)} variant="outlined" size="small" />
                     </Box>
                     {loading ? <CircularProgress size={32} /> : pharmacyCategories.length > 0 ? (
                       <TableContainer>
@@ -815,10 +898,10 @@ const Dashboard = () => {
             {servicesCategories.length > 0 && (
               <Grid container spacing={3} mt={1}>
                 <Grid item xs={12}>
-                  <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 3 }, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+                  <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 1.5 }}>
                     <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
                       <SectionTitle>CA Soins / Petite Chirurgie / Hospitalisation — par Catégorie</SectionTitle>
-                      <Chip label={formatCurrency(servicesTotalRevenue)} color="secondary" size="small" />
+                      <Chip label={formatCurrency(servicesTotalRevenue)} variant="outlined" size="small" />
                     </Box>
                     {loading ? <CircularProgress size={32} /> : servicesCategories.length > 0 ? (
                       <TableContainer>
@@ -876,7 +959,7 @@ const Dashboard = () => {
             </Grid>
 
             {/* Stage timing */}
-            <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 3 }, border: '1px solid', borderColor: 'divider', borderRadius: 2, mb: 3 }}>
+            <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 1.5, mb: 3 }}>
               <SectionTitle>Délais par Étape du Processus Labo</SectionTitle>
               {loading ? <CircularProgress size={32} /> : labStageData ? (
                 <>
@@ -886,7 +969,7 @@ const Dashboard = () => {
                   <Grid container spacing={2}>
                     {(labStageData.stages || []).map((stage, i) => (
                       <Grid item xs={6} sm={6} md={3} key={stage.key}>
-                        <Paper elevation={0} sx={{ p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 2, textAlign: 'center' }}>
+                        <Paper elevation={0} sx={{ p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 1.5, textAlign: 'center' }}>
                           <Box sx={{ width: 40, height: 40, borderRadius: '50%', bgcolor: alpha(COLORS[i % COLORS.length], 0.12), color: COLORS[i % COLORS.length], display: 'flex', alignItems: 'center', justifyContent: 'center', mx: 'auto', mb: 1 }}>
                             <ClockIcon sx={{ fontSize: 20 }} />
                           </Box>
@@ -915,11 +998,11 @@ const Dashboard = () => {
                   icon={<AssessmentIcon />} color="#f59e0b" to="/healthcare/analytics/exam-types" navigate={navigate} />
               </Grid>
               <Grid item xs={12} md={6}>
-                <QuickLink title="File d'Attente Labo (Temps Réel)" description="Gestion des prélèvements en cours"
+                <QuickLink title="File d'Attente Labo (Temps Réel)" iconSrc="/icon/laboratory.svg" description="Gestion des prélèvements en cours"
                   icon={<ScheduleIcon />} color="#10b981" to="/healthcare/laboratory" navigate={navigate} />
               </Grid>
               <Grid item xs={12} md={6}>
-                <QuickLink title="Analyse Prescripteurs" description="Revenus, commissions et quote-parts"
+                <QuickLink title="Analyse Prescripteurs" iconSrc="/icon/analysis.png" description="Revenus, commissions et quote-parts"
                   icon={<PeopleIcon />} color="#7c3aed" to="/healthcare/analytics/prescribers" navigate={navigate} />
               </Grid>
             </Grid>
@@ -968,7 +1051,7 @@ const Dashboard = () => {
               {/* ── KPI : coût moyen / patient ── */}
               <Grid container spacing={2} mb={3}>
                 <Grid item xs={12} sm={4}>
-                  <Paper elevation={0} sx={{ p: 2.5, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+                  <Paper elevation={0} sx={{ p: 2.5, border: '1px solid', borderColor: 'divider', borderRadius: 1.5 }}>
                     <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}>
                       Patients uniques
                     </Typography>
@@ -978,7 +1061,7 @@ const Dashboard = () => {
                   </Paper>
                 </Grid>
                 <Grid item xs={12} sm={4}>
-                  <Paper elevation={0} sx={{ p: 2.5, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+                  <Paper elevation={0} sx={{ p: 2.5, border: '1px solid', borderColor: 'divider', borderRadius: 1.5 }}>
                     <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}>
                       CA hors sous-traitance
                     </Typography>
@@ -989,7 +1072,7 @@ const Dashboard = () => {
                   </Paper>
                 </Grid>
                 <Grid item xs={12} sm={4}>
-                  <Paper elevation={0} sx={{ p: 2.5, border: '2px solid', borderColor: 'warning.main', borderRadius: 2, bgcolor: t => alpha(t.palette.warning.main, 0.04) }}>
+                  <Paper elevation={0} sx={{ p: 2.5, border: '2px solid', borderColor: 'warning.main', borderRadius: 1.5, bgcolor: t => alpha(t.palette.warning.main, 0.04) }}>
                     <Typography variant="caption" color="warning.dark" sx={{ textTransform: 'uppercase', letterSpacing: 0.5, fontWeight: 700 }}>
                       Coût moyen / patient
                     </Typography>
@@ -1003,7 +1086,7 @@ const Dashboard = () => {
 
               {/* ── Info sous-traitance reçue ── */}
               {analysesRecues > 0 && (
-                <Box mb={2} px={2} py={1.5} sx={{ border: '1px solid', borderColor: 'info.light', borderRadius: 2, bgcolor: t => alpha(t.palette.info.main, 0.05), display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Box mb={2} px={2} py={1.5} sx={{ border: '1px solid', borderColor: 'info.light', borderRadius: 1.5, bgcolor: t => alpha(t.palette.info.main, 0.05), display: 'flex', alignItems: 'center', gap: 1 }}>
                   <Typography variant="body2" color="info.dark">
                     <strong>{analysesRecues} analyse{analysesRecues > 1 ? 's' : ''}</strong> reçue{analysesRecues > 1 ? 's' : ''} de laboratoires externes (non comptabilisée{analysesRecues > 1 ? 's' : ''} dans nos patients)
                     {analysesRecuesSource.length > 0 && ` — ${analysesRecuesSource.map(s => `${s.subcontractor_patient__subcontractor__name || 'Inconnu'} (${s.count})`).join(', ')}`}
@@ -1012,7 +1095,7 @@ const Dashboard = () => {
               )}
 
               {/* ── Graphe évolution journalière ── */}
-              <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 3 }, border: '1px solid', borderColor: 'divider', borderRadius: 2, mb: 3 }}>
+              <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 1.5, mb: 3 }}>
                 <Box display="flex" alignItems="center" gap={1} mb={1}>
                   <SectionTitle>Évolution du nombre de patients par jour</SectionTitle>
                   {selectedDay && (
@@ -1044,12 +1127,12 @@ const Dashboard = () => {
                       />
                       <Legend formatter={name => ACT_CONFIG.find(a => a.key === name)?.label || (name === 'total' ? 'Total' : name)} />
                       {/* Total bar (stacked background) */}
-                      <Bar dataKey="total" fill="#e2e8f0" name="total" radius={[3, 3, 0, 0]}>
+                      <Bar isAnimationActive={false} dataKey="total" fill="#e2e8f0" name="total" radius={[3, 3, 0, 0]}>
                         <LabelList dataKey="total" position="top" style={{ fontSize: 11, fontWeight: 700, fill: '#1e293b' }}
                           formatter={v => v > 0 ? v : ''} />
                       </Bar>
                       {ACT_CONFIG.map(a => (
-                        <Bar key={a.key} dataKey={a.key} fill={a.color} name={a.key} radius={[2, 2, 0, 0]}>
+                        <Bar isAnimationActive={false} key={a.key} dataKey={a.key} fill={a.color} name={a.key} radius={[2, 2, 0, 0]}>
                           <LabelList dataKey={a.key} position="top" style={{ fontSize: 10, fill: a.color, fontWeight: 600 }}
                             formatter={v => v > 0 ? v : ''} />
                         </Bar>
@@ -1063,7 +1146,7 @@ const Dashboard = () => {
 
               {/* ── Détail du jour sélectionné ── */}
               {selectedDay && (
-                <Paper elevation={0} sx={{ p: 3, border: '2px solid', borderColor: 'primary.main', borderRadius: 2, mb: 3 }}>
+                <Paper elevation={0} sx={{ p: 2, border: '2px solid', borderColor: 'primary.main', borderRadius: 1.5, mb: 3 }}>
                   <Box display="flex" alignItems="center" gap={1} mb={2}>
                     <PersonSearchIcon color="primary" />
                     <Typography variant="h6" fontWeight="700">
@@ -1118,12 +1201,12 @@ const Dashboard = () => {
               {/* ── Démographie (anciens graphiques) ── */}
               <Grid container spacing={3}>
                 <Grid item xs={12} md={5}>
-                  <Paper elevation={0} sx={{ p: 3, border: '1px solid', borderColor: 'divider', borderRadius: 2, height: '100%' }}>
+                  <Paper elevation={0} sx={{ p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 1.5, height: '100%' }}>
                     <SectionTitle>Répartition par Genre</SectionTitle>
                     {loading ? <CircularProgress size={32} /> : genderData.length > 0 ? (
                       <ResponsiveContainer width="100%" height={220}>
                         <PieChart>
-                          <Pie data={genderData} cx="50%" cy="50%" outerRadius={80} dataKey="value"
+                          <Pie isAnimationActive={false} data={genderData} cx="50%" cy="50%" outerRadius={80} dataKey="value"
                             label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`} labelLine={false}>
                             {genderData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
                           </Pie>
@@ -1137,16 +1220,16 @@ const Dashboard = () => {
                   </Paper>
                 </Grid>
                 <Grid item xs={12} md={7}>
-                  <Paper elevation={0} sx={{ p: 3, border: '1px solid', borderColor: 'divider', borderRadius: 2, height: '100%' }}>
+                  <Paper elevation={0} sx={{ p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 1.5, height: '100%' }}>
                     <SectionTitle>Répartition par Tranche d'Âge</SectionTitle>
                     {loading ? <CircularProgress size={32} /> : ageData.length > 0 ? (
                       <ResponsiveContainer width="100%" height={220}>
                         <BarChart data={ageData} layout="vertical">
-                          <CartesianGrid strokeDasharray="3 3" />
+                          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
                           <XAxis type="number" tick={{ fontSize: 11 }} />
                           <YAxis dataKey="name" type="category" width={80} tick={{ fontSize: 11 }} />
                           <Tooltip />
-                          <Bar dataKey="count" fill="#2563eb" name="Patients" radius={[0, 3, 3, 0]} />
+                          <Bar isAnimationActive={false} dataKey="count" fill="#2563eb" name="Patients" radius={[0, 3, 3, 0]} />
                         </BarChart>
                       </ResponsiveContainer>
                     ) : (
@@ -1156,7 +1239,7 @@ const Dashboard = () => {
                 </Grid>
                 {demographicsData?.by_gender?.length > 0 && (
                   <Grid item xs={12}>
-                    <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 3 }, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+                    <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 1.5 }}>
                       <Box display="flex" alignItems="center" gap={2} mb={2}>
                         <Typography variant="h6" fontWeight="700" mt={1}>Détail Démographique</Typography>
                       </Box>
@@ -1192,25 +1275,25 @@ const Dashboard = () => {
             <Grid container spacing={{ xs: 1.5, sm: 2, md: 3 }} mb={3}>
               <Grid item xs={6} sm={6} md={3}>
                 <StatCard title="Produits Stock Bas"
-                  value={loading ? '...' : inventoryStats.low_stock_count || 0}
+                  value={inventoryStats.low_stock_count || 0}
                   icon={<WarningIcon />} color="#f59e0b"
                   onClick={() => navigate('/inventory/analytics/reorder')} loading={loading} />
               </Grid>
               <Grid item xs={6} sm={6} md={3}>
                 <StatCard title="Produits Épuisés"
-                  value={loading ? '...' : inventoryStats.out_of_stock || 0}
+                  value={inventoryStats.out_of_stock || 0}
                   icon={<WarningIcon />} color="#ef4444"
                   onClick={() => navigate('/inventory/analytics/at-risk')} loading={loading} />
               </Grid>
               <Grid item xs={6} sm={6} md={3}>
                 <StatCard title="Lots Expirants"
-                  value={loading ? '...' : stockData.expiring_batches || 0}
+                  value={stockData.expiring_batches || 0}
                   icon={<ScheduleIcon />} color="#ef4444"
                   onClick={() => navigate('/inventory/analytics/at-risk')} loading={loading} />
               </Grid>
               <Grid item xs={6} sm={6} md={3}>
-                <StatCard title="Valeur Stock"
-                  value={loading ? '...' : formatCurrency(inventoryStats.inventory_value)}
+                <StatCard title="Valeur Stock" iconSrc="/icon/product.png"
+                  value={formatCurrency(inventoryStats.inventory_value)}
                   icon={<MoneyIcon />} color="#2563eb"
                   onClick={() => navigate('/inventory/analytics')} loading={loading} />
               </Grid>
@@ -1253,7 +1336,7 @@ const Dashboard = () => {
             </Grid>
           </>
         )}
-      </Container>
+      </Box>
     </Box>
   );
 };

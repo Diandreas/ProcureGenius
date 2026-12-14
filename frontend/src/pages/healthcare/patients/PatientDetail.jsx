@@ -190,7 +190,7 @@ const PatientDetail = () => {
                 justifyContent: 'space-between',
                 alignItems: { xs: 'stretch', sm: 'center' },
                 gap: { xs: 1.5, sm: 0 },
-                mb: 3,
+                mb: 2,
             }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
                     <BackButton />
@@ -199,7 +199,7 @@ const PatientDetail = () => {
                         component="h1"
                         sx={{
                             fontWeight: 600,
-                            fontSize: { xs: '1.4rem', sm: '2.125rem' },
+                            fontSize: { xs: '1.125rem', sm: '1.375rem' },
                             minWidth: 0,
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
@@ -217,13 +217,12 @@ const PatientDetail = () => {
                         fullWidth={isMobile}
                         size={isMobile ? 'small' : 'medium'}
                     >
-                        Imprimer Dossier
+                        Imprimer le dossier
                     </Button>
                     <Button
                         variant="contained"
                         startIcon={<EditIcon />}
                         onClick={() => navigate(`/healthcare/patients/${id}/edit`)}
-                        sx={{ borderRadius: 2 }}
                         fullWidth={isMobile}
                         size={isMobile ? 'small' : 'medium'}
                     >
@@ -235,35 +234,32 @@ const PatientDetail = () => {
             {/* Quick Action Buttons — rangée de boutons sur tablette/desktop,
                 grille compacte icônes-first sur mobile (même liste d'actions,
                 juste une présentation plus dense pour petit écran). */}
-            <Card sx={{ mb: 3, borderLeft: 4, borderColor: 'primary.main' }}>
-                <CardContent sx={{ py: 2 }}>
-                    <Typography variant="subtitle2" color="text.secondary" gutterBottom sx={{ mb: 1.5 }}>
-                        Actions Rapides
-                    </Typography>
+            <Card variant="outlined" sx={{ mb: 2 }}>
+                <CardContent sx={{ py: 1.5, '&:last-child': { pb: 1.5 } }}>
 
                     {isMobile ? (
                         <Grid container spacing={1}>
                             {[
-                                { label: 'Consultation', icon: <ConsultationIcon />, bg: 'primary.main', onClick: () => navigate(`/healthcare/consultations/new?patientId=${id}`) },
-                                { label: 'Labo / Imagerie', icon: <LabIcon />, bg: 'secondary.main', onClick: () => navigate(`/healthcare/imaging/new?patientId=${id}`) },
-                                { label: 'Ordonnance', icon: <MedicationIcon />, bg: 'success.dark', onClick: () => setPrescriptionModalOpen(true) },
-                                { label: 'Visite', icon: <HospitalIcon />, bg: 'success.main', onClick: () => navigate(`/healthcare/visits/new?patientId=${id}`) },
-                                { label: 'Facture', icon: <PrescriptionIcon />, bg: 'info.main', onClick: () => navigate(`/invoices/new?clientId=${id}`) },
-                                { label: 'Soin', icon: <HospitalIcon />, bg: 'grey.100', fg: 'primary.main', onClick: () => setCareModalOpen(true) },
-                                { label: 'Suivi', icon: <FollowUpIcon />, bg: 'grey.100', fg: 'secondary.main', onClick: () => setFollowUpModalOpen(true) },
-                                { label: 'Fiche Soins', icon: <PdfIcon />, bg: 'grey.100', fg: 'primary.main', onClick: () => navigate(`/healthcare/medical-documents/new?patientId=${id}&type=nursing_care`) },
-                                { label: 'Document', icon: <FileIcon />, bg: 'grey.100', fg: 'primary.main', onClick: () => navigate(`/healthcare/medical-documents/new?patientId=${id}`) },
+                                { label: 'Consultation', icon: <ConsultationIcon />, onClick: () => navigate(`/healthcare/consultations/new?patientId=${id}`) },
+                                { label: 'Labo / Imagerie', icon: <LabIcon />, onClick: () => navigate(`/healthcare/imaging/new?patientId=${id}`) },
+                                { label: 'Ordonnance', icon: <MedicationIcon />, onClick: () => setPrescriptionModalOpen(true) },
+                                { label: 'Visite', icon: <HospitalIcon />, onClick: () => navigate(`/healthcare/visits/new?patientId=${id}`) },
+                                { label: 'Facture', icon: <PrescriptionIcon />, onClick: () => navigate(`/invoices/new?clientId=${id}`) },
+                                { label: 'Soin', icon: <HospitalIcon />, onClick: () => setCareModalOpen(true) },
+                                { label: 'Suivi', icon: <FollowUpIcon />, onClick: () => setFollowUpModalOpen(true) },
+                                { label: 'Fiche Soins', icon: <PdfIcon />, onClick: () => navigate(`/healthcare/medical-documents/new?patientId=${id}&type=nursing_care`) },
+                                { label: 'Document', icon: <FileIcon />, onClick: () => navigate(`/healthcare/medical-documents/new?patientId=${id}`) },
                             ].map((action) => (
                                 <Grid item xs={4} key={action.label}>
                                     <Box
                                         onClick={action.onClick}
                                         sx={{
                                             display: 'flex', flexDirection: 'column', alignItems: 'center',
-                                            gap: 0.5, py: 1, borderRadius: 2, cursor: 'pointer',
+                                            gap: 0.5, py: 1, borderRadius: 1.5, cursor: 'pointer',
                                             '&:active': { bgcolor: 'action.selected' },
                                         }}
                                     >
-                                        <Avatar sx={{ bgcolor: action.bg, color: action.fg || '#fff', width: 40, height: 40 }}>
+                                        <Avatar sx={{ bgcolor: 'grey.100', color: 'primary.main', width: 36, height: 36, '& svg': { fontSize: 20 } }}>
                                             {action.icon}
                                         </Avatar>
                                         <Typography variant="caption" sx={{ fontSize: '0.68rem', textAlign: 'center', lineHeight: 1.15 }}>
@@ -274,64 +270,53 @@ const PatientDetail = () => {
                             ))}
                         </Grid>
                     ) : (
-                        <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+                        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
                             <Button
                                 variant="contained"
                                 startIcon={<ConsultationIcon />}
                                 onClick={() => navigate(`/healthcare/consultations/new?patientId=${id}`)}
-                                sx={{ borderRadius: 2 }}
                             >
-                                Nouvelle Consultation
+                                Nouvelle consultation
                             </Button>
                             <Button
-                                variant="contained"
-                                color="secondary"
+                                variant="outlined"
                                 startIcon={<LabIcon />}
                                 onClick={() => navigate(`/healthcare/imaging/new?patientId=${id}`)}
-                                sx={{ borderRadius: 2 }}
                             >
-                                Commande Labo / Imagerie
+                                Labo / imagerie
                             </Button>
                             <Button
-                                variant="contained"
-                                sx={{ borderRadius: 2, bgcolor: 'success.dark', '&:hover': { bgcolor: 'success.main' } }}
+                                variant="outlined"
                                 startIcon={<MedicationIcon />}
                                 onClick={() => setPrescriptionModalOpen(true)}
                             >
                                 Ordonnance
                             </Button>
                             <Button
-                                variant="contained"
-                                color="success"
+                                variant="outlined"
                                 startIcon={<HospitalIcon />}
                                 onClick={() => navigate(`/healthcare/visits/new?patientId=${id}`)}
-                                sx={{ borderRadius: 2 }}
                             >
-                                Nouvelle Visite
+                                Nouvelle visite
                             </Button>
                             <Button
-                                variant="contained"
-                                color="info"
+                                variant="outlined"
                                 startIcon={<PrescriptionIcon />}
                                 onClick={() => navigate(`/invoices/new?clientId=${id}`)}
-                                sx={{ borderRadius: 2 }}
                             >
-                                Nouvelle Facture
+                                Facture
                             </Button>
                             <Button
                                 variant="outlined"
                                 startIcon={<HospitalIcon />}
                                 onClick={() => setCareModalOpen(true)}
-                                sx={{ borderRadius: 2 }}
                             >
-                                Administrer un Soin
+                                Administrer un soin
                             </Button>
                             <Button
                                 variant="outlined"
-                                color="secondary"
                                 startIcon={<FollowUpIcon />}
                                 onClick={() => setFollowUpModalOpen(true)}
-                                sx={{ borderRadius: 2 }}
                             >
                                 Suivi
                             </Button>
@@ -339,17 +324,15 @@ const PatientDetail = () => {
                                 variant="outlined"
                                 startIcon={<PdfIcon />}
                                 onClick={() => navigate(`/healthcare/medical-documents/new?patientId=${id}&type=nursing_care`)}
-                                sx={{ borderRadius: 2 }}
                             >
-                                Fiche de Soins
+                                Fiche de soins
                             </Button>
                             <Button
                                 variant="outlined"
                                 startIcon={<FileIcon />}
                                 onClick={() => navigate(`/healthcare/medical-documents/new?patientId=${id}`)}
-                                sx={{ borderRadius: 2 }}
                             >
-                                Document Médical
+                                Document médical
                             </Button>
                         </Box>
                     )}
@@ -363,7 +346,7 @@ const PatientDetail = () => {
                 Groupe sanguin + allergies restent visibles au premier coup d'œil,
                 sans clic, à côté du nom ; conditions chroniques rejoint la grille
                 d'identité ci-dessous. Aucune donnée retirée, juste moins répétée. */}
-            <Card sx={{ mb: 4 }}>
+            <Card variant="outlined" sx={{ mb: 2 }}>
                 <CardContent>
                     <Box sx={{
                         display: 'flex',
@@ -373,19 +356,19 @@ const PatientDetail = () => {
                         gap: 2,
                     }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, minWidth: 0 }}>
-                            <Avatar sx={{ width: 56, height: 56, bgcolor: 'primary.main', flexShrink: 0 }}>
-                                {patient.name.charAt(0)}
+                            <Avatar sx={{ width: 44, height: 44, bgcolor: 'grey.100', color: 'grey.700', fontWeight: 600, fontSize: '0.95rem', flexShrink: 0 }}>
+                                {patient.name.split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase()}
                             </Avatar>
                             <Box sx={{ minWidth: 0 }}>
                                 <Typography variant="h6" sx={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                     {patient.name}
                                 </Typography>
                                 <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', mt: 0.5 }}>
-                                    <Chip label={patient.patient_number} size="small" color="primary" variant="outlined" />
+                                    <Chip label={patient.patient_number} size="small" variant="outlined" />
                                     {patient.has_privilege_card && (
                                         <Chip
                                             label={`Carte Privilège${patient.privilege_card_number ? ` · ${patient.privilege_card_number}` : ''}`}
-                                            size="small" color="secondary"
+                                            size="small" color="primary" variant="outlined"
                                             onClick={() => navigate(`/healthcare/patients/${patient.id}/privilege-card-usages`)}
                                         />
                                     )}
@@ -406,15 +389,16 @@ const PatientDetail = () => {
                             <Chip
                                 label={`Groupe ${patient.blood_type || 'N/A'}`}
                                 size="small"
-                                sx={{ fontWeight: 700, bgcolor: 'grey.900', color: '#fff' }}
+                                variant="outlined"
+                                sx={{ fontWeight: 600 }}
                             />
                             <Typography
                                 variant="body2"
                                 fontWeight={600}
-                                color={patient.allergies ? 'error.main' : 'success.main'}
+                                color={patient.allergies ? 'error.main' : 'text.secondary'}
                                 sx={{ wordBreak: 'break-word', maxWidth: { xs: '100%', sm: 260 } }}
                             >
-                                {patient.allergies ? `⚠ ${patient.allergies}` : 'Aucune allergie connue'}
+                                {patient.allergies ? `Allergies : ${patient.allergies}` : 'Aucune allergie connue'}
                             </Typography>
                         </Box>
                     </Box>
@@ -427,7 +411,7 @@ const PatientDetail = () => {
                             <Typography variant="body2" fontWeight="500">{patient.age} ans / {patient.gender}</Typography>
                         </Grid>
                         <Grid item xs={6} sm={4} md={2.4}>
-                            <Typography variant="caption" color="text.secondary">Date de Naissance</Typography>
+                            <Typography variant="caption" color="text.secondary">Date de naissance</Typography>
                             <Typography variant="body2" fontWeight="500">{patient.date_of_birth ? formatDate(patient.date_of_birth) : '-'}</Typography>
                         </Grid>
                         <Grid item xs={6} sm={4} md={2.4}>
@@ -435,7 +419,7 @@ const PatientDetail = () => {
                             <Typography variant="body2" fontWeight="500">{patient.phone || '-'}</Typography>
                         </Grid>
                         <Grid item xs={6} sm={6} md={2.4}>
-                            <Typography variant="caption" color="text.secondary">Situation Matrimoniale</Typography>
+                            <Typography variant="caption" color="text.secondary">Situation matrimoniale</Typography>
                             <Typography variant="body2" fontWeight="500">
                                 {patient.marital_status === 'single' ? 'Célibataire' :
                                  patient.marital_status === 'married' ? 'Marié(e)' :
@@ -452,7 +436,7 @@ const PatientDetail = () => {
                             <Typography variant="body2">{patient.address || '-'}</Typography>
                         </Grid>
                         <Grid item xs={12} sm={6}>
-                            <Typography variant="caption" color="text.secondary">Conditions Chroniques</Typography>
+                            <Typography variant="caption" color="text.secondary">Conditions chroniques</Typography>
                             <Typography variant="body2" color={patient.chronic_conditions ? 'text.primary' : 'text.secondary'}>
                                 {patient.chronic_conditions || 'Aucune'}
                             </Typography>
@@ -462,7 +446,7 @@ const PatientDetail = () => {
             </Card>
 
             {/* Tabs - New structure */}
-            <Card>
+            <Card variant="outlined">
                 <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
                     <Tabs
                         value={tabValue}
@@ -470,11 +454,11 @@ const PatientDetail = () => {
                         variant="scrollable"
                         scrollButtons="auto"
                     >
-                        <SafeTab icon={<SummaryIcon />} iconPosition="start" label="Résumé Médical" />
-                        <SafeTab icon={<JournalIcon />} iconPosition="start" label="Carnet de Suivi" />
-                        <SafeTab icon={<TimelineIcon />} iconPosition="start" label="Timeline" />
+                        <SafeTab icon={<SummaryIcon />} iconPosition="start" label="Résumé médical" />
+                        <SafeTab icon={<JournalIcon />} iconPosition="start" label="Carnet de suivi" />
+                        <SafeTab icon={<TimelineIcon />} iconPosition="start" label="Chronologie" />
                         <SafeTab icon={<ConsultationIcon />} iconPosition="start" label="Consultations" />
-                        <SafeTab icon={<LabIcon />} iconPosition="start" label="Examens Labo" />
+                        <SafeTab icon={<LabIcon />} iconPosition="start" label="Examens labo" />
                         <SafeTab icon={<PharmacyIcon />} iconPosition="start" label="Pro-pharmacie" />
                         {showMaternityTab && (
                             <SafeTab icon={<MaternityTabIcon />} iconPosition="start" label="Maternité" />
@@ -484,22 +468,22 @@ const PatientDetail = () => {
                 </Box>
 
                 {/* Tab 0: Medical Summary (default) */}
-                <Box role="tabpanel" hidden={tabValue !== 0} sx={{ p: 3 }}>
+                <Box role="tabpanel" hidden={tabValue !== 0} sx={{ p: { xs: 1.5, sm: 2.5 } }}>
                     {tabValue === 0 && <MedicalSummaryTab patientId={id} initialSummary={summaryRef.current} />}
                 </Box>
 
                 {/* Tab 1: Carnet de Suivi (follow-ups + soins par jour) */}
-                <Box role="tabpanel" hidden={tabValue !== 1} sx={{ p: 3 }}>
+                <Box role="tabpanel" hidden={tabValue !== 1} sx={{ p: { xs: 1.5, sm: 2.5 } }}>
                     {tabValue === 1 && <PatientJournalTab patientId={id} patientName={patient?.name} />}
                 </Box>
 
                 {/* Tab 2: Timeline */}
-                <Box role="tabpanel" hidden={tabValue !== 2} sx={{ p: 3 }}>
+                <Box role="tabpanel" hidden={tabValue !== 2} sx={{ p: { xs: 1.5, sm: 2.5 } }}>
                     {tabValue === 2 && <PatientTimeline patientId={id} />}
                 </Box>
 
                 {/* Tab 3: Consultations - Carnet Médical */}
-                <Box role="tabpanel" hidden={tabValue !== 3} sx={{ p: 3 }}>
+                <Box role="tabpanel" hidden={tabValue !== 3} sx={{ p: { xs: 1.5, sm: 2.5 } }}>
                     {tabValue === 3 && (
                         <Box>
                             {!history ? (
@@ -508,7 +492,7 @@ const PatientDetail = () => {
                                 </Box>
                             ) : history.consultations && history.consultations.length > 0 ? (
                                 history.consultations.map((consult) => (
-                                    <Card key={consult.id} variant="outlined" sx={{ mb: 3, borderLeft: 4, borderColor: consult.status === 'completed' ? 'success.main' : 'warning.main' }}>
+                                    <Card key={consult.id} variant="outlined" sx={{ mb: 1.5 }}>
                                         <CardContent sx={{ pb: '12px !important' }}>
                                             {/* Header */}
                                             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
@@ -569,7 +553,7 @@ const PatientDetail = () => {
                                                 {consult.diagnosis && (
                                                     <Grid item xs={12} md={6}>
                                                         <Typography variant="caption" fontWeight="700" color="text.secondary">DIAGNOSTIC</Typography>
-                                                        <Typography variant="body2" fontWeight="600" color="error.main">{consult.diagnosis}</Typography>
+                                                        <Typography variant="body2" fontWeight="600">{consult.diagnosis}</Typography>
                                                     </Grid>
                                                 )}
                                                 {consult.treatment_plan && (
@@ -639,18 +623,18 @@ const PatientDetail = () => {
                 </Box>
 
                 {/* Tab 4: Lab Orders */}
-                <Box role="tabpanel" hidden={tabValue !== 4} sx={{ p: 3 }}>
+                <Box role="tabpanel" hidden={tabValue !== 4} sx={{ p: { xs: 1.5, sm: 2.5 } }}>
                     {tabValue === 4 && <LabOrderHistory labOrders={history?.lab_orders} />}
                 </Box>
 
                 {/* Tab 5: Pharmacy Dispensings */}
-                <Box role="tabpanel" hidden={tabValue !== 5} sx={{ p: 3 }}>
+                <Box role="tabpanel" hidden={tabValue !== 5} sx={{ p: { xs: 1.5, sm: 2.5 } }}>
                     {tabValue === 5 && <PharmacyHistory dispensings={history?.pharmacy_dispensings} />}
                 </Box>
 
                 {/* Tab 6: Maternité (patientes uniquement) */}
                 {showMaternityTab && (
-                    <Box role="tabpanel" hidden={tabValue !== 6} sx={{ p: 3 }}>
+                    <Box role="tabpanel" hidden={tabValue !== 6} sx={{ p: { xs: 1.5, sm: 2.5 } }}>
                         {tabValue === 6 && <MaternityHistoryTab patientId={id} initialInfo={maternityInfo} />}
                     </Box>
                 )}

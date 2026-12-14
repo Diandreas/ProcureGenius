@@ -66,7 +66,7 @@ const MaternityHistoryTab = ({ patientId, initialInfo }) => {
                     <Grid container spacing={2}>
                         {pregnancies.map(p => (
                             <Grid item xs={12} sm={6} key={p.id}>
-                                <Card sx={{ cursor: 'pointer', '&:hover': { boxShadow: 3 } }} onClick={() => navigate(`/healthcare/maternity/${p.id}`)}>
+                                <Card sx={{ cursor: 'pointer', '&:hover': { borderColor: 'primary.main' } }} onClick={() => navigate(`/healthcare/maternity/${p.id}`)}>
                                     <CardContent>
                                         <Stack direction="row" justifyContent="space-between" alignItems="center">
                                             <Stack direction="row" alignItems="center" spacing={1}>

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Box, Typography, Chip, Paper, Table, TableHead, TableBody, TableRow, TableCell, CircularProgress, Alert,
-  Stack, LinearProgress, Tooltip, TextField,
+  Stack, LinearProgress, Tooltip, TextField, Tabs, Tab, MenuItem,
 } from '@mui/material';
 import crmAPI from '../../services/crmAPI';
 import ProfilDepensesPanel from './ProfilDepensesPanel';
@@ -31,29 +31,41 @@ const PERIODES = [
   { code: 'plage', label: 'Dates précises…' },
 ];
 
+// Sections des statistiques : peu nombreuses, chacune avec une phrase qui dit à quoi elle sert.
+// « periode: false » : la section a son propre choix de dates (ou n'en a pas besoin).
 const SECTIONS = [
-  { value: 'ensemble', label: "Vue d'ensemble" },
-  { value: 'equipe', label: 'Équipe : qui convertit ?' },
-  { value: 'relances', label: 'Relances' },
-  { value: 'campagnes', label: 'Campagnes' },
-  { value: 'provenance', label: 'Provenance' },
-  { value: 'montee', label: 'Montée en gamme' },
-  { value: 'fidelite', label: 'Fidélité' },
-  { value: 'pertes', label: 'Ventes perdues' },
-  { value: 'parcours', label: 'Parcours patients' },
-  { value: 'depenses', label: 'Qui dépense ?', montants: true },
+  { value: 'ensemble', label: "Vue d'ensemble", periode: false,
+    aide: "Les chiffres clés, comparés d'une période à l'autre, et le circuit suivi par les patients." },
+  { value: 'equipe', label: 'Équipe et caisse',
+    aide: 'Comparez les personnes de l\'équipe : relances converties, factures, panier moyen, montées en gamme.' },
+  { value: 'patients', label: 'Provenance et fidélité',
+    aide: "D'où viennent les patients, ce qu'ils rapportent, et combien reviennent après une prise en charge." },
+  { value: 'ventes', label: 'Ventes',
+    aide: 'Ce qui a été vendu en plus du prévu, et les patients repartis sans acheter (avec la raison).' },
+  { value: 'parcours', label: 'Parcours',
+    aide: 'Les enchaînements entre services : par quoi les patients entrent, et ce qu\'ils font ensuite.' },
+  { value: 'depenses', label: 'Qui dépense ?', montants: true, periode: false,
+    aide: 'Dépenses par sexe et par âge, mois par mois.' },
+  // Utilisée dans l'onglet « Relances et campagnes ».
+  { value: 'relances', label: 'Résultats des relances', aide: '' },
 ];
+const SECTIONS_STATS = ['ensemble', 'equipe', 'patients', 'ventes', 'parcours', 'depenses'];
+// Sections qui lisent /crm/stats/ (les autres ont leur propre source).
+const AVEC_STATS = ['equipe', 'patients', 'ventes', 'relances'];
 
-const iso = (d) => d.toISOString().slice(0, 10);
+
+// Meilleure valeur d'une colonne : simple teinte bleue, pas de vert vif.
+const MEILLEUR = { bgcolor: 'rgba(37, 99, 235, 0.08)', color: 'primary.main', fontWeight: 700 };
 const nombre = (n) => Math.round(n || 0).toLocaleString('fr-FR');
 const fmt = (n) => (n === null || n === undefined ? '—' : `${nombre(n)} F`);
 const pc = (n) => (n === null || n === undefined ? '—' : `${n} %`);
 
+// Carte chiffre sobre : libellé, valeur ; la couleur n'est utilisée que pour un signal (vert / orange).
 function Kpi({ valeur, libelle, couleur, aide }) {
   const corps = (
-    <Paper variant="outlined" sx={{ p: 1.25, textAlign: 'center', flex: '1 1 130px', minWidth: 120 }}>
-      <Typography variant="h5" fontWeight={800} color={couleur || 'primary.main'} lineHeight={1.1}>{valeur}</Typography>
-      <Typography variant="caption" color="text.secondary">{libelle}</Typography>
+    <Paper variant="outlined" sx={{ p: 1.25, flex: '1 1 140px', minWidth: 130 }}>
+      <Typography variant="caption" color="text.secondary" display="block" lineHeight={1.3}>{libelle}</Typography>
+      <Typography variant="h6" fontWeight={700} color={couleur ? couleur.replace('.main', '.dark').replace('info.dark', 'text.primary') : 'text.primary'} lineHeight={1.3}>{valeur}</Typography>
     </Paper>
   );
   return aide ? <Tooltip title={aide}>{corps}</Tooltip> : corps;
@@ -126,7 +138,7 @@ function TableauEquipe({ lignes, montants }) {
   const cellule = (l, n, t) => {
     const top = t && meilleur[t] != null && l[t] === meilleur[t];
     return (
-      <TableCell align="right" sx={{ whiteSpace: 'nowrap', ...(top ? { bgcolor: 'success.light', color: 'success.contrastText', fontWeight: 700 } : {}) }}>
+      <TableCell align="right" sx={{ whiteSpace: 'nowrap', ...(top ? MEILLEUR : {}) }}>
         {l[n]}{t && l[t] != null && <Typography component="span" variant="caption" sx={{ ml: 0.5, opacity: 0.85 }}>({l[t]} %)</Typography>}
       </TableCell>
     );
@@ -172,7 +184,7 @@ function TableauCaisse({ donnees, montants }) {
   const top = { revenue_per_day: meilleur('revenue_per_day'), basket: meilleur('basket'), per_patient: meilleur('per_patient'),
     patients_per_day: meilleur('patients_per_day'), upsold_rate: meilleur('upsold_rate') };
   const vert = (l, cle) => (top[cle] != null && l[cle] === top[cle]
-    ? { bgcolor: 'success.light', color: 'success.contrastText', fontWeight: 700, whiteSpace: 'nowrap' } : { whiteSpace: 'nowrap' });
+    ? { ...MEILLEUR, whiteSpace: 'nowrap' } : { whiteSpace: 'nowrap' });
   return (
     <Box sx={{ overflowX: 'auto' }}>
       <Table size="small">
@@ -238,13 +250,13 @@ function Semaines({ points }) {
   );
 }
 
-export default function StatsPanel({ peutVoirMontants }) {
+export default function StatsPanel({ peutVoirMontants, sections = SECTIONS_STATS }) {
   const [choix, setChoix] = useState('90');
   const [plage, setPlage] = useState(() => {
     const t = new Date();
     return { start: isoLocal(new Date(t.getFullYear(), t.getMonth(), 1)), end: isoLocal(t) };
   });
-  const [section, setSection] = useState('ensemble');
+  const [section, setSection] = useState(sections[0]);
   const [donnees, setDonnees] = useState(null);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState('');
@@ -256,7 +268,7 @@ export default function StatsPanel({ peutVoirMontants }) {
   }, [choix, plage]);
 
   useEffect(() => {
-    if (['depenses', 'parcours', 'ensemble'].includes(section) || !periode) return undefined;
+    if (!AVEC_STATS.includes(section) || !periode) return undefined;
     let vivant = true;
     setChargement(true);
     setErreur('');
@@ -289,7 +301,7 @@ export default function StatsPanel({ peutVoirMontants }) {
         note="« Pas revenus depuis 60 jours » = ceux qui avaient déjà une facture. Une relance dans les 30 derniers jours compte comme essayé."
       >
         <Box display="flex" alignItems="center" gap={1.5}>
-          <LinearProgress variant="determinate" value={o.dormant_contacted_rate || 0} sx={{ flex: 1, height: 10, borderRadius: 5 }} />
+          <LinearProgress variant="determinate" value={o.dormant_contacted_rate || 0} sx={{ flex: 1, height: 8, borderRadius: 1 }} />
           <Typography variant="body2" fontWeight={700}>
             {o.dormant_contacted_30d} / {o.dormant_patients} ({pc(o.dormant_contacted_rate)})
           </Typography>
@@ -334,52 +346,11 @@ export default function StatsPanel({ peutVoirMontants }) {
     </Stack>
   );
 
-  const campagnes = donnees && (
-    <Carte titre="Campagnes" note="Chiffres depuis le début de chaque campagne. « CA des patients » = encaissé par les patients rattachés, depuis le début de la campagne.">
-      {donnees.campaigns.length === 0 ? (
-        <Typography variant="body2" color="text.secondary">Aucune campagne créée.</Typography>
-      ) : (
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              <TableCell>Campagne</TableCell>
-              <TableCell align="right">Patients</TableCell>
-              <TableCell align="right">Relances</TableCell>
-              <TableCell align="right">D'accord</TableCell>
-              <TableCell align="right">Venus</TableCell>
-              <TableCell align="right">Ont tenu parole</TableCell>
-              {montants && <TableCell align="right">CA des patients</TableCell>}
-              {montants && <TableCell align="right">Budget</TableCell>}
-              {montants && <TableCell align="right">Coût / patient</TableCell>}
-              {montants && <TableCell align="right">CA ÷ budget</TableCell>}
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {donnees.campaigns.map((c) => (
-              <TableRow key={c.id} sx={{ opacity: c.is_active ? 1 : 0.55 }}>
-                <TableCell>{c.label}<Typography variant="caption" color="text.secondary" display="block">{c.kind}</Typography></TableCell>
-                <TableCell align="right"><strong>{c.patients}</strong></TableCell>
-                <TableCell align="right">{c.contacts}</TableCell>
-                <TableCell align="right">{c.agreed}</TableCell>
-                <TableCell align="right">{c.came}</TableCell>
-                <TableCell align="right">{pc(c.came_rate)}</TableCell>
-                {montants && <TableCell align="right">{fmt(c.revenue_patients)}</TableCell>}
-                {montants && <TableCell align="right">{fmt(c.budget)}</TableCell>}
-                {montants && <TableCell align="right">{fmt(c.cost_per_patient)}</TableCell>}
-                {montants && <TableCell align="right">{c.roi === null ? '—' : `× ${c.roi}`}</TableCell>}
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      )}
-    </Carte>
-  );
-
   const provenance = donnees && (
     <Stack spacing={1.5}>
       <Carte titre="Provenance renseignée" note="Plus ce chiffre est haut, plus les statistiques ci-dessous sont fiables.">
         <Box display="flex" alignItems="center" gap={1.5}>
-          <LinearProgress variant="determinate" value={donnees.provenance_coverage.rate || 0} sx={{ flex: 1, height: 10, borderRadius: 5 }} />
+          <LinearProgress variant="determinate" value={donnees.provenance_coverage.rate || 0} sx={{ flex: 1, height: 8, borderRadius: 1 }} />
           <Typography variant="body2" fontWeight={700}>
             {donnees.provenance_coverage.with_origin} / {donnees.provenance_coverage.active_patients} patients actifs ({pc(donnees.provenance_coverage.rate)})
           </Typography>
@@ -471,7 +442,7 @@ export default function StatsPanel({ peutVoirMontants }) {
                   {montants && <TableCell align="right">{fmt(p.revenue)}</TableCell>}
                   {montants && <TableCell align="right">{fmt(p.avg_per_active)}</TableCell>}
                   {montants && (
-                    <TableCell align="right" sx={p.rank === 1 ? { bgcolor: 'success.light', color: 'success.contrastText', fontWeight: 700 } : undefined}>
+                    <TableCell align="right" sx={p.rank === 1 ? MEILLEUR : undefined}>
                       {fmt(p.revenue_per_patient)}{p.rank ? <Typography component="span" variant="caption" sx={{ ml: 0.5 }}>#{p.rank}</Typography> : null}
                     </TableCell>
                   )}
@@ -536,8 +507,7 @@ export default function StatsPanel({ peutVoirMontants }) {
       {lignes.map((l) => (
         <Box key={l.label} display="flex" alignItems="center" gap={1}>
           <Typography variant="body2" sx={{ width: { xs: 96, sm: 150 }, flexShrink: 0 }}>{l.label}</Typography>
-          <LinearProgress variant="determinate" value={Math.min(l.rate || 0, 100)} color={(l.rate || 0) >= 40 ? 'success' : (l.rate || 0) >= 25 ? 'warning' : 'error'}
-            sx={{ flex: 1, height: 10, borderRadius: 5 }} />
+          <LinearProgress variant="determinate" value={Math.min(l.rate || 0, 100)} sx={{ flex: 1, height: 8, borderRadius: 1 }} />
           <Typography variant="body2" fontWeight={700} sx={{ width: { xs: 92, sm: 120 }, textAlign: 'right', flexShrink: 0 }}>
             {pc(l.rate)} <Typography component="span" variant="caption" color="text.secondary">({l.returned}/{l.patients})</Typography>
           </Typography>
@@ -562,7 +532,7 @@ export default function StatsPanel({ peutVoirMontants }) {
         {montants && <Kpi valeur={fmt(r.avg_first_episode)} libelle="payés en moyenne à la 1re prise en charge" />}
         {montants && <Kpi valeur={fmt(r.avg_next_episode)} libelle="payés en moyenne aux suivantes" />}
       </Box>
-      <Carte titre="Contrôles prévus sur la facture (« À revoir dans … »)" note="Contrôles prévus sur la période choisie dans l'onglet Relances. Honoré = revenu au plus tard 10 jours après la date prévue.">
+      <Carte titre="Contrôles prévus sur la facture (« À revoir dans … »)" note="Contrôles prévus sur la période choisie. Honoré = revenu au plus tard 10 jours après la date prévue.">
         {donnees.revisits.planned === 0 ? (
           <Typography variant="body2" color="text.secondary">
             Aucun contrôle prévu. Sur la facture, « À revoir dans : 1 semaine » met le patient dans la liste « Contrôle prévu » s'il ne revient pas.
@@ -585,7 +555,7 @@ export default function StatsPanel({ peutVoirMontants }) {
               {r.gap_buckets.map((b) => (
                 <Box key={b.label} display="flex" alignItems="center" gap={1}>
                   <Typography variant="body2" sx={{ width: { xs: 96, sm: 150 }, flexShrink: 0 }}>{b.label}</Typography>
-                  <LinearProgress variant="determinate" value={(100 * b.count) / total} sx={{ flex: 1, height: 10, borderRadius: 5 }} />
+                  <LinearProgress variant="determinate" value={(100 * b.count) / total} sx={{ flex: 1, height: 8, borderRadius: 1 }} />
                   <Typography variant="body2" fontWeight={700} sx={{ width: { xs: 76, sm: 90 }, textAlign: 'right', flexShrink: 0 }}>{b.count} ({Math.round((100 * b.count) / total)} %)</Typography>
                 </Box>
               ))}
@@ -620,8 +590,8 @@ export default function StatsPanel({ peutVoirMontants }) {
             {vp.by_reason.map((r) => (
               <Box key={r.code} display="flex" alignItems="center" gap={1}>
                 <Typography variant="body2" sx={{ width: { xs: 120, sm: 230 }, flexShrink: 0 }}>{r.label}</Typography>
-                <LinearProgress variant="determinate" value={vp.lost ? (100 * r.count) / vp.lost : 0} color="warning"
-                  sx={{ flex: 1, height: 10, borderRadius: 5 }} />
+                <LinearProgress variant="determinate" value={vp.lost ? (100 * r.count) / vp.lost : 0}
+                  sx={{ flex: 1, height: 8, borderRadius: 1 }} />
                 <Typography variant="body2" fontWeight={700} sx={{ width: 40, textAlign: 'right' }}>{r.count}</Typography>
               </Box>
             ))}
@@ -648,38 +618,45 @@ export default function StatsPanel({ peutVoirMontants }) {
     </Stack>
   );
 
+  const visibles = SECTIONS.filter((x) => sections.includes(x.value) && (!x.montants || peutVoirMontants));
+  const info = SECTIONS.find((x) => x.value === section);
+  const avecPeriode = info?.periode !== false;
+
   return (
     <Box>
-      <Box display="flex" gap={1} flexWrap="wrap" alignItems="center" mb={1}>
-        {SECTIONS.filter((s) => !s.montants || peutVoirMontants).map((s) => (
-          <Chip key={s.value} clickable label={s.label} onClick={() => setSection(s.value)}
-            color={section === s.value ? 'primary' : 'default'} variant={section === s.value ? 'filled' : 'outlined'}
-            sx={{ fontWeight: section === s.value ? 700 : 400 }} />
-        ))}
-      </Box>
-      {!['depenses', 'fidelite', 'ensemble'].includes(section) && (
-        <Box display="flex" gap={1} flexWrap="wrap" alignItems="center" mb={1.5}>
-          <Typography variant="caption" color="text.secondary">Période :</Typography>
-          {PERIODES.map((p) => (
-            <Chip key={p.code} size="small" clickable label={p.label} onClick={() => setChoix(p.code)}
-              color={choix === p.code ? 'secondary' : 'default'} variant={choix === p.code ? 'filled' : 'outlined'} />
-          ))}
-          {choix === 'plage' && (
-            <>
-              <TextField type="date" size="small" label="Du" value={plage.start} InputLabelProps={{ shrink: true }}
-                onChange={(e) => setPlage({ ...plage, start: e.target.value })} sx={{ width: 160 }} />
-              <TextField type="date" size="small" label="Au" value={plage.end} InputLabelProps={{ shrink: true }}
-                onChange={(e) => setPlage({ ...plage, end: e.target.value })} sx={{ width: 160 }}
-                error={Boolean(plage.start && plage.end && plage.start > plage.end)} />
-            </>
-          )}
-          {periode && (
-            <Typography variant="caption" color="text.secondary">
-              du {periode.start.split('-').reverse().join('/')} au {periode.end.split('-').reverse().join('/')}
-            </Typography>
-          )}
-        </Box>
+      {visibles.length > 1 && (
+        <Tabs
+          value={section} onChange={(_, v) => setSection(v)} variant="scrollable" scrollButtons={false}
+          sx={{ mb: 1, minHeight: 34, '& .MuiTab-root': { minHeight: 34, py: 0.5, px: 1.5, textTransform: 'none', fontSize: '0.85rem' },
+            '& .MuiTabs-indicator': { height: 2 } }}
+        >
+          {visibles.map((x) => <Tab key={x.value} value={x.value} label={x.label} />)}
+        </Tabs>
       )}
+      <Box display="flex" gap={1.5} flexWrap="wrap" alignItems="center" justifyContent="space-between" mb={1.5}>
+        {info?.aide ? <Typography variant="body2" color="text.secondary" sx={{ flex: '1 1 320px' }}>{info.aide}</Typography> : <Box />}
+        {avecPeriode && (
+          <Box display="flex" gap={1} flexWrap="wrap" alignItems="center">
+            <TextField select size="small" label="Période" value={choix} onChange={(e) => setChoix(e.target.value)} sx={{ minWidth: 190 }}>
+              {PERIODES.map((p) => <MenuItem key={p.code} value={p.code}>{p.label}</MenuItem>)}
+            </TextField>
+            {choix === 'plage' && (
+              <>
+                <TextField type="date" size="small" label="Du" value={plage.start} InputLabelProps={{ shrink: true }}
+                  onChange={(e) => setPlage({ ...plage, start: e.target.value })} sx={{ width: 160 }} />
+                <TextField type="date" size="small" label="Au" value={plage.end} InputLabelProps={{ shrink: true }}
+                  onChange={(e) => setPlage({ ...plage, end: e.target.value })} sx={{ width: 160 }}
+                  error={Boolean(plage.start && plage.end && plage.start > plage.end)} />
+              </>
+            )}
+            {periode && choix !== 'plage' && (
+              <Typography variant="caption" color="text.secondary">
+                du {periode.start.split('-').reverse().join('/')} au {periode.end.split('-').reverse().join('/')}
+              </Typography>
+            )}
+          </Box>
+        )}
+      </Box>
 
       {section === 'ensemble' ? (
         <ApercuPanel />
@@ -699,30 +676,50 @@ export default function StatsPanel({ peutVoirMontants }) {
                 <Stack spacing={1.5}>
                   <Carte
                     titre="Comparer les équipes (selon qui est à la caisse)"
-                    note="Cochez les personnes à comparer. Chaque chiffre porte sur les factures qu'elle a faites et les relances qu'elle a envoyées pendant la période. Vert : le meilleur ; orange : le moins bon. À lire avec le nombre de jours de caisse : comparez plutôt les chiffres « par jour » et les moyennes."
+                    note="Cochez les personnes à comparer. Chaque chiffre porte sur les factures qu'elle a faites et les relances qu'elle a envoyées pendant la période. En bleu : le meilleur ; en orange : le moins bon. À lire avec le nombre de jours de caisse : comparez plutôt les chiffres « par jour » et les moyennes."
                   >
                     <ComparaisonEquipes caisse={donnees.cashier} conversion={donnees.team_conversion} montants={montants} />
                   </Carte>
                   <Carte
                     titre="Qui convertit le mieux, étape par étape"
-                    note="Chaque pourcentage se calcule sur l'étape d'avant (ex. « Sont venus » = venus / d'accord). En vert : le meilleur taux de l'étape (au moins 5 personnes à l'étape d'avant). « Sont revenus ensuite » : une nouvelle visite après celle obtenue par la relance. « Passages → achat » : patients passés au centre (bouton « un patient est passé ») qui ont acheté."
+                    note="Chaque pourcentage se calcule sur l'étape d'avant (ex. « Sont venus » = venus / d'accord). En bleu : le meilleur taux de l'étape (au moins 5 personnes à l'étape d'avant). « Sont revenus ensuite » : une nouvelle visite après celle obtenue par la relance. « Passages → achat » : patients passés au centre (bouton « un patient est passé ») qui ont acheté."
                   >
                     <TableauEquipe lignes={donnees.team_conversion || []} montants={montants} />
                   </Carte>
                   <Carte
                     titre="Qui est à la caisse : quels patients dépensent le plus selon l'équipe"
-                    note={`Par personne qui a fait la facture, sur la période. « Jours » = jours où elle a facturé. « Encaissé » = factures payées. « Grosses factures » = parmi le 1/5 des plus grosses factures payées de la période${donnees.cashier?.big_threshold ? ` (${fmt(donnees.cashier.big_threshold)} et plus)` : ''}. En vert : le meilleur (au moins 2 jours de présence).`}
+                    note={`Par personne qui a fait la facture, sur la période. « Jours » = jours où elle a facturé. « Encaissé » = factures payées. « Grosses factures » = parmi le 1/5 des plus grosses factures payées de la période${donnees.cashier?.big_threshold ? ` (${fmt(donnees.cashier.big_threshold)} et plus)` : ''}. En bleu : le meilleur (au moins 2 jours de présence).`}
                   >
                     <TableauCaisse donnees={donnees.cashier} montants={montants} />
                   </Carte>
                 </Stack>
               )}
               {section === 'relances' && relances}
-              {section === 'campagnes' && campagnes}
-              {section === 'provenance' && provenance}
-              {section === 'montee' && montee}
-              {section === 'fidelite' && fidelite}
-              {section === 'pertes' && pertes}
+              {section === 'patients' && (
+                <Stack spacing={3}>
+                  <Box>
+                    <Typography variant="subtitle1" fontWeight={700} mb={1}>Provenance</Typography>
+                    {provenance}
+                  </Box>
+                  <Box>
+                    <Typography variant="subtitle1" fontWeight={700}>Fidélité</Typography>
+                    <Typography variant="caption" color="text.secondary" display="block" mb={1}>Calculée sur tout l&apos;historique (la période ne s&apos;applique pas).</Typography>
+                    {fidelite}
+                  </Box>
+                </Stack>
+              )}
+              {section === 'ventes' && (
+                <Stack spacing={3}>
+                  <Box>
+                    <Typography variant="subtitle1" fontWeight={700} mb={1}>Montées en gamme</Typography>
+                    {montee}
+                  </Box>
+                  <Box>
+                    <Typography variant="subtitle1" fontWeight={700} mb={1}>Repartis sans acheter</Typography>
+                    {pertes}
+                  </Box>
+                </Stack>
+              )}
             </>
           )}
         </>

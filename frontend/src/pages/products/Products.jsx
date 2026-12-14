@@ -97,52 +97,42 @@ const TYPE_CONFIG = {
 const StatCard = ({ title, count, subtitle, icon: Icon, color, filterKey, activeFilter, onClick }) => {
   const isActive = activeFilter === filterKey;
   return (
-    <motion.div whileHover={{ y: -3 }} transition={{ duration: 0.2 }}>
+    <Box sx={{ height: '100%' }}>
       <Card
+        variant="outlined"
         onClick={() => onClick(filterKey)}
         sx={{
           cursor: 'pointer',
-          borderRadius: 3,
+          borderRadius: '6px',
           height: '100%',
-          background: `linear-gradient(135deg, ${alpha(color, 0.12)} 0%, ${alpha(color, 0.04)} 100%)`,
-          border: '2px solid',
-          borderColor: isActive ? color : 'transparent',
-          transition: 'all 0.3s ease',
-          position: 'relative',
-          overflow: 'hidden',
-          '&::before': isActive ? {
-            content: '""',
-            position: 'absolute',
-            top: 0, left: 0, right: 0,
-            height: 3,
-            background: color,
-          } : {},
-          '&:hover': {
-            borderColor: color,
-            boxShadow: `0 8px 24px ${alpha(color, 0.2)}`
-          }
+          boxShadow: 'none',
+          border: '1px solid',
+          borderColor: isActive ? 'primary.main' : 'divider',
+          bgcolor: isActive ? (t) => alpha(t.palette.primary.main, 0.04) : 'background.paper',
+          transition: 'border-color 0.15s ease',
+          '&:hover': { borderColor: 'primary.main' },
         }}
       >
-        <CardContent sx={{ p: 2, textAlign: 'center', '&:last-child': { pb: 2 } }}>
-          <Icon sx={{ fontSize: 30, color, mb: 0.5, opacity: 0.9 }} />
+        <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 0.5 }}>
+            <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8125rem' }}>{title}</Typography>
+            <Icon sx={{ fontSize: 18, color }} />
+          </Box>
           {count !== undefined ? (
-            <Typography variant="h4" fontWeight="800" sx={{ color, mb: 0.3, fontSize: { xs: '1.5rem', md: '1.8rem' } }}>
+            <Typography variant="h5" fontWeight={600} sx={{ color: 'text.primary', fontSize: { xs: '1.25rem', md: '1.375rem' }, lineHeight: 1.3 }}>
               {count}
             </Typography>
           ) : (
-            <Skeleton variant="text" width={40} height={36} sx={{ mx: 'auto', mb: 0.3 }} />
+            <Skeleton variant="text" width={40} height={30} />
           )}
-          <Typography variant="body2" color="text.secondary" fontWeight="600" sx={{ fontSize: '0.8rem' }}>
-            {title}
-          </Typography>
           {subtitle && (
-            <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block', fontSize: '0.7rem' }}>
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontSize: '0.7rem' }}>
               {subtitle}
             </Typography>
           )}
         </CardContent>
       </Card>
-    </motion.div>
+    </Box>
   );
 };
 
@@ -463,7 +453,6 @@ function Products() {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.9 }}
         transition={{ duration: 0.4, delay: index * 0.04, ease: [0.6, 0.05, 0.01, 0.9] }}
-        whileHover={{ boxShadow: `0 20px 60px ${alpha(stockColor, 0.2)}` }}
         style={{ height: '100%' }}
       >
         <Card
@@ -471,31 +460,23 @@ function Products() {
           sx={{
             cursor: 'pointer',
             height: '100%',
-            borderRadius: 3,
-            background: `linear-gradient(145deg, ${alpha(theme.palette.background.paper, 0.95)} 0%, ${alpha(stockColor, 0.03)} 50%, ${alpha(theme.palette.background.paper, 0.95)} 100%)`,
-            boxShadow: `0 4px 20px ${alpha(stockColor, 0.08)}, 0 2px 8px ${alpha(theme.palette.common.black, 0.04)}`,
-            backdropFilter: 'blur(20px)',
+            borderRadius: '6px',
+            bgcolor: 'background.paper',
+            boxShadow: 'none',
+            border: '1px solid',
+            borderColor: 'divider',
             position: 'relative',
             overflow: 'hidden',
-            transition: 'box-shadow 0.3s ease',
+            transition: 'border-color 0.15s ease',
+            '&:hover': { borderColor: 'primary.main' },
+            // Liseré d'état du stock (statut, pas décoration)
             '&::before': {
               content: '""',
               position: 'absolute',
               top: 0, left: 0, right: 0,
-              height: 4,
-              background: isExpired
-                ? `repeating-linear-gradient(90deg, ${theme.palette.error.main}, ${theme.palette.error.main} 8px, ${alpha(theme.palette.error.main, 0.3)} 8px, ${alpha(theme.palette.error.main, 0.3)} 16px)`
-                : `linear-gradient(90deg, ${stockColor}, ${alpha(stockColor, 0.5)})`,
-              borderRadius: '3px 3px 0 0',
-              boxShadow: `0 2px 8px ${alpha(stockColor, 0.3)}`
+              height: 2,
+              bgcolor: isExpired ? 'error.main' : stockColor,
             },
-            '&::after': {
-              content: '""',
-              position: 'absolute',
-              top: 0, left: 0, right: 0, bottom: 0,
-              background: `radial-gradient(circle at top right, ${alpha(stockColor, 0.05)} 0%, transparent 70%)`,
-              pointerEvents: 'none'
-            }
           }}
         >
           <CardContent sx={{ p: 2 }}>
@@ -505,11 +486,11 @@ function Products() {
                 src={product.image}
                 variant="rounded"
                 sx={{
-                  width: isMobile ? 48 : 52,
-                  height: isMobile ? 48 : 52,
-                  bgcolor: stockColor,
-                  borderRadius: 2,
-                  boxShadow: `0 4px 12px ${alpha(stockColor, 0.3)}`
+                  width: 40,
+                  height: 40,
+                  bgcolor: alpha(stockColor, 0.12),
+                  color: stockColor,
+                  borderRadius: '6px',
                 }}
               >
                 <TypeIcon />
@@ -518,7 +499,7 @@ function Products() {
                 <Typography
                   variant="subtitle2"
                   sx={{
-                    fontWeight: 700,
+                    fontWeight: 600,
                     mb: 0.3,
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
@@ -537,17 +518,10 @@ function Products() {
             </Box>
 
             {/* Price */}
-            <Box sx={{ mb: 1.5, py: 1, px: 1.5, borderRadius: 2, bgcolor: alpha(theme.palette.primary.main, 0.06) }}>
+            <Box sx={{ mb: 1 }}>
               <Typography
                 variant="h6"
-                sx={{
-                  fontWeight: 800,
-                  fontSize: '1.1rem',
-                  background: `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.primary.dark})`,
-                  backgroundClip: 'text',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                }}
+                sx={{ fontWeight: 600, fontSize: '1rem', color: 'text.primary' }}
               >
                 {formatCurrency(product.price || product.unit_price || 0)}
               </Typography>
@@ -642,7 +616,8 @@ function Products() {
                   <Chip
                     label={typeConfig.label}
                     size="small"
-                    sx={{ bgcolor: typeConfig.color, color: 'white', fontSize: '0.7rem', height: 20, fontWeight: 600 }}
+                    variant="outlined"
+                    sx={{ borderColor: 'divider', color: 'text.secondary', fontSize: '0.7rem', height: 20, fontWeight: 500 }}
                   />
                 </Box>
               )}
@@ -654,7 +629,8 @@ function Products() {
                     <Chip
                       label="Consommable Labo"
                       size="small"
-                      sx={{ bgcolor: '#7c3aed', color: 'white', fontSize: '0.65rem', height: 20, fontWeight: 700 }}
+                      variant="outlined"
+                      sx={{ borderColor: 'divider', color: 'text.secondary', fontSize: '0.65rem', height: 20, fontWeight: 500 }}
                     />
                   </Box>
                   {product.linked_lab_tests && product.linked_lab_tests.length > 0 && (
@@ -686,45 +662,29 @@ function Products() {
       {/* Header */}
       <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'stretch', sm: 'center' }} spacing={2} mb={3}>
         <Box>
-          <Typography
-            variant="h4"
-            fontWeight="800"
-            sx={{
-              background: `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.primary.dark})`,
-              backgroundClip: 'text',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              mb: 0.5,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 1.5,
-            }}
-          >
-            <InventoryIcon sx={{ color: theme.palette.primary.main, fontSize: 36 }} />
+          <Typography variant="h6" component="h1" sx={{ fontWeight: 600, fontSize: '1rem', mb: 0.25 }}>
             {t('products:title', 'Stock')}
           </Typography>
-          <Typography variant="body1" color="text.secondary">
+          <Typography variant="body2" color="text.secondary">
             Gestion des produits, stocks et péremptions
           </Typography>
         </Box>
-        <Stack direction="row" spacing={1.5}>
+        <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
           {codesBarresActifs && (
             <>
               <Button
                 variant="outlined"
-                size="large"
                 startIcon={<QrCodeScannerIcon />}
                 onClick={() => navigate('/products/scan')}
-                sx={{ borderRadius: 3, px: 2.5, py: 1.5, fontWeight: 600 }}
+                
               >
                 Scanner
               </Button>
               <Button
                 variant="outlined"
-                size="large"
                 startIcon={<QrCode2Icon />}
                 onClick={() => navigate('/products/labels')}
-                sx={{ borderRadius: 3, px: 2.5, py: 1.5, fontWeight: 600 }}
+                
               >
                 Étiquettes
               </Button>
@@ -733,10 +693,9 @@ function Products() {
           {receptionActive && (
             <Button
               variant="outlined"
-              size="large"
               startIcon={<LocalShippingIcon />}
               onClick={() => navigate('/products/reception')}
-              sx={{ borderRadius: 3, px: 2.5, py: 1.5, fontWeight: 600 }}
+              
             >
               Réception
             </Button>
@@ -744,37 +703,25 @@ function Products() {
           {inventaireActif && (
             <Button
               variant="outlined"
-              size="large"
               startIcon={<FactCheckIcon />}
               onClick={() => navigate('/products/inventory')}
-              sx={{ borderRadius: 3, px: 2.5, py: 1.5, fontWeight: 600 }}
+              
             >
               Inventaire
             </Button>
           )}
           <Button
             variant="outlined"
-            size="large"
             startIcon={<Download />}
             onClick={handleExportExcel}
-            sx={{ borderRadius: 3, px: 2.5, py: 1.5, fontWeight: 600 }}
+            
           >
             Export Excel
           </Button>
           <Button
             variant="contained"
-            size="large"
             startIcon={<AddIcon />}
             onClick={() => navigate('/products/new')}
-            sx={{
-              borderRadius: 3,
-              px: 3,
-              py: 1.5,
-              fontWeight: 700,
-              background: `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.primary.dark})`,
-              boxShadow: `0 8px 20px -4px ${alpha(theme.palette.primary.main, 0.5)}`,
-              '&:hover': { boxShadow: `0 12px 28px -6px ${alpha(theme.palette.primary.main, 0.6)}` }
-            }}
           >
             {t('products:newProduct')}
           </Button>
@@ -782,7 +729,7 @@ function Products() {
       </Stack>
 
       {/* 6 Stat Cards — données globales indépendantes des filtres */}
-      <Grid container spacing={2} mb={3}>
+      <Grid container spacing={1.5} mb={2}>
         <Grid item xs={6} sm={4} md={2}>
           <StatCard
             title="Total"
@@ -862,7 +809,7 @@ function Products() {
           display: 'flex',
           alignItems: 'center',
           gap: 1,
-          borderRadius: 3,
+          borderRadius: '6px',
           border: '1px solid',
           borderColor: 'divider',
           bgcolor: 'background.paper',
@@ -908,7 +855,7 @@ function Products() {
           sx={{
             p: 2.5,
             mb: 3,
-            borderRadius: 3,
+            borderRadius: '6px',
             border: '1px solid',
             borderColor: 'divider',
             bgcolor: alpha(theme.palette.primary.main, 0.02),
@@ -1106,7 +1053,6 @@ function Products() {
             page={page}
             onChange={handlePageChange}
             color="primary"
-            size="large"
             showFirstButton
             showLastButton
             shape="rounded"

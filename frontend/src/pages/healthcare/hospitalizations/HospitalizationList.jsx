@@ -18,6 +18,7 @@ import { useSnackbar } from 'notistack';
 import hospitalizationAPI from '../../../services/hospitalizationAPI';
 import BackButton from '../../../components/navigation/BackButton';
 import useCurrentUser from '../../../hooks/useCurrentUser';
+import { StatusChip, EmptyState } from '../../../components/healthcare/HealthUI';
 
 const STATUS_CONFIG = {
   admitted:    { label: 'Admis',     color: 'primary' },
@@ -112,17 +113,13 @@ export default function HospitalizationList() {
   };
 
   const MobileCard = ({ h }) => (
-    <Card sx={{ mb: 1.5, borderRadius: 2 }} onClick={() => navigate(`/healthcare/hospitalizations/${h.id}/edit`)}>
+    <Card sx={{ mb: 1.5, borderRadius: 1.5 }} onClick={() => navigate(`/healthcare/hospitalizations/${h.id}/edit`)}>
       <CardContent sx={{ pb: '12px !important' }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
           <Typography variant="subtitle1" fontWeight={600}>
             {h.patient_details?.name || '—'}
           </Typography>
-          <Chip
-            label={STATUS_CONFIG[h.status]?.label || h.status}
-            color={STATUS_CONFIG[h.status]?.color || 'default'}
-            size="small"
-          />
+          <StatusChip label={STATUS_CONFIG[h.status]?.label || h.status} tone={STATUS_CONFIG[h.status]?.color} dot />
         </Box>
         <Typography variant="body2" color="text.secondary">
           Admission : {formatDate(h.admission_date)}
@@ -176,7 +173,6 @@ export default function HospitalizationList() {
 
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2.5 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <HospitalIcon color="primary" />
           <Typography variant="h5" fontWeight={700}>Hospitalisations</Typography>
         </Box>
         <Button
@@ -215,13 +211,13 @@ export default function HospitalizationList() {
           <CircularProgress />
         </Box>
       ) : hospitalizations.length === 0 ? (
-        <Paper sx={{ p: 4, textAlign: 'center', color: 'text.secondary' }}>
-          Aucune hospitalisation trouvée.
+        <Paper variant="outlined" sx={{ borderRadius: 1.5 }}>
+          <EmptyState title="Aucune hospitalisation" description="Aucune hospitalisation ne correspond à ces critères." />
         </Paper>
       ) : isMobile ? (
         hospitalizations.map(h => <MobileCard key={h.id} h={h} />)
       ) : (
-        <TableContainer component={Paper} sx={{ borderRadius: 2 }}>
+        <TableContainer component={Paper} sx={{ borderRadius: 1.5 }}>
           <Table size="small">
             <TableHead>
               <TableRow sx={{ '& th': { fontWeight: 700 } }}>
@@ -257,11 +253,7 @@ export default function HospitalizationList() {
                   <TableCell>{formatDate(h.discharge_date)}</TableCell>
                   <TableCell>{h.bed_number || '—'}</TableCell>
                   <TableCell>
-                    <Chip
-                      label={STATUS_CONFIG[h.status]?.label || h.status}
-                      color={STATUS_CONFIG[h.status]?.color || 'default'}
-                      size="small"
-                    />
+                    <StatusChip label={STATUS_CONFIG[h.status]?.label || h.status} tone={STATUS_CONFIG[h.status]?.color} dot />
                   </TableCell>
                   <TableCell sx={{ maxWidth: 200 }}>
                     <Typography variant="body2" noWrap>{h.admission_reason || '—'}</Typography>

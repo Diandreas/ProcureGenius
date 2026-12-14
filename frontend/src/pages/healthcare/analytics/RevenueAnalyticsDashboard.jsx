@@ -20,6 +20,7 @@ import {
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { settingsAPI } from '../../../services/settingsAPI';
+import { StatTile, StatStrip } from '../../../components/healthcare/HealthUI';
 import { motion } from 'framer-motion';
 import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import DateNavigator from '../../../components/common/DateNavigator';
@@ -156,13 +157,13 @@ const RevenueAnalyticsDashboard = () => {
     }
 
     return (
-        <Box sx={{ p: { xs: 2, md: 3 } }}>
+        <Box>
             {/* Header */}
-            <Box sx={{ mb: 3 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+            <Box sx={{ mb: 2 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}>
                     <BackButton to="/dashboard?tab=1" />
-                    <Typography variant="h4" fontWeight={700}>
-                        Tableau de Bord - Chiffre d'Affaires
+                    <Typography component="h2" sx={{ fontWeight: 600, fontSize: { xs: '1.125rem', sm: '1.25rem' } }}>
+                        Chiffre d'affaires
                     </Typography>
                 </Box>
                 <Typography variant="body2" color="text.secondary">
@@ -171,7 +172,7 @@ const RevenueAnalyticsDashboard = () => {
             </Box>
 
             {/* Period Selector & Date Range */}
-            <Paper sx={{ mb: 3, borderRadius: 3, overflow: 'hidden' }}>
+            <Paper variant="outlined" sx={{ mb: 2, borderRadius: 1.5, overflow: 'hidden' }}>
                 <Box sx={{ p: 2 }}>
                     <Grid container spacing={2} alignItems="center">
                         <Grid item xs={12} md={6}>
@@ -195,178 +196,14 @@ const RevenueAnalyticsDashboard = () => {
             {data && (
                 <>
                     {/* Summary Cards */}
-                    <Grid container spacing={3} sx={{ mb: 3 }}>
-                        <Grid item xs={12} md={4}>
-                            <motion.div
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.3 }}
-                            >
-                                <Card
-                                    sx={{
-                                        borderRadius: 3,
-                                        background: `linear-gradient(135deg, ${alpha(theme.palette.success.main, 0.12)}, ${alpha(theme.palette.success.main, 0.04)})`,
-                                        border: `2px solid ${alpha(theme.palette.success.main, 0.2)}`,
-                                        position: 'relative',
-                                        overflow: 'hidden',
-                                        '&::before': {
-                                            content: '""',
-                                            position: 'absolute',
-                                            top: 0,
-                                            left: 0,
-                                            right: 0,
-                                            height: 4,
-                                            background: `linear-gradient(90deg, ${theme.palette.success.main}, ${theme.palette.success.light})`,
-                                        },
-                                    }}
-                                >
-                                    <CardContent sx={{ p: 3 }}>
-                                        <Stack direction="row" alignItems="center" spacing={2}>
-                                            <Avatar
-                                                sx={{
-                                                    width: 56,
-                                                    height: 56,
-                                                    bgcolor: alpha(theme.palette.success.main, 0.15),
-                                                    color: theme.palette.success.main,
-                                                }}
-                                            >
-                                                <MoneyIcon fontSize="large" />
-                                            </Avatar>
-                                            <Box sx={{ flex: 1 }}>
-                                                <Typography variant="caption" color="text.secondary" fontWeight={600}>
-                                                    Chiffre d'Affaires Total
-                                                </Typography>
-                                                <Typography
-                                                    variant="h4"
-                                                    fontWeight={800}
-                                                    sx={{
-                                                        background: `linear-gradient(135deg, ${theme.palette.success.main}, ${theme.palette.success.dark})`,
-                                                        backgroundClip: 'text',
-                                                        WebkitBackgroundClip: 'text',
-                                                        WebkitTextFillColor: 'transparent',
-                                                    }}
-                                                >
-                                                    {formatCurrency(data.total_stats.total_revenue)}
-                                                </Typography>
-                                                <Typography variant="caption" color="text.secondary">
-                                                    {data.total_stats.total_invoices} factures payées
-                                                </Typography>
-                                            </Box>
-                                        </Stack>
-                                    </CardContent>
-                                </Card>
-                            </motion.div>
-                        </Grid>
-
-                        <Grid item xs={12} md={4}>
-                            <motion.div
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.3, delay: 0.1 }}
-                            >
-                                <Card
-                                    sx={{
-                                        borderRadius: 3,
-                                        background: `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.12)}, ${alpha(theme.palette.primary.main, 0.04)})`,
-                                        border: `2px solid ${alpha(theme.palette.primary.main, 0.2)}`,
-                                        position: 'relative',
-                                        overflow: 'hidden',
-                                        '&::before': {
-                                            content: '""',
-                                            position: 'absolute',
-                                            top: 0,
-                                            left: 0,
-                                            right: 0,
-                                            height: 4,
-                                            background: `linear-gradient(90deg, ${theme.palette.primary.main}, ${theme.palette.primary.light})`,
-                                        },
-                                    }}
-                                >
-                                    <CardContent sx={{ p: 3 }}>
-                                        <Stack direction="row" alignItems="center" spacing={2}>
-                                            <Avatar
-                                                sx={{
-                                                    width: 56,
-                                                    height: 56,
-                                                    bgcolor: alpha(theme.palette.primary.main, 0.15),
-                                                    color: theme.palette.primary.main,
-                                                }}
-                                            >
-                                                <ReceiptIcon fontSize="large" />
-                                            </Avatar>
-                                            <Box sx={{ flex: 1 }}>
-                                                <Typography variant="caption" color="text.secondary" fontWeight={600}>
-                                                    Nombre de Factures
-                                                </Typography>
-                                                <Typography variant="h4" fontWeight={800} color="primary.main">
-                                                    {data.total_stats.total_invoices}
-                                                </Typography>
-                                                <Typography variant="caption" color="text.secondary">
-                                                    Factures payées
-                                                </Typography>
-                                            </Box>
-                                        </Stack>
-                                    </CardContent>
-                                </Card>
-                            </motion.div>
-                        </Grid>
-
-                        <Grid item xs={12} md={4}>
-                            <motion.div
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.3, delay: 0.2 }}
-                            >
-                                <Card
-                                    sx={{
-                                        borderRadius: 3,
-                                        background: `linear-gradient(135deg, ${alpha(theme.palette.info.main, 0.12)}, ${alpha(theme.palette.info.main, 0.04)})`,
-                                        border: `2px solid ${alpha(theme.palette.info.main, 0.2)}`,
-                                        position: 'relative',
-                                        overflow: 'hidden',
-                                        '&::before': {
-                                            content: '""',
-                                            position: 'absolute',
-                                            top: 0,
-                                            left: 0,
-                                            right: 0,
-                                            height: 4,
-                                            background: `linear-gradient(90deg, ${theme.palette.info.main}, ${theme.palette.info.light})`,
-                                        },
-                                    }}
-                                >
-                                    <CardContent sx={{ p: 3 }}>
-                                        <Stack direction="row" alignItems="center" spacing={2}>
-                                            <Avatar
-                                                sx={{
-                                                    width: 56,
-                                                    height: 56,
-                                                    bgcolor: alpha(theme.palette.info.main, 0.15),
-                                                    color: theme.palette.info.main,
-                                                }}
-                                            >
-                                                <TrendingUpIcon fontSize="large" />
-                                            </Avatar>
-                                            <Box sx={{ flex: 1 }}>
-                                                <Typography variant="caption" color="text.secondary" fontWeight={600}>
-                                                    Montant Moyen
-                                                </Typography>
-                                                <Typography variant="h4" fontWeight={800} color="info.main">
-                                                    {formatCurrency(data.total_stats.avg_invoice_amount)}
-                                                </Typography>
-                                                <Typography variant="caption" color="text.secondary">
-                                                    Par facture
-                                                </Typography>
-                                            </Box>
-                                        </Stack>
-                                    </CardContent>
-                                </Card>
-                            </motion.div>
-                        </Grid>
-                    </Grid>
+                    <StatStrip cols={3}>
+                        <StatTile label="Chiffre d'affaires total" value={formatCurrency(data.total_stats.total_revenue)} hint={`${data.total_stats.total_invoices} factures payées`} />
+                        <StatTile label="Nombre de factures" value={data.total_stats.total_invoices} hint="Factures payées" />
+                        <StatTile label="Montant moyen" value={formatCurrency(data.total_stats.avg_invoice_amount)} hint="Par facture" />
+                    </StatStrip>
 
                     {/* Notes de lecture : CA affiché vs CA réellement conservé par le centre */}
-                    <Box sx={{ mb: 3, p: 1.5, bgcolor: 'grey.50', border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+                    <Box sx={{ mb: 2, p: 1.5, bgcolor: 'grey.50', border: '1px solid', borderColor: 'divider', borderRadius: 1.5 }}>
                         <Stack direction="row" alignItems="flex-start" spacing={1}>
                             <InfoIcon fontSize="small" sx={{ color: 'text.secondary', mt: 0.25 }} />
                             <Stack spacing={0.5}>
@@ -397,7 +234,7 @@ const RevenueAnalyticsDashboard = () => {
                     </Box>
 
                     {/* Activity Breakdown */}
-                    <Grid container spacing={3} sx={{ mb: 3 }}>
+                    <Grid container spacing={1.5} sx={{ mb: 2 }}>
                         {data.by_activity.map((activity, index) => (
                             <Grid item xs={12} sm={6} md={3} key={activity.activity_type}>
                                 <motion.div
@@ -405,18 +242,7 @@ const RevenueAnalyticsDashboard = () => {
                                     animate={{ opacity: 1, scale: 1 }}
                                     transition={{ duration: 0.3, delay: index * 0.1 }}
                                 >
-                                    <Card
-                                        sx={{
-                                            borderRadius: 3,
-                                            border: '1px solid',
-                                            borderColor: 'divider',
-                                            transition: 'all 0.3s',
-                                            '&:hover': {
-                                                transform: 'translateY(-4px)',
-                                                boxShadow: theme.shadows[8],
-                                            },
-                                        }}
-                                    >
+                                    <Card variant="outlined" sx={{ height: '100%' }}>
                                         <CardContent sx={{ p: 2.5 }}>
                                             <Box sx={{ display: 'flex', alignItems: 'center', mb: 1.5 }}>
                                                 <Avatar
@@ -442,7 +268,7 @@ const RevenueAnalyticsDashboard = () => {
                                                 </Box>
                                             </Box>
                                             <Divider sx={{ my: 1.5 }} />
-                                            <Typography variant="h6" fontWeight={800} color={getActivityColor(activity.activity_type)}>
+                                            <Typography variant="h6" fontWeight={600}>
                                                 {formatCurrency(activity.revenue)}
                                             </Typography>
                                             <Typography variant="caption" color="text.secondary">
@@ -469,7 +295,7 @@ const RevenueAnalyticsDashboard = () => {
                     <Grid container spacing={3}>
                         {/* Timeline Chart */}
                         <Grid item xs={12} lg={8}>
-                            <Card sx={{ borderRadius: 3 }}>
+                            <Card variant="outlined">
                                 <CardContent sx={{ p: 3 }}>
                                     <Typography variant="h6" fontWeight={700} gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                         <ChartIcon />
@@ -507,7 +333,7 @@ const RevenueAnalyticsDashboard = () => {
 
                         {/* Pie Chart - Activity Distribution */}
                         <Grid item xs={12} lg={4}>
-                            <Card sx={{ borderRadius: 3 }}>
+                            <Card variant="outlined">
                                 <CardContent sx={{ p: 3 }}>
                                     <Typography variant="h6" fontWeight={700} gutterBottom>
                                         Répartition par Activité

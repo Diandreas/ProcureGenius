@@ -27,6 +27,7 @@ import { useSnackbar } from 'notistack';
 import laboratoryAPI from '../../../services/laboratoryAPI';
 import { formatDate, formatTime } from '../../../utils/formatters';
 import useAutoRefresh from '../../../hooks/useAutoRefresh';
+import { StatTile, EmptyState } from '../../../components/healthcare/HealthUI';
 import useCurrentUser from '../../../hooks/useCurrentUser';
 
 // ── Helpers ──
@@ -109,32 +110,8 @@ const itemStatusConfig = {
 
 // ── Stat Card ──
 
-const StatCard = ({ title, value, icon, color, subtitle }) => (
-    <Card sx={{
-        height: '100%',
-        borderRadius: 3,
-        borderTop: 4,
-        borderColor: `${color}.main`,
-        transition: 'transform 0.2s',
-        '&:hover': { transform: 'translateY(-2px)', boxShadow: 3 }
-    }}>
-        <CardContent sx={{ py: 2 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
-                <Avatar sx={{ bgcolor: `${color}.light`, color: `${color}.main`, width: 44, height: 44 }}>
-                    {icon}
-                </Avatar>
-                <Typography variant="h3" fontWeight="800" color={`${color}.main`}>
-                    {value}
-                </Typography>
-            </Box>
-            <Typography color="text.secondary" variant="body2" fontWeight="600">
-                {title}
-            </Typography>
-            {subtitle && (
-                <Typography variant="caption" color="text.secondary">{subtitle}</Typography>
-            )}
-        </CardContent>
-    </Card>
+const StatCard = ({ title, value, color, subtitle }) => (
+    <StatTile label={title} value={value} hint={subtitle} tone={color} />
 );
 
 // ── Queue Order Card (single row in queue) ──
@@ -153,11 +130,10 @@ const QueueOrderCard = ({ order, position, onAction, onCollect, actionLoading, o
                     <Button
                         variant="contained"
                         size="small"
-                        color="warning"
                         startIcon={<CollectIcon />}
                         onClick={(e) => { e.stopPropagation(); onCollect(order); }}
                         disabled={actionLoading === order.id}
-                        sx={{ borderRadius: 2, fontWeight: 600, textTransform: 'none' }}
+                        
                     >
                         Prélever
                     </Button>
@@ -167,13 +143,12 @@ const QueueOrderCard = ({ order, position, onAction, onCollect, actionLoading, o
                     <Button
                         variant="contained"
                         size="small"
-                        color="info"
                         startIcon={<AnalyzeIcon />}
                         onClick={(e) => { e.stopPropagation(); onAction(order.id, 'start_processing'); }}
                         disabled={actionLoading === order.id}
-                        sx={{ borderRadius: 2, fontWeight: 600, textTransform: 'none' }}
+                        
                     >
-                        Démarrer Analyse
+                        Démarrer l'analyse
                     </Button>
                 );
             case 'in_progress':
@@ -185,9 +160,9 @@ const QueueOrderCard = ({ order, position, onAction, onCollect, actionLoading, o
                         color="primary"
                         startIcon={<ArrowIcon />}
                         onClick={(e) => { e.stopPropagation(); onNavigate(order.id); }}
-                        sx={{ borderRadius: 2, fontWeight: 600, textTransform: 'none' }}
+                        
                     >
-                        Saisir Résultats
+                        Saisir les résultats
                     </Button>
                 );
             case 'results_ready':
@@ -195,11 +170,10 @@ const QueueOrderCard = ({ order, position, onAction, onCollect, actionLoading, o
                     <Button
                         variant="contained"
                         size="small"
-                        color="success"
                         startIcon={<DeliverIcon />}
                         onClick={(e) => { e.stopPropagation(); onAction(order.id, 'deliver'); }}
                         disabled={actionLoading === order.id}
-                        sx={{ borderRadius: 2, fontWeight: 600, textTransform: 'none' }}
+                        
                     >
                         Remettre
                     </Button>
@@ -214,24 +188,14 @@ const QueueOrderCard = ({ order, position, onAction, onCollect, actionLoading, o
             variant="outlined"
             onClick={() => onNavigate(order.id)}
             sx={{
-                mb: 1.5,
+                mb: 1,
                 cursor: 'pointer',
-                borderLeft: 4,
-                borderLeftColor: order.is_subcontracted ? 'secondary.main' : waitColor,
-                bgcolor: order.priority === 'stat' ? '#fef2f2' : order.priority === 'urgent' ? '#fffbeb' : order.is_subcontracted ? '#faf5ff' : 'background.paper',
-                transition: 'all 0.2s',
-                '&:hover': {
-                    boxShadow: 3,
-                    transform: 'translateX(4px)',
-                    borderLeftColor: waitColor,
-                },
-                ...(severity === 'critical' && {
-                    animation: 'pulse 2s infinite',
-                    '@keyframes pulse': {
-                        '0%, 100%': { boxShadow: '0 0 0 0 rgba(239, 68, 68, 0.2)' },
-                        '50%': { boxShadow: '0 0 0 4px rgba(239, 68, 68, 0.1)' },
-                    }
-                })
+                borderRadius: 1.5,
+                borderLeft: 3,
+                borderLeftColor: waitColor,
+                bgcolor: 'background.paper',
+                transition: 'border-color .15s ease, background-color .15s ease',
+                '&:hover': { bgcolor: 'action.hover' },
             }}
         >
             <CardContent sx={{ py: 1.5, px: isMobile ? 1.5 : 2, '&:last-child': { pb: 1.5 } }}>
@@ -240,13 +204,13 @@ const QueueOrderCard = ({ order, position, onAction, onCollect, actionLoading, o
                     <Box>
                         {/* Top row: position + patient name + wait badge */}
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-                            <Avatar sx={{ width: 28, height: 28, bgcolor: waitColor, color: 'white', fontSize: '0.75rem', fontWeight: 800, flexShrink: 0 }}>
+                            <Avatar sx={{ width: 28, height: 28, bgcolor: 'grey.100', color: 'text.secondary', fontSize: '0.75rem', fontWeight: 600, flexShrink: 0, borderRadius: 1 }}>
                                 {position}
                             </Avatar>
                             <Typography variant="body2" fontWeight="700" noWrap sx={{ flex: 1 }}>
                                 {order.patient_name}
                             </Typography>
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3, bgcolor: waitBg, px: 1, py: 0.3, borderRadius: 2 }}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3 }}>
                                 <TimerIcon sx={{ fontSize: 13, color: waitColor }} />
                                 <Typography variant="caption" fontWeight="700" sx={{ color: waitColor }}>
                                     {formatWaitTime(waitMinutes)}
@@ -288,21 +252,21 @@ const QueueOrderCard = ({ order, position, onAction, onCollect, actionLoading, o
                     /* ── Desktop layout ── */
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                         {/* Position number */}
-                        <Avatar sx={{ width: 36, height: 36, bgcolor: waitColor, color: 'white', fontSize: '0.9rem', fontWeight: 800 }}>
+                        <Avatar sx={{ width: 28, height: 28, bgcolor: 'grey.100', color: 'text.secondary', fontSize: '0.75rem', fontWeight: 600, borderRadius: 1 }}>
                             {position}
                         </Avatar>
 
                         {/* Patient info */}
                         <Box sx={{ flex: 1, minWidth: 0 }}>
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                <Typography variant="subtitle1" fontWeight="700" noWrap>
+                                <Typography variant="body2" fontWeight={600} noWrap>
                                     {order.patient_name}
                                 </Typography>
                                 {pConfig.icon && (
                                     <Chip icon={pConfig.icon} label={pConfig.label} size="small" color={pConfig.color} sx={{ fontWeight: 600, height: 22 }} />
                                 )}
                                 {order.is_subcontracted && (
-                                    <Chip icon={<SubcontractedIcon sx={{ fontSize: '14px !important' }} />} label={order.subcontractor_name || 'Sous-traité'} size="small" color="secondary" variant="outlined" sx={{ fontWeight: 600, height: 22, fontSize: '0.7rem' }} />
+                                    <Chip icon={<SubcontractedIcon sx={{ fontSize: '14px !important' }} />} label={order.subcontractor_name || 'Sous-traité'} size="small" variant="outlined" sx={{ height: 22, fontSize: '0.7rem' }} />
                                 )}
                             </Box>
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 0.3 }}>
@@ -315,7 +279,7 @@ const QueueOrderCard = ({ order, position, onAction, onCollect, actionLoading, o
                                             <Chip
                                                 label={item.lab_test_name || item.test_name}
                                                 size="small"
-                                                sx={{ height: 20, fontSize: '0.7rem', fontWeight: 600, bgcolor: cfg.bg, color: cfg.color, border: `1px solid ${cfg.color}40` }}
+                                                sx={{ height: 20, fontSize: '0.7rem', fontWeight: 500, bgcolor: 'grey.100', color: 'text.primary', maxWidth: 220, '&::before': { content: '""', width: 6, height: 6, borderRadius: '50%', bgcolor: cfg.color, ml: 0.75, flexShrink: 0 } }}
                                             />
                                         </Tooltip>
                                     );
@@ -337,8 +301,8 @@ const QueueOrderCard = ({ order, position, onAction, onCollect, actionLoading, o
                                         variant="determinate"
                                         value={order.tests_progress.percent}
                                         sx={{
-                                            width: 60, height: 6, borderRadius: 3, bgcolor: '#e5e7eb',
-                                            '& .MuiLinearProgress-bar': { borderRadius: 3, bgcolor: order.tests_progress.percent === 100 ? '#10b981' : '#3b82f6' }
+                                            width: 60, height: 6, borderRadius: 1.5, bgcolor: '#e5e7eb',
+                                            '& .MuiLinearProgress-bar': { borderRadius: 1.5, bgcolor: order.tests_progress.percent === 100 ? '#10b981' : '#3b82f6' }
                                         }}
                                     />
                                 </Box>
@@ -347,14 +311,14 @@ const QueueOrderCard = ({ order, position, onAction, onCollect, actionLoading, o
 
                         {/* Wait time */}
                         <Tooltip title={`Commande créée: ${order.order_date ? formatDate(order.order_date) + ' ' + formatTime(order.order_date) : '-'}`}>
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, bgcolor: waitBg, px: 1.5, py: 0.5, borderRadius: 2, minWidth: 90, justifyContent: 'center' }}>
-                                <TimerIcon sx={{ fontSize: 16, color: waitColor }} />
-                                <Typography variant="body2" fontWeight="700" sx={{ color: waitColor }}>{formatWaitTime(waitMinutes)}</Typography>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, minWidth: 80, justifyContent: 'flex-end' }}>
+                                <TimerIcon sx={{ fontSize: 15, color: waitColor }} />
+                                <Typography variant="body2" fontWeight={500} sx={{ color: severity === 'critical' ? 'error.main' : 'text.primary', fontVariantNumeric: 'tabular-nums' }}>{formatWaitTime(waitMinutes)}</Typography>
                             </Box>
                         </Tooltip>
 
                         {/* Status chip */}
-                        <Chip label={getProgressStateInfo(order).label} size="small" color={getProgressStateInfo(order).color} sx={{ fontWeight: 600, minWidth: 100 }} />
+                        <Chip label={getProgressStateInfo(order).label} size="small" color={getProgressStateInfo(order).color} variant="outlined" sx={{ minWidth: 100 }} />
 
                         {/* Action button */}
                         <Box sx={{ minWidth: 140, textAlign: 'right' }}>{getActionButton()}</Box>
@@ -502,10 +466,7 @@ const LabQueueDashboard = () => {
     const renderQueue = (orders, emptyMessage) => {
         if (orders.length === 0) {
             return (
-                <Box sx={{ textAlign: 'center', py: 6 }}>
-                    <LabIcon sx={{ fontSize: 48, color: 'text.disabled', mb: 1 }} />
-                    <Typography color="text.secondary">{emptyMessage}</Typography>
-                </Box>
+                <EmptyState title={emptyMessage} mascot="thumbup" />
             );
         }
         return orders.map((order, index) => (
@@ -529,8 +490,8 @@ const LabQueueDashboard = () => {
             {/* Header */}
             <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: isMobile ? 2 : 3, alignItems: 'flex-start', flexWrap: 'wrap', gap: 1 }}>
                 <Box>
-                    <Typography variant={isMobile ? 'h5' : 'h4'} component="h1" sx={{ fontWeight: 700 }}>
-                        Laboratoire
+                    <Typography component="h2" sx={{ fontWeight: 600, fontSize: { xs: '1.125rem', sm: '1.25rem' } }}>
+                        File du laboratoire
                     </Typography>
                     {!isMobile && (
                         <Typography variant="body2" color="text.secondary">
@@ -545,7 +506,6 @@ const LabQueueDashboard = () => {
                                 variant="outlined"
                                 startIcon={<CatalogIcon />}
                                 onClick={() => navigate('/healthcare/laboratory/catalog')}
-                                sx={{ borderRadius: 2 }}
                             >
                                 Catalogue
                             </Button>
@@ -553,16 +513,13 @@ const LabQueueDashboard = () => {
                                 variant="outlined"
                                 startIcon={<ListIcon />}
                                 onClick={() => navigate('/healthcare/laboratory/orders')}
-                                sx={{ borderRadius: 2 }}
                             >
-                                Historique
+                                Toutes les demandes
                             </Button>
                             <Button
                                 variant="outlined"
-                                color="secondary"
                                 startIcon={<SubcontractedIcon />}
                                 onClick={() => navigate('/healthcare/laboratory/subcontractors/batch-order')}
-                                sx={{ borderRadius: 2 }}
                             >
                                 Saisie sous-traitance
                             </Button>
@@ -583,9 +540,8 @@ const LabQueueDashboard = () => {
                         variant="contained"
                         startIcon={<AddIcon />}
                         onClick={() => navigate('/healthcare/laboratory/new')}
-                        sx={{ borderRadius: 2, fontWeight: 600 }}
                     >
-                        Nouvelle commande
+                        Nouvelle demande
                     </Button>
                     <IconButton onClick={fetchData} disabled={loading} color="primary">
                         <RefreshIcon />
@@ -596,7 +552,7 @@ const LabQueueDashboard = () => {
             {loading && <LinearProgress sx={{ mb: 1, borderRadius: 1 }} />}
 
             {/* Stats Cards */}
-            <Grid container spacing={2} sx={{ mb: 3 }}>
+            <Grid container spacing={1.5} sx={{ mb: 2 }}>
                 <Grid item xs={6} md={true}>
                     <StatCard
                         title="En attente prélèvement"
@@ -644,61 +600,55 @@ const LabQueueDashboard = () => {
 
             {/* Wait time alert */}
             {maxWait > 60 && (
-                <Card sx={{ mb: 2, bgcolor: '#fef2f2', border: '1px solid #fecaca' }}>
-                    <CardContent sx={{ py: 1.5, display: 'flex', alignItems: 'center', gap: 1, '&:last-child': { pb: 1.5 } }}>
-                        <WarningIcon color="error" />
-                        <Typography variant="body2" color="error.main" fontWeight="600">
-                            Attention : {pendingOrders.filter(o => (o.wait_minutes || 0) > 60).length} commande(s) en attente depuis plus d'une heure.
-                            Temps d'attente max : {formatWaitTime(maxWait)}
-                        </Typography>
-                    </CardContent>
-                </Card>
+                <Alert severity="warning" sx={{ mb: 1.5 }}>
+                    {pendingOrders.filter(o => (o.wait_minutes || 0) > 60).length} demande(s) attendent un prélèvement depuis plus d'une heure (max. {formatWaitTime(maxWait)}).
+                </Alert>
             )}
 
             {/* Legend */}
             <Box sx={{ display: 'flex', gap: 2, mb: 2, alignItems: 'center', flexWrap: 'wrap' }}>
-                <Typography variant="caption" color="text.secondary" fontWeight="600">TEMPS D'ATTENTE :</Typography>
+                <Typography variant="caption" color="text.secondary">Temps d'attente :</Typography>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                    <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#10b981' }} />
+                    <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#10b981' }} />
                     <Typography variant="caption" color="text.secondary">&lt; 30 min</Typography>
                 </Box>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                    <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#f59e0b' }} />
+                    <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#f59e0b' }} />
                     <Typography variant="caption" color="text.secondary">30-60 min</Typography>
                 </Box>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                    <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: '#ef4444' }} />
+                    <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#ef4444' }} />
                     <Typography variant="caption" color="text.secondary">&gt; 1h</Typography>
                 </Box>
             </Box>
 
             {/* Tabs + Queue */}
-            <Card sx={{ borderRadius: 3 }}>
+            <Card variant="outlined">
                 <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
                     <Tabs
                         value={tabValue}
                         onChange={(e, v) => setTabValue(v)}
                         sx={{
-                            '& .MuiTab-root': { fontWeight: 600, textTransform: 'none', fontSize: '0.95rem' }
+                            '& .MuiTab-root': { textTransform: 'none' }
                         }}
                     >
                         <SafeTab label={
-                            <Badge badgeContent={pendingOrders.length} color="warning" max={99}>
+                            <Badge badgeContent={pendingOrders.length} color="primary" max={99}>
                                 <Box sx={{ pr: pendingOrders.length > 0 ? 2 : 0 }}>Prélèvements</Box>
                             </Badge>
                         } />
                         <SafeTab label={
-                            <Badge badgeContent={inProgressOrders.length} color="info" max={99}>
+                            <Badge badgeContent={inProgressOrders.length} color="primary" max={99}>
                                 <Box sx={{ pr: inProgressOrders.length > 0 ? 2 : 0 }}>En cours</Box>
                             </Badge>
                         } />
                         <SafeTab label={
-                            <Badge badgeContent={resultsOrders.length} color="success" max={99}>
+                            <Badge badgeContent={resultsOrders.length} color="primary" max={99}>
                                 <Box sx={{ pr: resultsOrders.length > 0 ? 2 : 0 }}>Résultats</Box>
                             </Badge>
                         } />
                         <SafeTab label={
-                            <Badge badgeContent={subcontractedOrders.length} color="secondary" max={99}>
+                            <Badge badgeContent={subcontractedOrders.length} color="primary" max={99}>
                                 <Box sx={{ pr: subcontractedOrders.length > 0 ? 2 : 0 }}>Sous-traités</Box>
                             </Badge>
                         } />

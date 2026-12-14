@@ -13,7 +13,16 @@ import {
     Stack,
     useTheme,
     useMediaQuery,
-    alpha
+    alpha,
+    Paper,
+    IconButton,
+    Pagination,
+    Table,
+    TableBody,
+    TableCell,
+    TableContainer,
+    TableHead,
+    TableRow
 } from '@mui/material';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -37,9 +46,10 @@ import {
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { motion, AnimatePresence } from 'framer-motion';
 import pharmacyAPI from '../../../services/pharmacyAPI';
 import { formatDate as formatDisplayDate, formatTime } from '../../../utils/formatters';
+import PageHeader from '../../../components/common/PageHeader';
+import { StatusChip, StatTile, StatStrip, FilterBar, EmptyState } from '../../../components/healthcare/HealthUI';
 
 const DispensingList = () => {
     const { t } = useTranslation();
@@ -53,6 +63,7 @@ const DispensingList = () => {
     const [statusFilter, setStatusFilter] = useState('all');
     const [startDate, setStartDate] = useState('');
     const [endDate, setEndDate] = useState('');
+    const [page, setPage] = useState(1);
 
     // Helper functions for date navigation
     const formatDate = (date) => {
@@ -155,478 +166,124 @@ const DispensingList = () => {
         return true;
     });
 
-    const quickFilterCards = [
-        { label: 'Toutes', count: stats.all, filter: 'all', icon: DispenseIcon, color: 'info' },
-        { label: "Aujourd'hui", count: stats.today, filter: 'today', icon: TimeIcon, color: 'primary' },
-        { label: '7 derniers jours', count: stats.thisWeek, filter: 'thisWeek', icon: ReceiptIcon, color: 'success' },
-        {
-            label: 'Revenu Total',
-            count: `${new Intl.NumberFormat('fr-FR').format(isNaN(stats.totalRevenue) ? 0 : stats.totalRevenue)} XAF`,
-            filter: null,
-            icon: PharmacyIcon,
-            color: 'warning',
-            isRevenue: true
-        }
-    ];
+    const PAGE_SIZE = 25;
+    const pageCount = Math.max(1, Math.ceil(filteredTransactions.length / PAGE_SIZE));
+    const currentPage = Math.min(page, pageCount);
+    const pagedTransactions = filteredTransactions.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+    const fmtXAF = (v) => `${new Intl.NumberFormat('fr-FR').format(isNaN(parseFloat(v)) ? 0 : parseFloat(v))} FCFA`;
+    const isToday = startDate && startDate === formatDate(new Date()) && endDate === formatDate(new Date());
+    const STATUS_TONE = { dispensed: 'success', pending: 'warning', cancelled: 'error', returned: 'neutral' };
 
     return (
         <Box>
-            {/* Header with gradient */}
-            <Box
-                sx={{
-                    mb: isMobile ? 2 : 4,
-                    pb: isMobile ? 2 : 3,
-                    borderBottom: `2px solid ${alpha(theme.palette.divider, 0.1)}`
-                }}
-            >
-                <Stack
-                    direction={isMobile ? 'column' : 'row'}
-                    justifyContent="space-between"
-                    alignItems={isMobile ? 'stretch' : 'center'}
-                    spacing={2}
-                >
-                    <Typography
-                        variant={isMobile ? 'h5' : 'h4'}
-                        sx={{
-                            fontWeight: 700,
-                            background: `linear-gradient(135deg, ${theme.palette.success.main} 0%, ${theme.palette.success.dark} 100%)`,
-                            backgroundClip: 'text',
-                            WebkitBackgroundClip: 'text',
-                            WebkitTextFillColor: 'transparent',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 1.5
-                        }}
-                    >
-                        <DispenseIcon sx={{ fontSize: isMobile ? 28 : 36, color: theme.palette.success.main }} />
-                        Dispensation & Ventes
-                    </Typography>
-                    <Button
-                        id="manual-btn-nouvelle-dispensation"
-                        variant="contained"
-                        startIcon={<AddIcon />}
-                        onClick={() => navigate('/healthcare/pharmacy/dispense/new')}
-                        size={isMobile ? 'medium' : 'large'}
-                        sx={{
-                            py: isMobile ? 1 : 1.5,
-                            px: isMobile ? 2 : 3,
-                            borderRadius: 2,
-                            fontWeight: 600,
-                            textTransform: 'none',
-                            bgcolor: 'success.main',
-                            boxShadow: `0 4px 12px ${alpha(theme.palette.success.main, 0.3)}`,
-                            '&:hover': {
-                                bgcolor: 'success.dark',
-                                boxShadow: `0 6px 16px ${alpha(theme.palette.success.main, 0.4)}`
-                            }
-                        }}
-                    >
-                        Nouvelle Dispensation
+            <PageHeader
+                title="Dispensations"
+                subtitle="Sorties de médicaments : la facture et la sortie de stock sont automatiques"
+                actions={(
+                    <Button variant="contained" startIcon={<AddIcon />} onClick={() => navigate('/healthcare/pharmacy/dispense/new')}>
+                        Nouvelle dispensation
                     </Button>
+                )}
+            />
+
+            <StatStrip>
+                <StatTile label="Toutes" value={stats.all} active={statusFilter === 'all' && !startDate && !endDate} onClick={() => { setStartDate(''); setEndDate(''); setStatusFilter('all'); setPage(1); }} />
+                <StatTile label="Aujourd'hui" value={stats.today} active={statusFilter === 'today' && !startDate && !endDate} onClick={() => { setStartDate(''); setEndDate(''); setStatusFilter('today'); setPage(1); }} />
+                <StatTile label="7 derniers jours" value={stats.thisWeek} active={statusFilter === 'thisWeek' && !startDate && !endDate} onClick={() => { setStartDate(''); setEndDate(''); setStatusFilter('thisWeek'); setPage(1); }} />
+                <StatTile label="Montant total" value={fmtXAF(stats.totalRevenue)} />
+            </StatStrip>
+
+            <FilterBar>
+                <TextField
+                    size="small"
+                    sx={{ flex: '1 1 240px' }}
+                    placeholder="Patient, n° de dispensation"
+                    value={search}
+                    onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+                    InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" color="action" /></InputAdornment> }}
+                />
+                <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="fr">
+                    <DatePicker
+                        label="Du"
+                        value={startDate ? dayjs(startDate) : null}
+                        onChange={(date) => { setStartDate(date ? date.format('YYYY-MM-DD') : ''); setStatusFilter('all'); setPage(1); }}
+                        slotProps={{ textField: { size: 'small', sx: { width: { xs: 'calc(50% - 4px)', sm: 160 } } } }}
+                        format="DD/MM/YYYY"
+                    />
+                    <DatePicker
+                        label="Au"
+                        value={endDate ? dayjs(endDate) : null}
+                        onChange={(date) => { setEndDate(date ? date.format('YYYY-MM-DD') : ''); setStatusFilter('all'); setPage(1); }}
+                        slotProps={{ textField: { size: 'small', sx: { width: { xs: 'calc(50% - 4px)', sm: 160 } } } }}
+                        format="DD/MM/YYYY"
+                    />
+                </LocalizationProvider>
+                <Stack direction="row" spacing={0.5}>
+                    <IconButton size="small" onClick={() => { goToPreviousDay(); setPage(1); }} title="Jour précédent"><ArrowBackIcon fontSize="small" /></IconButton>
+                    <Button size="small" variant={isToday ? 'contained' : 'outlined'} onClick={() => { goToToday(); setPage(1); }}>Aujourd'hui</Button>
+                    <IconButton size="small" onClick={() => { goToNextDay(); setPage(1); }} title="Jour suivant"><ArrowForwardIcon fontSize="small" /></IconButton>
                 </Stack>
-            </Box>
+                {(startDate || endDate) && (
+                    <Button size="small" onClick={() => { setStartDate(''); setEndDate(''); setPage(1); }}>Effacer les dates</Button>
+                )}
+            </FilterBar>
 
-            {/* Quick Filter Stats */}
-            <Grid container spacing={isMobile ? 1.5 : 2} sx={{ mb: 3 }}>
-                {quickFilterCards.map((card, index) => {
-                    const Icon = card.icon;
-                    const isActive = statusFilter === card.filter;
-                    return (
-                        <Grid item xs={6} sm={3} key={card.filter || `stat-${index}`}>
-                            <motion.div
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: index * 0.1 }}
-                            >
-                                <Card
-                                    onClick={() => card.filter && setStatusFilter(card.filter)}
-                                    sx={{
-                                        cursor: card.filter ? 'pointer' : 'default',
-                                        borderRadius: 3,
-                                        background: theme => isActive
-                                            ? `linear-gradient(135deg, ${alpha(theme.palette[card.color].main, 0.15)} 0%, ${alpha(theme.palette[card.color].main, 0.08)} 100%)`
-                                            : `linear-gradient(135deg, ${alpha(theme.palette.background.paper, 0.9)} 0%, ${alpha(theme.palette.background.paper, 0.95)} 100%)`,
-                                        border: `2px solid ${isActive ? theme.palette[card.color].main : 'transparent'}`,
-                                        boxShadow: isActive
-                                            ? `0 4px 16px ${alpha(theme.palette[card.color].main, 0.3)}`
-                                            : `0 2px 8px ${alpha(theme.palette.common.black, 0.05)}`,
-                                        transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                                        '&:hover': card.filter ? {
-                                            transform: 'translateY(-4px)',
-                                            boxShadow: `0 8px 24px ${alpha(theme.palette[card.color].main, 0.25)}`
-                                        } : {}
-                                    }}
-                                >
-                                    <CardContent sx={{ textAlign: 'center', p: isMobile ? 2 : 2.5 }}>
-                                        <Icon
-                                            sx={{
-                                                fontSize: isMobile ? 28 : 36,
-                                                color: theme.palette[card.color].main,
-                                                mb: 1
-                                            }}
-                                        />
-                                        <Typography
-                                            variant={isMobile ? (card.isRevenue ? 'body2' : 'h5') : (card.isRevenue ? 'h6' : 'h4')}
-                                            sx={{
-                                                fontWeight: 700,
-                                                mb: 0.5,
-                                                background: `linear-gradient(135deg, ${theme.palette[card.color].main}, ${theme.palette[card.color].dark})`,
-                                                backgroundClip: 'text',
-                                                WebkitBackgroundClip: 'text',
-                                                WebkitTextFillColor: 'transparent'
-                                            }}
-                                        >
-                                            {card.count}
-                                        </Typography>
-                                        <Typography variant="caption" color="text.secondary" fontWeight={600}>
-                                            {card.label}
-                                        </Typography>
-                                    </CardContent>
-                                </Card>
-                            </motion.div>
-                        </Grid>
-                    );
-                })}
-            </Grid>
-
-            {/* Search Bar and Date Filters */}
-            <Card sx={{ mb: 3, borderRadius: 3 }}>
-                <CardContent sx={{ p: isMobile ? 2 : 2.5 }}>
-                    <Grid container spacing={2}>
-                        <Grid item xs={12} md={6}>
-                            <TextField
-                                fullWidth
-                                placeholder="Rechercher par patient, prescripteur..."
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                size={isMobile ? 'small' : 'medium'}
-                                InputProps={{
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <SearchIcon color="action" />
-                                        </InputAdornment>
-                                    )
-                                }}
-                                sx={{
-                                    '& .MuiOutlinedInput-root': {
-                                        borderRadius: 2,
-                                        transition: 'all 0.3s ease',
-                                        '&:hover': {
-                                            boxShadow: `0 0 0 2px ${alpha(theme.palette.success.main, 0.1)}`
-                                        },
-                                        '&.Mui-focused': {
-                                            boxShadow: `0 0 0 2px ${alpha(theme.palette.success.main, 0.2)}`
-                                        }
-                                    }
-                                }}
-                            />
-                        </Grid>
-                        <Grid item xs={12} sm={6} md={3}>
-                            <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="fr">
-                                <DatePicker
-                                    label="Date de début"
-                                    value={startDate ? dayjs(startDate) : null}
-                                    onChange={(date) => {
-                                        setStartDate(date ? date.format('YYYY-MM-DD') : '');
-                                        setStatusFilter('all');
-                                    }}
-                                    slotProps={{
-                                        textField: {
-                                            fullWidth: true,
-                                            size: isMobile ? 'small' : 'medium',
-                                            variant: 'outlined'
-                                        }
-                                    }}
-                                    format="DD/MM/YYYY"
-                                />
-                            </LocalizationProvider>
-                        </Grid>
-                        <Grid item xs={12} sm={6} md={3}>
-                            <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="fr">
-                                <DatePicker
-                                    label="Date de fin"
-                                    value={endDate ? dayjs(endDate) : null}
-                                    onChange={(date) => {
-                                        setEndDate(date ? date.format('YYYY-MM-DD') : '');
-                                        setStatusFilter('all');
-                                    }}
-                                    slotProps={{
-                                        textField: {
-                                            fullWidth: true,
-                                            size: isMobile ? 'small' : 'medium',
-                                            variant: 'outlined'
-                                        }
-                                    }}
-                                    format="DD/MM/YYYY"
-                                />
-                            </LocalizationProvider>
-                        </Grid>
-                    </Grid>
-                    <Box sx={{ mt: 2, display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
-                        {/* Quick Date Navigation */}
-                        <Stack direction="row" spacing={1}>
-                            <Button
-                                size="small"
-                                variant="outlined"
-                                startIcon={<ArrowBackIcon />}
-                                onClick={goToPreviousDay}
-                                sx={{ borderRadius: 2 }}
-                            >
-                                Jour Précédent
-                            </Button>
-                            <Button
-                                size="small"
-                                variant={startDate === formatDate(new Date()) && endDate === formatDate(new Date()) ? 'contained' : 'outlined'}
-                                startIcon={<TodayIcon />}
-                                onClick={goToToday}
-                                sx={{ borderRadius: 2 }}
-                            >
-                                Aujourd'hui
-                            </Button>
-                            <Button
-                                size="small"
-                                variant="outlined"
-                                endIcon={<ArrowForwardIcon />}
-                                onClick={goToNextDay}
-                                sx={{ borderRadius: 2 }}
-                            >
-                                Jour Suivant
-                            </Button>
-                        </Stack>
-
-                        {/* Current Period Chip */}
-                        {(startDate || endDate) && (
-                            <Chip
-                                label={`Période: ${startDate || '...'} → ${endDate || '...'}`}
-                                onDelete={() => {
-                                    setStartDate('');
-                                    setEndDate('');
-                                }}
-                                color="primary"
-                                size="small"
-                            />
-                        )}
-                    </Box>
-                </CardContent>
-            </Card>
-
-            {/* Dispensing Grid */}
-            {loading ? (
-                <Box sx={{ textAlign: 'center', py: 8 }}>
-                    <Typography variant="body1" color="text.secondary">
-                        Chargement des dispensations...
+            <Paper variant="outlined" sx={{ borderRadius: 1.5, overflow: 'hidden' }}>
+                {loading ? (
+                    <EmptyState title="Chargement…" mascot="thinking" />
+                ) : filteredTransactions.length === 0 ? (
+                    <EmptyState title="Aucune dispensation" description="Aucune dispensation ne correspond à ces filtres." />
+                ) : isMobile ? (
+                    pagedTransactions.map((tx, i) => (
+                        <Box key={tx.id} onClick={() => navigate(`/healthcare/pharmacy/dispensing/${tx.id}`)}
+                            sx={{ px: 1.5, py: 1.25, borderTop: i ? '1px solid' : 'none', borderColor: 'divider', cursor: 'pointer', display: 'flex', gap: 1, alignItems: 'center' }}>
+                            <Box sx={{ flex: 1, minWidth: 0 }}>
+                                <Typography variant="body2" fontWeight={600} noWrap>{tx.patient_name || 'Client comptoir'}</Typography>
+                                <Typography variant="caption" color="text.secondary" component="div" noWrap>
+                                    {formatDisplayDate(tx.dispensed_at)} {formatTime(tx.dispensed_at)} · {tx.items_count || tx.items?.length || 0} article(s)
+                                </Typography>
+                            </Box>
+                            <Typography variant="body2" fontWeight={600} sx={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{fmtXAF(tx.total_amount)}</Typography>
+                        </Box>
+                    ))
+                ) : (
+                    <TableContainer sx={{ border: 'none', borderRadius: 0 }}>
+                        <Table size="small">
+                            <TableHead>
+                                <TableRow>
+                                    <TableCell>N°</TableCell>
+                                    <TableCell>Date</TableCell>
+                                    <TableCell>Patient</TableCell>
+                                    <TableCell>Prescripteur</TableCell>
+                                    <TableCell align="right">Articles</TableCell>
+                                    <TableCell align="right">Montant</TableCell>
+                                    <TableCell>Statut</TableCell>
+                                </TableRow>
+                            </TableHead>
+                            <TableBody>
+                                {pagedTransactions.map(tx => (
+                                    <TableRow key={tx.id} hover sx={{ cursor: 'pointer' }} onClick={() => navigate(`/healthcare/pharmacy/dispensing/${tx.id}`)}>
+                                        <TableCell sx={{ color: 'text.secondary', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{tx.dispensing_number || '—'}</TableCell>
+                                        <TableCell sx={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{formatDisplayDate(tx.dispensed_at)} <Typography component="span" variant="caption" color="text.secondary">{formatTime(tx.dispensed_at)}</Typography></TableCell>
+                                        <TableCell><Typography variant="body2" fontWeight={600}>{tx.patient_name || 'Client comptoir'}</Typography></TableCell>
+                                        <TableCell sx={{ color: 'text.secondary' }}>{tx.prescriber_name ? `Dr ${tx.prescriber_name}` : '—'}</TableCell>
+                                        <TableCell align="right" sx={{ fontVariantNumeric: 'tabular-nums' }}>{tx.items_count || tx.items?.length || 0}</TableCell>
+                                        <TableCell align="right" sx={{ fontWeight: 600, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{fmtXAF(tx.total_amount)}</TableCell>
+                                        <TableCell><StatusChip label={tx.status_display || 'Dispensé'} tone={STATUS_TONE[tx.status] || 'neutral'} dot /></TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </TableContainer>
+                )}
+            </Paper>
+            {filteredTransactions.length > PAGE_SIZE && (
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 1.5, flexWrap: 'wrap', gap: 1 }}>
+                    <Typography variant="caption" color="text.secondary">
+                        {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, filteredTransactions.length)} sur {filteredTransactions.length}
                     </Typography>
+                    <Pagination count={pageCount} page={currentPage} onChange={(_, p) => setPage(p)} size="small" shape="rounded" />
                 </Box>
-            ) : filteredTransactions.length === 0 ? (
-                <Card
-                    sx={{
-                        borderRadius: 3,
-                        textAlign: 'center',
-                        py: 8,
-                        background: theme => `linear-gradient(135deg,
-                            ${alpha(theme.palette.background.paper, 0.9)} 0%,
-                            ${alpha(theme.palette.background.paper, 0.95)} 100%)`
-                    }}
-                >
-                    <DispenseIcon sx={{ fontSize: 64, color: 'text.disabled', mb: 2 }} />
-                    <Typography variant="h6" color="text.secondary">
-                        Aucune dispensation trouvée
-                    </Typography>
-                </Card>
-            ) : (
-                <Grid container spacing={isMobile ? 2 : 3}>
-                    <AnimatePresence mode="popLayout">
-                        {filteredTransactions.map((tx, index) => (
-                            <Grid item xs={12} sm={6} md={4} key={tx.id}>
-                                <motion.div
-                                    layout
-                                    initial={{ opacity: 0, y: 20 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    exit={{ opacity: 0, scale: 0.9 }}
-                                    transition={{
-                                        duration: 0.4,
-                                        delay: index * 0.05,
-                                        ease: [0.6, 0.05, 0.01, 0.9]
-                                    }}
-                                    style={{ height: '100%' }}
-                                >
-                                    <Card
-                                        onClick={() => navigate(`/healthcare/pharmacy/dispensing/${tx.id}`)}
-                                        sx={{
-                                            height: '100%',
-                                            cursor: 'pointer',
-                                            borderRadius: 3,
-                                            background: theme => `linear-gradient(135deg,
-                                                ${alpha(theme.palette.background.paper, 0.9)} 0%,
-                                                ${alpha(theme.palette.background.paper, 0.95)} 100%)`,
-                                            boxShadow: theme => `0 8px 32px ${alpha(theme.palette.common.black, 0.08)}`,
-                                            border: '1px solid',
-                                            borderColor: theme => alpha(theme.palette.divider, 0.1),
-                                            backdropFilter: 'blur(20px)',
-                                            position: 'relative',
-                                            overflow: 'hidden',
-                                            transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                                            '&:hover': {
-                                                transform: 'translateY(-4px)',
-                                                boxShadow: theme => `0 16px 48px ${alpha(theme.palette.common.black, 0.12)}`
-                                            },
-                                            '&::before': {
-                                                content: '""',
-                                                position: 'absolute',
-                                                top: 0,
-                                                left: 0,
-                                                right: 0,
-                                                height: 4,
-                                                background: `linear-gradient(90deg, ${theme.palette.success.main}, ${theme.palette.success.light})`,
-                                                borderRadius: '12px 12px 0 0'
-                                            }
-                                        }}
-                                    >
-                                        <CardContent sx={{ p: isMobile ? 2 : 2.5 }}>
-                                            {/* Header with Avatar and Status */}
-                                            <Stack direction="row" justifyContent="space-between" alignItems="flex-start" mb={2}>
-                                                <Stack direction="row" spacing={1.5} alignItems="center" flex={1}>
-                                                    <Avatar
-                                                        sx={{
-                                                            width: isMobile ? 40 : 48,
-                                                            height: isMobile ? 40 : 48,
-                                                            bgcolor: theme.palette.success.main,
-                                                            fontSize: isMobile ? 16 : 18,
-                                                            fontWeight: 700
-                                                        }}
-                                                    >
-                                                        {tx.patient_name?.charAt(0) || 'C'}
-                                                    </Avatar>
-                                                    <Box sx={{ flex: 1, minWidth: 0 }}>
-                                                        <Typography
-                                                            variant="subtitle1"
-                                                            fontWeight="700"
-                                                            sx={{
-                                                                fontSize: isMobile ? '0.938rem' : '1rem',
-                                                                overflow: 'hidden',
-                                                                textOverflow: 'ellipsis',
-                                                                whiteSpace: 'nowrap'
-                                                            }}
-                                                        >
-                                                            {tx.patient_name || 'Client Comptoir'}
-                                                        </Typography>
-                                                        <Typography variant="caption" color="text.secondary">
-                                                            #{tx.dispensing_number || tx.id}
-                                                        </Typography>
-                                                    </Box>
-                                                </Stack>
-                                                <Chip
-                                                    label="DISPENSÉ"
-                                                    size="small"
-                                                    sx={{
-                                                        bgcolor: alpha(theme.palette.success.main, 0.1),
-                                                        color: 'success.main',
-                                                        fontWeight: 600,
-                                                        fontSize: isMobile ? '0.688rem' : '0.75rem'
-                                                    }}
-                                                />
-                                            </Stack>
-
-                                            {/* Date and Time */}
-                                            <Box
-                                                sx={{
-                                                    display: 'flex',
-                                                    alignItems: 'center',
-                                                    gap: 1,
-                                                    mb: 2,
-                                                    p: 1.5,
-                                                    borderRadius: 2,
-                                                    bgcolor: theme => alpha(theme.palette.info.main, 0.05),
-                                                    border: '1px solid',
-                                                    borderColor: theme => alpha(theme.palette.info.main, 0.1)
-                                                }}
-                                            >
-                                                <TimeIcon sx={{ fontSize: 20, color: 'info.main' }} />
-                                                <Box sx={{ flex: 1 }}>
-                                                    <Typography variant="body2" fontWeight="600">
-                                                        {formatDisplayDate(tx.dispensed_at)}
-                                                    </Typography>
-                                                    <Typography variant="caption" color="text.secondary">
-                                                        {formatTime(tx.dispensed_at)}
-                                                    </Typography>
-                                                </Box>
-                                            </Box>
-
-                                            {/* Items Count */}
-                                            <Box
-                                                sx={{
-                                                    display: 'flex',
-                                                    justifyContent: 'space-between',
-                                                    alignItems: 'center',
-                                                    mb: 2,
-                                                    p: 1.5,
-                                                    borderRadius: 2,
-                                                    bgcolor: theme => alpha(theme.palette.background.default, 0.5)
-                                                }}
-                                            >
-                                                <Typography variant="body2" color="text.secondary">
-                                                    Articles dispensés
-                                                </Typography>
-                                                <Typography variant="h6" fontWeight="700" color="primary">
-                                                    {tx.items_count || tx.items?.length || 0}
-                                                </Typography>
-                                            </Box>
-
-                                            {/* Total Amount */}
-                                            <Box
-                                                sx={{
-                                                    p: 2,
-                                                    borderRadius: 2,
-                                                    bgcolor: theme => alpha(theme.palette.success.main, 0.08),
-                                                    border: '1px solid',
-                                                    borderColor: theme => alpha(theme.palette.success.main, 0.2),
-                                                    textAlign: 'center'
-                                                }}
-                                            >
-                                                <Typography variant="caption" color="text.secondary" fontWeight={600}>
-                                                    Montant Total
-                                                </Typography>
-                                                <Typography
-                                                    variant="h5"
-                                                    fontWeight="700"
-                                                    sx={{
-                                                        mt: 0.5,
-                                                        background: `linear-gradient(135deg, ${theme.palette.success.main}, ${theme.palette.success.dark})`,
-                                                        backgroundClip: 'text',
-                                                        WebkitBackgroundClip: 'text',
-                                                        WebkitTextFillColor: 'transparent'
-                                                    }}
-                                                >
-                                                    {new Intl.NumberFormat('fr-FR').format(isNaN(parseFloat(tx.total_amount)) ? 0 : parseFloat(tx.total_amount))} XAF
-                                                </Typography>
-                                            </Box>
-
-                                            {/* Prescriber if available */}
-                                            {tx.prescriber_name && (
-                                                <Stack
-                                                    direction="row"
-                                                    alignItems="center"
-                                                    spacing={1}
-                                                    sx={{
-                                                        mt: 2,
-                                                        p: 1,
-                                                        borderRadius: 1.5,
-                                                        bgcolor: theme => alpha(theme.palette.background.default, 0.5)
-                                                    }}
-                                                >
-                                                    <PersonIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
-                                                    <Typography variant="body2" color="text.secondary" fontSize={isMobile ? '0.813rem' : '0.875rem'}>
-                                                        Dr. {tx.prescriber_name}
-                                                    </Typography>
-                                                </Stack>
-                                            )}
-                                        </CardContent>
-                                    </Card>
-                                </motion.div>
-                            </Grid>
-                        ))}
-                    </AnimatePresence>
-                </Grid>
             )}
         </Box>
     );

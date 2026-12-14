@@ -13,6 +13,7 @@ import vaccinationAPI from '../../../services/vaccinationAPI';
 import LoadingState from '../../../components/LoadingState';
 import BackButton from '../../../components/navigation/BackButton';
 import { formatDate as formatDisplayDate } from '../../../utils/formatters';
+import { StatusChip } from '../../../components/healthcare/HealthUI';
 
 const emptyVisit = {
     visit_date: dayjs().format('YYYY-MM-DDTHH:mm'), gestational_age_weeks: '', weight: '',
@@ -265,7 +266,7 @@ export default function PregnancyDetail() {
                                     <TableCell>{v.next_dose_due_date ? dayjs(v.next_dose_due_date).format('DD/MM/YYYY') : '-'}</TableCell>
                                     <TableCell>
                                         {v.invoice_detail ? (
-                                            <Chip size="small" color="success" label={`Facturé — ${v.invoice_detail.total_amount} XAF`} />
+                                            <StatusChip tone="success" label={`Facturé — ${v.invoice_detail.total_amount} FCFA`} />
                                         ) : (
                                             <Chip size="small" variant="outlined" label="Gratuit" />
                                         )}

@@ -44,6 +44,16 @@ export const ModuleIconPaths = {
     [Modules.AI_ASSISTANT]: '/icon/ai-assistant.png',
     [Modules.INTEGRATIONS]: '/icon/integration.png',
     [Modules.DATA_MIGRATION]: '/icon/migration.png',
+    // Modules de santé (icônes du même style, voir docs/identite-visuelle.md)
+    [Modules.PATIENTS]: '/icon/patient.svg',
+    [Modules.CONSULTATIONS]: '/icon/consultation.svg',
+    [Modules.LABORATORY]: '/icon/laboratory.svg',
+    [Modules.IMAGING]: '/icon/imaging.svg',
+    [Modules.MATERNITY]: '/icon/maternity.svg',
+    [Modules.VACCINATION]: '/icon/vaccination.svg',
+    [Modules.PHARMACY]: '/icon/pharmacy.svg',
+    [Modules.CRM]: '/icon/patient-followup.svg',
+    visits: '/icon/reception.svg',
     // Autres icônes disponibles:
     // - support.png (pour aide/support)
     // - logout.png (pour déconnexion)

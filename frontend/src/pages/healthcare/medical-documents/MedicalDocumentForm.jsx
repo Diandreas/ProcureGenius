@@ -281,7 +281,7 @@ export default function MedicalDocumentForm() {
       </Box>
 
       <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="fr">
-      <Card sx={{ borderRadius: 2 }}>
+      <Card variant="outlined">
         <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
 
           {sectionLabel('Identification')}

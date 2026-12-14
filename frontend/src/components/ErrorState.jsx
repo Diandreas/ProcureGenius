@@ -1,11 +1,12 @@
 import React from 'react';
-import { Box, Typography, Button, Paper } from '@mui/material';
+import { Box, Typography, Button } from '@mui/material';
 import { Refresh, Home } from '@mui/icons-material';
 import Mascot from './Mascot';
 import { useNavigate } from 'react-router-dom';
 
 /**
- * Composant d'état d'erreur avec la mascotte
+ * État d'erreur avec la mascotte Procura (pose « error »).
+ * Voir docs/identite-visuelle.md.
  *
  * @param {string} title - Titre de l'erreur
  * @param {string} message - Message d'erreur
@@ -13,80 +14,50 @@ import { useNavigate } from 'react-router-dom';
  * @param {boolean} showHome - Afficher le bouton retour à l'accueil
  */
 function ErrorState({
-  title = "Oups ! Une erreur s'est produite",
-  message = "Nous rencontrons des difficultés techniques. Veuillez réessayer.",
+  title = 'Une erreur est survenue',
+  message = 'Nous rencontrons des difficultés techniques. Veuillez réessayer.',
   onRetry = null,
   showHome = true,
 }) {
   const navigate = useNavigate();
 
   return (
-    <Paper
+    <Box
       sx={{
-        p: 6,
+        px: 3,
+        py: { xs: 4, sm: 5 },
         textAlign: 'center',
-        backgroundColor: 'error.lighter',
-        borderRadius: 3,
-        border: '2px solid',
-        borderColor: 'error.light',
+        bgcolor: 'background.paper',
+        borderRadius: '6px',
+        border: '1px solid',
+        borderColor: 'divider',
       }}
     >
-      <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
-        <Mascot
-          pose="error"
-          animation="wave"
-          size={150}
-        />
+      <Box sx={{ display: 'flex', justifyContent: 'center', mb: 1.5 }}>
+        <Mascot pose="error" size={112} />
       </Box>
 
-      <Typography variant="h5" gutterBottom sx={{ fontWeight: 600, color: 'error.main' }}>
+      <Typography component="h2" sx={{ fontSize: '1.125rem', fontWeight: 600, mb: 0.5 }}>
         {title}
       </Typography>
 
-      <Typography variant="body1" color="text.secondary" sx={{ mb: 4, maxWidth: 500, mx: 'auto' }}>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5, maxWidth: 460, mx: 'auto' }}>
         {message}
       </Typography>
 
-      <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', flexWrap: 'wrap' }}>
+      <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center', flexWrap: 'wrap' }}>
         {onRetry && (
-          <Button
-            variant="contained"
-            color="primary"
-            size="large"
-            startIcon={<Refresh />}
-            onClick={onRetry}
-            sx={{
-              px: 4,
-              py: 1.5,
-              borderRadius: 2,
-              textTransform: 'none',
-              fontSize: '1rem',
-            }}
-          >
+          <Button variant="contained" color="primary" startIcon={<Refresh />} onClick={onRetry}>
             Réessayer
           </Button>
         )}
-
         {showHome && (
-          <Button
-            variant="outlined"
-            color="primary"
-            size="large"
-            startIcon={<Home />}
-            onClick={() => navigate('/dashboard')}
-            sx={{
-              px: 4,
-              py: 1.5,
-              borderRadius: 2,
-              textTransform: 'none',
-              fontSize: '1rem',
-            }}
-          >
-            Retour à l'accueil
+          <Button variant="outlined" color="primary" startIcon={<Home />} onClick={() => navigate('/dashboard')}>
+            Retour au tableau de bord
           </Button>
         )}
       </Box>
-    </Paper>
+    </Box>
   );
 }
 

@@ -118,7 +118,7 @@ const MedicationDetail = () => {
     const InfoCard = ({ icon: Icon, iconColor, title, children, sx = {} }) => (
         <Card
             sx={{
-                borderRadius: 3,
+                borderRadius: 1.5,
                 border: '1px solid',
                 borderColor: 'divider',
                 overflow: 'hidden',
@@ -141,7 +141,7 @@ const MedicationDetail = () => {
         <Box
             sx={{
                 p: 2,
-                borderRadius: 2.5,
+                borderRadius: 1.5,
                 bgcolor: bgColor || alpha(color || theme.palette.primary.main, 0.08),
                 textAlign: 'center',
                 border: '1px solid',
@@ -223,7 +223,7 @@ const MedicationDetail = () => {
 
                         {medication.description && (
                             <Grid item xs={12}>
-                                <Box sx={{ p: 2, borderRadius: 2, bgcolor: alpha(theme.palette.info.main, 0.05), border: `1px solid ${alpha(theme.palette.info.main, 0.1)}` }}>
+                                <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: alpha(theme.palette.info.main, 0.05), border: `1px solid ${alpha(theme.palette.info.main, 0.1)}` }}>
                                     <Typography variant="caption" color="text.secondary" fontWeight={600}>Description</Typography>
                                     <Typography variant="body2" sx={{ mt: 0.5 }}>{medication.description}</Typography>
                                 </Box>
@@ -276,16 +276,16 @@ const MedicationDetail = () => {
                     {medication.expiration_date && (
                         <Box sx={{ mt: 2 }}>
                             {medication.is_expired ? (
-                                <Alert severity="error" variant="filled" sx={{ borderRadius: 2 }}>
+                                <Alert severity="error" variant="filled" sx={{ borderRadius: 1.5 }}>
                                     Ce médicament est périmé depuis {Math.abs(medication.days_until_expiration)} jours.
                                     Il ne devrait plus être dispensé.
                                 </Alert>
                             ) : medication.days_until_expiration <= 30 ? (
-                                <Alert severity="warning" variant="filled" sx={{ borderRadius: 2 }}>
+                                <Alert severity="warning" variant="filled" sx={{ borderRadius: 1.5 }}>
                                     Attention : ce médicament expire dans {medication.days_until_expiration} jours ({formatDisplayDate(medication.expiration_date)}).
                                 </Alert>
                             ) : medication.days_until_expiration <= 90 ? (
-                                <Alert severity="info" sx={{ borderRadius: 2 }}>
+                                <Alert severity="info" sx={{ borderRadius: 1.5 }}>
                                     Ce médicament expire dans {medication.days_until_expiration} jours ({formatDisplayDate(medication.expiration_date)}).
                                 </Alert>
                             ) : null}
@@ -351,7 +351,7 @@ const MedicationDetail = () => {
                 <Card
                     sx={{
                         mb: 3,
-                        borderRadius: 3,
+                        borderRadius: 1.5,
                         background: `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.08)}, ${alpha(theme.palette.primary.main, 0.02)})`,
                         border: `2px solid ${alpha(theme.palette.primary.main, 0.2)}`,
                         overflow: 'hidden',
@@ -368,7 +368,7 @@ const MedicationDetail = () => {
                     <CardContent sx={{ p: 2.5 }}>
                         <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 2 }}>Prix</Typography>
                         <Stack spacing={2}>
-                            <Box sx={{ p: 2, borderRadius: 2.5, bgcolor: alpha(theme.palette.primary.main, 0.1), textAlign: 'center' }}>
+                            <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: alpha(theme.palette.primary.main, 0.1), textAlign: 'center' }}>
                                 <Typography variant="caption" color="text.secondary" fontWeight={600}>PRIX DE VENTE</Typography>
                                 <Typography
                                     variant="h4"
@@ -389,7 +389,7 @@ const MedicationDetail = () => {
                             </Box>
 
                             {parseFloat(medication.cost_price || 0) > 0 && (
-                                <Box sx={{ p: 2, borderRadius: 2.5, bgcolor: alpha(theme.palette.info.main, 0.08), textAlign: 'center' }}>
+                                <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: alpha(theme.palette.info.main, 0.08), textAlign: 'center' }}>
                                     <Typography variant="caption" color="text.secondary" fontWeight={600}>PRIX D'ACHAT</Typography>
                                     <Typography variant="h5" fontWeight={700} color="info.main" sx={{ mt: 0.5 }}>
                                         {formatCurrency(medication.cost_price || 0)}
@@ -398,7 +398,7 @@ const MedicationDetail = () => {
                             )}
 
                             {parseFloat(medication.cost_price || 0) > 0 && (
-                                <Box sx={{ p: 2, borderRadius: 2.5, bgcolor: alpha(theme.palette.success.main, 0.08), textAlign: 'center' }}>
+                                <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: alpha(theme.palette.success.main, 0.08), textAlign: 'center' }}>
                                     <Typography variant="caption" color="text.secondary" fontWeight={600}>MARGE</Typography>
                                     <Typography variant="h5" fontWeight={700} color="success.main" sx={{ mt: 0.5 }}>
                                         {formatCurrency(parseFloat(medication.price || 0) - parseFloat(medication.cost_price || 0))}
@@ -413,7 +413,7 @@ const MedicationDetail = () => {
                 <Card
                     sx={{
                         mb: 3,
-                        borderRadius: 3,
+                        borderRadius: 1.5,
                         border: '1px solid',
                         borderColor: 'divider',
                     }}
@@ -464,7 +464,7 @@ const MedicationDetail = () => {
                 <Card
                     sx={{
                         mb: 3,
-                        borderRadius: 3,
+                        borderRadius: 1.5,
                         border: '1px solid',
                         borderColor: 'divider',
                     }}
@@ -477,7 +477,7 @@ const MedicationDetail = () => {
                         <Divider sx={{ mb: 2 }} />
                         <Stack spacing={2}>
                             {/* Low Stock Threshold */}
-                            <Box sx={{ p: 2, borderRadius: 2, bgcolor: alpha(theme.palette.warning.main, 0.08) }}>
+                            <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: alpha(theme.palette.warning.main, 0.08) }}>
                                 <Typography variant="caption" color="text.secondary" fontWeight={600} sx={{ display: 'block', mb: 0.5 }}>
                                     Seuil d'Alerte
                                 </Typography>
@@ -490,7 +490,7 @@ const MedicationDetail = () => {
                             </Box>
 
                             {/* Supply Lead Time */}
-                            <Box sx={{ p: 2, borderRadius: 2, bgcolor: alpha(theme.palette.info.main, 0.08) }}>
+                            <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: alpha(theme.palette.info.main, 0.08) }}>
                                 <Typography variant="caption" color="text.secondary" fontWeight={600} sx={{ display: 'block', mb: 0.5 }}>
                                     Délai d'Approvisionnement
                                 </Typography>
@@ -503,7 +503,7 @@ const MedicationDetail = () => {
                             </Box>
 
                             {/* Recommended Reorder Quantity */}
-                            <Box sx={{ p: 2, borderRadius: 2, bgcolor: alpha(theme.palette.success.main, 0.08) }}>
+                            <Box sx={{ p: 2, borderRadius: 1.5, bgcolor: alpha(theme.palette.success.main, 0.08) }}>
                                 <Typography variant="caption" color="text.secondary" fontWeight={600} sx={{ display: 'block', mb: 0.5 }}>
                                     Quantité de Réapprovisionnement
                                 </Typography>
@@ -522,7 +522,7 @@ const MedicationDetail = () => {
                 <Card
                     sx={{
                         mb: 3,
-                        borderRadius: 3,
+                        borderRadius: 1.5,
                         background: medication.is_expired
                             ? `linear-gradient(135deg, ${alpha(theme.palette.error.main, 0.12)}, ${alpha(theme.palette.error.main, 0.04)})`
                             : medication.days_until_expiration !== null && medication.days_until_expiration <= 30
@@ -548,7 +548,7 @@ const MedicationDetail = () => {
                 </Card>
 
                 {/* System Info */}
-                <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+                <Card sx={{ borderRadius: 1.5, border: '1px solid', borderColor: 'divider' }}>
                     <CardContent sx={{ p: 2.5 }}>
                         <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 2 }}>
                             Informations Système
@@ -578,7 +578,7 @@ const MedicationDetail = () => {
 
     // Tab: Dispensing History
     const HistoryTab = () => (
-        <Card sx={{ borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+        <Card sx={{ borderRadius: 1.5, border: '1px solid', borderColor: 'divider' }}>
             <CardContent sx={{ p: 2.5 }}>
                 <Typography variant="h6" gutterBottom fontWeight={700} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                     <HistoryIcon sx={{ color: theme.palette.primary.main }} />
@@ -591,7 +591,7 @@ const MedicationDetail = () => {
                         <CircularProgress />
                     </Box>
                 ) : dispensingHistory.length > 0 ? (
-                    <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 2 }}>
+                    <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 1.5 }}>
                         <Table>
                             <TableHead>
                                 <TableRow sx={{ bgcolor: alpha(theme.palette.primary.main, 0.06) }}>
@@ -659,7 +659,7 @@ const MedicationDetail = () => {
                     <Button
                         startIcon={<ArrowBackIcon />}
                         onClick={() => navigate('/healthcare/pharmacy')}
-                        sx={{ borderRadius: 2, fontWeight: 600 }}
+                        sx={{ borderRadius: 1.5, fontWeight: 600 }}
                     >
                         Retour
                     </Button>
@@ -672,7 +672,7 @@ const MedicationDetail = () => {
                             width: 56,
                             height: 56,
                             bgcolor: stockColor,
-                            borderRadius: 2.5,
+                            borderRadius: 1.5,
                             boxShadow: `0 6px 16px ${alpha(stockColor, 0.35)}`
                         }}
                     >
@@ -710,7 +710,7 @@ const MedicationDetail = () => {
                 elevation={0}
                 sx={{
                     mb: 3,
-                    borderRadius: 3,
+                    borderRadius: 1.5,
                     border: '1px solid',
                     borderColor: 'divider',
                     bgcolor: 'background.paper',

@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
-  Box, Typography, Button, Card, CardContent, Chip, Stack, Dialog, DialogTitle, DialogContent, DialogActions,
+  Box, Typography, Button, Chip, Stack, Dialog, DialogTitle, DialogContent, DialogActions,
   TextField, FormControlLabel, Switch, CircularProgress, IconButton, Tooltip, Paper, useMediaQuery, useTheme,
-  InputAdornment,
+  InputAdornment, Table, TableHead, TableBody, TableRow, TableCell, TableContainer,
 } from '@mui/material';
 import { Add as AddIcon, EditOutlined as EditIcon, Campaign as CampaignIcon } from '@mui/icons-material';
 import { useSnackbar } from 'notistack';
@@ -22,15 +22,6 @@ const VIDE = { name: '', kind: 'other', reason_id: '', zone: '', start_date: '',
 const fmt = (n) => `${Math.round(n || 0).toLocaleString('fr-FR')} F`;
 const jour = (d) => (d ? new Date(d).toLocaleDateString('fr-FR') : '');
 
-function Chiffre({ valeur, libelle, couleur }) {
-  return (
-    <Box textAlign="center" sx={{ minWidth: 64 }}>
-      <Typography variant="h6" fontWeight={800} color={couleur || 'text.primary'} lineHeight={1.1}>{valeur}</Typography>
-      <Typography variant="caption" color="text.secondary">{libelle}</Typography>
-    </Box>
-  );
-}
-
 /**
  * Les campagnes (porte-à-porte, publicité, dépistage…) : on les crée ici, on les choisit ensuite à la
  * création d'un patient ou d'une relance, et chaque carte dit ce qu'elle a rapporté.
@@ -45,7 +36,20 @@ export default function CampagnesPanel({ estAdmin }) {
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState('');
 
+  // Chiffre d'affaires et rentabilité de chaque campagne (calculés depuis son début) : lus dans les
+  // statistiques, visibles seulement des comptes qui voient les montants.
+  const [parStats, setParStats] = useState({});
+  const [montants, setMontants] = useState(false);
+
   const charger = useCallback(async () => {
+    const auj = new Date();
+    const j = `${auj.getFullYear()}-${String(auj.getMonth() + 1).padStart(2, '0')}-${String(auj.getDate()).padStart(2, '0')}`;
+    crmAPI.getStats({ start: j, end: j })
+      .then((st) => {
+        setMontants(Boolean(st.amounts_visible));
+        setParStats(Object.fromEntries((st.campaigns || []).map((c) => [c.id, c])));
+      })
+      .catch(() => {});
     try {
       setDonnees(await crmAPI.listCampaigns());
     } catch (e) {
@@ -101,80 +105,109 @@ export default function CampagnesPanel({ estAdmin }) {
   };
 
   const liste = donnees?.results || [];
+  const cellule = { whiteSpace: 'nowrap' };
+  const entete = { fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary', whiteSpace: 'nowrap' };
+  const cacheMobile = { display: { xs: 'none', md: 'table-cell' } };
 
   return (
     <Box>
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={1.5} gap={1} flexWrap="wrap">
-        <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 560 }}>
-          Une campagne = une action dont on veut mesurer le résultat. Elle apparaît ensuite en pastille à la création
-          d'un patient et quand on note une relance.
-        </Typography>
+      <Box display="flex" justifyContent="space-between" alignItems="flex-start" mb={1.5} gap={1} flexWrap="wrap">
+        <Box sx={{ maxWidth: 640 }}>
+          <Typography variant="subtitle1" fontWeight={700}>Campagnes</Typography>
+          <Typography variant="body2" color="text.secondary">
+            Une campagne est une action dont vous voulez mesurer le résultat (porte-à-porte, réseaux, dépistage).
+            Choisissez-la à la création d&apos;un patient ou d&apos;une relance : le tableau compte ce qu&apos;elle a rapporté.
+          </Typography>
+        </Box>
         {donnees?.can_manage && (
           <Button variant="contained" startIcon={<AddIcon />} onClick={() => ouvrir(null)}>Nouvelle campagne</Button>
         )}
       </Box>
 
       {!donnees ? (
-        <Box display="flex" justifyContent="center" p={5}><CircularProgress /></Box>
+        <Box display="flex" justifyContent="center" p={5}><CircularProgress size={28} /></Box>
       ) : liste.length === 0 ? (
         <Paper variant="outlined" sx={{ p: 4, textAlign: 'center' }}>
-          <CampaignIcon sx={{ fontSize: 44, color: 'text.disabled' }} />
+          <CampaignIcon sx={{ fontSize: 36, color: 'text.disabled' }} />
           <Typography fontWeight={600} mt={1}>Aucune campagne</Typography>
           <Typography variant="body2" color="text.secondary">
             Créez la première (par exemple « Dépistage hépatite B — octobre »).
           </Typography>
         </Paper>
       ) : (
-        <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } }}>
-          {liste.map((c) => {
-            const resolus = c.came + c.missed;
-            const taux = resolus ? Math.round((100 * c.came) / resolus) : null;
-            return (
-              <Card key={c.id} variant="outlined" sx={{ opacity: c.is_active ? 1 : 0.6 }}>
-                <CardContent sx={{ p: 1.75, '&:last-child': { pb: 1.75 } }}>
-                  <Box display="flex" justifyContent="space-between" alignItems="flex-start" gap={1}>
-                    <Box>
-                      <Typography fontWeight={700}>{c.name}</Typography>
-                      <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap mt={0.5}>
-                        <Chip size="small" label={c.kind_label} sx={{ height: 20, fontSize: '0.7rem' }} />
-                        {c.reason && <Chip size="small" color="primary" variant="outlined" label={c.reason.label} sx={{ height: 20, fontSize: '0.7rem' }} />}
-                        {c.zone && <Chip size="small" variant="outlined" label={c.zone} sx={{ height: 20, fontSize: '0.7rem' }} />}
-                        {!c.is_active && <Chip size="small" label="Archivée" sx={{ height: 20, fontSize: '0.7rem' }} />}
-                      </Stack>
-                      {(c.start_date || c.end_date) && (
-                        <Typography variant="caption" color="text.secondary" display="block" mt={0.5}>
-                          {c.start_date ? `du ${jour(c.start_date)}` : ''}{c.end_date ? ` au ${jour(c.end_date)}` : ''}
-                        </Typography>
+        <TableContainer component={Paper} variant="outlined">
+          <Table size="small">
+            <TableHead>
+              <TableRow>
+                <TableCell sx={entete}>Campagne</TableCell>
+                <TableCell sx={entete} align="right">
+                  <Tooltip title="Nouveaux patients venus grâce à la campagne (choisie à la création de leur fiche)"><span>Patients amenés</span></Tooltip>
+                </TableCell>
+                <TableCell sx={{ ...entete, ...cacheMobile }} align="right">Relances</TableCell>
+                <TableCell sx={entete} align="right">
+                  <Tooltip title="Patients relancés pour cette campagne et venus ensuite (facture pour le bon motif)"><span>Venus après relance</span></Tooltip>
+                </TableCell>
+                {montants && <TableCell sx={{ ...entete, ...cacheMobile }} align="right">CA des patients</TableCell>}
+                {montants && <TableCell sx={{ ...entete, ...cacheMobile }} align="right">Budget</TableCell>}
+                {montants && (
+                  <TableCell sx={{ ...entete, ...cacheMobile }} align="right">
+                    <Tooltip title="Chiffre d'affaires des patients rattachés ÷ budget"><span>Rentabilité</span></Tooltip>
+                  </TableCell>
+                )}
+                {donnees.can_manage && <TableCell sx={entete} />}
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {liste.map((c) => {
+                const resolus = c.came + c.missed;
+                const taux = resolus ? Math.round((100 * c.came) / resolus) : null;
+                const st = parStats[c.id];
+                return (
+                  <TableRow key={c.id} hover sx={{ opacity: c.is_active ? 1 : 0.6, verticalAlign: 'top' }}>
+                    <TableCell sx={{ py: 1 }}>
+                      <Typography variant="body2" fontWeight={600}>{c.name}</Typography>
+                      <Typography variant="caption" color="text.secondary" display="block">
+                        {[c.kind_label, c.reason?.label, c.zone,
+                          c.start_date || c.end_date ? `${c.start_date ? `du ${jour(c.start_date)}` : ''}${c.end_date ? ` au ${jour(c.end_date)}` : ''}`.trim() : null,
+                          !c.is_active ? 'archivée' : null].filter(Boolean).join(' · ')}
+                      </Typography>
+                    </TableCell>
+                    <TableCell align="right" sx={{ ...cellule, py: 1 }}><strong>{c.patients}</strong></TableCell>
+                    <TableCell align="right" sx={{ ...cellule, ...cacheMobile, py: 1 }}>{c.contacts || '—'}</TableCell>
+                    <TableCell align="right" sx={{ ...cellule, py: 1 }}>
+                      {c.contacts === 0 ? (
+                        <Typography variant="caption" color="text.secondary">Pas de relance</Typography>
+                      ) : (
+                        <>
+                          {c.came}
+                          {taux !== null && <Typography component="span" variant="caption" color="text.secondary"> ({taux} %)</Typography>}
+                          {(c.waiting > 0) && (
+                            <Typography variant="caption" color="text.secondary" display="block">{c.waiting} attendu{c.waiting > 1 ? 's' : ''}</Typography>
+                          )}
+                        </>
                       )}
-                    </Box>
-                    {donnees.can_manage && (
-                      <Tooltip title="Modifier"><IconButton size="small" onClick={() => ouvrir(c)} aria-label="Modifier"><EditIcon fontSize="small" /></IconButton></Tooltip>
+                    </TableCell>
+                    {montants && <TableCell align="right" sx={{ ...cellule, ...cacheMobile, py: 1 }}>{st ? fmt(st.revenue_patients) : '—'}</TableCell>}
+                    {montants && (
+                      <TableCell align="right" sx={{ ...cellule, ...cacheMobile, py: 1 }}>
+                        {c.budget != null ? fmt(c.budget) : '—'}
+                        {c.budget != null && c.patients > 0 && (
+                          <Typography variant="caption" color="text.secondary" display="block">{fmt(c.budget / c.patients)} / patient</Typography>
+                        )}
+                      </TableCell>
                     )}
-                  </Box>
-                  <Box display="flex" justifyContent="space-between" mt={1.5} gap={1} flexWrap="wrap">
-                    <Chiffre valeur={c.patients} libelle="patients" />
-                    <Chiffre valeur={c.contacts} libelle="relances" />
-                    <Chiffre valeur={c.agreed} libelle="d'accord" />
-                    <Chiffre valeur={c.came} libelle="venus" couleur="success.main" />
-                    <Chiffre valeur={taux === null ? '—' : `${taux} %`} libelle="ont tenu parole" />
-                  </Box>
-                  {(c.waiting > 0 || c.missed > 0) && (
-                    <Typography variant="caption" color="text.secondary" display="block" mt={1}>
-                      {c.waiting > 0 ? `${c.waiting} attendu${c.waiting > 1 ? 's' : ''}` : ''}
-                      {c.waiting > 0 && c.missed > 0 ? ' · ' : ''}
-                      {c.missed > 0 ? `${c.missed} pas venu${c.missed > 1 ? 's' : ''}` : ''}
-                    </Typography>
-                  )}
-                  {c.budget != null && (
-                    <Typography variant="caption" color="text.secondary" display="block" mt={0.5}>
-                      Budget {fmt(c.budget)}{c.patients > 0 ? ` · ${fmt(c.budget / c.patients)} par patient` : ''}
-                    </Typography>
-                  )}
-                </CardContent>
-              </Card>
-            );
-          })}
-        </Box>
+                    {montants && <TableCell align="right" sx={{ ...cellule, ...cacheMobile, py: 1 }}>{st?.roi == null ? '—' : `× ${st.roi}`}</TableCell>}
+                    {donnees.can_manage && (
+                      <TableCell align="right" sx={{ py: 0.5 }}>
+                        <Tooltip title="Modifier"><IconButton size="small" onClick={() => ouvrir(c)} aria-label="Modifier"><EditIcon fontSize="small" /></IconButton></Tooltip>
+                      </TableCell>
+                    )}
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </TableContainer>
       )}
 
       <Dialog open={Boolean(edition)} onClose={envoi ? undefined : () => setEdition(null)} maxWidth="sm" fullWidth fullScreen={mobile}>

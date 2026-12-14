@@ -23,7 +23,7 @@ const KpiCard = ({ icon, label, value, color = 'primary' }) => (
             <Box
                 sx={{
                     bgcolor: `${color}.light`,
-                    borderRadius: 2,
+                    borderRadius: 1.5,
                     p: 1.5,
                     display: 'flex',
                     alignItems: 'center',

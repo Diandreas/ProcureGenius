@@ -16,16 +16,18 @@
 export const getNeumorphicShadow = (mode, type = 'medium') => {
   const shadows = {
     light: {
-      soft: '0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06)',
-      medium: '0 2px 4px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.07)',
-      strong: '0 4px 8px rgba(15, 23, 42, 0.05), 0 12px 28px rgba(15, 23, 42, 0.10)',
+      // Langage Procura Santé : surfaces plates. « soft » et « medium » ne sont
+      // plus qu'un filet 1px ; seule « strong » (éléments flottants) garde une ombre.
+      soft: '0 0 0 1px #e2e8f0',
+      medium: '0 0 0 1px #e2e8f0',
+      strong: '0 8px 24px rgba(15, 23, 42, 0.10), 0 0 0 1px rgba(15, 23, 42, 0.06)',
       inset: 'inset 0 1px 2px rgba(15, 23, 42, 0.05)',
       insetMedium: 'inset 0 2px 4px rgba(15, 23, 42, 0.07)',
     },
     dark: {
-      soft: '0 1px 2px rgba(0, 0, 0, 0.30), 0 1px 3px rgba(0, 0, 0, 0.24)',
-      medium: '0 2px 4px rgba(0, 0, 0, 0.30), 0 4px 12px rgba(0, 0, 0, 0.36)',
-      strong: '0 4px 8px rgba(0, 0, 0, 0.34), 0 12px 28px rgba(0, 0, 0, 0.46)',
+      soft: '0 0 0 1px rgba(255, 255, 255, 0.08)',
+      medium: '0 0 0 1px rgba(255, 255, 255, 0.08)',
+      strong: '0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08)',
       inset: 'inset 0 1px 2px rgba(0, 0, 0, 0.32)',
       insetMedium: 'inset 0 2px 4px rgba(0, 0, 0, 0.40)',
     },
@@ -57,36 +59,36 @@ export const getNeumorphicFocus = (mode, color = '#2563eb') => {
 
 // Surface de base : une vraie surface posée sur le fond, pas un relief creusé.
 export const getNeumorphicBase = (mode) => ({
-  background: mode === 'light' ? '#ffffff' : '#1e2530',
-  boxShadow: getNeumorphicShadow(mode, 'soft'),
+  background: mode === 'light' ? '#ffffff' : '#111827',
+  boxShadow: 'none',
   border: mode === 'light'
-    ? '1px solid rgba(15, 23, 42, 0.06)'
-    : '1px solid rgba(255, 255, 255, 0.06)',
-  borderRadius: '14px',
+    ? '1px solid #e2e8f0'
+    : '1px solid rgba(255, 255, 255, 0.08)',
+  borderRadius: '6px',
   transition: 'box-shadow 0.2s ease, border-color 0.2s ease',
 });
 
 export const getNeumorphicButton = (mode) => ({
   ...getNeumorphicBase(mode),
-  borderRadius: '10px',
+  borderRadius: '4px',
   boxShadow: 'none',
-  '&:hover': { boxShadow: getNeumorphicShadow(mode, 'soft') },
+  '&:hover': { borderColor: mode === 'light' ? '#cbd5e1' : 'rgba(255, 255, 255, 0.16)' },
   '&:active': getNeumorphicActive(mode),
 });
 
 export const getNeumorphicInput = (mode) => ({
-  background: mode === 'light' ? '#ffffff' : '#161b22',
+  background: mode === 'light' ? '#ffffff' : '#111827',
   boxShadow: 'none',
   border: mode === 'light'
-    ? '1px solid rgba(15, 23, 42, 0.12)'
-    : '1px solid rgba(255, 255, 255, 0.12)',
-  borderRadius: '10px',
+    ? '1px solid #cbd5e1'
+    : '1px solid rgba(255, 255, 255, 0.16)',
+  borderRadius: '4px',
   transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
 });
 
 export const getNeumorphicCard = (mode) => ({
   ...getNeumorphicBase(mode),
   '&:hover': {
-    boxShadow: getNeumorphicShadow(mode, 'medium'),
+    borderColor: mode === 'light' ? '#cbd5e1' : 'rgba(255, 255, 255, 0.16)',
   },
 });

@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import dayjs from 'dayjs';
 import { Box, Grid, Paper, Typography, Container, ToggleButtonGroup, ToggleButton, Chip, Alert } from '@mui/material';
-import { TrendingUp as TrendingUpIcon } from '@mui/icons-material';
 import FilterPanel from '../../../components/analytics/FilterPanel';
 import TimeRangeSelector from '../../../components/analytics/TimeRangeSelector';
 import BarChart from '../../../components/analytics/charts/BarChart';
@@ -73,16 +72,15 @@ const ExamTypesAnalytics = () => {
   ];
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', py: 4 }}>
+    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', py: { xs: 2, md: 3 } }}>
       <Container maxWidth="xl">
         <Breadcrumbs />
         {/* Header */}
-        <Box sx={{ display: 'flex', alignItems: 'center', mb: 4 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
           <BackButton to="/dashboard?tab=2" />
-          <TrendingUpIcon sx={{ fontSize: 40, color: 'error.main', mr: 2 }} />
           <Box>
-            <Typography variant="h4" fontWeight="700" color="error.main">
-              Types d'Examens par Période
+            <Typography variant="h6" component="h1" sx={{ fontWeight: 600, fontSize: '1rem' }}>
+              Types d'examens par période
             </Typography>
             <Typography variant="body2" color="text.secondary">
               {filters.start_date && filters.end_date

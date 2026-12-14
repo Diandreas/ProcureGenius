@@ -22,7 +22,7 @@ const fmt = v => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: '
 const COLORS = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
 
 const StatCard = ({ title, value, icon, color }) => (
-    <Paper elevation={0} sx={{ p: 2.5, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+    <Paper elevation={0} sx={{ p: 2.5, border: '1px solid', borderColor: 'divider', borderRadius: 1.5 }}>
         <Box display="flex" alignItems="center" gap={1.5}>
             <Box sx={{ p: 1.2, borderRadius: 1.5, bgcolor: `${color}15` }}>
                 {React.cloneElement(icon, { sx: { color, fontSize: 24 } })}
@@ -140,7 +140,7 @@ const SubcontractorStats = () => {
                         <Grid container spacing={3}>
                             {/* Tableau récap par sous-traitant */}
                             <Grid item xs={12} md={7}>
-                                <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+                                <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1.5 }}>
                                     <Box p={2}><Typography variant="subtitle1" fontWeight="700">Par laboratoire sous-traitant</Typography></Box>
                                     <Divider />
                                     <TableContainer>
@@ -185,7 +185,7 @@ const SubcontractorStats = () => {
 
                             {/* Pie CA par sous-traitant */}
                             <Grid item xs={12} md={5}>
-                                <Paper elevation={0} sx={{ p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 2, height: '100%' }}>
+                                <Paper elevation={0} sx={{ p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 1.5, height: '100%' }}>
                                     <Typography variant="subtitle1" fontWeight="700" mb={1}>Répartition CA</Typography>
                                     {bySub.some(s => s.revenue_paid > 0) ? (
                                         <ResponsiveContainer width="100%" height={220}>
@@ -210,7 +210,7 @@ const SubcontractorStats = () => {
                             {/* Détail par sous-traitant */}
                             {bySub.map((s, i) => (
                                 <Grid item xs={12} md={6} key={s.id}>
-                                    <Paper elevation={0} sx={{ p: 2.5, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+                                    <Paper elevation={0} sx={{ p: 2.5, border: '1px solid', borderColor: 'divider', borderRadius: 1.5 }}>
                                         <Box display="flex" alignItems="center" gap={1} mb={1.5}>
                                             <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: COLORS[i % COLORS.length] }} />
                                             <Typography variant="subtitle1" fontWeight="700">{s.name}</Typography>

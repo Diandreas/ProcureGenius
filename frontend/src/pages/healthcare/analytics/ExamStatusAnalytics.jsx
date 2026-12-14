@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { Box, Grid, Paper, Typography, Container } from '@mui/material';
-import { Assessment as AssessmentIcon } from '@mui/icons-material';
 import FilterPanel from '../../../components/analytics/FilterPanel';
 import BarChart from '../../../components/analytics/charts/BarChart';
 import PieChart from '../../../components/analytics/charts/PieChart';
@@ -62,16 +61,15 @@ const ExamStatusAnalytics = () => {
   ];
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', py: 4 }}>
+    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', py: { xs: 2, md: 3 } }}>
       <Container maxWidth="xl">
         <Breadcrumbs />
         {/* Header */}
-        <Box sx={{ display: 'flex', alignItems: 'center', mb: 4 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
           <BackButton to="/dashboard?tab=2" />
-          <AssessmentIcon sx={{ fontSize: 40, color: 'error.main', mr: 2 }} />
           <Box>
-            <Typography variant="h4" fontWeight="700" color="error.main">
-              Statut des Examens par Patient
+            <Typography variant="h6" component="h1" sx={{ fontWeight: 600, fontSize: '1rem' }}>
+              Statut des examens par patient
             </Typography>
             <Typography variant="body2" color="text.secondary">
               Suivi détaillé de l'avancement des examens

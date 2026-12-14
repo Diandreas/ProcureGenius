@@ -316,7 +316,7 @@ const ImagingSubcontractorBatchOrder = () => {
                 </Typography>
 
                 {results.batch_invoice_id && (
-                    <Paper elevation={0} sx={{ p: 2, border: '1px solid', borderColor: paymentMode === 'deferred' ? 'warning.light' : 'primary.light', borderRadius: 2, mb: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <Paper elevation={0} sx={{ p: 2, border: '1px solid', borderColor: paymentMode === 'deferred' ? 'warning.light' : 'primary.light', borderRadius: 1.5, mb: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                         <Box>
                             <Typography fontWeight="700">Facture globale sous-traitance</Typography>
                             <Typography variant="body2" color="text.secondary">
@@ -331,7 +331,7 @@ const ImagingSubcontractorBatchOrder = () => {
                 )}
 
                 {results.success?.length > 0 && (
-                    <Paper elevation={0} sx={{ p: 2.5, border: '1px solid', borderColor: 'success.light', borderRadius: 2, mb: 2 }}>
+                    <Paper elevation={0} sx={{ p: 2.5, border: '1px solid', borderColor: 'success.light', borderRadius: 1.5, mb: 2 }}>
                         <Box display="flex" alignItems="center" gap={1} mb={1.5}>
                             <DoneIcon color="success" />
                             <Typography fontWeight="700" color="success.main">{results.success.length} commande(s) créée(s)</Typography>
@@ -364,7 +364,7 @@ const ImagingSubcontractorBatchOrder = () => {
                 )}
 
                 {results.errors?.length > 0 && (
-                    <Paper elevation={0} sx={{ p: 2, border: '1px solid', borderColor: 'error.light', borderRadius: 2, mb: 2 }}>
+                    <Paper elevation={0} sx={{ p: 2, border: '1px solid', borderColor: 'error.light', borderRadius: 1.5, mb: 2 }}>
                         <Typography fontWeight="700" color="error.main" mb={1}>{results.errors.length} erreur(s)</Typography>
                         {results.errors.map((e, i) => <Typography key={i} variant="body2" color="error">• {e.patient} : {e.error}</Typography>)}
                     </Paper>
@@ -400,7 +400,7 @@ const ImagingSubcontractorBatchOrder = () => {
                 </Button>
             </Box>
 
-            <Paper elevation={0} sx={{ p: 2.5, border: '1px solid', borderColor: 'divider', borderRadius: 2, mb: 3 }}>
+            <Paper elevation={0} sx={{ p: 2.5, border: '1px solid', borderColor: 'divider', borderRadius: 1.5, mb: 3 }}>
                 <Grid container spacing={2} alignItems="flex-end">
                     <Grid item xs={12} sm={4}>
                         <FormControl fullWidth>
@@ -459,13 +459,13 @@ const ImagingSubcontractorBatchOrder = () => {
             </Paper>
 
             {!selectedSub ? (
-                <Paper elevation={0} sx={{ p: 5, textAlign: 'center', border: '1px dashed', borderColor: 'divider', borderRadius: 2 }}>
+                <Paper elevation={0} sx={{ p: 5, textAlign: 'center', border: '1px dashed', borderColor: 'divider', borderRadius: 1.5 }}>
                     <ImagingIcon sx={{ fontSize: 56, color: 'text.disabled', mb: 2 }} />
                     <Typography variant="h6" color="text.secondary">Sélectionnez un partenaire pour commencer</Typography>
                 </Paper>
             ) : (
                 <>
-                    <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, mb: 2 }}>
+                    <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1.5, mb: 2 }}>
                         <Box p={2} display="flex" alignItems="center" justifyContent="space-between">
                             <Typography variant="subtitle1" fontWeight="700">Patients de {selectedSub.name}</Typography>
                             <Typography variant="caption" color="text.secondary">💡 Le bouton copie applique les mêmes examens à tous les patients</Typography>
@@ -501,7 +501,7 @@ const ImagingSubcontractorBatchOrder = () => {
                     </Paper>
 
                     <Box display="flex" alignItems="center" justifyContent="space-between" p={2}
-                        sx={{ bgcolor: 'primary.50', borderRadius: 2, border: '1px solid', borderColor: 'primary.200' }}>
+                        sx={{ bgcolor: 'primary.50', borderRadius: 1.5, border: '1px solid', borderColor: 'primary.200' }}>
                         <Stack direction="row" spacing={3}>
                             <Box>
                                 <Typography variant="caption" color="text.secondary">Patients renseignés</Typography>

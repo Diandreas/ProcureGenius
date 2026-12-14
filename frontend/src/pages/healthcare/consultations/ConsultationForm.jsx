@@ -476,7 +476,7 @@ const ConsultationForm = () => {
     return (
         <Box sx={{ pb: 4 }}>
             {/* Barre du haut, toujours visible */}
-            <Paper elevation={2} sx={{ position: 'sticky', top: { xs: 64, md: 84 }, zIndex: 1000, borderRadius: 2, mb: 2, py: 1, px: { xs: 1, sm: 2 }, borderBottom: 1, borderColor: 'divider', display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
+            <Paper elevation={2} sx={{ position: 'sticky', top: { xs: 64, md: 84 }, zIndex: 1000, borderRadius: 1.5, mb: 2, py: 1, px: { xs: 1, sm: 2 }, borderBottom: 1, borderColor: 'divider', display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
                 <IconButton onClick={() => navigate('/healthcare/consultations')} aria-label="Retour"><ArrowBackIcon /></IconButton>
                 <Typography variant="h5" sx={{ fontWeight: 600, flex: 1, minWidth: 160 }} noWrap>
                     {formData.patient?.name || 'Nouvelle consultation'}

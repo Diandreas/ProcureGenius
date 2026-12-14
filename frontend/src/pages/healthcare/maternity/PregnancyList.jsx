@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
     Box, Card, CardContent, Grid, TextField, Typography, Chip, IconButton,
-    InputAdornment, Stack, useTheme, Button,
+    InputAdornment, Stack, useTheme, Button, Paper,
 } from '@mui/material';
 import {
     Add as AddIcon, Search as SearchIcon, PregnantWoman as MaternityIcon,
@@ -14,6 +14,7 @@ import 'dayjs/locale/fr';
 import maternityAPI from '../../../services/maternityAPI';
 import LoadingState from '../../../components/LoadingState';
 import { formatDate as formatDisplayDate } from '../../../utils/formatters';
+import { StatusChip, EmptyState } from '../../../components/healthcare/HealthUI';
 
 dayjs.locale('fr');
 
@@ -42,7 +43,7 @@ export default function PregnancyList() {
         <Box sx={{ p: { xs: 2, md: 3 } }}>
             <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
                 <Box>
-                    <Typography variant="h5" fontWeight="700">Maternité</Typography>
+                    <Typography variant="h5" fontWeight={600}>Maternité</Typography>
                     <Typography variant="body2" color="text.secondary">
                         {pregnancies.length} dossier{pregnancies.length > 1 ? 's' : ''} de grossesse
                     </Typography>
@@ -63,18 +64,18 @@ export default function PregnancyList() {
                 {pregnancies.map(p => (
                     <Grid item xs={12} sm={6} md={4} key={p.id}>
                         <Card
-                            sx={{ cursor: 'pointer', '&:hover': { boxShadow: 4 } }}
+                            sx={{ cursor: 'pointer', '&:hover': { borderColor: 'primary.main' } }}
                             onClick={() => navigate(`/healthcare/maternity/${p.id}`)}
                         >
                             <CardContent>
                                 <Stack direction="row" justifyContent="space-between" alignItems="flex-start">
                                     <Stack direction="row" alignItems="center" spacing={1}>
-                                        <MaternityIcon sx={{ color: '#ec4899' }} />
+                                        <MaternityIcon fontSize="small" sx={{ color: 'text.secondary' }} />
                                         <Typography variant="subtitle1" fontWeight="700">
                                             {p.patient_details?.name}
                                         </Typography>
                                     </Stack>
-                                    <Chip size="small" label={STATUS_LABELS[p.status] || p.status} color={STATUS_COLORS[p.status] || 'default'} />
+                                    <StatusChip label={STATUS_LABELS[p.status] || p.status} tone={STATUS_COLORS[p.status]} dot />
                                 </Stack>
                                 <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>
                                     DPA : {p.expected_delivery_date ? formatDisplayDate(p.expected_delivery_date) : 'Non renseignée'}
@@ -93,9 +94,9 @@ export default function PregnancyList() {
                 ))}
                 {pregnancies.length === 0 && (
                     <Grid item xs={12}>
-                        <Typography color="text.secondary" sx={{ py: 4, textAlign: 'center' }}>
-                            Aucun dossier de grossesse pour l'instant.
-                        </Typography>
+                        <Paper variant="outlined" sx={{ borderRadius: 1.5 }}>
+                            <EmptyState title="Aucun dossier de grossesse" description="Les suivis de grossesse créés apparaîtront ici." />
+                        </Paper>
                     </Grid>
                 )}
             </Grid>

@@ -371,7 +371,7 @@ const ImagingOrderForm = () => {
                     startIcon={<SaveIcon />}
                     onClick={handleSubmit}
                     disabled={loading}
-                    sx={{ borderRadius: 2 }}
+                    sx={{ borderRadius: 1.5 }}
                     size="large"
                 >
                     Créer la Commande

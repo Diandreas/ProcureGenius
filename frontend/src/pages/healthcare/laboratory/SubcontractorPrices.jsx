@@ -212,7 +212,7 @@ const SubcontractorPrices = () => {
 
             {dirty && <Alert severity="info" sx={{ mb: 2 }}>Des modifications non enregistrées sont en cours.</Alert>}
 
-            <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+            <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1.5 }}>
                 {/* Toolbar */}
                 <Box p={2} display="flex" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={1}>
                     <TextField

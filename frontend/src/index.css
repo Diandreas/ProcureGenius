@@ -1,6 +1,7 @@
 /* ===================================
-   PROCURA - Clean Design System
-   Warm Beige/Cream Accents
+   PROCURA SANTÉ - Design system sobre
+   Un seul bleu d'action (#2563eb), gris ardoise, surfaces plates
+   (filet 1px #e2e8f0), rayons 4-6px, pas d'ombre ni de dégradé.
    ================================= */
 
 /* ===================================
@@ -14,18 +15,18 @@ body.light,
   --color-primary-hover: #1d4ed8;
   --color-primary-light: rgba(37, 99, 235, 0.1);
 
-  /* Accent - Warm Beige/Cream */
-  --color-accent: #fef7ed;
-  --color-accent-hover: #fef3e2;
-  --color-accent-border: #fcd9b6;
+  /* Accent - neutre (ancien beige retiré) */
+  --color-accent: #f1f5f9;
+  --color-accent-hover: #e2e8f0;
+  --color-accent-border: #cbd5e1;
 
   /* Secondary */
   --color-secondary: #64748b;
 
   /* Backgrounds - surfaces distinctes du fond */
-  --color-bg: #f4f6fa;
+  --color-bg: #f8fafc;
   --color-bg-paper: #ffffff;
-  --color-bg-subtle: #f8fafc;
+  --color-bg-subtle: #f1f5f9;
   --color-bg-hover: rgba(15, 23, 42, 0.04);
   --color-bg-card: #ffffff;
 
@@ -35,8 +36,8 @@ body.light,
   --color-text-muted: #94a3b8;
 
   /* Borders & Dividers */
-  --color-border: rgba(0, 0, 0, 0.06);
-  --color-divider: rgba(0, 0, 0, 0.06);
+  --color-border: #e2e8f0;
+  --color-divider: #e2e8f0;
 
   /* Status Colors */
   --color-success: #10b981;
@@ -48,11 +49,11 @@ body.light,
   --color-info: #3b82f6;
   --color-info-bg: rgba(59, 130, 246, 0.1);
 
-  /* Shadows - Neumorphism Doux */
-  --shadow-sm: 3px 3px 6px #d1d5db, -3px -3px 6px #ffffff;
-  --shadow-md: 5px 5px 10px #d1d5db, -5px -5px 10px #ffffff;
-  --shadow-lg: 8px 8px 16px #d1d5db, -8px -8px 16px #ffffff;
-  --shadow-inset: inset 3px 3px 6px #d1d5db, inset -3px -3px 6px #ffffff;
+  /* Shadows - plates (filet) ; ombre douce réservée aux éléments flottants */
+  --shadow-sm: 0 0 0 1px #e2e8f0;
+  --shadow-md: 0 0 0 1px #e2e8f0;
+  --shadow-lg: 0 8px 24px rgba(15, 23, 42, 0.10), 0 0 0 1px rgba(15, 23, 42, 0.06);
+  --shadow-inset: inset 0 1px 2px rgba(15, 23, 42, 0.05);
 
   /* Scrollbar */
   --scrollbar-track: #f1f5f9;
@@ -70,20 +71,20 @@ body.dark,
   --color-primary-hover: #60a5fa;
   --color-primary-light: rgba(59, 130, 246, 0.15);
 
-  /* Accent - Warm Beige/Cream (stays warm in dark mode) */
-  --color-accent: #fef7ed;
-  --color-accent-hover: #fef3e2;
-  --color-accent-border: #fcd9b6;
+  /* Accent - neutre */
+  --color-accent: #162032;
+  --color-accent-hover: #1e293b;
+  --color-accent-border: #334155;
 
   /* Secondary */
   --color-secondary: #94a3b8;
 
-  /* Backgrounds - Neumorphism */
-  --color-bg: #1e2530;
-  --color-bg-paper: #1e2530;
-  --color-bg-subtle: #1e2530;
+  /* Backgrounds */
+  --color-bg: #0b1220;
+  --color-bg-paper: #111827;
+  --color-bg-subtle: #162032;
   --color-bg-hover: rgba(255, 255, 255, 0.05);
-  --color-bg-card: #1e2530;
+  --color-bg-card: #111827;
 
   /* Text */
   --color-text: #f1f5f9;
@@ -91,8 +92,8 @@ body.dark,
   --color-text-muted: #64748b;
 
   /* Borders & Dividers */
-  --color-border: rgba(255, 255, 255, 0.06);
-  --color-divider: rgba(255, 255, 255, 0.06);
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-divider: rgba(255, 255, 255, 0.08);
 
   /* Status Colors */
   --color-success: #34d399;
@@ -104,11 +105,11 @@ body.dark,
   --color-info: #60a5fa;
   --color-info-bg: rgba(96, 165, 250, 0.15);
 
-  /* Shadows - Neumorphism Doux */
-  --shadow-sm: 3px 3px 6px #0f1419, -3px -3px 6px #2d3340;
-  --shadow-md: 5px 5px 10px #0f1419, -5px -5px 10px #2d3340;
-  --shadow-lg: 8px 8px 16px #0f1419, -8px -8px 16px #2d3340;
-  --shadow-inset: inset 3px 3px 6px #0f1419, inset -3px -3px 6px #2d3340;
+  /* Shadows - plates (filet) */
+  --shadow-sm: 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-md: 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.32);
 
   /* Scrollbar */
   --scrollbar-track: #1e293b;
@@ -275,20 +276,19 @@ pre {
 }
 
 /* ===================================
-   Card Styles (Generic) - Neumorphism
+   Card Styles (Generic) - plates
    ================================= */
 
 .card {
   background: var(--color-bg-card);
-  border-radius: 20px;
-  border: none;
-  box-shadow: var(--shadow-md);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 6px;
+  border: 1px solid var(--color-border);
+  box-shadow: none;
+  transition: border-color 0.15s ease;
 }
 
 .card:hover {
-  box-shadow: var(--shadow-sm);
-  transform: translateY(-1px);
+  border-color: var(--color-accent-border);
 }
 
 /* ===================================
@@ -351,34 +351,23 @@ pre {
 }
 
 /* ===================================
-   MUI Overrides - Neumorphism Global
+   MUI Overrides - surfaces plates
+   Le thème MUI (App.jsx) porte l'essentiel. Ces règles ne servent qu'à
+   ramener au même langage les cartes de pages qui forçaient encore
+   des ombres lourdes ou de grands rayons dans leur sx.
    ================================= */
 
 .MuiTableCell-root {
-  border-bottom-color: var(--color-divider) !important;
+  border-bottom-color: var(--color-divider);
 }
 
 .MuiCard-root {
-  background-color: var(--color-bg-card) !important;
-  box-shadow: var(--shadow-md) !important;
-  border-radius: 20px !important;
-  border: none !important;
-}
-
-.MuiPaper-root {
-  background-color: var(--color-bg-paper);
-  border-radius: 20px !important;
-}
-
-.MuiListItemButton-root:hover {
-  background-color: var(--color-bg-hover) !important;
+  box-shadow: none !important;
+  border-radius: 6px !important;
 }
 
 .MuiDialog-paper {
   margin: 16px;
-  background-color: var(--color-bg-paper);
-  border-radius: 20px !important;
-  box-shadow: var(--shadow-lg) !important;
 }
 
 /* ===================================

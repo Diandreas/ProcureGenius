@@ -156,16 +156,19 @@ const ImagingOrderDetail = () => {
     if (!order) return null;
 
     return (
-        <Box sx={{ p: 3 }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 3, alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
-                <Stack direction="row" spacing={1} alignItems="center">
-                    <Button startIcon={<ArrowBackIcon />} onClick={() => navigate('/healthcare/imaging')}>Retour</Button>
-                    <Typography variant="h5" fontWeight={700}>{order.order_number}</Typography>
-                    <Chip label={STATUS_LABELS[order.status] || order.status} color={STATUS_COLORS[order.status] || 'default'} />
-                    {order.priority === 'urgent' && <Chip label="URGENT" color="error" size="small" />}
-                    {order.is_subcontracted && <Chip label={`↗ ${order.subcontractor_name}`} color="secondary" size="small" />}
+        <Box>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2, alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
+                <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                    <IconButton size="small" onClick={() => navigate('/healthcare/imaging')} title="Retour"><ArrowBackIcon fontSize="small" /></IconButton>
+                    <Box>
+                        <Typography variant="caption" color="text.secondary" component="div">Examen d'imagerie</Typography>
+                        <Typography component="h2" sx={{ fontWeight: 600, fontSize: { xs: '1.125rem', sm: '1.25rem' }, lineHeight: 1.3 }}>{order.order_number}</Typography>
+                    </Box>
+                    <Chip size="small" variant="outlined" label={STATUS_LABELS[order.status] || order.status} color={STATUS_COLORS[order.status] || 'default'} />
+                    {order.priority === 'urgent' && <Chip label="Urgent" color="error" size="small" variant="outlined" />}
+                    {order.is_subcontracted && <Chip label={order.subcontractor_name || 'Sous-traité'} size="small" variant="outlined" />}
                 </Stack>
-                <Stack direction="row" spacing={1}>
+                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
                     <Button
                         variant="outlined"
                         startIcon={<RepresribeIcon />}
@@ -175,18 +178,18 @@ const ImagingOrderDetail = () => {
                     </Button>
                     <Button variant="outlined" startIcon={<PrintIcon />} onClick={handlePrintPDF}>Imprimer le rapport</Button>
                     {!order.imaging_invoice && (
-                        <Button variant="outlined" color="secondary" startIcon={<ReceiptIcon />} onClick={handleGenerateInvoice}>
+                        <Button variant="outlined" startIcon={<ReceiptIcon />} onClick={handleGenerateInvoice}>
                             Générer la facture
                         </Button>
                     )}
                 </Stack>
             </Box>
 
-            <Grid container spacing={3}>
+            <Grid container spacing={2}>
                 <Grid item xs={12} md={4}>
-                    <Card sx={{ mb: 3 }}>
+                    <Card variant="outlined" sx={{ mb: 2 }}>
                         <CardContent>
-                            <Typography variant="h6" gutterBottom>Patient</Typography>
+                            <Typography variant="caption" color="text.secondary" display="block">Patient</Typography>
                             <Typography fontWeight={600}>{order.patient_name}</Typography>
                             <Typography variant="body2" color="text.secondary">
                                 {order.patient_number} — {order.patient_age} ans, {order.patient_gender}
@@ -204,12 +207,11 @@ const ImagingOrderDetail = () => {
                                 </>
                             )}
                             <Divider sx={{ my: 2 }} />
-                            <Typography variant="body2"><strong>Total :</strong> {new Intl.NumberFormat('fr-FR').format(order.total_price)} XAF</Typography>
+                            <Typography variant="body2"><strong>Total :</strong> {new Intl.NumberFormat('fr-FR').format(order.total_price)} FCFA</Typography>
                             {order.imaging_invoice && (
                                 <Chip
                                     icon={<ReceiptIcon />}
                                     label={`Facture ${order.imaging_invoice.invoice_number} (${order.imaging_invoice.status})`}
-                                    color="success"
                                     variant="outlined"
                                     clickable
                                     onClick={() => navigate(`/invoices/${order.imaging_invoice.id}`)}
@@ -221,7 +223,6 @@ const ImagingOrderDetail = () => {
                                     <Divider sx={{ my: 2 }} />
                                     <Chip
                                         label={`Commande labo liée : ${order.linked_lab_order.order_number} (${order.linked_lab_order.status})`}
-                                        color="secondary"
                                         variant="outlined"
                                         clickable
                                         onClick={() => navigate(`/healthcare/laboratory/${order.linked_lab_order.id}`)}
@@ -232,9 +233,10 @@ const ImagingOrderDetail = () => {
                         </CardContent>
                     </Card>
 
-                    <Card>
+                    {!['results_delivered', 'cancelled'].includes(order.status) && (
+                    <Card variant="outlined">
                         <CardContent>
-                            <Typography variant="h6" gutterBottom>Actions</Typography>
+                            <Typography variant="body2" fontWeight={600} gutterBottom>Étapes</Typography>
                             <Stack spacing={1}>
                                 {order.status === 'prescribed' && (
                                     <Button variant="outlined" startIcon={<StartIcon />} onClick={() => handleStatusAction('start_processing')}>
@@ -242,38 +244,39 @@ const ImagingOrderDetail = () => {
                                     </Button>
                                 )}
                                 {['prescribed', 'in_progress'].includes(order.status) && (
-                                    <Button variant="outlined" color="success" startIcon={<ReadyIcon />} onClick={() => handleStatusAction('mark_results_ready')}>
+                                    <Button variant="outlined" startIcon={<ReadyIcon />} onClick={() => handleStatusAction('mark_results_ready')}>
                                         Marquer résultats prêts
                                     </Button>
                                 )}
                                 {order.status === 'results_ready' && (
-                                    <Button variant="contained" color="success" startIcon={<DeliverIcon />} onClick={() => handleStatusAction('deliver')}>
+                                    <Button variant="contained" startIcon={<DeliverIcon />} onClick={() => handleStatusAction('deliver')}>
                                         Remettre au patient
                                     </Button>
                                 )}
                                 {!['results_delivered', 'cancelled'].includes(order.status) && (
-                                    <Button variant="outlined" color="error" startIcon={<CancelIcon />} onClick={() => handleStatusAction('cancel')}>
-                                        Annuler la commande
+                                    <Button variant="text" color="error" startIcon={<CancelIcon />} onClick={() => handleStatusAction('cancel')}>
+                                        Annuler l'examen
                                     </Button>
                                 )}
                             </Stack>
                         </CardContent>
                     </Card>
+                    )}
                 </Grid>
 
                 <Grid item xs={12} md={8}>
                     {(order.items || []).map((item) => {
                         const draft = drafts[item.id] || { report_text: '', technician_notes: '', is_urgent_finding: false };
                         return (
-                            <Card key={item.id} sx={{ mb: 2 }}>
+                            <Card key={item.id} variant="outlined" sx={{ mb: 2 }}>
                                 <CardContent>
                                     <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1}>
-                                        <Typography variant="h6">{item.exam_type_detail?.name}</Typography>
+                                        <Typography variant="body1" fontWeight={600}>{item.exam_type_detail?.name}</Typography>
                                         <Chip label={item.exam_type_detail?.modality_display} size="small" variant="outlined" />
                                     </Stack>
 
                                     <TextField
-                                        fullWidth multiline rows={4} label="Compte-rendu"
+                                        fullWidth multiline rows={4} label="Compte rendu"
                                         value={draft.report_text}
                                         onChange={(e) => handleDraftChange(item.id, 'report_text', e.target.value)}
                                         placeholder="Constatations et conclusion..."
@@ -343,10 +346,9 @@ const ImagingOrderDetail = () => {
                         );
                     })}
 
-                    <Paper sx={{ p: 2, position: 'sticky', bottom: 16, display: 'flex', justifyContent: 'flex-end' }} elevation={4}>
+                    <Paper variant="outlined" sx={{ p: 1.5, position: 'sticky', bottom: 16, display: 'flex', justifyContent: 'flex-end', borderRadius: 1.5 }}>
                         <Button
                             variant="contained"
-                            size="large"
                             startIcon={saving ? <CircularProgress size={18} /> : <SaveIcon />}
                             onClick={handleSaveResults}
                             disabled={saving}

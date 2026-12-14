@@ -18,7 +18,8 @@ import {
     Avatar,
     Paper,
     useTheme,
-    alpha
+    alpha,
+    IconButton,
 } from '@mui/material';
 import {
     ArrowBack as ArrowBackIcon,
@@ -168,71 +169,55 @@ const DispensingDetail = () => {
     return (
         <Box>
             {/* Header */}
-            <Box sx={{ mb: 4 }}>
-                <Stack direction="row" spacing={2} alignItems="center" mb={2}>
-                    <Button
-                        startIcon={<ArrowBackIcon />}
-                        onClick={() => navigate('/healthcare/pharmacy/dispensing')}
-                    >
-                        Retour
-                    </Button>
-                    <Typography
-                        variant="h4"
-                        sx={{
-                            fontWeight: 700,
-                            background: `linear-gradient(135deg, ${theme.palette.success.main} 0%, ${theme.palette.success.dark} 100%)`,
-                            backgroundClip: 'text',
-                            WebkitBackgroundClip: 'text',
-                            WebkitTextFillColor: 'transparent',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 1.5
-                        }}
-                    >
-                        <ReceiptIcon sx={{ color: theme.palette.success.main }} />
-                        Détails de Dispensation
-                    </Typography>
+            <Box sx={{ mb: 2, display: 'flex', alignItems: { xs: 'flex-start', sm: 'center' }, justifyContent: 'space-between', flexDirection: { xs: 'column', sm: 'row' }, gap: 1.5 }}>
+                <Stack direction="row" spacing={1} alignItems="center">
+                    <IconButton size="small" onClick={() => navigate('/healthcare/pharmacy/dispensing')} title="Retour">
+                        <ArrowBackIcon fontSize="small" />
+                    </IconButton>
+                    <Box>
+                        <Typography variant="caption" color="text.secondary" component="div">Dispensation</Typography>
+                        <Typography component="h2" sx={{ fontWeight: 600, fontSize: { xs: '1.125rem', sm: '1.25rem' }, lineHeight: 1.3 }}>
+                            {dispensing.dispensing_number || 'Détail'}
+                        </Typography>
+                    </Box>
                 </Stack>
 
-                <Stack direction="row" spacing={2}>
+                <Stack direction="row" spacing={1}>
                     {dispensing.pharmacy_invoice ? (
                         <Button
                             variant="outlined"
-                            color="success"
                             startIcon={<InvoiceIcon />}
                             onClick={() => navigate(`/invoices/${dispensing.pharmacy_invoice.id}`)}
                         >
-                            Voir Facture
+                            Voir la facture
                         </Button>
                     ) : (
                         <Button
                             variant="contained"
-                            color="success"
                             startIcon={<InvoiceIcon />}
                             onClick={handleGenerateInvoice}
                         >
-                            Générer Facture
+                            Générer la facture
                         </Button>
                     )}
                 </Stack>
             </Box>
 
-            <Grid container spacing={3}>
+            <Grid container spacing={2}>
                 {/* Main Information */}
                 <Grid item xs={12} md={8}>
-                    <Card sx={{ mb: 3, borderRadius: 3 }}>
+                    <Card variant="outlined" sx={{ mb: 2 }}>
                         <CardContent>
-                            <Typography variant="h6" gutterBottom fontWeight={600}>
-                                Informations Générales
+                            <Typography variant="body1" fontWeight={600} sx={{ mb: 1.5 }}>
+                                Informations générales
                             </Typography>
-                            <Divider sx={{ my: 2 }} />
 
                             <Grid container spacing={2}>
                                 <Grid item xs={12} sm={6}>
                                     <Stack spacing={2}>
                                         <Box>
                                             <Typography variant="caption" color="text.secondary" fontWeight={600}>
-                                                Numéro de Dispensation
+                                                Numéro de dispensation
                                             </Typography>
                                             <Typography variant="body1" fontWeight={600}>
                                                 #{dispensing.dispensing_number || dispensing.id}
@@ -244,7 +229,7 @@ const DispensingDetail = () => {
                                                 Patient
                                             </Typography>
                                             <Stack direction="row" spacing={1} alignItems="center">
-                                                <Avatar sx={{ width: 32, height: 32, bgcolor: 'success.main' }}>
+                                                <Avatar sx={{ width: 28, height: 28, bgcolor: 'grey.100', color: 'grey.700', fontSize: '0.8rem', fontWeight: 600 }}>
                                                     {dispensing.patient_name?.charAt(0) || 'C'}
                                                 </Avatar>
                                                 <Typography variant="body1" fontWeight={600}>
@@ -259,7 +244,7 @@ const DispensingDetail = () => {
                                     <Stack spacing={2}>
                                         <Box>
                                             <Typography variant="caption" color="text.secondary" fontWeight={600}>
-                                                Date de Dispensation
+                                                Date de dispensation
                                             </Typography>
                                             <Stack direction="row" spacing={1} alignItems="center">
                                                 <CalendarIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
@@ -285,9 +270,9 @@ const DispensingDetail = () => {
                                         <Box
                                             sx={{
                                                 p: 2,
-                                                borderRadius: 2,
-                                                bgcolor: alpha(theme.palette.info.main, 0.05),
-                                                border: `1px solid ${alpha(theme.palette.info.main, 0.1)}`
+                                                borderRadius: 1.5,
+                                                bgcolor: 'grey.50',
+                                                border: '1px solid', borderColor: 'divider'
                                             }}
                                         >
                                             <Typography variant="caption" color="text.secondary" fontWeight={600}>
@@ -304,21 +289,20 @@ const DispensingDetail = () => {
                     </Card>
 
                     {/* Items Table */}
-                    <Card sx={{ borderRadius: 3 }}>
+                    <Card variant="outlined">
                         <CardContent>
-                            <Typography variant="h6" gutterBottom fontWeight={600}>
-                                Médicaments Dispensés
+                            <Typography variant="body1" fontWeight={600} sx={{ mb: 1.5 }}>
+                                Médicaments dispensés
                             </Typography>
-                            <Divider sx={{ my: 2 }} />
 
-                            <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 2 }}>
-                                <Table>
+                            <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 1.5 }}>
+                                <Table size="small">
                                     <TableHead>
-                                        <TableRow sx={{ bgcolor: alpha(theme.palette.success.main, 0.08) }}>
-                                            <TableCell><strong>Médicament</strong></TableCell>
-                                            <TableCell align="center"><strong>Quantité</strong></TableCell>
-                                            <TableCell align="right"><strong>Prix Unit.</strong></TableCell>
-                                            <TableCell align="right"><strong>Total</strong></TableCell>
+                                        <TableRow>
+                                            <TableCell>Médicament</TableCell>
+                                            <TableCell align="right">Quantité</TableCell>
+                                            <TableCell align="right">Prix unitaire</TableCell>
+                                            <TableCell align="right">Total</TableCell>
                                         </TableRow>
                                     </TableHead>
                                     <TableBody>
@@ -335,19 +319,15 @@ const DispensingDetail = () => {
                                                             </Typography>
                                                         )}
                                                     </TableCell>
-                                                    <TableCell align="center">
-                                                        <Chip
-                                                            label={item.quantity_dispensed}
-                                                            size="small"
-                                                            sx={{ bgcolor: alpha(theme.palette.primary.main, 0.1) }}
-                                                        />
+                                                    <TableCell align="right" sx={{ fontVariantNumeric: 'tabular-nums' }}>
+                                                        {Number(item.quantity_dispensed).toLocaleString('fr-FR', { maximumFractionDigits: 2 })}
                                                     </TableCell>
                                                     <TableCell align="right">
-                                                        {new Intl.NumberFormat('fr-FR').format(item.unit_price || 0)} XAF
+                                                        {new Intl.NumberFormat('fr-FR').format(item.unit_price || 0)} FCFA
                                                     </TableCell>
                                                     <TableCell align="right">
-                                                        <Typography fontWeight={600}>
-                                                            {new Intl.NumberFormat('fr-FR').format(item.total_price || 0)} XAF
+                                                        <Typography variant="body2" fontWeight={600}>
+                                                            {new Intl.NumberFormat('fr-FR').format(item.total_price || 0)} FCFA
                                                         </Typography>
                                                     </TableCell>
                                                 </TableRow>
@@ -370,18 +350,11 @@ const DispensingDetail = () => {
 
                 {/* Summary Sidebar */}
                 <Grid item xs={12} md={4}>
-                    <Card
-                        sx={{
-                            borderRadius: 3,
-                            background: `linear-gradient(135deg, ${alpha(theme.palette.success.main, 0.08)}, ${alpha(theme.palette.success.main, 0.02)})`,
-                            border: `2px solid ${alpha(theme.palette.success.main, 0.2)}`
-                        }}
-                    >
+                    <Card variant="outlined">
                         <CardContent>
-                            <Typography variant="h6" gutterBottom fontWeight={600}>
+                            <Typography variant="body1" fontWeight={600} sx={{ mb: 1.5 }}>
                                 Résumé
                             </Typography>
-                            <Divider sx={{ my: 2 }} />
 
                             <Stack spacing={2}>
                                 <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -391,11 +364,8 @@ const DispensingDetail = () => {
                                     <Chip
                                         label={dispensing.status_display || 'DISPENSÉ'}
                                         size="small"
-                                        sx={{
-                                            bgcolor: alpha(theme.palette.success.main, 0.15),
-                                            color: 'success.main',
-                                            fontWeight: 600
-                                        }}
+                                        color="success"
+                                        variant="outlined"
                                     />
                                 </Box>
 
@@ -410,29 +380,12 @@ const DispensingDetail = () => {
 
                                 <Divider />
 
-                                <Box
-                                    sx={{
-                                        p: 2,
-                                        borderRadius: 2,
-                                        bgcolor: alpha(theme.palette.success.main, 0.1),
-                                        textAlign: 'center'
-                                    }}
-                                >
-                                    <Typography variant="caption" color="text.secondary" fontWeight={600}>
-                                        MONTANT TOTAL
+                                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                                    <Typography variant="body2" color="text.secondary">
+                                        Montant total
                                     </Typography>
-                                    <Typography
-                                        variant="h4"
-                                        fontWeight={700}
-                                        sx={{
-                                            mt: 1,
-                                            background: `linear-gradient(135deg, ${theme.palette.success.main}, ${theme.palette.success.dark})`,
-                                            backgroundClip: 'text',
-                                            WebkitBackgroundClip: 'text',
-                                            WebkitTextFillColor: 'transparent'
-                                        }}
-                                    >
-                                        {new Intl.NumberFormat('fr-FR').format(dispensing.total_amount || 0)} XAF
+                                    <Typography sx={{ fontSize: '1.25rem', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+                                        {new Intl.NumberFormat('fr-FR').format(dispensing.total_amount || 0)} FCFA
                                     </Typography>
                                 </Box>
 
@@ -440,13 +393,13 @@ const DispensingDetail = () => {
                                     <Box
                                         sx={{
                                             p: 2,
-                                            borderRadius: 2,
-                                            bgcolor: alpha(theme.palette.info.main, 0.05),
-                                            border: `1px solid ${alpha(theme.palette.info.main, 0.1)}`
+                                            borderRadius: 1.5,
+                                            bgcolor: 'grey.50',
+                                            border: '1px solid', borderColor: 'divider'
                                         }}
                                     >
                                         <Typography variant="caption" color="text.secondary" fontWeight={600}>
-                                            Conseil Pharmaceutique
+                                            Conseil pharmaceutique
                                         </Typography>
                                         <Typography variant="body2" sx={{ mt: 0.5 }}>
                                             {dispensing.counseling_notes || 'Conseil fourni'}

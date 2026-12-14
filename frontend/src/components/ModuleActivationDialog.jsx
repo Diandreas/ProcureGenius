@@ -24,6 +24,8 @@ import {
     Dashboard as DashboardIcon,
 } from '@mui/icons-material';
 import Mascot from './Mascot';
+import NavIcon from './NavIcon';
+import { ModuleIconPaths } from '../utils/moduleConfig';
 
 // Descriptions des modules
 const MODULE_INFO = {
@@ -129,9 +131,13 @@ function ModuleActivationDialog({ open, moduleId, onClose, onActivate }) {
         <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
             <DialogTitle>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                    <Box sx={{ color: 'primary.main', fontSize: 40 }}>
-                        {moduleInfo.icon}
-                    </Box>
+                    {ModuleIconPaths[moduleId] ? (
+                        <NavIcon src={ModuleIconPaths[moduleId]} size={36} />
+                    ) : (
+                        <Box sx={{ color: 'primary.main', fontSize: 40 }}>
+                            {moduleInfo.icon}
+                        </Box>
+                    )}
                     <Box>
                         <Typography variant="h6">
                             Activer {moduleInfo.name}
@@ -145,7 +151,7 @@ function ModuleActivationDialog({ open, moduleId, onClose, onActivate }) {
 
             <DialogContent>
                 <Box sx={{ textAlign: 'center', mb: 3 }}>
-                    <Mascot pose="thinking" animation="float" size={80} />
+                    <Mascot pose="thinking" size={80} />
                 </Box>
 
                 <Typography variant="body1" gutterBottom sx={{ mb: 2 }}>

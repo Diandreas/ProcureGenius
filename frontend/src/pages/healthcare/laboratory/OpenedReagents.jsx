@@ -74,7 +74,7 @@ const ETATS = [
 ];
 
 const StatCard = ({ title, value, icon, color }) => (
-    <Card sx={{ height: '100%', borderRadius: 3, border: `1px solid ${alpha(color, 0.15)}`, background: alpha(color, 0.03) }}>
+    <Card sx={{ height: '100%', borderRadius: 1.5, border: `1px solid ${alpha(color, 0.15)}`, background: alpha(color, 0.03) }}>
         <CardContent sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', py: 2.5, px: 3 }}>
             <Box>
                 <Typography color="text.secondary" variant="subtitle2" gutterBottom fontWeight={500}>{title}</Typography>
@@ -415,7 +415,7 @@ const OpenedReagents = ({ vue = 'apercu' }) => {
             {/* En-tete */}
             <Box sx={{
                 background: (theme) => `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
-                color: 'white', py: 3, px: 3, borderRadius: 3, mb: 3,
+                color: 'white', py: 3, px: 3, borderRadius: 1.5, mb: 3,
             }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
                     <Box>
@@ -464,36 +464,36 @@ const OpenedReagents = ({ vue = 'apercu' }) => {
             </Grid>
 
             {data.expired_count > 0 && (
-                <Alert severity="error" icon={<ExpiredIcon />} sx={{ mb: 2, borderRadius: 2 }}>
+                <Alert severity="error" icon={<ExpiredIcon />} sx={{ mb: 2, borderRadius: 1.5 }}>
                     <strong>{data.expired_count} lot(s) périmé(s)</strong> : clôturez-les pour les sortir du stock.
                 </Alert>
             )}
             {data.expiring_soon_count > 0 && data.expired_count === 0 && (
-                <Alert severity="warning" icon={<WarningIcon />} sx={{ mb: 2, borderRadius: 2 }}>
+                <Alert severity="warning" icon={<WarningIcon />} sx={{ mb: 2, borderRadius: 1.5 }}>
                     <strong>{data.expiring_soon_count} lot(s)</strong> arrivent à leur date limite dans les 3 prochains jours.
                 </Alert>
             )}
 
             {data.low_tests_count > 0 && (
-                <Alert severity="warning" icon={<WarningIcon />} sx={{ mb: 2, borderRadius: 2 }}>
+                <Alert severity="warning" icon={<WarningIcon />} sx={{ mb: 2, borderRadius: 1.5 }}>
                     <strong>{data.low_tests_count} flacon(s) presque vide(s)</strong> : préparez le flacon suivant.
                 </Alert>
             )}
             {(data.untracked || []).length > 0 && (
-                <Alert severity="info" sx={{ mb: 2, borderRadius: 2 }}>
+                <Alert severity="info" sx={{ mb: 2, borderRadius: 1.5 }}>
                     <strong>Examens faits sans flacon ouvert</strong> — ils seront décomptés à la prochaine ouverture :{' '}
                     {data.untracked.map((u) => `${u.name} (${u.untracked_tests} test(s))`).join(', ')}
                 </Alert>
             )}
 
             {data.qc_failed_count > 0 && (
-                <Alert severity="error" sx={{ mb: 2, borderRadius: 2 }}>
+                <Alert severity="error" sx={{ mb: 2, borderRadius: 1.5 }}>
                     <strong>{data.qc_failed_count} lot(s) au contrôle qualité non conforme</strong> : à clôturer, et vérifiez
                     les patients déjà testés avec ces lots.
                 </Alert>
             )}
             {data.qc_pending_count > 0 && (
-                <Alert severity="warning" icon={<QcIcon />} sx={{ mb: 2, borderRadius: 2 }}>
+                <Alert severity="warning" icon={<QcIcon />} sx={{ mb: 2, borderRadius: 1.5 }}>
                     <strong>{data.qc_pending_count} lot(s) ouvert(s) sans contrôle qualité</strong> : enregistrez le contrôle
                     avant de les utiliser sur des patients.
                 </Alert>
@@ -503,7 +503,7 @@ const OpenedReagents = ({ vue = 'apercu' }) => {
 
             {vue !== 'sorties' && (<>
             {/* Tableau des lots */}
-            <Card sx={{ borderRadius: 3, mb: 3 }}>
+            <Card sx={{ borderRadius: 1.5, mb: 3 }}>
                 <TableContainer sx={{ overflowX: 'auto' }}>
                     <Table>
                         <TableHead>
@@ -588,7 +588,7 @@ const OpenedReagents = ({ vue = 'apercu' }) => {
                                             <Box sx={{ minWidth: 150 }}>
                                                 <Chip label={progress.label} color={progress.color} size="small" sx={{ fontWeight: 700, mb: 0.5 }} />
                                                 <LinearProgress variant="determinate" value={Math.min(progress.percent, 100)}
-                                                    color={progress.color} sx={{ height: 6, borderRadius: 3 }} />
+                                                    color={progress.color} sx={{ height: 6, borderRadius: 1.5 }} />
                                             </Box>
                                         </TableCell>
                                         <TableCell>
@@ -659,7 +659,7 @@ const OpenedReagents = ({ vue = 'apercu' }) => {
 
             {vue !== 'lots' && (<>
             {/* Traçabilité : sorties par péremption normale (date du lot) ou après ouverture */}
-            <Card sx={{ borderRadius: 3, mb: 3 }}>
+            <Card sx={{ borderRadius: 1.5, mb: 3 }}>
                 <CardContent sx={{ pb: 1 }}>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
                         <Typography variant="h6" fontWeight={700}>Sorties pour péremption</Typography>
@@ -716,7 +716,7 @@ const OpenedReagents = ({ vue = 'apercu' }) => {
 
             {vue === 'apercu' && (<>
             {/* Examens sans reactif rattache */}
-            <Card sx={{ borderRadius: 3 }}>
+            <Card variant="outlined">
                 <CardContent>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
                         <LinkIcon color="primary" />
@@ -731,7 +731,7 @@ const OpenedReagents = ({ vue = 'apercu' }) => {
                     ) : examensPratiques.length === 0 ? (
                         <Alert severity="success">Tous les examens pratiqués ces 30 derniers jours ont au moins un réactif rattaché.</Alert>
                     ) : (
-                        <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 2 }}>
+                        <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 1.5 }}>
                             <Table size="small">
                                 <TableHead>
                                     <TableRow>
@@ -790,7 +790,7 @@ const OpenedReagents = ({ vue = 'apercu' }) => {
                         <Alert severity="info">Aucun lot non ouvert disponible pour ce réactif.</Alert>
                     )}
                     {lotsDisponibles.length > 0 && (
-                        <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 2 }}>
+                        <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 1.5 }}>
                             <Table size="small">
                                 <TableHead>
                                     <TableRow>
@@ -972,7 +972,7 @@ const OpenedReagents = ({ vue = 'apercu' }) => {
                                 <Chip size="small" color="primary" label={`${donneesPatients.patients_count} patient(s)`} />
                                 <Chip size="small" label={`${donneesPatients.count} examen(s)`} />
                             </Stack>
-                            <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 2, maxHeight: '50vh' }}>
+                            <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 1.5, maxHeight: '50vh' }}>
                                 <Table size="small" stickyHeader>
                                     <TableHead>
                                         <TableRow>

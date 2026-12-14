@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import NavIcon from '../NavIcon';
+import { ModuleIconPaths } from '../../utils/moduleConfig';
 import {
   Box,
   Paper,
@@ -195,7 +197,7 @@ const ModulesManager = () => {
                       label={
                         <Box>
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                            {module.IconComponent && <module.IconComponent sx={{ fontSize: 20 }} />}
+                            <NavIcon src={ModuleIconPaths[module.code]} fallback={module.IconComponent} size={22} />
                             <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
                               {module.name}
                             </Typography>

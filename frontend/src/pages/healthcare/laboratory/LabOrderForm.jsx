@@ -359,8 +359,9 @@ const LabOrderForm = () => {
         }
 
         setLoading(true);
+        let payload = null;
         try {
-            const payload = {
+            payload = {
                 patient_id: formData.patient.id,
                 prescriber_id: formData.prescriber?.id || null,
                 subcontractor_id: formData.subcontractor?.id || null,
@@ -500,7 +501,7 @@ const LabOrderForm = () => {
                     startIcon={<SaveIcon />}
                     onClick={handleSubmit}
                     disabled={loading}
-                    sx={{ borderRadius: 2 }}
+                    sx={{ borderRadius: 1.5 }}
                     size="large"
                 >
                     Créer l'Ordre
@@ -531,7 +532,7 @@ const LabOrderForm = () => {
                             </Box>
 
                             {formData.patient && (
-                                <Box sx={{ mt: 2, p: 2, bgcolor: 'background.default', borderRadius: 2 }}>
+                                <Box sx={{ mt: 2, p: 2, bgcolor: 'background.default', borderRadius: 1.5 }}>
                                     <Typography variant="body2"><strong>Âge:</strong> {formData.patient.age} ans</Typography>
                                     <Typography variant="body2"><strong>Sexe:</strong> {formData.patient.gender}</Typography>
                                     <Typography variant="body2" color="error"><strong>Allergies:</strong> {formData.patient.allergies || 'Aucune'}</Typography>

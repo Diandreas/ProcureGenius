@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Box, Typography, Paper, Table, TableHead, TableBody, TableRow, TableCell, CircularProgress, Alert,
-  FormControlLabel, Checkbox, TextField, Button, IconButton, MenuItem,
+  TextField, Button, IconButton, MenuItem, Chip,
 } from '@mui/material';
 import { Close as CloseIcon } from '@mui/icons-material';
 import crmAPI from '../../services/crmAPI';
@@ -48,12 +48,15 @@ const LIGNES = [
   ['lost_sales', 'Repartis sans acheter', nombre, false],
 ];
 
+const CLES_KPI_MONTANTS = ['revenue_paid', 'patients', 'new_patients', 'average_basket'];
+const CLES_KPI = ['patients', 'new_patients', 'visits', 'contacts'];
+
 function Evolution({ a, b }) {
   if (a === null || a === undefined || b === null || b === undefined || b === 0) return null;
   const pct = Math.round(((a - b) / b) * 100);
   if (!Number.isFinite(pct)) return null;
   return (
-    <Typography component="span" variant="caption" sx={{ ml: 0.75, fontWeight: 700, color: pct >= 0 ? 'success.main' : 'error.main' }}>
+    <Typography component="span" variant="caption" sx={{ ml: 0.75, fontWeight: 700, color: pct >= 0 ? 'success.dark' : 'error.main' }}>
       {pct >= 0 ? '▲' : '▼'} {Math.abs(pct)} %
     </Typography>
   );
@@ -147,39 +150,60 @@ export default function ApercuPanel() {
 
   return (
     <Box>
-      <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, borderRadius: 2, mb: 2 }}>
-        <Typography variant="subtitle2" fontWeight={700} gutterBottom>Périodes à comparer (cochez-en plusieurs)</Typography>
-        <Box display="flex" flexWrap="wrap" columnGap={1}>
-          {CHOIX.map((c) => (
-            <FormControlLabel key={c.code} label={c.label}
-              control={<Checkbox size="small" checked={coches.includes(c.code)} onChange={() => basculer(c.code)} />} />
-          ))}
-        </Box>
-        {plages.map((p, i) => (
-          <Box key={i} display="flex" gap={1} alignItems="center" mt={1} flexWrap="wrap">
-            <TextField type="date" size="small" label="Du" value={p.start} InputLabelProps={{ shrink: true }}
-              onChange={(e) => setPlages(plages.map((x, j) => (j === i ? { ...x, start: e.target.value } : x)))} />
-            <TextField type="date" size="small" label="Au" value={p.end} InputLabelProps={{ shrink: true }}
-              error={Boolean(p.start && p.end && p.start > p.end)}
-              onChange={(e) => setPlages(plages.map((x, j) => (j === i ? { ...x, end: e.target.value } : x)))} />
-            <IconButton size="small" onClick={() => setPlages(plages.filter((_, j) => j !== i))} aria-label="Retirer"><CloseIcon fontSize="small" /></IconButton>
-          </Box>
-        ))}
-        <Button size="small" sx={{ mt: 1 }} disabled={colonnes.length >= 8}
+      {/* Périodes comparées : une puce par période, plusieurs à la fois (chacune devient une colonne). */}
+      <Box display="flex" flexWrap="wrap" alignItems="center" gap={0.75} mb={plages.length ? 1 : 2}>
+        <Typography variant="body2" color="text.secondary" sx={{ mr: 0.5 }}>Comparer :</Typography>
+        {CHOIX.map((c) => {
+          const on = coches.includes(c.code);
+          return (
+            <Chip key={c.code} size="small" clickable label={c.label} onClick={() => basculer(c.code)}
+              color={on ? 'primary' : 'default'} variant={on ? 'filled' : 'outlined'} />
+          );
+        })}
+        <Button size="small" disabled={colonnes.length >= 8}
           onClick={() => setPlages([...plages, { start: iso(new Date(new Date().getFullYear(), new Date().getMonth(), 1)), end: iso(new Date()) }])}>
-          + Ajouter des dates précises
+          + Dates précises
         </Button>
-      </Paper>
+      </Box>
+      {plages.map((p, i) => (
+        <Box key={i} display="flex" gap={1} alignItems="center" mb={1} flexWrap="wrap">
+          <TextField type="date" size="small" label="Du" value={p.start} InputLabelProps={{ shrink: true }}
+            onChange={(e) => setPlages(plages.map((x, j) => (j === i ? { ...x, start: e.target.value } : x)))} />
+          <TextField type="date" size="small" label="Au" value={p.end} InputLabelProps={{ shrink: true }}
+            error={Boolean(p.start && p.end && p.start > p.end)}
+            onChange={(e) => setPlages(plages.map((x, j) => (j === i ? { ...x, end: e.target.value } : x)))} />
+          <IconButton size="small" onClick={() => setPlages(plages.filter((_, j) => j !== i))} aria-label="Retirer"><CloseIcon fontSize="small" /></IconButton>
+        </Box>
+      ))}
+
+      {/* Les 4 chiffres clés de la première période, avec l'évolution par rapport à la suivante */}
+      {!chargement && periodes.length > 0 && (
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 1, mb: 2 }}>
+          {(montants ? CLES_KPI_MONTANTS : CLES_KPI).map((cle) => {
+            const ligne = LIGNES.find((l) => l[0] === cle);
+            return (
+              <Paper key={cle} variant="outlined" sx={{ p: 1.5 }}>
+                <Typography variant="caption" color="text.secondary" display="block">{ligne[1]}</Typography>
+                <Typography variant="h5" fontWeight={700} lineHeight={1.25}>{ligne[2](periodes[0][cle])}</Typography>
+                <Typography variant="caption" color="text.secondary">
+                  {colonnes[0]?.label}
+                  <Evolution a={periodes[0][cle]} b={suivante(0, cle)} />
+                </Typography>
+              </Paper>
+            );
+          })}
+        </Box>
+      )}
 
       {!colonnes.length && <Alert severity="info">Cochez au moins une période.</Alert>}
       {chargement && <Box display="flex" justifyContent="center" p={4}><CircularProgress /></Box>}
       {erreur && <Alert severity="error">{erreur}</Alert>}
       {!chargement && !erreur && periodes.length > 0 && (
-        <Paper variant="outlined" sx={{ borderRadius: 2, overflowX: 'auto' }}>
+        <Paper variant="outlined" sx={{ overflowX: 'auto' }}>
           <Table size="small">
             <TableHead>
               <TableRow>
-                <TableCell sx={{ fontWeight: 700, minWidth: 200 }}>Indicateur</TableCell>
+                <TableCell sx={{ fontWeight: 600, minWidth: 200, color: 'text.secondary', fontSize: '0.75rem' }}>Indicateur détaillé</TableCell>
                 {periodes.map((p, i) => (
                   <TableCell key={i} align="right" sx={{ fontWeight: 700, minWidth: 150 }}>
                     {colonnes[i]?.label}
@@ -213,7 +237,7 @@ export default function ApercuPanel() {
         </Paper>
       )}
       {colonnes.length > 0 && (
-        <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, borderRadius: 2, mt: 2 }}>
+        <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, mt: 2 }}>
           <Box display="flex" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1} mb={1}>
             <Box>
               <Typography variant="subtitle1" fontWeight={700}>Circuit des actions des patients</Typography>

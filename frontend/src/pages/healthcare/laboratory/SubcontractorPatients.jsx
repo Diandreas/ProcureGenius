@@ -125,7 +125,7 @@ const SubcontractorPatients = () => {
                 </Button>
             </Box>
 
-            <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+            <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1.5 }}>
                 <Box p={2}>
                     <TextField
                         size="small"

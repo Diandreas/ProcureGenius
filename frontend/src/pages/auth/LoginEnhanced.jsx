@@ -8,27 +8,18 @@ import { useNavigate, Link as RouterLink } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   Box,
-  Paper,
   TextField,
   Button,
   Typography,
   Alert,
   CircularProgress,
-  Container,
-  Divider,
   Link,
   InputAdornment,
   IconButton,
 } from '@mui/material';
-import {
-  Visibility,
-  VisibilityOff,
-  Google as GoogleIcon,
-  Email as EmailIcon,
-  Lock as LockIcon,
-} from '@mui/icons-material';
+import { Visibility, VisibilityOff } from '@mui/icons-material';
 import { login, googleLogin, clearError } from '../../store/slices/authSlice';
-import Mascot from '../../components/Mascot';
+import AuthShell from '../../components/auth/AuthShell';
 import { useTranslation } from 'react-i18next';
 
 function LoginEnhanced() {
@@ -127,129 +118,80 @@ function LoginEnhanced() {
   };
 
   return (
-    <Container component="main" maxWidth="sm">
-      <Box
-        sx={{
-          marginTop: 8,
-          marginBottom: 8,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-        }}
-      >
-        <Paper
-          elevation={3}
-          sx={{
-            padding: 4,
-            width: '100%',
-            position: 'relative',
-            overflow: 'visible',
-            borderRadius: 3,
+    <AuthShell
+      mascotPose={error ? 'error' : 'happy'}
+      title="Connexion"
+      subtitle="Connectez-vous à votre espace Procura Santé."
+    >
+      {error && (
+        <Alert severity="error" sx={{ mb: 2 }} onClose={() => dispatch(clearError())}>
+          {error}
+        </Alert>
+      )}
+
+      <Box component="form" onSubmit={handleSubmit} noValidate={false}>
+        <Typography component="label" htmlFor="email" sx={{ display: 'block', fontSize: '0.8125rem', fontWeight: 500, mb: 0.5 }}>
+          Adresse e-mail
+        </Typography>
+        <TextField
+          required
+          fullWidth
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          autoFocus
+          placeholder="vous@clinique.cm"
+          value={formData.email}
+          onChange={handleChange}
+          sx={{ mb: 2 }}
+        />
+
+        <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', mb: 0.5 }}>
+          <Typography component="label" htmlFor="password" sx={{ fontSize: '0.8125rem', fontWeight: 500 }}>
+            Mot de passe
+          </Typography>
+          <Link component={RouterLink} to="/forgot-password" underline="hover" sx={{ fontSize: '0.75rem' }}>
+            Mot de passe oublié ?
+          </Link>
+        </Box>
+        <TextField
+          required
+          fullWidth
+          name="password"
+          type={showPassword ? 'text' : 'password'}
+          id="password"
+          autoComplete="current-password"
+          value={formData.password}
+          onChange={handleChange}
+          InputProps={{
+            endAdornment: (
+              <InputAdornment position="end">
+                <IconButton
+                  aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                  onClick={togglePasswordVisibility}
+                  edge="end"
+                  size="small"
+                >
+                  {showPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
+                </IconButton>
+              </InputAdornment>
+            ),
           }}
+        />
+
+        <Button
+          type="submit"
+          fullWidth
+          variant="contained"
+          size="large"
+          sx={{ mt: 3 }}
+          disabled={loading}
         >
-          {/* Mascotte animée */}
-          <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
-            <Mascot
-              pose={error ? 'error' : 'happy'}
-              animation="float"
-              size={100}
-            />
-          </Box>
-
-          {/* Header */}
-          <Typography component="h1" variant="h4" align="center" sx={{ mb: 1, fontWeight: 700 }}>
-            {t('auth:login.welcomeBack')}
-          </Typography>
-          <Typography variant="body2" align="center" color="text.secondary" sx={{ mb: 3 }}>
-            {t('auth:login.subtitle')}
-          </Typography>
-
-          {/* Error Alert */}
-          {error && (
-            <Alert severity="error" sx={{ mb: 2 }} onClose={() => dispatch(clearError())}>
-              {error}
-            </Alert>
-          )}
-
-          {/* Email/Password Form */}
-          <Box component="form" onSubmit={handleSubmit} sx={{ width: '100%', mt: 1 }}>
-            <TextField
-              margin="normal"
-              required
-              fullWidth
-              id="email"
-              label={t('auth:login.email')}
-              name="email"
-              autoComplete="email"
-              autoFocus
-              value={formData.email}
-              onChange={handleChange}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <EmailIcon color="action" />
-                  </InputAdornment>
-                ),
-              }}
-            />
-            <TextField
-              margin="normal"
-              required
-              fullWidth
-              name="password"
-              label={t('auth:login.password')}
-              type={showPassword ? 'text' : 'password'}
-              id="password"
-              autoComplete="current-password"
-              value={formData.password}
-              onChange={handleChange}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <LockIcon color="action" />
-                  </InputAdornment>
-                ),
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton
-                      aria-label="toggle password visibility"
-                      onClick={togglePasswordVisibility}
-                      edge="end"
-                    >
-                      {showPassword ? <VisibilityOff /> : <Visibility />}
-                    </IconButton>
-                  </InputAdornment>
-                ),
-              }}
-            />
-
-            {/* Forgot Password Link */}
-            <Box sx={{ textAlign: 'right', mt: 1 }}>
-              <Link
-                component={RouterLink}
-                to="/forgot-password"
-                variant="body2"
-                sx={{ textDecoration: 'none' }}
-              >
-                {t('auth:login.forgotPassword')}
-              </Link>
-            </Box>
-
-            {/* Submit Button */}
-            <Button
-              type="submit"
-              fullWidth
-              variant="contained"
-              size="large"
-              sx={{ mt: 3, mb: 2, py: 1.5 }}
-              disabled={loading}
-            >
-              {loading ? <CircularProgress size={24} /> : t('auth:login.signIn')}
-            </Button>
-          </Box>
-        </Paper>
+          {loading ? <CircularProgress size={20} color="inherit" /> : 'Se connecter'}
+        </Button>
       </Box>
-    </Container>
+    </AuthShell>
   );
 }
 

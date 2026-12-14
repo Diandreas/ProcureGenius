@@ -310,7 +310,7 @@ const LabOrderDispatch = () => {
                                     onClick={() => setInvoicePdfModalOpen(true)}
                                     disabled={!order.lab_invoice}
                                     size="large"
-                                    sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
+                                    sx={{ borderRadius: 1.5, textTransform: 'none', fontWeight: 600 }}
                                 >
                                     Facture Détaillée
                                 </Button>
@@ -320,7 +320,7 @@ const LabOrderDispatch = () => {
                                     startIcon={<ReceiptIcon />}
                                     onClick={() => setReceiptModalOpen(true)}
                                     size="large"
-                                    sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
+                                    sx={{ borderRadius: 1.5, textTransform: 'none', fontWeight: 600 }}
                                 >
                                     Imprimer Reçu
                                 </Button>

@@ -28,9 +28,9 @@ const SOURCE = {
 
 function Kpi({ valeur, libelle, couleurValeur, aide }) {
   const corps = (
-    <Paper variant="outlined" sx={{ p: 1.25, textAlign: 'center', flex: '1 1 140px', minWidth: 130 }}>
-      <Typography variant="h5" fontWeight={800} color={couleurValeur || 'primary.main'} lineHeight={1.1}>{valeur}</Typography>
-      <Typography variant="caption" color="text.secondary">{libelle}</Typography>
+    <Paper variant="outlined" sx={{ p: 1.25, flex: '1 1 140px', minWidth: 130 }}>
+      <Typography variant="caption" color="text.secondary" display="block" lineHeight={1.3}>{libelle}</Typography>
+      <Typography variant="h6" fontWeight={700} color={couleurValeur || 'text.primary'} lineHeight={1.3}>{valeur}</Typography>
     </Paper>
   );
   return aide ? <Tooltip title={aide}>{corps}</Tooltip> : corps;
@@ -121,7 +121,7 @@ export default function QualitePanel({ peutOuvrirDossier, onOuvrirPatient }) {
                 <Typography variant="body2" sx={{ width: { xs: 100, sm: 160 }, flexShrink: 0, fontWeight: actif ? 700 : 400 }}>{c.label}</Typography>
                 {c.applicable ? (
                   <>
-                    <LinearProgress variant="determinate" value={c.rate || 0} color={couleur(c.rate)} sx={{ flex: 1, height: 10, borderRadius: 5 }} />
+                    <LinearProgress variant="determinate" value={c.rate || 0} color={couleur(c.rate)} sx={{ flex: 1, height: 8, borderRadius: 1 }} />
                     <Typography variant="body2" fontWeight={700} sx={{ width: { xs: 58, sm: 70 }, textAlign: 'right', flexShrink: 0 }}>{pc(c.rate)}</Typography>
                     <Typography variant="caption" color="text.secondary" sx={{ width: 150, flexShrink: 0, display: { xs: 'none', sm: 'block' } }}>
                       {c.missing ? `${c.missing} manquant${c.missing > 1 ? 's' : ''}` : ''}

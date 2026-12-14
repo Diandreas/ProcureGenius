@@ -194,14 +194,14 @@ const PatientForm = () => {
                     variant="contained"
                     startIcon={<SaveIcon />}
                     disabled={loading}
-                    sx={{ borderRadius: 2 }}
+                    sx={{ borderRadius: 1.5 }}
                     data-testid="patient-btn-submit"
                 >
                     {t('common.save', 'Enregistrer')}
                 </Button>
             </Box>
 
-            <Card sx={{ borderRadius: 3, mb: 3 }}>
+            <Card sx={{ borderRadius: 1.5, mb: 3 }}>
                 <CardContent sx={{ p: 4 }}>
                     <Typography variant="h6" gutterBottom color="primary">Information Personnelle</Typography>
                     <Divider sx={{ mb: 3 }} />

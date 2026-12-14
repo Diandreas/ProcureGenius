@@ -1,0 +1,694 @@
+1
+00:00:00,300 --> 00:00:05,717
+Dans beaucoup de centres de santé,
+une journée ressemble encore à ceci :
+
+2
+00:00:05,717 --> 00:00:10,717
+des registres papier, des patients qui
+attendent sans savoir quand ils passeront,
+
+3
+00:00:10,717 --> 00:00:15,717
+des résultats d'analyses difficiles à
+retrouver, et une caisse qui ne correspond
+
+4
+00:00:15,717 --> 00:00:18,217
+jamais tout à fait au stock.
+
+5
+00:00:18,217 --> 00:00:23,633
+Procura Santé réunit tout cela dans un
+seul outil, pensé pour les cliniques
+
+6
+00:00:23,633 --> 00:00:24,467
+d'Afrique francophone.
+
+7
+00:00:24,467 --> 00:00:29,050
+Suivons ensemble une journée au
+Centre Médical Les Palmiers, à Douala.
+
+8
+00:00:30,300 --> 00:00:36,133
+Dès la connexion, le tableau de bord
+vous donne l'essentiel de la journée :
+
+9
+00:00:36,133 --> 00:00:41,967
+le nombre de patients reçus, le chiffre
+d'affaires en francs CFA, les examens en
+
+10
+00:00:41,967 --> 00:00:44,467
+cours et les alertes de stock.
+
+11
+00:00:44,467 --> 00:00:48,633
+À gauche, le menu suit
+le parcours du patient :
+
+12
+00:00:48,633 --> 00:00:54,050
+l'accueil, la clinique, le laboratoire, la
+pharmacie et le stock, la facturation, le
+
+13
+00:00:54,050 --> 00:00:56,550
+suivi des patients, puis le pilotage.
+
+14
+00:00:56,550 --> 00:01:03,217
+Chaque membre de l'équipe ne voit que les
+modules dont il a besoin, rien de plus.
+
+15
+00:01:03,217 --> 00:01:07,383
+Tout est en français, et
+les montants sont en FCFA.
+
+16
+00:01:08,300 --> 00:01:09,550
+Commençons par l'accueil.
+
+17
+00:01:09,550 --> 00:01:14,550
+L'arrivée d'un patient s'enregistre en
+quelques secondes, avec le motif de sa
+
+18
+00:01:14,550 --> 00:01:14,967
+visite.
+
+19
+00:01:14,967 --> 00:01:19,967
+La file d'attente affiche chaque patient,
+l'étape où il se trouve, enregistrement,
+
+20
+00:01:19,967 --> 00:01:24,550
+constantes, consultation, laboratoire ou
+pharmacie, et depuis combien de temps il
+
+21
+00:01:24,550 --> 00:01:24,967
+attend.
+
+22
+00:01:24,967 --> 00:01:27,883
+L'infirmière saisit les
+constantes au triage :
+
+23
+00:01:27,883 --> 00:01:30,383
+la tension, la température, le poids.
+
+24
+00:01:30,383 --> 00:01:34,550
+Ainsi, toute l'équipe sait qui
+attend, où, et depuis quand.
+
+25
+00:01:34,550 --> 00:01:40,800
+Les patients passent dans le bon ordre, et
+l'accueil reste calme, même aux heures de
+
+26
+00:01:40,800 --> 00:01:41,217
+pointe.
+
+27
+00:01:43,300 --> 00:01:49,133
+Chaque patient possède un dossier unique,
+que vous retrouvez par son nom, son numéro
+
+28
+00:01:49,133 --> 00:01:52,050
+de téléphone ou son numéro de dossier.
+
+29
+00:01:52,050 --> 00:01:57,467
+Vous y voyez son identité, ses antécédents
+et ses allergies, l'historique de ses
+
+30
+00:01:57,467 --> 00:02:01,633
+visites, ses consultations, ses examens
+de laboratoire et d'imagerie, ses
+
+31
+00:02:01,633 --> 00:02:03,300
+ordonnances et ses factures.
+
+32
+00:02:03,300 --> 00:02:06,633
+Finies les fiches cartonnées
+perdues ou illisibles :
+
+33
+00:02:06,633 --> 00:02:12,050
+le médecin dispose de tout l'historique
+au moment de la consultation, et l'accueil
+
+34
+00:02:12,050 --> 00:02:17,883
+retrouve un patient en un instant, même
+s'il n'est pas venu depuis des mois.
+
+35
+00:02:20,300 --> 00:02:21,550
+Passons en consultation.
+
+36
+00:02:21,550 --> 00:02:25,300
+Le médecin retrouve directement
+les constantes prises au triage.
+
+37
+00:02:25,300 --> 00:02:30,300
+Il note les symptômes, l'examen clinique
+et son diagnostic, puis rédige l'ordonnance
+
+38
+00:02:30,300 --> 00:02:36,133
+à partir de la liste des médicaments
+réellement disponibles en stock, ce qui évite
+
+39
+00:02:36,133 --> 00:02:40,300
+d'envoyer le patient chercher
+ailleurs un produit que vous avez.
+
+40
+00:02:40,300 --> 00:02:45,717
+S'il a besoin d'analyses ou d'une échographie,
+il les demande depuis la consultation
+
+41
+00:02:45,717 --> 00:02:46,133
+:
+
+42
+00:02:46,133 --> 00:02:51,550
+la demande part au laboratoire ou à
+l'imagerie, et la facture se prépare
+
+43
+00:02:51,550 --> 00:02:51,967
+automatiquement.
+
+44
+00:02:51,967 --> 00:02:55,300
+L'ordonnance s'imprime proprement,
+avec l'en-tête de votre centre.
+
+45
+00:03:00,300 --> 00:03:04,050
+Au laboratoire, chaque demande
+suit un circuit clair :
+
+46
+00:03:04,050 --> 00:03:09,050
+la demande, le prélèvement, l'analyse, la
+validation, puis la remise du résultat.
+
+47
+00:03:09,050 --> 00:03:13,633
+Le tableau de bord montre ce
+qui attend à chaque étape.
+
+48
+00:03:13,633 --> 00:03:18,217
+Le technicien imprime les étiquettes
+des tubes pour éviter toute erreur
+
+49
+00:03:18,217 --> 00:03:22,383
+d'identification, puis saisit les résultats
+paramètre par paramètre, par exemple
+
+50
+00:03:22,383 --> 00:03:28,217
+pour une numération formule sanguine, avec
+les valeurs de référence à côté de chaque
+
+51
+00:03:28,217 --> 00:03:28,633
+ligne.
+
+52
+00:03:28,633 --> 00:03:30,717
+Les valeurs anormales
+ressortent immédiatement.
+
+53
+00:03:30,717 --> 00:03:36,550
+La biologiste valide ensuite chaque résultat,
+et le compte rendu en PDF, à l'en-tête
+
+54
+00:03:36,550 --> 00:03:42,383
+du centre, est prêt à être remis au patient
+ou transmis au médecin prescripteur.
+
+55
+00:03:42,383 --> 00:03:46,133
+Chaque modification est conservée
+dans le journal du laboratoire.
+
+56
+00:03:48,300 --> 00:03:54,133
+Vous gérez votre catalogue d'examens, vos
+bilans et vos tarifs, y compris des prix
+
+57
+00:03:54,133 --> 00:03:55,800
+particuliers pour certains prescripteurs.
+
+58
+00:03:55,800 --> 00:04:01,217
+Les examens que vous ne réalisez pas
+sur place partent chez un laboratoire
+
+59
+00:04:01,217 --> 00:04:02,050
+partenaire :
+
+60
+00:04:02,050 --> 00:04:07,883
+Procura Santé suit l'envoi, le prix
+d'achat, et le retour du résultat dans le
+
+61
+00:04:07,883 --> 00:04:09,133
+dossier du patient.
+
+62
+00:04:09,133 --> 00:04:15,383
+Enfin, le suivi des réactifs ouverts et
+de leurs lots vous aide à tenir votre
+
+63
+00:04:15,383 --> 00:04:16,217
+contrôle qualité.
+
+64
+00:04:18,300 --> 00:04:23,300
+Pour l'imagerie, échographie ou radiographie,
+la demande arrive du médecin avec le
+
+65
+00:04:23,300 --> 00:04:24,133
+contexte clinique.
+
+66
+00:04:24,133 --> 00:04:29,967
+Le compte rendu se rédige directement dans
+le dossier et s'imprime pour le patient.
+
+67
+00:04:29,967 --> 00:04:35,800
+Et la répartition des honoraires entre le
+centre et le praticien est calculée pour
+
+68
+00:04:35,800 --> 00:04:39,133
+vous, examen par examen,
+sans tableur à côté.
+
+69
+00:04:39,133 --> 00:04:42,883
+Les examens sous-traités sont
+suivis de la même manière.
+
+70
+00:04:45,300 --> 00:04:47,800
+Votre pharmacie devient une
+véritable pro-pharmacie.
+
+71
+00:04:47,800 --> 00:04:52,383
+Chaque médicament est suivi par
+lot, avec sa date de péremption.
+
+72
+00:04:52,383 --> 00:04:58,633
+Les produits en stock bas et les lots
+qui vont bientôt expirer sont signalés à
+
+73
+00:04:58,633 --> 00:05:01,550
+temps, avant la rupture ou la perte.
+
+74
+00:05:01,550 --> 00:05:06,967
+La réception d'une livraison se fait
+à l'écran, lot par lot, tout comme
+
+75
+00:05:06,967 --> 00:05:07,383
+l'inventaire.
+
+76
+00:05:07,383 --> 00:05:10,717
+Chaque entrée et chaque
+sortie sont tracées :
+
+77
+00:05:10,717 --> 00:05:18,217
+vous savez à tout moment ce que vous avez,
+où cela se trouve, et ce que cela vaut.
+
+78
+00:05:20,300 --> 00:05:25,300
+Au comptoir, le pharmacien délivre
+l'ordonnance prescrite par le médecin, ou fait
+
+79
+00:05:25,300 --> 00:05:28,633
+une vente directe à un patient de passage.
+
+80
+00:05:28,633 --> 00:05:34,467
+Le stock sort automatiquement, en commençant
+par les lots qui expirent le plus tôt,
+
+81
+00:05:34,467 --> 00:05:37,800
+et la facture est créée au même moment.
+
+82
+00:05:37,800 --> 00:05:38,633
+Résultat :
+
+83
+00:05:38,633 --> 00:05:44,883
+la caisse et le stock restent d'accord, et
+les écarts de fin de mois disparaissent.
+
+84
+00:05:44,883 --> 00:05:49,050
+Chaque dispensation reste consultable,
+avec ses lots et son montant.
+
+85
+00:05:51,300 --> 00:05:55,883
+La maternité suit chaque
+grossesse, du début à la fin :
+
+86
+00:05:55,883 --> 00:06:00,050
+les consultations prénatales, l'accouchement,
+le suivi post-natal, et le nouveau-né,
+
+87
+00:06:00,050 --> 00:06:03,800
+avec son poids de naissance
+et ses premiers vaccins.
+
+88
+00:06:03,800 --> 00:06:08,800
+Côté vaccination, le catalogue définit
+chaque vaccin et le calendrier de ses
+
+89
+00:06:08,800 --> 00:06:09,217
+rappels.
+
+90
+00:06:09,217 --> 00:06:15,467
+Les doses à venir remontent ensuite dans
+le suivi des patients, pour que les mamans
+
+91
+00:06:15,467 --> 00:06:18,800
+soient prévenues et que
+personne n'oublie son rappel.
+
+92
+00:06:18,800 --> 00:06:23,383
+Vous savez quelles futures mamans doivent
+revenir pour leur prochaine consultation.
+
+93
+00:06:27,300 --> 00:06:32,717
+Les hospitalisations sont suivies de
+l'admission jusqu'à la sortie, avec le lit, le
+
+94
+00:06:32,717 --> 00:06:36,050
+motif, le traitement
+et le résumé de sortie.
+
+95
+00:06:36,050 --> 00:06:40,217
+Et les documents médicaux
+sont prêts en un clic :
+
+96
+00:06:40,217 --> 00:06:45,633
+fiche de référence et de contre-référence,
+fiche de repos médical, fiche de soins
+
+97
+00:06:45,633 --> 00:06:46,050
+infirmiers.
+
+98
+00:06:46,050 --> 00:06:51,883
+Ils se remplissent à partir du dossier du
+patient et s'impriment avec l'en-tête du
+
+99
+00:06:51,883 --> 00:06:52,300
+centre.
+
+100
+00:06:52,300 --> 00:06:56,050
+Le patient repart avec un
+document clair et propre.
+
+101
+00:06:57,300 --> 00:07:01,883
+Consultations, analyses, imagerie et
+médicaments arrivent tous sur la facture du
+
+102
+00:07:01,883 --> 00:07:02,300
+patient.
+
+103
+00:07:02,300 --> 00:07:08,967
+Vous encaissez en espèces ou par mobile
+money, en une ou plusieurs fois, et le reste
+
+104
+00:07:08,967 --> 00:07:11,467
+à payer est toujours à jour.
+
+105
+00:07:11,467 --> 00:07:15,633
+Pour vos patients fidèles, la carte
+privilège applique automatiquement leurs
+
+106
+00:07:15,633 --> 00:07:18,133
+remises, et chaque
+utilisation est enregistrée.
+
+107
+00:07:18,133 --> 00:07:20,633
+Fini les oublis de facturation :
+
+108
+00:07:20,633 --> 00:07:23,550
+ce qui a été fait est facturé.
+
+109
+00:07:23,550 --> 00:07:27,300
+Les soldes restant dus sont
+visibles patient par patient.
+
+110
+00:07:30,300 --> 00:07:32,800
+Soigner, c'est aussi assurer le suivi.
+
+111
+00:07:32,800 --> 00:07:38,633
+Le module Suivi patients vous aide à
+faire revenir vos patients au bon moment.
+
+112
+00:07:38,633 --> 00:07:44,467
+Chaque matin, l'onglet « À faire aujourd'hui
+» vous donne trois listes simples :
+
+113
+00:07:44,467 --> 00:07:50,300
+les patients à relancer, la prévention,
+avec les vaccins dus et les anniversaires de
+
+114
+00:07:50,300 --> 00:07:53,217
+la semaine, et les fiches à compléter.
+
+115
+00:07:53,217 --> 00:07:57,800
+Un clic prépare le message
+WhatsApp, et la relance est notée.
+
+116
+00:07:57,800 --> 00:08:02,800
+L'onglet Patients regroupe toute votre
+patientèle, avec la recherche, les filtres et
+
+117
+00:08:02,800 --> 00:08:04,467
+le parcours de chacun.
+
+118
+00:08:04,467 --> 00:08:09,883
+Relances et campagnes présente vos actions
+de terrain, comme un dépistage ou une
+
+119
+00:08:09,883 --> 00:08:13,217
+campagne dans un quartier,
+et ce qu'elles rapportent.
+
+120
+00:08:13,217 --> 00:08:18,633
+Enfin, les statistiques montrent la vue
+d'ensemble, le travail de l'équipe et la
+
+121
+00:08:18,633 --> 00:08:21,550
+caisse, et d'où viennent
+vos nouveaux patients.
+
+122
+00:08:23,300 --> 00:08:28,717
+Pour piloter le centre, les analyses
+présentent le chiffre d'affaires par service et
+
+123
+00:08:28,717 --> 00:08:33,717
+par période, les examens les plus demandés,
+l'activité de chaque prescripteur, ainsi
+
+124
+00:08:33,717 --> 00:08:37,050
+que la rotation et la valeur du stock.
+
+125
+00:08:37,050 --> 00:08:40,800
+Vous voyez ce qui marche et ce qui coûte.
+
+126
+00:08:40,800 --> 00:08:44,133
+Et la comptabilité se
+remplit toute seule :
+
+127
+00:08:44,133 --> 00:08:49,133
+chaque facture et chaque paiement génèrent
+leurs écritures, jusqu'à la balance, au
+
+128
+00:08:49,133 --> 00:08:51,633
+compte de résultat et au bilan.
+
+129
+00:08:51,633 --> 00:08:54,550
+Ces chiffres vous aident à décider :
+
+130
+00:08:54,550 --> 00:08:58,300
+quel service développer, quel produit
+commander, quel partenaire remercier.
+
+131
+00:08:59,300 --> 00:09:03,467
+Un assistant intelligent répond
+à vos questions en français :
+
+132
+00:09:03,467 --> 00:09:09,717
+vos chiffres du mois, les produits en
+stock bas, un rapport à générer, ou un
+
+133
+00:09:09,717 --> 00:09:11,383
+document scanné à importer.
+
+134
+00:09:11,383 --> 00:09:15,133
+Il vous fait gagner de
+précieuses minutes chaque jour.
+
+135
+00:09:15,133 --> 00:09:18,883
+Il s'appuie uniquement sur
+les données de votre centre.
+
+136
+00:09:20,300 --> 00:09:25,300
+Côté sécurité, chaque utilisateur a
+son propre compte et son rôle, médecin,
+
+137
+00:09:25,300 --> 00:09:29,883
+infirmière, laboratoire, pharmacie,
+accueil ou caisse, avec les droits qui vont
+
+138
+00:09:29,883 --> 00:09:30,300
+avec.
+
+139
+00:09:30,300 --> 00:09:32,383
+Les actions sensibles sont tracées.
+
+140
+00:09:32,383 --> 00:09:36,967
+Et Procura Santé fonctionne aussi
+sur téléphone et sur tablette :
+
+141
+00:09:36,967 --> 00:09:41,967
+il s'installe comme une application, et
+continue de travailler pendant une coupure
+
+142
+00:09:41,967 --> 00:09:42,800
+de connexion.
+
+143
+00:09:42,800 --> 00:09:48,633
+Les données saisies hors ligne sont envoyées
+dès que le réseau revient, sans rien
+
+144
+00:09:48,633 --> 00:09:49,883
+perdre ni ressaisir.
+
+145
+00:09:51,300 --> 00:09:56,717
+De l'accueil au suivi des patients,
+Procura Santé vous fait gagner du temps,
+
+146
+00:09:56,717 --> 00:10:01,717
+sécurise vos recettes et améliore
+la prise en charge de vos patients.
+
+147
+00:10:01,717 --> 00:10:05,467
+Contactez-nous dès aujourd'hui pour
+une démonstration dans votre centre.
+
+148
+00:10:05,467 --> 00:10:08,383
+Votre équipe sera prête en quelques jours.

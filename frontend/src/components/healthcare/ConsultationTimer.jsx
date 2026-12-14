@@ -107,31 +107,24 @@ const ConsultationTimer = ({ onStart, onEnd, initialStartTime = null, initialEnd
       <Paper
         elevation={0}
         sx={{
-          p: 1,
-          background: theme => endTime
-            ? alpha(theme.palette.success.main, 0.05)
-            : isRunning
-              ? alpha(theme.palette.error.main, 0.05)
-              : alpha(theme.palette.grey[500], 0.05),
+          px: 1.5,
+          py: 1,
+          bgcolor: 'background.paper',
           border: '1px solid',
-          borderColor: endTime
-            ? 'success.main'
-            : isRunning
-              ? 'error.main'
-              : 'divider',
-          borderRadius: 1
+          borderColor: isRunning && !endTime ? 'primary.main' : 'divider',
+          borderRadius: 1.5
         }}
       >
         <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between">
           <Stack direction="row" spacing={0.5} alignItems="center">
-            <TimerIcon sx={{ fontSize: 16, color: isRunning ? 'error.main' : endTime ? 'success.main' : 'text.secondary' }} />
+            <TimerIcon sx={{ fontSize: 16, color: isRunning && !endTime ? 'primary.main' : 'text.secondary' }} />
             <Typography
               variant="body2"
               fontWeight="700"
               sx={{
-                fontFamily: 'monospace',
+                fontVariantNumeric: 'tabular-nums',
                 fontSize: '0.875rem',
-                color: endTime ? 'success.main' : isRunning ? 'error.main' : 'text.primary'
+                color: 'text.primary'
               }}
             >
               {formatTime(elapsedSeconds)}
@@ -165,7 +158,7 @@ const ConsultationTimer = ({ onStart, onEnd, initialStartTime = null, initialEnd
           : isRunning
             ? 'error.main'
             : 'divider',
-        borderRadius: 2
+        borderRadius: 1.5
       }}
     >
       <Stack spacing={2}>

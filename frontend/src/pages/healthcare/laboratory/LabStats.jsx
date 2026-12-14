@@ -119,7 +119,7 @@ const LabStats = () => {
             <Grid container spacing={3} sx={{ mb: 4 }}>
                 {summaryCards.map((card, index) => (
                     <Grid item xs={12} sm={6} md={3} key={index}>
-                        <Paper elevation={0} sx={{ p: 3, border: '1px solid #e0e0e0', borderRadius: 2, height: '100%' }}>
+                        <Paper elevation={0} sx={{ p: 3, border: '1px solid #e0e0e0', borderRadius: 1.5, height: '100%' }}>
                             <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
                                 <Box sx={{ p: 1, borderRadius: 1, bgcolor: `${card.color}20`, color: card.color, mr: 2 }}>
                                     {card.icon}
@@ -139,7 +139,7 @@ const LabStats = () => {
             {/* Charts Row 1 */}
             <Grid container spacing={3} sx={{ mb: 4 }}>
                 <Grid item xs={12} md={8}>
-                    <Paper elevation={0} sx={{ p: 3, border: '1px solid #e0e0e0', borderRadius: 2, height: '400px' }}>
+                    <Paper elevation={0} sx={{ p: 3, border: '1px solid #e0e0e0', borderRadius: 1.5, height: '400px' }}>
                         <Typography variant="h6" gutterBottom sx={{ fontWeight: 'bold' }}>Évolution des Commandes (Semaine)</Typography>
                         <Box sx={{ height: '340px' }}>
                             <Line
@@ -167,7 +167,7 @@ const LabStats = () => {
                     </Paper>
                 </Grid>
                 <Grid item xs={12} md={4}>
-                    <Paper elevation={0} sx={{ p: 3, border: '1px solid #e0e0e0', borderRadius: 2, height: '400px' }}>
+                    <Paper elevation={0} sx={{ p: 3, border: '1px solid #e0e0e0', borderRadius: 1.5, height: '400px' }}>
                         <Typography variant="h6" gutterBottom sx={{ fontWeight: 'bold' }}>Distribution des Statuts</Typography>
                         <Box sx={{ height: '300px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
                             <Doughnut
@@ -194,7 +194,7 @@ const LabStats = () => {
             {/* Charts Row 2 */}
             <Grid container spacing={3}>
                 <Grid item xs={12} md={6}>
-                    <Paper elevation={0} sx={{ p: 3, border: '1px solid #e0e0e0', borderRadius: 2 }}>
+                    <Paper elevation={0} sx={{ p: 3, border: '1px solid #e0e0e0', borderRadius: 1.5 }}>
                         <Typography variant="h6" gutterBottom sx={{ fontWeight: 'bold' }}>Top 5 Examens</Typography>
                         <Box sx={{ height: '300px' }}>
                             <Bar
@@ -204,7 +204,7 @@ const LabStats = () => {
                                         label: 'Nombre de tests',
                                         data: stats.top_tests.map(t => t.count),
                                         backgroundColor: '#8B5CF6',
-                                        borderRadius: 4
+                                        borderRadius: 1.5
                                     }]
                                 }}
                                 options={{
@@ -219,7 +219,7 @@ const LabStats = () => {
                     </Paper>
                 </Grid>
                 <Grid item xs={12} md={6}>
-                    <Paper elevation={0} sx={{ p: 3, border: '1px solid #e0e0e0', borderRadius: 2 }}>
+                    <Paper elevation={0} sx={{ p: 3, border: '1px solid #e0e0e0', borderRadius: 1.5 }}>
                         <Typography variant="h6" gutterBottom sx={{ fontWeight: 'bold' }}>Revenus (Semaine)</Typography>
                         <Box sx={{ height: '300px' }}>
                             <Bar
@@ -230,7 +230,7 @@ const LabStats = () => {
                                             label: 'Revenu',
                                             data: stats.trends.revenue,
                                             backgroundColor: '#10B981',
-                                            borderRadius: 4
+                                            borderRadius: 1.5
                                         }
                                     ]
                                 }}

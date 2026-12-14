@@ -41,6 +41,8 @@ import {
     ListItem,
     ListItemText,
     ListItemButton,
+    ListItemIcon,
+    Menu,
     useTheme,
     useMediaQuery
 } from '@mui/material';
@@ -64,7 +66,8 @@ import {
     Check as CheckIcon,
     Settings as SettingsIcon,
     Edit as EditIcon,
-    Loyalty as LoyaltyIcon
+    Loyalty as LoyaltyIcon,
+    KeyboardArrowDown as ArrowDownIcon
 } from '@mui/icons-material';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -80,15 +83,34 @@ import RichTextEditor from '../../../components/RichTextEditor';
 import { formatDate, formatTime } from '../../../utils/formatters';
 import useCurrentUser from '../../../hooks/useCurrentUser';
 
+// Note du technicien repliée par défaut : l'éditeur riche n'apparaît que si une note existe
+// ou si l'utilisateur clique sur « Ajouter une note ». Allège fortement le tableau des résultats.
+const CompactNote = ({ value, onChange, placeholder, onExpand }) => {
+    const [open, setOpen] = useState(false);
+    const hasText = Boolean(value && value.replace(/<[^>]*>/g, '').trim());
+    if (!hasText && !open) {
+        return (
+            <Button size="small" variant="text" color="inherit" startIcon={<AddIcon fontSize="small" />}
+                onClick={() => setOpen(true)} sx={{ color: 'text.secondary', fontSize: '0.75rem', px: 0.5, whiteSpace: 'nowrap', minWidth: 0 }}>
+                Note
+            </Button>
+        );
+    }
+    return (
+        <RichTextEditor value={value} onChange={onChange} placeholder={placeholder} minHeight={40} simple onExpand={onExpand} />
+    );
+};
+
 // Status display labels
 // Couleurs par etat d'examen. Volontairement les memes familles que les statuts
 // de commande (gris -> orange -> bleu -> vert) pour qu'on lise la meme
 // progression a l'echelle de la ligne et a l'echelle de la commande.
 const ITEM_STATES = {
-    verified:  { label: 'Validé',         color: '#16a34a', bg: '#f0fdf4', chip: 'success' },
-    resulted:  { label: 'Résultat saisi', color: '#2563eb', bg: '#eff6ff', chip: 'info' },
-    collected: { label: 'Prélevé',        color: '#f59e0b', bg: '#fffbeb', chip: 'warning' },
-    pending:   { label: 'À prélever',     color: '#9ca3af', bg: '#f9fafb', chip: 'default' },
+    // Fond neutre : seule la bordure gauche (3px) et la pastille portent la couleur d'état.
+    verified:  { label: 'Validé',         color: '#16a34a', bg: 'transparent', chip: 'success' },
+    resulted:  { label: 'Résultat saisi', color: '#2563eb', bg: 'transparent', chip: 'info' },
+    collected: { label: 'Prélevé',        color: '#d97706', bg: 'transparent', chip: 'warning' },
+    pending:   { label: 'À prélever',     color: '#94a3b8', bg: 'transparent', chip: 'default' },
 };
 
 const getStatusLabel = (status) => {
@@ -382,6 +404,7 @@ const LabOrderDetail = () => {
 
     const [loading, setLoading] = useState(true);
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+    const [docsMenuAnchor, setDocsMenuAnchor] = useState(null);
     const [order, setOrder] = useState(null);
     const [collectingItemId, setCollectingItemId] = useState(null);
     const [verifyingItemId, setVerifyingItemId] = useState(null);
@@ -1139,7 +1162,7 @@ const LabOrderDetail = () => {
                                     />
                                 </Box>
 
-                                <TableContainer component={Paper} elevation={0} sx={{ borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+                                <TableContainer component={Paper} elevation={0} sx={{ borderRadius: 1.5, border: '1px solid', borderColor: 'divider' }}>
                                     <Table>
                                         <TableHead>
                                             <TableRow>
@@ -1209,7 +1232,7 @@ const LabOrderDetail = () => {
 
                                 {/* Summary */}
                                 {selectedTests.length > 0 && (
-                                    <Box sx={{ mt: 3, p: 2, bgcolor: 'primary.50', borderRadius: 2 }}>
+                                    <Box sx={{ mt: 3, p: 2, bgcolor: 'primary.50', borderRadius: 1.5 }}>
                                         <Grid container spacing={2}>
                                             <Grid item xs={12} sm={4}>
                                                 <Typography variant="body2" color="text.secondary">Tests sélectionnés</Typography>
@@ -1282,91 +1305,72 @@ const LabOrderDetail = () => {
     return (
         <Box>
             {/* Header */}
-            <Box sx={{ mb: isMobile ? 2 : 3 }}>
-                {/* Top: back + title */}
-                <Box sx={{ display: 'flex', alignItems: 'center', mb: isMobile ? 1.5 : 2, flexWrap: 'wrap', gap: 1 }}>
-                    <Button size={isMobile ? 'small' : 'medium'} startIcon={<ArrowBackIcon />} onClick={() => navigate(-1)}>
-                        Retour
-                    </Button>
-                    <Typography variant={isMobile ? 'h6' : 'h4'} component="h1" sx={{ fontWeight: 600, flex: 1 }}>
-                        #{order.order_number}
-                    </Typography>
+            <Box sx={{ mb: 2 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', mb: 1.5, flexWrap: 'wrap', gap: 1 }}>
+                    <IconButton size="small" onClick={() => navigate(-1)} title="Retour">
+                        <ArrowBackIcon fontSize="small" />
+                    </IconButton>
+                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                        <Typography variant="caption" color="text.secondary" component="div">Demande d'analyses</Typography>
+                        <Typography component="h2" sx={{ fontWeight: 600, fontSize: { xs: '1.125rem', sm: '1.25rem' }, lineHeight: 1.3 }}>
+                            {order.order_number}
+                        </Typography>
+                    </Box>
                     {order.is_subcontracted && (
                         <Chip
                             label={isMobile ? 'Sous-traité' : `Sous-traité — ${order.subcontractor_name || 'Laboratoire externe'}`}
-                            color="secondary"
                             variant="outlined"
                             size="small"
-                            sx={{ fontWeight: 600 }}
                         />
                     )}
                 </Box>
-                {/* Action buttons — wrap on mobile */}
+                {/* Actions : documents regroupés dans un menu, actions du flux visibles */}
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                    {isAdmin && (
-                        <Button
-                            variant="outlined"
-                            color="error"
-                            startIcon={<DeleteIcon />}
-                            onClick={() => setDeleteDialogOpen(true)}
-                            size={isMobile ? 'small' : 'medium'}
-                        >
-                            Supprimer
-                        </Button>
-                    )}
-                    {order.status === 'in_progress' && (
-                        <Button data-testid="lab-detail-btn-report-provisional" variant="outlined" color="warning" startIcon={<PdfIcon />} onClick={() => handleOpenPrintModal('report')} size={isMobile ? 'small' : 'medium'}>
-                            {isMobile ? 'Prov.' : 'Rapport Provisoire'}
-                        </Button>
-                    )}
-                    {['completed', 'results_ready', 'results_delivered'].includes(order.status) && (
-                        <Button data-testid="lab-detail-btn-report" variant="outlined" startIcon={<PdfIcon />} onClick={() => handleOpenPrintModal('report')} size={isMobile ? 'small' : 'medium'}>
-                            {isMobile ? 'Rapport' : 'Rapport Complet'}
-                        </Button>
-                    )}
-
                     {!isNewOrder && (
                         <>
                             <Button
-                                data-testid="lab-detail-btn-receipt"
                                 variant="outlined"
-                                color="primary"
-                                startIcon={<ReceiptIcon />}
-                                onClick={() => handleOpenPrintModal('receipt')}
-                                size={isMobile ? 'small' : 'medium'}
+                                color="inherit"
+                                startIcon={<PrintIcon />}
+                                endIcon={<ArrowDownIcon />}
+                                onClick={(e) => setDocsMenuAnchor(e.currentTarget)}
+                                size="small"
+                                sx={{ borderColor: 'divider' }}
                             >
-                                {isMobile ? 'Reçu' : 'Imprimer Reçu'}
+                                Documents
                             </Button>
-
-                            <Tooltip title="Heures de prélèvement de chaque test">
-                                <Button
-                                    variant="outlined"
-                                    startIcon={<ScheduleIcon />}
-                                    onClick={() => setCollectionsOpen(true)}
-                                    size={isMobile ? 'small' : 'medium'}
-                                >
-                                    {isMobile ? 'Prélèv.' : 'Prélèvements'}
-                                </Button>
-                            </Tooltip>
-
-                            <Button data-testid="lab-detail-btn-labels" variant="outlined" startIcon={<PrintIcon />} onClick={() => handleOpenPrintModal('tube_labels')} size={isMobile ? 'small' : 'medium'}>
-                                {isMobile ? 'Étiquettes' : 'Étiquettes Thermiques'}
-                            </Button>
-
-                            {order.lab_invoice && (
-                                <Button
-                                    variant="outlined"
-                                    color="success"
-                                    startIcon={<InvoiceIcon />}
-                                    onClick={() => navigate(`/invoices/${order.lab_invoice.id}`)}
-                                    size={isMobile ? 'small' : 'medium'}
-                                >
-                                    {isMobile ? 'Facture' : 'Voir Facture'}
-                                </Button>
-                            )}
-
-                            {/* La bascule carte privilege reste sur la facture : elle n'a
-                                pas sa place dans le detail d'une commande labo. */}
+                            <Menu anchorEl={docsMenuAnchor} open={Boolean(docsMenuAnchor)} onClose={() => setDocsMenuAnchor(null)}>
+                                {order.status === 'in_progress' && (
+                                    <MenuItem data-testid="lab-detail-btn-report-provisional" onClick={() => { setDocsMenuAnchor(null); handleOpenPrintModal('report'); }}>
+                                        <ListItemIcon><PdfIcon fontSize="small" /></ListItemIcon>Rapport provisoire
+                                    </MenuItem>
+                                )}
+                                {['completed', 'results_ready', 'results_delivered'].includes(order.status) && (
+                                    <MenuItem data-testid="lab-detail-btn-report" onClick={() => { setDocsMenuAnchor(null); handleOpenPrintModal('report'); }}>
+                                        <ListItemIcon><PdfIcon fontSize="small" /></ListItemIcon>Compte rendu complet
+                                    </MenuItem>
+                                )}
+                                <MenuItem data-testid="lab-detail-btn-receipt" onClick={() => { setDocsMenuAnchor(null); handleOpenPrintModal('receipt'); }}>
+                                    <ListItemIcon><ReceiptIcon fontSize="small" /></ListItemIcon>Reçu
+                                </MenuItem>
+                                <MenuItem onClick={() => { setDocsMenuAnchor(null); setCollectionsOpen(true); }}>
+                                    <ListItemIcon><ScheduleIcon fontSize="small" /></ListItemIcon>Heures de prélèvement
+                                </MenuItem>
+                                <MenuItem data-testid="lab-detail-btn-labels" onClick={() => { setDocsMenuAnchor(null); handleOpenPrintModal('tube_labels'); }}>
+                                    <ListItemIcon><QrCodeIcon fontSize="small" /></ListItemIcon>Étiquettes des tubes
+                                </MenuItem>
+                                {order.lab_invoice && (
+                                    <MenuItem onClick={() => { setDocsMenuAnchor(null); navigate(`/invoices/${order.lab_invoice.id}`); }}>
+                                        <ListItemIcon><InvoiceIcon fontSize="small" /></ListItemIcon>Voir la facture
+                                    </MenuItem>
+                                )}
+                                {isAdmin && <Divider />}
+                                {isAdmin && (
+                                    <MenuItem onClick={() => { setDocsMenuAnchor(null); setDeleteDialogOpen(true); }} sx={{ color: 'error.main' }}>
+                                        <ListItemIcon><DeleteIcon fontSize="small" color="error" /></ListItemIcon>Supprimer la demande
+                                    </MenuItem>
+                                )}
+                            </Menu>
                         </>
                     )}
 
@@ -1376,17 +1380,16 @@ const LabOrderDetail = () => {
                         <Button
                             data-testid="lab-detail-btn-analyze"
                             variant="contained"
-                            color="info"
                             startIcon={<ScienceIcon />}
                             onClick={() => handleStatusUpdate('start_processing')}
-                            size={isMobile ? 'small' : 'medium'}
+                            size="small"
                         >
                             Analyser
                         </Button>
                     )}
 
                     {canEdit && (
-                        <Button data-testid="lab-detail-btn-save-results" variant="contained" startIcon={<SaveIcon />} onClick={saveResults} size={isMobile ? 'small' : 'medium'}>
+                        <Button data-testid="lab-detail-btn-save-results" variant="outlined" startIcon={<SaveIcon />} onClick={saveResults} size="small">
                             Enregistrer
                         </Button>
                     )}
@@ -1397,7 +1400,7 @@ const LabOrderDetail = () => {
                         commande sans avoir tout rempli ni tout preleve. Les tests vides sont
                         listes dans la confirmation avant validation. */}
                     {(order.items?.length > 0) && !verifyLocked && (
-                        <Button data-testid="lab-detail-btn-validate-results" variant="contained" color="success" startIcon={<VerifyIcon />} onClick={finalizeOrder} size={isMobile ? 'small' : 'medium'}>
+                        <Button data-testid="lab-detail-btn-validate-results" variant="contained" startIcon={<VerifyIcon />} onClick={finalizeOrder} size="small">
                             Valider
                         </Button>
                     )}
@@ -1408,25 +1411,25 @@ const LabOrderDetail = () => {
                             color="primary"
                             startIcon={<SendIcon />}
                             onClick={() => handleStatusUpdate('deliver')}
-                            size={isMobile ? 'small' : 'medium'}
+                            size="small"
                         >
-                            {isMobile ? 'Remettre' : 'Remettre Résultats'}
+                            {isMobile ? 'Remettre' : 'Remettre les résultats'}
                         </Button>
                     )}
 
                     {['results_ready', 'results_delivered'].includes(order.status) && (
-                        <Button variant="outlined" color="warning" onClick={invalidateOrder} size={isMobile ? 'small' : 'medium'}>
+                        <Button variant="text" color="inherit" onClick={invalidateOrder} size="small">
                             Remettre en analyse
                         </Button>
                     )}
                 </Box>
             </Box>
 
-            <Grid container spacing={3} sx={{ mb: 3 }}>
+            <Grid container spacing={2} sx={{ mb: 2 }}>
                 <Grid item xs={12} md={4}>
-                    <Card>
+                    <Card variant="outlined" sx={{ height: '100%' }}>
                         <CardContent>
-                            <Typography variant="h6" gutterBottom>Patient</Typography>
+                            <Typography variant="caption" color="text.secondary" display="block">Patient</Typography>
                             <Typography
                                 variant="body1" fontWeight="bold"
                                 sx={{ cursor: 'pointer', width: 'fit-content', '&:hover': { textDecoration: 'underline' } }}
@@ -1448,20 +1451,19 @@ const LabOrderDetail = () => {
                     </Card>
                 </Grid>
                 <Grid item xs={12} md={8}>
-                    <Card>
+                    <Card variant="outlined" sx={{ height: '100%' }}>
                         <CardContent>
-                            <Typography variant="h6" gutterBottom>Statut & Priorité</Typography>
                             <Grid container spacing={2}>
                                 <Grid item xs={6}>
-                                    <Typography variant="caption" color="text.secondary">Statut Actuel</Typography>
+                                    <Typography variant="caption" color="text.secondary">Statut</Typography>
                                     <Box sx={{ mt: 0.5 }}>
-                                        <Chip label={getStatusLabel(order.status)} color={getStatusColor(order.status)} />
+                                        <Chip size="small" label={getStatusLabel(order.status)} color={getStatusColor(order.status)} variant="outlined" />
                                     </Box>
                                 </Grid>
                                 <Grid item xs={6}>
                                     <Typography variant="caption" color="text.secondary">Priorité</Typography>
                                     <Box sx={{ mt: 0.5 }}>
-                                        <Chip label={getPriorityLabel(order.priority)} color={getPriorityColor(order.priority)} />
+                                        <Chip size="small" label={getPriorityLabel(order.priority)} color={getPriorityColor(order.priority)} variant="outlined" />
                                     </Box>
                                 </Grid>
                                 {/* Timestamps des étapes du workflow */}
@@ -1472,14 +1474,14 @@ const LabOrderDetail = () => {
                                         </Typography>
                                         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, pl: 1, borderLeft: '2px solid', borderColor: 'divider' }}>
                                             <Box display="flex" alignItems="baseline" gap={1}>
-                                                <Typography variant="caption" color="text.secondary" sx={{ minWidth: 130 }}>📋 Commande créée</Typography>
+                                                <Typography variant="caption" color="text.secondary" sx={{ minWidth: 130 }}>Commande créée</Typography>
                                                 <Typography variant="body2" fontWeight="600">
                                                     {formatDate(order.order_date || order.created_at)} {formatTime(order.order_date || order.created_at)}
                                                 </Typography>
                                             </Box>
                                             {order.sample_collected_at && (
                                                 <Box display="flex" alignItems="baseline" gap={1}>
-                                                    <Typography variant="caption" color="text.secondary" sx={{ minWidth: 130 }}>🧪 Prélevé le</Typography>
+                                                    <Typography variant="caption" color="text.secondary" sx={{ minWidth: 130 }}>Prélevé le</Typography>
                                                     <Typography variant="body2" fontWeight="600">
                                                         {formatDate(order.sample_collected_at)} à {formatTime(order.sample_collected_at)}
                                                         {order.sample_collected_by_name && (
@@ -1490,7 +1492,7 @@ const LabOrderDetail = () => {
                                             )}
                                             {order.results_completed_at && (
                                                 <Box display="flex" alignItems="baseline" gap={1}>
-                                                    <Typography variant="caption" color="text.secondary" sx={{ minWidth: 130 }}>📝 Résultats saisis le</Typography>
+                                                    <Typography variant="caption" color="text.secondary" sx={{ minWidth: 130 }}>Résultats saisis le</Typography>
                                                     <Typography variant="body2" fontWeight="600">
                                                         {formatDate(order.results_completed_at)} à {formatTime(order.results_completed_at)}
                                                         {order.results_entered_by_name && (
@@ -1501,7 +1503,7 @@ const LabOrderDetail = () => {
                                             )}
                                             {order.results_verified_at && (
                                                 <Box display="flex" alignItems="baseline" gap={1}>
-                                                    <Typography variant="caption" color="text.secondary" sx={{ minWidth: 130 }}>✅ Validé le</Typography>
+                                                    <Typography variant="caption" color="text.secondary" sx={{ minWidth: 130 }}>Validé le</Typography>
                                                     <Typography variant="body2" fontWeight="600">
                                                         {formatDate(order.results_verified_at)} à {formatTime(order.results_verified_at)}
                                                         {order.results_verified_by_name && (
@@ -1535,8 +1537,8 @@ const LabOrderDetail = () => {
                         <Typography variant="caption" color="text.secondary">étape {getActiveStep(order.status) + 1}/{WORKFLOW_STEPS.length}</Typography>
                     </Box>
                 ) : (
-                    <Card sx={{ mb: 3 }}>
-                        <CardContent sx={{ py: 2 }}>
+                    <Card variant="outlined" sx={{ mb: 2 }}>
+                        <CardContent sx={{ py: 1.5, '&:last-child': { pb: 1.5 } }}>
                             <Stepper activeStep={getActiveStep(order.status)} alternativeLabel>
                                 {WORKFLOW_STEPS.map((step) => (
                                     <Step key={step.status} completed={getActiveStep(order.status) > WORKFLOW_STEPS.findIndex(s => s.status === step.status)}>
@@ -1558,15 +1560,15 @@ const LabOrderDetail = () => {
                 const collectedCount = order.items.filter(it => it.sample_collected_at).length;
                 const totalCount = order.items.length;
                 return (
-                    <Card sx={{ mb: 2, borderColor: 'warning.main', borderWidth: 1, borderStyle: 'solid' }}>
+                    <Card variant="outlined" sx={{ mb: 2 }}>
                         <CardContent>
                             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: 1.5 }}>
-                                <Typography variant="subtitle1" fontWeight={700}>
+                                <Typography variant="body2" fontWeight={600}>
                                     Prélèvement par test ({collectedCount}/{totalCount})
                                 </Typography>
                                 {collectedCount < totalCount && (
                                     <Button
-                                        variant="contained" color="warning" size="small"
+                                        variant="contained" size="small"
                                         startIcon={<ColorizeIcon />}
                                         onClick={() => handleStatusUpdate('collect_sample')}
                                     >
@@ -1579,7 +1581,7 @@ const LabOrderDetail = () => {
                                     <Box key={item.id} sx={{
                                         display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                                         py: 0.75, px: 1, borderRadius: 1,
-                                        bgcolor: item.sample_collected_at ? 'success.50' : 'action.hover'
+                                        border: '1px solid', borderColor: 'divider'
                                     }}>
                                         <Typography variant="body2" fontWeight={600}>{item.test_name}</Typography>
                                         {item.sample_collected_at ? (
@@ -1589,7 +1591,7 @@ const LabOrderDetail = () => {
                                             />
                                         ) : (
                                             <Button
-                                                size="small" variant="outlined" color="warning"
+                                                size="small" variant="outlined"
                                                 disabled={collectingItemId === item.id}
                                                 startIcon={collectingItemId === item.id ? <CircularProgress size={14} /> : <ColorizeIcon fontSize="small" />}
                                                 onClick={() => handleCollectItem(item.id)}
@@ -1608,22 +1610,22 @@ const LabOrderDetail = () => {
             {/* Workflow guidance message */}
             {['pending', 'sample_collected'].includes(order.status) && (
                 <Alert severity="info" sx={{ mb: 2 }}>
-                    Prélevez chaque test individuellement ci-dessus (ou "Tout prélever"). Chaque test devient saisissable dès qu'IL est prélevé — pas besoin d'attendre que tous les autres tests de la commande le soient aussi.
+                    Prélevez chaque test (ou « Tout prélever ») : un test devient saisissable dès qu'il est prélevé.
                 </Alert>
             )}
             {order.status === 'in_progress' && (
                 <Alert severity="info" sx={{ mb: 2 }}>
-                    <strong>Étape 3 :</strong> Analyse en cours. Saisissez les résultats ci-dessous puis cliquez sur "Enregistrer" pour sauvegarder ou "Valider" pour finaliser.
+                    Analyse en cours : saisissez les résultats ci-dessous, puis « Enregistrer » ou « Valider ».
                 </Alert>
             )}
             {order.status === 'completed' && (
-                <Alert severity="success" sx={{ mb: 2 }}>
-                    <strong>Étape 4 :</strong> Résultats saisis. Vous pouvez encore les modifier. Cliquez sur "Valider" pour les finaliser.
+                <Alert severity="info" sx={{ mb: 2 }}>
+                    Résultats saisis : vous pouvez encore les modifier, puis « Valider » pour les finaliser.
                 </Alert>
             )}
             {order.status === 'results_ready' && (
                 <Alert severity="success" sx={{ mb: 2 }}>
-                    <strong>Étape 5 :</strong> Résultats validés et prêts. Cliquez sur "Remettre Résultats" pour marquer comme remis au patient. Vous pouvez aussi "Invalider" pour revenir en mode édition.
+                    Résultats validés : « Remettre les résultats » quand le patient les récupère, ou « Remettre en analyse » pour corriger.
                 </Alert>
             )}
             {order.status === 'results_delivered' && (
@@ -1637,7 +1639,7 @@ const LabOrderDetail = () => {
                     ← Faites glisser le tableau pour voir toutes les colonnes →
                 </Typography>
             )}
-            <TableContainer component={Paper} elevation={0} sx={{ borderRadius: 3, mb: 3, overflowX: 'auto' }}>
+            <TableContainer component={Paper} elevation={0} sx={{ borderRadius: 1.5, mb: 3, overflowX: 'auto' }}>
                 <Table size={isMobile ? 'small' : 'medium'}>
                     <TableHead>
                         <TableRow>
@@ -1865,12 +1867,10 @@ const LabOrderDetail = () => {
                                                 ))}
                                                 {/* Optional notes for compound tests */}
                                                 {itemEditable && (
-                                                    <RichTextEditor
+                                                    <CompactNote
                                                         value={results[item.id]?.technician_notes || ''}
                                                         onChange={(val) => handleResultChange(item.id, 'technician_notes', val)}
                                                         placeholder="Commentaires du technicien (optionnel)"
-                                                        minHeight={40}
-                                                        simple={true}
                                                         onExpand={() => openWysiwygModal(item.id, 'technician_notes', `Notes — ${item.test_name}`)}
                                                     />
                                                 )}
@@ -1895,22 +1895,20 @@ const LabOrderDetail = () => {
                                     <TableRow key={item.id}>
                                         <TableCell colSpan={8} sx={{ p: 0, borderBottom: `2px solid ${etatLarge.color}` }}>
                                             <Box sx={{ 
-                                                p: 3, 
+                                                p: 2,
                                                 bgcolor: etatLarge.bg,
-                                                borderLeft: `10px solid ${etatLarge.color}`,
-                                                m: 1,
-                                                borderRadius: '0 8px 8px 0',
-                                                boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'
+                                                borderLeft: `3px solid ${etatLarge.color}`,
+                                                m: 1
                                             }}>
                                                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, borderBottom: '1px solid #e5e7eb', pb: 1 }}>
                                                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                                                        <Typography variant="h6" fontWeight="800" sx={{ mr: 2, color: '#1e3a8a', textTransform: 'uppercase', letterSpacing: 1 }}>
+                                                        <Typography variant="body1" fontWeight={600} sx={{ mr: 2 }}>
                                                             {item.test_name}
                                                         </Typography>
                                                         <Chip
                                                             label={item.category_name}
                                                             size="small"
-                                                            sx={{ bgcolor: '#dbeafe', color: '#1e40af', fontWeight: 700, mr: 1 }}
+                                                            variant="outlined" sx={{ mr: 1 }}
                                                         />
                                                         <Chip
                                                             label={etatLarge.label}
@@ -1981,7 +1979,7 @@ const LabOrderDetail = () => {
                                                                 </Box>
                                                             </Box>
                                                         ) : (
-                                                            <Paper elevation={0} sx={{ p: 3, minHeight: 150, bgcolor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 2 }}>
+                                                            <Paper elevation={0} sx={{ p: 3, minHeight: 150, bgcolor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 1.5 }}>
                                                                 <Typography
                                                                     component="div"
                                                                     dangerouslySetInnerHTML={{ __html: item.result_value || '<em style="color:#9ca3af">Aucun rapport saisi pour le moment.</em>' }}
@@ -2065,7 +2063,7 @@ const LabOrderDetail = () => {
                                         value={results[item.id]?.result_value || ''}
                                         onChange={(val) => handleResultChange(item.id, 'result_value', val)}
                                         placeholder="Entrer valeur"
-                                        minHeight={60}
+                                        minHeight={36}
                                         simple={true}
                                         onExpand={() => openWysiwygModal(item.id, 'result_value', `Résultat — ${item.test_name}`)}
                                     />
@@ -2095,7 +2093,7 @@ const LabOrderDetail = () => {
                                             onClick={() => handleSaveAsTemplate(item.id)}
                                             disabled={!results[item.id]?.result_value}
                                         >
-                                            Enr. Modèle
+                                            Enregistrer comme modèle
                                         </Button>
                                     </Box>
                                 </Box>
@@ -2109,11 +2107,10 @@ const LabOrderDetail = () => {
                             );
 
                             const notesField = itemEditable ? (
-                                <RichTextEditor
+                                <CompactNote
                                     value={results[item.id]?.technician_notes || ''}
                                     onChange={(val) => handleResultChange(item.id, 'technician_notes', val)}
                                     placeholder="Commentaires du technicien"
-                                    minHeight={60}
                                     onExpand={() => openWysiwygModal(item.id, 'technician_notes', `Notes — ${item.test_name}`)}
                                 />
                             ) : (
@@ -2159,7 +2156,7 @@ const LabOrderDetail = () => {
                                     <TableRow key={item.id}>
                                         <TableCell
                                             colSpan={8}
-                                            sx={{ p: 1.5, borderLeft: `4px solid ${etatMobile.color}`, bgcolor: etatMobile.bg }}
+                                            sx={{ p: 1.5, borderLeft: `3px solid ${etatMobile.color}`, bgcolor: etatMobile.bg }}
                                         >
                                             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 1, mb: 1 }}>
                                                 <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 0.5 }}>
@@ -2220,8 +2217,9 @@ const LabOrderDetail = () => {
                                 <TableRow
                                     key={item.id}
                                     sx={{
-                                        borderLeft: `4px solid ${etat.color}`,
+                                        borderLeft: `3px solid ${etat.color}`,
                                         bgcolor: etat.bg,
+                                        '& > td': { verticalAlign: 'top', py: 1 },
                                     }}
                                 >
                                     <TableCell>
@@ -2231,9 +2229,8 @@ const LabOrderDetail = () => {
                                                 label={etat.label}
                                                 size="small"
                                                 sx={{
-                                                    height: 18, fontSize: '0.65rem', fontWeight: 700,
-                                                    color: etat.color, bgcolor: '#fff',
-                                                    border: `1px solid ${etat.color}`,
+                                                    height: 18, fontSize: '0.65rem', fontWeight: 600,
+                                                    color: etat.color, bgcolor: `${etat.color}1a`,
                                                 }}
                                             />
                                             <Tooltip title="Configurer l'unite et le facteur de conversion">
@@ -2271,11 +2268,11 @@ const LabOrderDetail = () => {
             </TableContainer>
 
             {/* Biologist Diagnosis Section */}
-            <Card sx={{ mb: 3, bgcolor: '#f8f9fa', border: '2px solid #2563eb' }}>
+            <Card variant="outlined" sx={{ mb: 2 }}>
                 <CardContent>
                     <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-                        <Typography variant="h6" color="primary" sx={{ fontWeight: 600 }}>
-                            Diagnostic du Biologiste
+                        <Typography variant="body1" sx={{ fontWeight: 600 }}>
+                            Diagnostic du biologiste
                         </Typography>
                         {order.diagnosed_by_name && (
                             <Chip

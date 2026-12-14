@@ -1,23 +1,25 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import Mascot from '../../components/Mascot';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Box, Typography, Tabs, Tab, Chip, TextField, InputAdornment, Button, IconButton, Tooltip,
   Card, CardContent, Table, TableHead, TableRow, TableCell, TableBody, TableContainer, Paper,
   Pagination, CircularProgress, Dialog, DialogTitle, DialogContent, DialogActions,
   ToggleButton, ToggleButtonGroup, MenuItem, FormControlLabel, Switch, Stack, Badge,
-  useMediaQuery, useTheme, Alert,
+  useMediaQuery, useTheme, Alert, Menu, ListItemIcon, ListItemText, Divider,
 } from '@mui/material';
 import {
-  Groups as GroupsIcon,
   Search as SearchIcon,
   WhatsApp as WhatsAppIcon,
   Phone as PhoneIcon,
   FilterList as FilterIcon,
   Download as DownloadIcon,
-  Settings as SettingsIcon,
+  SettingsOutlined as SettingsIcon,
   ChatBubbleOutline as RelanceIcon,
   Cake as CakeIcon,
   CloudDownload as ToutIcon,
+  Description as RapportIcon,
+  KeyboardArrowDown as FlecheIcon,
 } from '@mui/icons-material';
 import { useSnackbar } from 'notistack';
 import MonthlyReportButton from '../../components/crm/MonthlyReportButton';
@@ -35,47 +37,50 @@ import { useModules } from '../../contexts/ModuleContext';
 
 const TAILLE_PAGE = 30;
 
-// Deux onglets, mêmes composants : « À suivre » regroupe ce qu'on peut faire
-// aujourd'hui (rappeler, souhaiter, relancer) ; « Patients » est la liste complète.
-const ONGLETS = {
-  suivre: {
-    label: 'À suivre',
-    segments: ['golden', 'not_back_60', 'to_call_back', 'revisit_due', 'awaited', 'promised_missing', 'new_month', 'vaccine_due', 'birthday_week', 'birthday_last_week', 'loyal'],
-    defaut: 'golden',
-  },
-  patients: {
-    label: 'Patients',
-    segments: ['all', 'never_billed', 'no_origin'],
-    defaut: 'all',
-  },
-  // Fiches bien ou mal renseignées, et par qui (administrateurs).
-  qualite: {
-    label: 'Qualité des fiches',
-    segments: [],
-    defaut: 'all',
-  },
-  // Les actions de terrain et leurs résultats.
-  campagnes: {
-    label: 'Campagnes',
-    segments: [],
-    defaut: 'all',
-  },
-  // Relances, campagnes, provenance, montée en gamme (montants réservés aux administrateurs).
-  stats: {
-    label: 'Statistiques',
-    segments: [],
-    defaut: 'all',
-  },
-  // Pas une liste de patients : les gens passés au centre, avec ou sans facture.
-  passages: {
-    label: 'Passages',
-    segments: [],
-    defaut: 'all',
-  },
-};
+/*
+ * Architecture du Suivi patients (4 onglets) :
+ *  - « À faire aujourd'hui » : les listes de travail, rangées en trois familles
+ *    (À relancer / Prévention et attentions / Fiches à compléter + bilan de qualité).
+ *  - « Patients » : la liste complète avec recherche et filtres, et les passages notés au comptoir.
+ *  - « Relances et campagnes » : les campagnes et le résultat des relances.
+ *  - « Statistiques » : vue d'ensemble, équipe et caisse, provenance et fidélité, ventes, parcours.
+ * Les réglages (motifs, provenances) sont dans une seule fenêtre ; les exports dans un seul menu.
+ */
+const ONGLETS = [
+  { value: 'aujourdhui', label: "À faire aujourd'hui", aide: 'Les patients à contacter aujourd\'hui : un message WhatsApp ou un appel, et la relance est notée.' },
+  { value: 'patients', label: 'Patients', aide: 'Tous les patients suivis, avec recherche et filtres, et les passages notés au comptoir.' },
+  { value: 'relances', label: 'Relances et campagnes', aide: 'Vos campagnes (porte-à-porte, réseaux, dépistages) et ce que rapportent les relances.' },
+  { value: 'stats', label: 'Statistiques', aide: 'Les chiffres du centre sur la période de votre choix.' },
+];
 
-// Onglets qui affichent la liste des patients (les autres ont leur propre écran).
-const ONGLETS_LISTE = ['suivre', 'patients'];
+// Les listes de travail, regroupées par famille.
+const FAMILLES = [
+  {
+    code: 'relancer', label: 'À relancer',
+    aide: 'Du plus utile au moins urgent : patients venus il y a 3 à 6 semaines, rappels promis, rendez-vous manqués.',
+    segments: ['golden', 'to_call_back', 'promised_missing', 'awaited', 'revisit_due', 'not_back_60'],
+  },
+  {
+    code: 'prevention', label: 'Prévention et attentions', court: 'Prévention',
+    aide: 'Vaccins à rappeler, anniversaires à souhaiter, nouveaux patients à remercier.',
+    segments: ['vaccine_due', 'birthday_week', 'birthday_last_week', 'new_month'],
+  },
+  {
+    code: 'fiches', label: 'Fiches à compléter', court: 'Fiches',
+    aide: 'Fiches sans provenance ou jamais facturées, et le bilan de ce qui manque dans les fiches.',
+    segments: ['no_origin', 'never_billed', 'qualite'],
+  },
+];
+const FAMILLE_DE = Object.fromEntries(FAMILLES.flatMap((f) => f.segments.map((s) => [s, f.code])));
+const SEGMENTS_PATIENTS = ['all', 'loyal'];
+
+// Chiffres du jour en tête de l'onglet « À faire aujourd'hui » (un clic ouvre la liste).
+const CHIFFRES_DU_JOUR = [
+  { code: 'golden', label: 'À relancer maintenant', aide: 'Venus il y a 3 à 6 semaines' },
+  { code: 'to_call_back', label: 'À rappeler', aide: 'Rappel promis lors d\'une relance' },
+  { code: 'vaccine_due', label: 'Vaccins à rappeler', aide: 'Dose suivante due' },
+  { code: 'birthday_week', label: 'Anniversaires', aide: 'Cette semaine' },
+];
 
 // Motif de relance proposé d'office selon la liste dans laquelle on travaille.
 const MOTIF_PAR_SEGMENT = {
@@ -90,7 +95,6 @@ const MOTIF_PAR_SEGMENT = {
   birthday_last_week: 'Vœux / anniversaire',
 };
 
-const COULEUR_ETAT = { came: 'success', waiting: 'info', missed: 'warning' };
 const TEXTE_ETAT = { came: 'venu', waiting: 'attendu', missed: 'pas venu' };
 
 const MODELES_MESSAGE = {
@@ -176,8 +180,12 @@ export default function SuiviPatients() {
   // un compte limité au suivi (commerciale) voit la liste, pas les dossiers.
   const peutOuvrirDossier = hasModule('patients');
 
-  const [onglet, setOnglet] = useState('suivre');
-  const [segment, setSegment] = useState(ONGLETS.suivre.defaut);
+  const [params, setParams] = useSearchParams();
+  const ongletUrl = params.get('onglet');
+  const onglet = ONGLETS.some((o) => o.value === ongletUrl) ? ongletUrl : 'aujourdhui';
+  const [segment, setSegment] = useState(onglet === 'patients' ? 'all' : 'golden');
+  const [vuePatients, setVuePatients] = useState('liste'); // liste | passages
+  const [menuExport, setMenuExport] = useState(null);
   const [recherche, setRecherche] = useState('');
   const [rechercheDiff, setRechercheDiff] = useState('');
   const [page, setPage] = useState(1);
@@ -226,23 +234,31 @@ export default function SuiviPatients() {
     }
   }, [parametres, enqueueSnackbar]);
 
-  useEffect(() => { if (ONGLETS_LISTE.includes(onglet)) charger(); }, [charger, onglet]);
+  // La liste de patients n'est chargée que là où elle s'affiche.
+  const vueListe = (onglet === 'aujourdhui' && segment !== 'qualite') || (onglet === 'patients' && vuePatients === 'liste');
+  useEffect(() => { if (vueListe) charger(); }, [charger, vueListe]);
+  // Les compteurs des listes servent aussi quand on regarde le bilan des fiches.
+  useEffect(() => {
+    if (!donnees && onglet === 'aujourdhui' && segment === 'qualite') {
+      crmAPI.listPatients({ segment: 'all', page_size: 1 }).then(setDonnees).catch(() => {});
+    }
+  }, [donnees, onglet, segment]);
 
   // Un passage vient d'être enregistré (bouton flottant) : la pastille « dernier
   // passage » des lignes doit se mettre à jour sans recharger la page.
   useEffect(() => {
-    const recharger = () => { if (ONGLETS_LISTE.includes(onglet)) charger(); };
+    const recharger = () => { if (vueListe) charger(); };
     window.addEventListener('crm-passage-created', recharger);
     window.addEventListener('crm-relance-saved', recharger);
     return () => {
       window.removeEventListener('crm-passage-created', recharger);
       window.removeEventListener('crm-relance-saved', recharger);
     };
-  }, [charger, onglet]);
+  }, [charger, vueListe]);
 
   const changerOnglet = (_, valeur) => {
-    setOnglet(valeur);
-    setSegment(ONGLETS[valeur].defaut);
+    setParams(valeur === 'aujourdhui' ? {} : { onglet: valeur }, { replace: true });
+    setSegment(valeur === 'patients' ? 'all' : 'golden');
     setPage(1);
   };
 
@@ -338,138 +354,122 @@ export default function SuiviPatients() {
   };
 
   // ── Éléments d'affichage ──────────────────────────────────────────────────
+  const tailleBouton = { width: { xs: 40, md: 32 }, height: { xs: 40, md: 32 } };
   const boutonsContact = (p) => (
-    <Stack direction="row" spacing={0.5} alignItems="center">
+    <Stack direction="row" spacing={0.25} alignItems="center">
       {p.whatsapp_url ? (
         <Tooltip title="Écrire sur WhatsApp">
-          <IconButton onClick={() => ouvrirMessage(p)} sx={{ color: '#25D366', width: { xs: 44, md: 36 }, height: { xs: 44, md: 36 } }} aria-label="WhatsApp">
-            <WhatsAppIcon />
+          <IconButton onClick={() => ouvrirMessage(p)} sx={{ color: '#25D366', ...tailleBouton }} aria-label="WhatsApp">
+            <WhatsAppIcon fontSize="small" />
           </IconButton>
         </Tooltip>
       ) : null}
       <Tooltip title="Noter une relance (appel, message…)">
-        <IconButton onClick={() => setRelance(p)} aria-label="Noter une relance" sx={{ width: { xs: 44, md: 36 }, height: { xs: 44, md: 36 } }}>
+        <IconButton onClick={() => setRelance(p)} aria-label="Noter une relance" sx={tailleBouton}>
           <RelanceIcon fontSize="small" />
         </IconButton>
       </Tooltip>
       {p.phone ? (
         <Tooltip title={p.phone}>
-          <IconButton component="a" href={`tel:${p.phone.split('/')[0].trim()}`} aria-label="Appeler" sx={{ width: { xs: 44, md: 36 }, height: { xs: 44, md: 36 } }}>
+          <IconButton component="a" href={`tel:${p.phone.split('/')[0].trim()}`} aria-label="Appeler" sx={tailleBouton}>
             <PhoneIcon fontSize="small" />
           </IconButton>
         </Tooltip>
       ) : (
         <Typography variant="caption" color="text.secondary">Pas de numéro</Typography>
       )}
-      {p.phone_shared > 1 && (
-        <Tooltip title={`${p.phone_shared} fiches ont ce numéro : un seul message suffit pour la famille.`}>
-          <Chip size="small" variant="outlined" label={`Partagé ×${p.phone_shared}`} sx={{ height: 20, fontSize: '0.68rem' }} />
-        </Tooltip>
-      )}
     </Stack>
   );
 
-  const pastillesServices = (p) => {
-    const liste = p.services || [];
-    if (!liste.length) return null;
+  const services = (p) => {
+    const liste = (p.services || []).map((s) => s.label.replace('Pro-pharmacie / Médicaments', 'Pro-pharmacie').replace('Consultation médicale', 'Consultation').replace('Imagerie médicale', 'Imagerie'));
+    if (!liste.length) return <Typography variant="caption" color="text.secondary">—</Typography>;
     return (
-      <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
-        {liste.slice(0, 3).map((s) => (
-          <Chip key={s.value} size="small" label={s.label} sx={{ height: 20, fontSize: '0.68rem' }} />
-        ))}
-        {liste.length > 3 && <Chip size="small" label={`+${liste.length - 3}`} sx={{ height: 20, fontSize: '0.68rem' }} />}
-      </Stack>
+      <Typography variant="caption" color="text.secondary">
+        {liste.slice(0, 3).join(', ')}{liste.length > 3 ? ` +${liste.length - 3}` : ''}
+      </Typography>
     );
   };
 
   const derniereVisite = (p) => (
     <Typography
       variant="body2"
-      sx={{ color: p.days_since_last_visit >= 60 ? 'warning.main' : 'text.primary', fontWeight: p.days_since_last_visit >= 60 ? 600 : 400 }}
+      sx={{ color: p.days_since_last_visit >= 60 ? 'warning.dark' : 'text.primary', fontWeight: p.days_since_last_visit >= 60 ? 600 : 400, whiteSpace: 'nowrap' }}
     >
       {depuis(p.days_since_last_visit)}
     </Typography>
   );
 
+  // Une ligne d'état, en texte : dernière relance, anniversaire, passage. Pas de pastilles colorées.
+  const etat = (p) => {
+    const lignes = [];
+    if (p.do_not_contact) lignes.push({ cle: 'stop', texte: 'Ne plus relancer', couleur: 'error.main' });
+    if (p.last_contact) {
+      const c = p.last_contact;
+      const prevu = p.follow_up_date && ['callback', 'agreed'].includes(c.outcome)
+        ? ` (${c.outcome === 'callback' ? 'rappeler' : 'prévu'} le ${jourCourt(p.follow_up_date)})` : '';
+      lignes.push({
+        cle: 'relance',
+        texte: `Relancé ${ilYa(c.days)} · ${c.channel}${c.reason ? ` · ${c.reason}` : ''} · ${c.outcome_label.toLowerCase()}${prevu}`,
+        statut: TEXTE_ETAT[c.status],
+        couleurStatut: c.status === 'came' ? 'success.main' : c.status === 'missed' ? 'warning.dark' : 'text.secondary',
+        clic: () => setRelance(p),
+      });
+    }
+    const anniv = (p.birthday_in != null && p.birthday_in <= 7) || (p.birthday_since != null && p.birthday_since >= 1 && p.birthday_since <= 7);
+    if (p.birthday_wished) {
+      lignes.push({ cle: 'voeux', texte: `Vœux envoyés ${ilYa(Math.floor((Date.now() - new Date(p.birthday_wished.at)) / 86400000))}${p.birthday_wished.by ? ` par ${p.birthday_wished.by}` : ''}` });
+    } else if (anniv) {
+      lignes.push({ cle: 'voeux', texte: `Anniversaire${anniversaireProche(p.birthday_in, p.birthday_since).replace(' · anniversaire', '')} · vœux pas encore envoyés`, couleur: 'primary.main' });
+    }
+    if (p.last_passage) {
+      lignes.push({ cle: 'passage', texte: `Passé au comptoir ${p.last_passage.days < 1 ? "aujourd'hui" : `il y a ${p.last_passage.days} j`} · ${p.last_passage.reason}` });
+    }
+    if (!lignes.length) return null;
+    return (
+      <Box mt={0.25}>
+        {lignes.map((l) => (
+          <Typography
+            key={l.cle} variant="caption" display="block" onClick={l.clic}
+            sx={{ color: l.couleur || 'text.secondary', cursor: l.clic ? 'pointer' : 'default', lineHeight: 1.5 }}
+          >
+            {l.texte}
+            {l.statut && <Box component="span" sx={{ color: l.couleurStatut, fontWeight: 600 }}> · {l.statut}</Box>}
+          </Typography>
+        ))}
+      </Box>
+    );
+  };
+
   const identite = (p) => (
-    <Box>
-      <Typography
-        variant="body2" fontWeight={700} sx={{ cursor: peutOuvrirDossier ? 'pointer' : 'default' }}
-        onClick={peutOuvrirDossier ? () => navigate(`/healthcare/patients/${p.id}`) : undefined}
-      >
-        {titre(p.name)}
-      </Typography>
-      {p.tags && p.tags.length > 0 && <Box sx={{ my: 0.25 }}><Etiquettes tags={p.tags} max={4} /></Box>}
-      <Typography variant="caption" color="text.secondary">
+    <Box sx={{ minWidth: 0 }}>
+      <Box display="flex" alignItems="center" gap={0.75} flexWrap="wrap">
+        <Typography
+          variant="body2" fontWeight={600}
+          sx={{ cursor: peutOuvrirDossier ? 'pointer' : 'default', '&:hover': peutOuvrirDossier ? { color: 'primary.main' } : undefined }}
+          onClick={peutOuvrirDossier ? () => navigate(`/healthcare/patients/${p.id}`) : undefined}
+        >
+          {titre(p.name)}
+        </Typography>
+        {p.tags && p.tags.length > 0 && <Etiquettes tags={p.tags} max={2} />}
+      </Box>
+      <Typography variant="caption" color="text.secondary" display="block">
         {[p.age != null ? `${p.age} ans` : null, p.gender === 'F' ? 'Femme' : p.gender === 'M' ? 'Homme' : null,
-          p.quartier || (p.address ? p.address.split('\n')[0].slice(0, 28) : null)].filter(Boolean).join(' · ')}
+          p.quartier || (p.address ? p.address.split('\n')[0].slice(0, 28) : null),
+          p.phone ? telephoneLisible(p.phone) : null,
+          p.phone_shared > 1 ? `numéro partagé ×${p.phone_shared}` : null,
+          p.date_of_birth ? `né(e) le ${dateNaissance(p.date_of_birth)}` : null].filter(Boolean).join(' · ')}
       </Typography>
-      {(p.phone || p.date_of_birth) && (
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 1.5, rowGap: 0.25, mt: 0.25 }}>
-          {p.phone && (
-            <Typography
-              component="a" href={`tel:${p.phone.split('/')[0].trim()}`} variant="caption"
-              sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, color: 'text.primary', fontWeight: 600, textDecoration: 'none' }}
-            >
-              <PhoneIcon sx={{ fontSize: 14 }} />
-              {telephoneLisible(p.phone)}
-            </Typography>
-          )}
-          {p.date_of_birth && (
-            <Typography
-              variant="caption"
-              sx={{
-                display: 'inline-flex', alignItems: 'center', gap: 0.5,
-                color: p.birthday_in != null && p.birthday_in <= 7 ? 'primary.main' : 'text.secondary',
-                fontWeight: p.birthday_in != null && p.birthday_in <= 7 ? 700 : 400,
-              }}
-            >
-              <CakeIcon sx={{ fontSize: 14 }} />
-              {dateNaissance(p.date_of_birth)}{anniversaireProche(p.birthday_in, p.birthday_since)}
-            </Typography>
-          )}
-          {p.birthday_wished ? (
-            <Chip size="small" color="success" icon={<CakeIcon />}
-              label={`Vœux envoyés ${ilYa(Math.floor((Date.now() - new Date(p.birthday_wished.at)) / 86400000))}${p.birthday_wished.by ? ` par ${p.birthday_wished.by}` : ''}`}
-              sx={{ height: 20, fontSize: '0.68rem' }} />
-          ) : ((p.birthday_in != null && p.birthday_in <= 7) || (p.birthday_since != null && p.birthday_since >= 1 && p.birthday_since <= 7)) && (
-            <Chip size="small" color="warning" variant="outlined" icon={<CakeIcon />} label="Vœux pas encore envoyés"
-              sx={{ height: 20, fontSize: '0.68rem' }} />
-          )}
-        </Box>
-      )}
-      {(p.last_contact || p.do_not_contact) && (
-        <Box mt={0.5} display="flex" gap={0.5} flexWrap="wrap">
-          {p.last_contact && (
-            <Chip
-              size="small" clickable onClick={() => setRelance(p)}
-              color={COULEUR_ETAT[p.last_contact.status] || 'default'}
-              variant={p.last_contact.status === 'came' ? 'filled' : 'outlined'}
-              label={`Relancé ${ilYa(p.last_contact.days)} · ${p.last_contact.channel}${p.last_contact.reason ? ` · ${p.last_contact.reason}` : ''} · ${p.last_contact.outcome_label.toLowerCase()}${p.follow_up_date && ['callback', 'agreed'].includes(p.last_contact.outcome) ? ` (${p.last_contact.outcome === 'callback' ? 'rappeler' : 'prévu'} le ${jourCourt(p.follow_up_date)})` : ''}${TEXTE_ETAT[p.last_contact.status] ? ` · ${TEXTE_ETAT[p.last_contact.status]}` : ''}`}
-              sx={{ height: 20, fontSize: '0.68rem', maxWidth: '100%' }}
-            />
-          )}
-          {p.do_not_contact && <Chip size="small" color="error" label="Ne plus relancer" sx={{ height: 20, fontSize: '0.68rem' }} />}
-        </Box>
-      )}
-      {p.last_passage && (
-        <Box mt={0.5}>
-          <Chip
-            size="small" variant="outlined" color="info"
-            label={`Passage ${p.last_passage.days < 1 ? "aujourd'hui" : `il y a ${p.last_passage.days} j`} · ${p.last_passage.reason}`}
-            sx={{ height: 20, fontSize: '0.68rem' }}
-          />
-        </Box>
-      )}
+      {etat(p)}
     </Box>
   );
 
   const carte = (p) => (
-    <Card key={p.id} variant="outlined" sx={{ mb: 1.25 }}>
-      <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
+    <Card key={p.id} variant="outlined" sx={{ mb: 1 }}>
+      <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.25 } }}>
         <Box display="flex" justifyContent="space-between" alignItems="flex-start" gap={1}>
           {identite(p)}
-          <Box textAlign="right">
+          <Box textAlign="right" flexShrink={0}>
             {derniereVisite(p)}
             <Typography variant="caption" color="text.secondary">
               {p.visits} visite{p.visits > 1 ? 's' : ''}
@@ -477,34 +477,37 @@ export default function SuiviPatients() {
             </Typography>
           </Box>
         </Box>
-        <Box mt={1}>{pastillesServices(p)}</Box>
-        <Box mt={0.5}>{boutonsContact(p)}</Box>
+        <Box display="flex" justifyContent="space-between" alignItems="center" mt={0.75} gap={1}>
+          {services(p)}
+          {boutonsContact(p)}
+        </Box>
       </CardContent>
     </Card>
   );
 
+  const entete = { fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary', whiteSpace: 'nowrap' };
   const tableau = (
     <TableContainer component={Paper} variant="outlined">
       <Table size="small">
         <TableHead>
           <TableRow>
-            <TableCell>Patient</TableCell>
-            <TableCell>Dernière visite</TableCell>
-            <TableCell align="center">Visites</TableCell>
-            <TableCell>Services</TableCell>
-            {donnees?.can_see_amounts && <TableCell align="right">Total payé</TableCell>}
-            <TableCell>Contact</TableCell>
+            <TableCell sx={entete}>Patient</TableCell>
+            <TableCell sx={entete}>Dernière visite</TableCell>
+            <TableCell sx={entete} align="right">Visites</TableCell>
+            <TableCell sx={entete}>Services utilisés</TableCell>
+            {donnees?.can_see_amounts && <TableCell sx={entete} align="right">Total payé</TableCell>}
+            <TableCell sx={entete} align="right">Contacter</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
           {(donnees?.results || []).map((p) => (
-            <TableRow key={p.id} hover>
-              <TableCell>{identite(p)}</TableCell>
-              <TableCell>{derniereVisite(p)}</TableCell>
-              <TableCell align="center">{p.visits}</TableCell>
-              <TableCell>{pastillesServices(p)}</TableCell>
-              {donnees?.can_see_amounts && <TableCell align="right">{fmt(p.paid_total)}</TableCell>}
-              <TableCell>{boutonsContact(p)}</TableCell>
+            <TableRow key={p.id} hover sx={{ verticalAlign: 'top' }}>
+              <TableCell sx={{ py: 1 }}>{identite(p)}</TableCell>
+              <TableCell sx={{ py: 1 }}>{derniereVisite(p)}</TableCell>
+              <TableCell sx={{ py: 1 }} align="right">{p.visits}</TableCell>
+              <TableCell sx={{ py: 1, maxWidth: 220 }}>{services(p)}</TableCell>
+              {donnees?.can_see_amounts && <TableCell sx={{ py: 1, whiteSpace: 'nowrap' }} align="right">{fmt(p.paid_total)}</TableCell>}
+              <TableCell sx={{ py: 0.5 }} align="right"><Box display="flex" justifyContent="flex-end">{boutonsContact(p)}</Box></TableCell>
             </TableRow>
           ))}
         </TableBody>
@@ -519,132 +522,237 @@ export default function SuiviPatients() {
   }, [donnees]);
 
   const nbPages = donnees ? Math.max(Math.ceil(donnees.count / TAILLE_PAGE), 1) : 1;
+  const famille = FAMILLES.find((f) => f.code === FAMILLE_DE[segment]) || FAMILLES[0];
+  const infoOnglet = ONGLETS.find((o) => o.value === onglet);
+  const libelleSegment = (code) => (code === 'qualite' ? 'Bilan des fiches' : (comptes[code]?.label || ''));
 
-  return (
-    <Box sx={{ p: { xs: 1.5, sm: 3 } }}>
-      <Box display="flex" alignItems="center" justifyContent="space-between" mb={1.5} gap={1} flexWrap="wrap">
-        <Box display="flex" alignItems="center" gap={1}>
-          <GroupsIcon color="primary" />
-          <Typography variant="h5" fontWeight={700}>Suivi patients</Typography>
-        </Box>
-        <Box display="flex" gap={1} flexWrap="wrap">
-        {estAdmin && (
-          <Button size="small" variant="outlined" startIcon={<SettingsIcon />} onClick={() => setReglages(true)}>
-            Réglages
-          </Button>
+  // Puces d'une liste : libellé + nombre ; elles passent à la ligne au lieu de défiler.
+  const puces = (codes) => (
+    <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', mb: 1.5 }}>
+      {codes.map((code) => {
+        const s = comptes[code];
+        const actif = segment === code;
+        const libelle = code === 'qualite' ? 'Bilan des fiches' : s ? s.label : '…';
+        return (
+          <Chip
+            key={code} clickable size="small"
+            color={actif ? 'primary' : 'default'} variant={actif ? 'filled' : 'outlined'}
+            onClick={() => choisirSegment(code)}
+            label={s ? `${libelle} · ${s.count}` : libelle}
+            sx={{ fontWeight: actif ? 600 : 400, opacity: s && s.count === 0 && !actif ? 0.6 : 1 }}
+          />
+        );
+      })}
+    </Box>
+  );
+
+  const barreRecherche = (
+    <Box display="flex" gap={1} mb={1.5} flexWrap="wrap" alignItems="center">
+      <TextField
+        size="small" placeholder="Nom, téléphone ou numéro patient" value={recherche}
+        onChange={(e) => setRecherche(e.target.value)}
+        InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment> }}
+        sx={{ flex: 1, minWidth: 220 }}
+      />
+      <TextField
+        select size="small" value={tri} onChange={(e) => { setTri(e.target.value); setPage(1); }}
+        sx={{ minWidth: 200, flex: { xs: 1, sm: 'none' } }} label="Trier par"
+      >
+        {[...TRIS, ...(donnees?.can_see_amounts ? [{ value: '-paid_total', label: "Plus gros dépensiers d'abord" }] : [])]
+          .map((t) => <MenuItem key={t.value} value={t.value}>{t.label}</MenuItem>)}
+      </TextField>
+      <Badge color="primary" badgeContent={nbFiltres} invisible={!nbFiltres}>
+        <Button variant="outlined" startIcon={<FilterIcon />}
+          onClick={() => { setBrouillon(filtres); setFiltresOuverts(true); }}>
+          Filtres
+        </Button>
+      </Badge>
+    </Box>
+  );
+
+  const resultats = (
+    chargement && !donnees ? (
+      <Box display="flex" justifyContent="center" p={6}><CircularProgress size={28} /></Box>
+    ) : donnees && donnees.results.length === 0 ? (
+      <Paper variant="outlined" sx={{ p: 4, textAlign: 'center' }}>
+        <Mascot pose={rechercheDiff || nbFiltres ? 'thinking' : 'thumbup'} size={72} sx={{ display: 'block', mx: 'auto' }} />
+        <Typography fontWeight={600} mt={1}>
+          {rechercheDiff || nbFiltres ? 'Aucun patient ne correspond' : 'Personne dans cette liste pour l\'instant'}
+        </Typography>
+        <Typography variant="body2" color="text.secondary">
+          {rechercheDiff || nbFiltres ? 'Modifiez la recherche ou retirez un filtre.' : 'Rien à faire ici aujourd\'hui : passez à une autre liste.'}
+        </Typography>
+      </Paper>
+    ) : (
+      <Box sx={{ opacity: chargement ? 0.6 : 1, transition: 'opacity .15s' }}>
+        {donnees && (
+          <Typography variant="caption" color="text.secondary" display="block" mb={0.75}>
+            {donnees.count} patient{donnees.count > 1 ? 's' : ''}
+          </Typography>
         )}
-        <MonthlyReportButton />
-        {ONGLETS_LISTE.includes(onglet) && donnees?.can_export && (
-          <Button
-            size="small" variant="outlined" onClick={exporter} disabled={export_}
-            startIcon={export_ ? <CircularProgress size={14} /> : <DownloadIcon />}
-          >
-            Exporter en Excel
-          </Button>
+        {isMobile ? (donnees?.results || []).map(carte) : tableau}
+        {nbPages > 1 && (
+          <Box display="flex" justifyContent="center" mt={2}>
+            <Pagination count={nbPages} page={page} onChange={(_, v) => setPage(v)} color="primary" shape="rounded" size="small" />
+          </Box>
         )}
-        {donnees?.can_export && (
-          <Tooltip title="Patients, messages envoyés, infos des factures, passages, campagnes, statistiques : tout dans un seul fichier Excel">
-            <Button
-              size="small" variant="outlined" onClick={toutTelecharger} disabled={toutExport}
-              startIcon={toutExport ? <CircularProgress size={14} /> : <ToutIcon />}
-            >
-              Tout télécharger
-            </Button>
-          </Tooltip>
-        )}
-        </Box>
       </Box>
+    )
+  );
 
-      <Tabs value={onglet} onChange={changerOnglet} sx={{ mb: 1.5 }}>
-        {Object.entries(ONGLETS)
-          .filter(([, o]) => !o.admin || donnees?.can_see_amounts)
-          .map(([cle, o]) => <Tab key={cle} value={cle} label={o.label} />)}
-      </Tabs>
-
-      {onglet === 'stats' ? (
-        <StatsPanel peutVoirMontants={estAdmin || Boolean(donnees?.can_see_amounts)} />
-      ) : onglet === 'campagnes' ? (
-        <CampagnesPanel estAdmin={estAdmin} />
-      ) : onglet === 'qualite' ? (
-        <QualitePanel peutOuvrirDossier={peutOuvrirDossier} onOuvrirPatient={(id) => navigate(`/healthcare/patients/${id}`)} />
-      ) : onglet === 'passages' ? (
-        <PassagesPanel
-          peutOuvrirDossier={peutOuvrirDossier}
-          onOuvrirPatient={(id) => navigate(`/healthcare/patients/${id}`)}
-          estAdmin={['admin', 'manager', 'owner'].includes(user?.role) || Boolean(user?.is_superuser)}
-          monNom={`${user?.first_name || ''} ${user?.last_name || ''}`.trim() || user?.username || ''}
-        />
-      ) : (
-        <>
-      {/* Segments : un tap pour changer de liste */}
-      <Box sx={{ display: 'flex', gap: 1, overflowX: 'auto', pb: 1, mb: 1 }}>
-        {ONGLETS[onglet].segments.map((code) => {
-          const s = comptes[code];
-          const actif = segment === code;
+  const ongletAujourdhui = (
+    <>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 1, mb: 2 }}>
+        {CHIFFRES_DU_JOUR.map((c) => {
+          const actif = segment === c.code;
           return (
-            <Chip
-              key={code}
-              clickable
-              color={actif ? 'primary' : 'default'}
-              variant={actif ? 'filled' : 'outlined'}
-              onClick={() => choisirSegment(code)}
-              label={s ? `${s.label} · ${s.count}` : code}
-              sx={{ flexShrink: 0, fontWeight: actif ? 700 : 400 }}
-            />
+            <Paper
+              key={c.code} variant="outlined" onClick={() => choisirSegment(c.code)}
+              sx={{
+                p: 1.5, cursor: 'pointer', borderColor: actif ? 'primary.main' : 'divider',
+                boxShadow: actif ? (t) => `inset 0 0 0 1px ${t.palette.primary.main}` : 'none',
+                '&:hover': { borderColor: 'primary.main' },
+              }}
+            >
+              <Typography variant="caption" color="text.secondary" display="block">{c.label}</Typography>
+              <Typography variant="h5" fontWeight={700} lineHeight={1.2} color={actif ? 'primary.main' : 'text.primary'}>
+                {comptes[c.code]?.count ?? '–'}
+              </Typography>
+              <Typography variant="caption" color="text.secondary">{c.aide}</Typography>
+            </Paper>
           );
         })}
       </Box>
 
-      {/* Recherche + filtres + tri */}
-      <Box display="flex" gap={1} mb={2} flexWrap="wrap" alignItems="center">
-        <TextField
-          size="small" placeholder="Nom, téléphone ou numéro patient" value={recherche}
-          onChange={(e) => setRecherche(e.target.value)}
-          InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment> }}
-          sx={{ flex: 1, minWidth: 220 }}
-        />
-        <TextField
-          select size="small" value={tri} onChange={(e) => { setTri(e.target.value); setPage(1); }}
-          sx={{ minWidth: 200 }} label="Trier par"
-        >
-          {[...TRIS, ...(donnees?.can_see_amounts ? [{ value: '-paid_total', label: "Plus gros dépensiers d'abord" }] : [])]
-            .map((t) => <MenuItem key={t.value} value={t.value}>{t.label}</MenuItem>)}
-        </TextField>
-        <Badge color="primary" badgeContent={nbFiltres} invisible={!nbFiltres}>
-          <Button size="small" variant="outlined" startIcon={<FilterIcon />}
-            onClick={() => { setBrouillon(filtres); setFiltresOuverts(true); }}>
-            Filtres
-          </Button>
-        </Badge>
-      </Box>
+      <ToggleButtonGroup
+        exclusive size="small" value={famille.code} color="primary"
+        onChange={(_, v) => { if (v) choisirSegment(FAMILLES.find((f) => f.code === v).segments[0]); }}
+        sx={{ mb: 1, flexWrap: 'wrap', '& .MuiToggleButton-root': { textTransform: 'none', px: 1.5, py: 0.5 } }}
+      >
+        {FAMILLES.map((f) => <ToggleButton key={f.code} value={f.code} aria-label={f.label}>{isMobile && f.court ? f.court : f.label}</ToggleButton>)}
+      </ToggleButtonGroup>
+      <Typography variant="body2" color="text.secondary" mb={1}>{famille.aide}</Typography>
+      {puces(famille.segments)}
 
-      {/* Résultats */}
-      {chargement && !donnees ? (
-        <Box display="flex" justifyContent="center" p={6}><CircularProgress /></Box>
-      ) : donnees && donnees.results.length === 0 ? (
-        <Paper variant="outlined" sx={{ p: 4, textAlign: 'center' }}>
-          <GroupsIcon sx={{ fontSize: 44, color: 'text.disabled' }} />
-          <Typography fontWeight={600} mt={1}>Personne dans cette liste</Typography>
-          <Typography variant="body2" color="text.secondary">
-            Essayez une autre liste ou retirez un filtre.
-          </Typography>
-        </Paper>
+      {segment === 'qualite' ? (
+        <QualitePanel peutOuvrirDossier={peutOuvrirDossier} onOuvrirPatient={(id) => navigate(`/healthcare/patients/${id}`)} />
       ) : (
-        <Box sx={{ opacity: chargement ? 0.6 : 1, transition: 'opacity .15s' }}>
-          {donnees && (
-            <Typography variant="caption" color="text.secondary" display="block" mb={1}>
-              {donnees.count} patient{donnees.count > 1 ? 's' : ''}
-            </Typography>
-          )}
-          {isMobile ? (donnees?.results || []).map(carte) : tableau}
-          {nbPages > 1 && (
-            <Box display="flex" justifyContent="center" mt={2}>
-              <Pagination count={nbPages} page={page} onChange={(_, v) => setPage(v)} color="primary" />
-            </Box>
+        <>
+          {barreRecherche}
+          {resultats}
+        </>
+      )}
+    </>
+  );
+
+  const ongletPatients = (
+    <>
+      <ToggleButtonGroup
+        exclusive size="small" value={vuePatients} color="primary"
+        onChange={(_, v) => { if (v) { setVuePatients(v); setPage(1); } }}
+        sx={{ mb: 1.5, '& .MuiToggleButton-root': { textTransform: 'none', px: 1.5, py: 0.5 } }}
+      >
+        <ToggleButton value="liste">Liste des patients</ToggleButton>
+        <ToggleButton value="passages">Passages au comptoir</ToggleButton>
+      </ToggleButtonGroup>
+      {vuePatients === 'passages' ? (
+        <>
+          <Typography variant="body2" color="text.secondary" mb={1.5}>
+            Les personnes passées au centre, avec ou sans facture (bouton « Un patient est passé »), y compris celles reparties sans acheter.
+          </Typography>
+          <PassagesPanel
+            peutOuvrirDossier={peutOuvrirDossier}
+            onOuvrirPatient={(id) => navigate(`/healthcare/patients/${id}`)}
+            estAdmin={estAdmin}
+            monNom={`${user?.first_name || ''} ${user?.last_name || ''}`.trim() || user?.username || ''}
+          />
+        </>
+      ) : (
+        <>
+          {puces(SEGMENTS_PATIENTS)}
+          {barreRecherche}
+          {resultats}
+        </>
+      )}
+    </>
+  );
+
+  const peutExporter = Boolean(donnees?.can_export);
+  const fermerMenu = () => setMenuExport(null);
+
+  return (
+    <Box sx={{ p: { xs: 1.5, sm: 3 }, maxWidth: 1400, mx: 'auto' }}>
+      {/* En-tête : titre, une phrase d'explication, deux actions */}
+      <Box display="flex" alignItems="flex-start" justifyContent="space-between" mb={1} gap={1} flexWrap="wrap">
+        <Box>
+          <Typography variant="h5" fontWeight={700} sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>Suivi patients</Typography>
+          <Typography variant="body2" color="text.secondary">
+            Faites revenir vos patients : relances, rappels de vaccins, campagnes et résultats.
+          </Typography>
+        </Box>
+        <Box display="flex" gap={1} alignItems="center">
+          <Button
+            variant="outlined" startIcon={<DownloadIcon />} endIcon={<FlecheIcon />}
+            onClick={(e) => setMenuExport(e.currentTarget)}
+          >
+            Exporter
+          </Button>
+          {estAdmin && (
+            <Tooltip title="Réglages : motifs de relance et provenances">
+              <IconButton onClick={() => setReglages(true)} aria-label="Réglages" sx={{ border: 1, borderColor: 'divider', borderRadius: 1 }}>
+                <SettingsIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
           )}
         </Box>
+      </Box>
+
+      <Menu anchorEl={menuExport} open={Boolean(menuExport)} onClose={fermerMenu} keepMounted
+        PaperProps={{ sx: { maxWidth: 340, '& .MuiListItemText-secondary': { whiteSpace: 'normal', fontSize: '0.75rem' } } }}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} transformOrigin={{ vertical: 'top', horizontal: 'right' }}>
+        <MenuItem disabled={!peutExporter || !vueListe || export_} onClick={() => { fermerMenu(); exporter(); }}>
+          <ListItemIcon>{export_ ? <CircularProgress size={16} /> : <DownloadIcon fontSize="small" />}</ListItemIcon>
+          <ListItemText primary="Cette liste (Excel)" secondary={vueListe ? libelleSegment(segment) : 'Ouvrez une liste de patients'} />
+        </MenuItem>
+        <MenuItem disabled={!peutExporter || toutExport} onClick={() => { fermerMenu(); toutTelecharger(); }}>
+          <ListItemIcon>{toutExport ? <CircularProgress size={16} /> : <ToutIcon fontSize="small" />}</ListItemIcon>
+          <ListItemText primary="Tout le suivi (Excel complet)" secondary="Patients, relances, passages, campagnes, statistiques" />
+        </MenuItem>
+        <MonthlyReportButton
+          renderTrigger={(ouvrir) => [
+            <Divider key="d" />,
+            <MenuItem key="r" onClick={() => { fermerMenu(); ouvrir(); }}>
+              <ListItemIcon><RapportIcon fontSize="small" /></ListItemIcon>
+              <ListItemText primary="Rapport patients financiers…" secondary="Par période, envoi mensuel par e-mail" />
+            </MenuItem>,
+          ]}
+        />
+      </Menu>
+
+      <Tabs
+        value={onglet} onChange={changerOnglet} variant="scrollable" scrollButtons={false}
+        sx={{ borderBottom: 1, borderColor: 'divider', mb: 1, minHeight: 40, '& .MuiTab-root': { minHeight: 40, textTransform: 'none', fontWeight: 600, px: { xs: 1.25, sm: 2 } } }}
+      >
+        {ONGLETS.map((o) => <Tab key={o.value} value={o.value} label={o.label} />)}
+      </Tabs>
+      <Typography variant="body2" color="text.secondary" mb={2}>{infoOnglet.aide}</Typography>
+
+      {onglet === 'aujourdhui' && ongletAujourdhui}
+      {onglet === 'patients' && ongletPatients}
+      {onglet === 'relances' && (
+        <Stack spacing={3}>
+          <CampagnesPanel estAdmin={estAdmin} />
+          <Box>
+            <Typography variant="subtitle1" fontWeight={700}>Résultats des relances</Typography>
+            <Typography variant="body2" color="text.secondary" mb={1.5}>
+              Combien de patients relancés sont revenus, selon le motif, le moyen de contact et la personne.
+            </Typography>
+            <StatsPanel sections={['relances']} peutVoirMontants={estAdmin || Boolean(donnees?.can_see_amounts)} />
+          </Box>
+        </Stack>
       )}
-        </>
+      {onglet === 'stats' && (
+        <StatsPanel peutVoirMontants={estAdmin || Boolean(donnees?.can_see_amounts)} />
       )}
 
       {/* Filtres avancés */}

@@ -1,172 +1,58 @@
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
-  BottomNavigation, Paper, Box, useTheme, alpha,
+  BottomNavigation, Paper, Box,
   SwipeableDrawer, List, ListItemButton, ListItemIcon, ListItemText, Typography,
 } from '@mui/material';
 import { MoreHoriz as MoreIcon } from '@mui/icons-material';
-import { useTranslation } from 'react-i18next';
-import { useState, useEffect } from 'react';
-import { aiChatAPI } from '../services/api';
-import IconImage from './IconImage';
+import { useState } from 'react';
 import { SafeBottomNavigationAction } from './safe';
+import { NAV_GROUPS } from '../layouts/navConfig';
+import NavIcon from './NavIcon';
 
-// Nombre max d'icônes affichées directement dans la barre — au-delà, le reste
-// part dans le tiroir "Plus" pour ne jamais surcharger l'écran (ex: profil admin
-// avec beaucoup de modules activés).
+// Nombre max d'entrées affichées directement dans la barre — au-delà, le reste
+// part dans le tiroir « Plus » pour ne jamais surcharger l'écran.
 const MAX_VISIBLE_ITEMS = 4;
 
+// Entrées éligibles à la barre du bas : les modules de premier niveau, sans
+// la partie Paramètres (accessible par le menu latéral).
+const ALL_ITEMS = NAV_GROUPS
+  .filter((g) => g.id !== 'settings')
+  .flatMap((g) => g.items.map((item) => ({ ...item, group: g.label })))
+  .filter((item) => !item.allowedUsernames);
+
 function MobileBottomNav({ enabledModules = ['dashboard'] }) {
-  const { t } = useTranslation(['navigation']);
   const navigate = useNavigate();
   const location = useLocation();
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
-  const [notificationsCount, setNotificationsCount] = useState(0);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
 
-  // Pages où cacher la tab bar pour une meilleure UX
-  const shouldHideTabBar = () => {
-    const path = location.pathname;
+  const path = location.pathname;
+  // Pages où la barre est masquée : assistant IA, formulaires, assistants
+  const hidden = path.startsWith('/ai-chat')
+    || path.endsWith('/new') || path.endsWith('/edit') || path.includes('/edit/')
+    || path.includes('/wizard');
+  if (hidden) return null;
 
-    // AI Chat - expérience immersive
-    if (path.startsWith('/ai-chat')) return true;
-
-    // Formulaires de création/édition - éviter perte de données
-    if (path.endsWith('/new')) return true;
-    if (path.endsWith('/edit')) return true;
-    if (path.includes('/edit/')) return true;
-
-    // Wizards et processus multi-étapes
-    if (path.includes('/wizard')) return true;
-
-    // Pages de détail (ex: /suppliers/123) - titre dans top navbar
-    const mainPaths = ['/dashboard', '/suppliers', '/purchase-orders', '/invoices', '/products', '/clients', '/e-sourcing', '/contracts'];
-    const isDetailPage = mainPaths.some(mainPath =>
-      path.startsWith(mainPath + '/') && path !== mainPath
-    );
-    if (isDetailPage) return true;
-
-    return false;
-  };
-
-  // IMPORTANT: Tous les hooks DOIVENT être appelés AVANT tout return conditionnel
-  // Récupérer le count de notifications au chargement et toutes les 30 secondes
-  useEffect(() => {
-    // Ne pas fetch si on va cacher le composant
-    if (shouldHideTabBar()) return;
-
-    const fetchNotificationsCount = async () => {
-      try {
-        const response = await aiChatAPI.getNotificationsCount();
-        setNotificationsCount(response.data.count || 0);
-      } catch (error) {
-        console.error('Error fetching notifications count:', error);
-      }
-    };
-
-    fetchNotificationsCount();
-    const interval = setInterval(fetchNotificationsCount, 30000); // Poll toutes les 30s
-
-    return () => clearInterval(interval);
-  }, [location.pathname]);
-
-  // Ne pas rendre le composant si on doit le cacher (APRÈS les hooks)
-  if (shouldHideTabBar()) {
-    return null;
-  }
-
-  // Couleur beige/crème chaude
-  const bgColor = '#fef7ed';
-
-  const allNavigationItems = [
-    { label: t('navigation:mobile.dashboard'), value: '/dashboard', icon: '/icon/dashboard.png', moduleId: 'dashboard', isCore: true },
-    { label: t('navigation:mobile.suppliers'), value: '/suppliers', icon: '/icon/supplier.png', moduleId: 'suppliers', isCore: false },
-    { label: t('navigation:mobile.orders'), value: '/purchase-orders', icon: '/icon/purchase-order.png', moduleId: 'purchase-orders', isCore: false },
-    { label: t('navigation:mobile.invoices'), value: '/invoices', icon: '/icon/bill.png', moduleId: 'invoices', isCore: false },
-    { label: t('navigation:mobile.products'), value: '/products', icon: '/icon/product.png', moduleId: 'products', isCore: false },
-    { label: t('navigation:mobile.clients'), value: '/clients', icon: '/icon/user.png', moduleId: 'clients', isCore: false },
-    // Healthcare
-    { label: 'Patients', value: '/healthcare/patients', icon: '/icon/user.png', moduleId: 'patients', isCore: false },
-    { label: 'Suivi patients', value: '/crm', icon: '/icon/support.png', moduleId: 'crm', isCore: false },
-    { label: 'Visites', value: '/healthcare/visits', icon: '/icon/support.png', moduleId: 'visits', isCore: false },
-    { label: 'Laboratoire', value: '/healthcare/laboratory', icon: '/icon/analysis.png', moduleId: 'laboratory', isCore: false },
-    { label: 'Maternité', value: '/healthcare/maternity', icon: '/icon/contract.png', moduleId: 'maternity', isCore: false },
-    { label: 'Vaccinations', value: '/healthcare/vaccination/catalog', icon: '/icon/analysis.png', moduleId: 'vaccination', isCore: false },
-    { label: 'Pro-pharmacie', value: '/products', icon: '/icon/product.png', moduleId: 'pharmacy', isCore: false },
-    { label: 'Consultations', value: '/healthcare/consultations', icon: '/icon/contract.png', moduleId: 'consultations', isCore: false },
-  ];
-
-  const aiItem = {
-    label: t('navigation:mobile.ai'),
-    value: '/ai-chat',
-    icon: '/icon/ai-assistant.png',
-    moduleId: 'dashboard',
-    isCore: true
-  };
-
-  const navigationItems = allNavigationItems.filter(item => {
+  const items = ALL_ITEMS.filter((item) => {
     if (item.isCore) return true;
-    return enabledModules.includes(item.moduleId);
+    const modules = item.anyModule || [item.moduleId];
+    return modules.some((m) => enabledModules.includes(m));
   });
 
-  const visibleItems = navigationItems.slice(0, MAX_VISIBLE_ITEMS);
-  const overflowItems = navigationItems.slice(MAX_VISIBLE_ITEMS);
+  const visibleItems = items.slice(0, MAX_VISIBLE_ITEMS);
+  const overflowItems = items.slice(MAX_VISIBLE_ITEMS);
   const hasOverflow = overflowItems.length > 0;
 
-  const currentPath = location.pathname.startsWith(aiItem.value)
-    ? aiItem.value
-    : navigationItems.find(item => location.pathname.startsWith(item.value))?.value || '/dashboard';
-
-  const isOverflowActive = hasOverflow && overflowItems.some(item => location.pathname.startsWith(item.value));
-
-  // Icon wrapper component avec neumorphisme doux
-  const NavIcon = ({ src, alt, isSelected, customIcon }) => (
-    <Box
-      component="span"
-      sx={{
-        width: 32,
-        height: 32,
-        borderRadius: '10px',
-        backgroundColor: isDark ? bgColor : theme.palette.background.paper,
-        // Ombres neumorphiques douces
-        boxShadow: isSelected
-          ? (isDark
-            ? 'inset 2px 2px 5px rgba(0,0,0,0.3), inset -2px -2px 5px rgba(255,255,255,0.1)'
-            : 'inset 2px 2px 5px rgba(0,0,0,0.1), inset -2px -2px 5px rgba(255,255,255,0.7)')
-          : (isDark
-            ? '3px 3px 6px rgba(0,0,0,0.4), -2px -2px 6px rgba(255,255,255,0.05)'
-            : '3px 3px 6px rgba(0,0,0,0.08), -2px -2px 6px rgba(255,255,255,0.9)'),
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-        transform: isSelected ? 'scale(1.05)' : 'scale(1)',
-        color: isSelected ? 'primary.main' : 'text.secondary',
-        '&:hover': {
-          transform: 'scale(1.08)',
-        }
-      }}
-    >
-      {customIcon || (
-        <Box
-          component="img"
-          src={src}
-          alt={alt}
-          sx={{
-            width: 22,
-            height: 22,
-            objectFit: 'contain',
-            filter: isSelected ? 'brightness(1.2)' : 'none',
-            transition: 'filter 0.3s ease',
-          }}
-        />
-      )}
-    </Box>
-  );
+  const matches = (p) => path === p || path.startsWith(p + '/');
+  const current = items
+    .filter((i) => matches(i.path) || (i.matchPrefixes || []).some(matches))
+    .sort((a, b) => b.path.length - a.path.length)[0]?.path;
+  const isOverflowActive = hasOverflow && overflowItems.some((i) => i.path === current);
 
   return (
     <Paper
       data-tutorial="mobile-nav"
+      elevation={0}
+      square
       sx={{
         position: 'fixed',
         bottom: 0,
@@ -174,124 +60,97 @@ function MobileBottomNav({ enabledModules = ['dashboard'] }) {
         right: 0,
         display: { xs: 'block', md: 'none' },
         zIndex: 1000,
-        bgcolor: isDark ? alpha(theme.palette.background.paper, 0.98) : alpha(theme.palette.background.paper, 0.95),
-        backdropFilter: 'blur(20px)',
-        borderTop: 'none',
-        // Ombres neumorphiques douces pour la barre
-        boxShadow: isDark
-          ? '0 -4px 24px rgba(0, 0, 0, 0.5), 0 -2px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05)'
-          : '0 -4px 20px rgba(0, 0, 0, 0.08), 0 -2px 10px rgba(0, 0, 0, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.8)',
-        // Bordure subtile en haut
-        '&::before': {
-          content: '""',
-          position: 'absolute',
-          top: 0,
-          left: '10%',
-          right: '10%',
-          height: '1px',
-          background: isDark
-            ? 'linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent)'
-            : 'linear-gradient(90deg, transparent, rgba(0,0,0,0.06), transparent)',
-        }
+        bgcolor: 'background.paper',
+        borderTop: '1px solid',
+        borderColor: 'divider',
+        borderRadius: 0,
+        pb: 'env(safe-area-inset-bottom)',
       }}
-      elevation={0}
     >
-      <Box sx={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        px: 0.5,
-        py: 0.75,
-        maxWidth: 500,
-        mx: 'auto',
-      }}>
-        <BottomNavigation
-          value={isOverflowActive ? '__more__' : currentPath}
-          onChange={(_event, newValue) => {
-            if (newValue === '__more__') {
-              setMoreMenuOpen(true);
-            } else {
-              navigate(newValue);
-            }
-          }}
-          showLabels
-          sx={{
-            backgroundColor: 'transparent',
-            width: '100%',
-            height: 'auto',
-            '& .MuiBottomNavigationAction-root': {
-              minWidth: 'auto',
-              padding: '4px 2px',
-              color: 'text.secondary',
-              transition: 'all 0.2s ease',
-              '&.Mui-selected': {
-                color: 'primary.main',
-              },
-            },
-            '& .MuiBottomNavigationAction-label': {
-              fontSize: '0.625rem',
-              marginTop: '2px',
-              opacity: 0.8,
-              '&.Mui-selected': {
-                fontSize: '0.65rem',
-                fontWeight: 600,
-                opacity: 1,
-              },
-            },
-          }}
-        >
-          {visibleItems.map((item) => {
-            const isSelected = currentPath === item.value;
-            return (
-              <SafeBottomNavigationAction
-                key={item.value}
-                label={item.label || ''}
-                value={item.value}
-                icon={<NavIcon src={item.icon} alt={item.label || ''} isSelected={isSelected} />}
-                data-tutorial={`menu-${item.moduleId}`}
-              />
-            );
-          })}
-          {hasOverflow && (
+      <BottomNavigation
+        value={isOverflowActive ? '__more__' : (current || false)}
+        onChange={(_event, newValue) => {
+          if (newValue === '__more__') setMoreMenuOpen(true);
+          else navigate(newValue);
+        }}
+        showLabels
+        sx={{
+          bgcolor: 'transparent',
+          height: 56,
+          maxWidth: 520,
+          mx: 'auto',
+          '& .MuiBottomNavigationAction-root': {
+            minWidth: 0,
+            px: 0.5,
+            color: 'text.secondary',
+            '&.Mui-selected': { color: 'primary.main' },
+          },
+          '& .MuiBottomNavigationAction-label': {
+            fontSize: '0.6875rem',
+            mt: '2px',
+            whiteSpace: 'nowrap',
+            '&.Mui-selected': { fontSize: '0.6875rem', fontWeight: 600 },
+          },
+        }}
+      >
+        {visibleItems.map((item) => {
+                    return (
             <SafeBottomNavigationAction
-              key="__more__"
-              label="Plus"
-              value="__more__"
-              icon={<NavIcon src={null} alt="Plus" isSelected={isOverflowActive} customIcon={<MoreIcon sx={{ fontSize: 20 }} />} />}
-              data-tutorial="menu-more"
+              key={item.path}
+              label={item.short || item.text}
+              value={item.path}
+              icon={<NavIcon src={item.iconSrc} fallback={item.Icon} size={22} />}
+              data-tutorial={`menu-${item.moduleId || 'core'}`}
             />
-          )}
-        </BottomNavigation>
-      </Box>
+          );
+        })}
+        {hasOverflow && (
+          <SafeBottomNavigationAction
+            key="__more__"
+            label="Plus"
+            value="__more__"
+            icon={<MoreIcon sx={{ fontSize: 22 }} />}
+            data-tutorial="menu-more"
+          />
+        )}
+      </BottomNavigation>
 
-      {/* Tiroir "Plus" — modules au-delà de MAX_VISIBLE_ITEMS, pour ne jamais surcharger la barre */}
+      {/* Tiroir « Plus » : les autres modules, regroupés par domaine */}
       <SwipeableDrawer
         anchor="bottom"
         open={moreMenuOpen}
         onOpen={() => setMoreMenuOpen(true)}
         onClose={() => setMoreMenuOpen(false)}
         disableSwipeToOpen
-        PaperProps={{ sx: { borderTopLeftRadius: 16, borderTopRightRadius: 16, pb: 'env(safe-area-inset-bottom)' } }}
+        PaperProps={{ sx: { borderTopLeftRadius: 8, borderTopRightRadius: 8, pb: 'env(safe-area-inset-bottom)', maxHeight: '80vh' } }}
       >
-        <Box sx={{ px: 2, pt: 1.5, pb: 0.5 }}>
-          <Box sx={{ width: 36, height: 4, bgcolor: 'divider', borderRadius: 2, mx: 'auto', mb: 1.5 }} />
-          <Typography variant="subtitle2" color="text.secondary" fontWeight={700}>
-            Autres modules
-          </Typography>
+        <Box sx={{ px: 2, pt: 1.25, pb: 0.5 }}>
+          <Box sx={{ width: 32, height: 4, bgcolor: 'divider', borderRadius: 1, mx: 'auto', mb: 1.25 }} />
+          <Typography sx={{ fontSize: '0.8125rem', fontWeight: 600 }}>Autres modules</Typography>
         </Box>
-        <List sx={{ pt: 0 }}>
-          {overflowItems.map((item) => (
-            <ListItemButton
-              key={item.value}
-              selected={currentPath === item.value}
-              onClick={() => { setMoreMenuOpen(false); navigate(item.value); }}
-            >
-              <ListItemIcon sx={{ minWidth: 44 }}>
-                <NavIcon src={item.icon} alt={item.label || ''} isSelected={currentPath === item.value} />
-              </ListItemIcon>
-              <ListItemText primary={item.label} />
-            </ListItemButton>
-          ))}
+        <List dense sx={{ pt: 0 }}>
+          {overflowItems.map((item, idx) => {
+                        const showGroup = item.group && item.group !== overflowItems[idx - 1]?.group;
+            return (
+              <Box key={item.path}>
+                {showGroup && (
+                  <Typography sx={{ px: 2, pt: 1, pb: 0.25, fontSize: '0.6875rem', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'text.disabled' }}>
+                    {item.group}
+                  </Typography>
+                )}
+                <ListItemButton
+                  selected={current === item.path}
+                  onClick={() => { setMoreMenuOpen(false); navigate(item.path); }}
+                  sx={{ mx: 1 }}
+                >
+                  <ListItemIcon sx={{ minWidth: 36, color: current === item.path ? 'primary.main' : 'text.secondary' }}>
+                    <NavIcon src={item.iconSrc} fallback={item.Icon} size={20} />
+                  </ListItemIcon>
+                  <ListItemText primary={item.text} primaryTypographyProps={{ fontSize: '0.875rem' }} />
+                </ListItemButton>
+              </Box>
+            );
+          })}
         </List>
       </SwipeableDrawer>
     </Paper>

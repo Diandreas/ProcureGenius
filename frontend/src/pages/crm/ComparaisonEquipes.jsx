@@ -85,7 +85,7 @@ export default function ComparaisonEquipes({ caisse, conversion, montants }) {
                   groupe = g;
                   lignes.push(
                     <TableRow key={`g-${g}`}>
-                      <TableCell colSpan={colonnes.length + 1} sx={{ bgcolor: 'action.hover', fontWeight: 700, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'primary.main' }}>{g}</TableCell>
+                      <TableCell colSpan={colonnes.length + 1} sx={{ bgcolor: 'action.hover', fontWeight: 700, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'text.secondary' }}>{g}</TableCell>
                     </TableRow>,
                   );
                 }
@@ -100,13 +100,13 @@ export default function ComparaisonEquipes({ caisse, conversion, montants }) {
                       return (
                         <TableCell key={c.label} align="center" sx={{
                           fontWeight: meilleur ? 700 : 400,
-                          bgcolor: meilleur ? 'success.light' : moins ? 'warning.light' : undefined,
-                          color: meilleur ? 'success.contrastText' : moins ? 'warning.contrastText' : undefined,
+                          bgcolor: meilleur ? 'rgba(37, 99, 235, 0.08)' : undefined,
+                          color: meilleur ? 'primary.main' : moins ? 'warning.dark' : undefined,
                         }}>
                           {format(v)}
                           {max > 0 && v !== null && v !== undefined && (
                             <Box sx={{ height: 4, mt: 0.5, borderRadius: 2, bgcolor: 'action.selected' }}>
-                              <Box sx={{ height: 4, borderRadius: 2, width: `${Math.max(4, (100 * v) / max)}%`, bgcolor: meilleur ? 'success.dark' : 'primary.main', opacity: 0.8 }} />
+                              <Box sx={{ height: 4, borderRadius: 2, width: `${Math.max(4, (100 * v) / max)}%`, bgcolor: 'primary.main', opacity: meilleur ? 1 : 0.5 }} />
                             </Box>
                           )}
                         </TableCell>

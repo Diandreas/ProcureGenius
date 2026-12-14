@@ -1,0 +1,7 @@
+# Sorties de la vidéo de démonstration (régénérables) : ne pas versionner
+*.mp4
+*.webm
+voix/
+out/
+frames/
+*.ffconcat

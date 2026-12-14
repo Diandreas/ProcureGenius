@@ -10,6 +10,7 @@ import {
 } from '@mui/icons-material';
 import { useSnackbar } from 'notistack';
 import vaccinationAPI from '../../../services/vaccinationAPI';
+import { StatusChip, EmptyState } from '../../../components/healthcare/HealthUI';
 
 const TARGET_POPULATION_OPTIONS = [
     { value: 'child', label: 'Enfant (PEV)' },
@@ -146,7 +147,7 @@ const VaccineTypeCatalog = () => {
     return (
         <Box sx={{ p: 3 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 3, alignItems: 'center' }}>
-                <Typography variant="h4" fontWeight={700}>Catalogue Vaccins</Typography>
+                <Typography variant="h5" fontWeight={600}>Catalogue des vaccins</Typography>
                 <Button variant="contained" startIcon={<AddIcon />} onClick={openCreateForm}>Nouveau Vaccin</Button>
             </Box>
 
@@ -191,14 +192,9 @@ const VaccineTypeCatalog = () => {
                                 <TableCell>{vaccine.name}</TableCell>
                                 <TableCell><Chip label={vaccine.target_population_display} size="small" variant="outlined" /></TableCell>
                                 <TableCell>{vaccine.category_name || '—'}</TableCell>
-                                <TableCell>{vaccine.is_billable ? `${vaccine.price} XAF` : 'Gratuit'}</TableCell>
+                                <TableCell>{vaccine.is_billable ? `${vaccine.price} FCFA` : 'Gratuit'}</TableCell>
                                 <TableCell>
-                                    <Chip
-                                        icon={vaccine.is_active ? <ActiveIcon /> : <InactiveIcon />}
-                                        label={vaccine.is_active ? 'Actif' : 'Inactif'}
-                                        color={vaccine.is_active ? 'success' : 'default'}
-                                        size="small"
-                                    />
+                                    <StatusChip label={vaccine.is_active ? 'Actif' : 'Inactif'} tone={vaccine.is_active ? 'success' : 'neutral'} dot />
                                 </TableCell>
                                 <TableCell align="right">
                                     <IconButton size="small" onClick={() => openEditForm(vaccine)}><EditIcon fontSize="small" /></IconButton>
@@ -208,8 +204,8 @@ const VaccineTypeCatalog = () => {
                         ))}
                         {!loading && vaccineTypes.length === 0 && (
                             <TableRow>
-                                <TableCell colSpan={6} align="center" sx={{ py: 4, color: 'text.secondary' }}>
-                                    Aucun vaccin. Créez-en un pour commencer.
+                                <TableCell colSpan={6} sx={{ borderBottom: 0 }}>
+                                    <EmptyState title="Aucun vaccin" description="Créez un premier vaccin pour commencer." />
                                 </TableCell>
                             </TableRow>
                         )}

@@ -45,7 +45,7 @@ function KpiRow({ kpis }) {
     <Grid container spacing={2} sx={{ mb: 3 }}>
       {kpis.map(c => (
         <Grid item xs={12} sm={4} key={c.label}>
-          <Card sx={{ borderRadius: 3, borderLeft: `4px solid ${c.color}` }}>
+          <Card sx={{ borderRadius: 1.5, borderLeft: `4px solid ${c.color}` }}>
             <CardContent sx={{ py: 1.5, '&:last-child': { pb: 1.5 } }}>
               <Stack direction="row" alignItems="center" spacing={1}>
                 <Box sx={{ color: c.color }}>{c.icon}</Box>
@@ -66,7 +66,7 @@ function KpiRow({ kpis }) {
 function FilterBar({ search, setSearch, dateFrom, setDateFrom, dateTo, setDateTo }) {
   const clear = () => { setSearch(''); setDateFrom(''); setDateTo(''); };
   return (
-    <Card sx={{ mb: 3, borderRadius: 3 }}>
+    <Card sx={{ mb: 3, borderRadius: 1.5 }}>
       <CardContent>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems="center">
           <TextField
@@ -234,7 +234,7 @@ export default function LabExamStats() {
             { key: '-last_date',       label: 'Récent' },
           ]} />
 
-          <Card sx={{ borderRadius: 3 }}>
+          <Card variant="outlined">
             <TableContainer>
               <Table size="small">
                 <TableHead>
@@ -314,7 +314,7 @@ export default function LabExamStats() {
             { key: '-last_date',     label: 'Récent' },
           ]} />
 
-          <Card sx={{ borderRadius: 3 }}>
+          <Card variant="outlined">
             <TableContainer>
               <Table size="small">
                 <TableHead>
@@ -383,7 +383,7 @@ export default function LabExamStats() {
 
       {/* ── Dialog détail EXAMEN ── */}
       <Dialog open={!!selectedTest} onClose={() => { setSelectedTest(null); setTestDetail(null); }} maxWidth="lg" fullWidth
-        PaperProps={{ sx: { borderRadius: 3, maxHeight: '90vh' } }}>
+        PaperProps={{ sx: { borderRadius: 1.5, maxHeight: '90vh' } }}>
         <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1.5, borderBottom: 1, borderColor: 'divider' }}>
           <Science color="primary" />
           <Box sx={{ flex: 1 }}>
@@ -500,7 +500,7 @@ export default function LabExamStats() {
 
       {/* ── Dialog détail BILAN ── */}
       <Dialog open={!!selectedPanel} onClose={() => { setSelectedPanel(null); setPanelDetail(null); }} maxWidth="lg" fullWidth
-        PaperProps={{ sx: { borderRadius: 3, maxHeight: '90vh' } }}>
+        PaperProps={{ sx: { borderRadius: 1.5, maxHeight: '90vh' } }}>
         <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1.5, borderBottom: 1, borderColor: 'divider' }}>
           <LibraryBooks color="warning" />
           <Box sx={{ flex: 1 }}>

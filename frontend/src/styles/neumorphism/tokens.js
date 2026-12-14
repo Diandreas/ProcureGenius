@@ -1,8 +1,8 @@
 // Tokens de couleurs pour le neumorphism
 export const neumorphicColors = {
   light: {
-    background: '#e6e9ef',
-    paper: '#e6e9ef',
+    background: '#f8fafc',
+    paper: '#ffffff',
     shadowDark: '#c1c5cc',
     shadowLight: '#ffffff',
   },
@@ -30,10 +30,10 @@ export const shadowBlurs = {
 
 // Border radius standards
 export const neumorphicRadius = {
-  small: '8px',
-  medium: '12px',
-  large: '20px',
-  xlarge: '24px',
+  small: '4px',
+  medium: '4px',
+  large: '6px',
+  xlarge: '8px',
   round: '50%',
 };
 

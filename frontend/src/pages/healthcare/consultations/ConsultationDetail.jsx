@@ -116,11 +116,11 @@ const ConsultationDetail = () => {
 
     return (
         <Box>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 3, alignItems: 'center' }}>
-                <Stack direction="row" spacing={1} alignItems="center">
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2, alignItems: { xs: 'flex-start', sm: 'center' }, flexDirection: { xs: 'column', sm: 'row' }, gap: 1.5 }}>
+                <Stack direction="row" spacing={1} alignItems="center" sx={{ minWidth: 0 }}>
                     <Button startIcon={<ArrowBackIcon />} onClick={() => navigate('/healthcare/consultations')}>Retour</Button>
                     <Box>
-                        <Typography variant="h4" sx={{ fontWeight: 600 }}>{consultation.patient_name}</Typography>
+                        <Typography component="h2" sx={{ fontWeight: 600, fontSize: { xs: '1.125rem', sm: '1.25rem' } }}>{consultation.patient_name}</Typography>
                         {consultation.doctor_name && (
                             <Typography variant="body2" color="text.secondary">
                                 Terminé par : <strong>{consultation.doctor_name}</strong>
@@ -128,7 +128,7 @@ const ConsultationDetail = () => {
                         )}
                     </Box>
                 </Stack>
-                <Box sx={{ display: 'flex', gap: 1 }}>
+                <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
                     <Button data-testid="consult-detail-btn-report" variant="outlined" startIcon={<PdfIcon />} onClick={() => { setPrintModalType('report'); setPrintModalOpen(true); }}>Rapport</Button>
                     {(!consultation.status || consultation.status !== 'completed' || (consultation.completed_by === user?.id)) && (
                         <Button variant="outlined" startIcon={<EditIcon />} onClick={() => navigate(`/healthcare/consultations/${id}/edit`)}>Modifier</Button>
@@ -141,7 +141,7 @@ const ConsultationDetail = () => {
                 </Box>
             </Box>
 
-            <Box sx={{ mb: 3 }}>
+            <Box sx={{ mb: 2 }}>
                 <ConsultationTimer
                     onStart={(t) => handleTimerAction(t, 'started_at')}
                     onEnd={(t) => handleTimerAction(t, 'ended_at')}
@@ -153,31 +153,31 @@ const ConsultationDetail = () => {
 
             <Grid container spacing={2}>
                 <Grid item xs={12} md={3}>
-                    <Paper sx={{ p: 2, borderRadius: 2 }}>
-                        <Typography variant="h6" color="primary">{consultation.patient_name}</Typography>
+                    <Paper variant="outlined" sx={{ p: 2, borderRadius: 1.5 }}>
+                        <Typography variant="body1" fontWeight={600} sx={{ cursor: consultation.patient ? 'pointer' : 'default' }} onClick={() => consultation.patient && navigate(`/healthcare/patients/${consultation.patient}`)}>{consultation.patient_name}</Typography>
                         <Typography variant="caption" display="block" gutterBottom>{consultation.patient_number}</Typography>
                         <Divider sx={{ my: 1 }} />
                         <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
                             <Chip label={`T°: ${consultation.temperature || '-'}`} size="small" />
                             <Chip label={`TA: ${consultation.blood_pressure || '-'}`} size="small" />
                             <Chip label={`FC: ${consultation.heart_rate || '-'}`} size="small" />
-                            <Chip label={`IMC: ${consultation.bmi || '-'}`} size="small" color="primary" />
+                            <Chip label={`IMC: ${consultation.bmi || '-'}`} size="small" />
                         </Box>
                     </Paper>
                 </Grid>
 
                 <Grid item xs={12} md={6}>
-                    <Paper sx={{ p: 2, mb: 2, borderRadius: 2 }}>
+                    <Paper variant="outlined" sx={{ p: 2, mb: 2, borderRadius: 1.5 }}>
                         <Stack spacing={2}>
                             {(consultation.specialty && consultation.specialty !== 'general') || consultation.practitioner_name ? (
                                 <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                                    {consultation.specialty && consultation.specialty !== 'general' && <Chip size="small" color="primary" label={consultation.specialty_display} />}
-                                    {consultation.practitioner_name && <Chip size="small" variant="outlined" label={`Dr ${consultation.practitioner_name}`} />}
+                                    {consultation.specialty && consultation.specialty !== 'general' && <Chip size="small" variant="outlined" label={consultation.specialty_display} />}
+                                    {consultation.practitioner_name && <Chip size="small" variant="outlined" label={/^dr\.?\s/i.test(consultation.practitioner_name) ? consultation.practitioner_name : `Dr ${consultation.practitioner_name}`} />}
                                 </Box>
                             ) : null}
-                            <Box><Typography variant="caption" fontWeight={700}>MOTIF</Typography><Typography variant="body2" sx={{ whiteSpace: 'pre-line' }}>{consultation.chief_complaint}</Typography></Box>
+                            <Box><Typography variant="caption" color="text.secondary" fontWeight={500}>Motif</Typography><Typography variant="body2" sx={{ whiteSpace: 'pre-line' }}>{consultation.chief_complaint}</Typography></Box>
                             {consultation.physical_examination && (
-                                <Box><Typography variant="caption" fontWeight={700}>EXAMEN PHYSIQUE</Typography><Typography variant="body2" sx={{ whiteSpace: 'pre-line' }}>{consultation.physical_examination}</Typography></Box>
+                                <Box><Typography variant="caption" color="text.secondary" fontWeight={500}>Examen physique</Typography><Typography variant="body2" sx={{ whiteSpace: 'pre-line' }}>{consultation.physical_examination}</Typography></Box>
                             )}
                             {consultation.specialty_data?.resume && (
                                 <Box><Typography variant="caption" fontWeight={700}>EXAMEN — {(consultation.specialty_display || '').toUpperCase()}</Typography>
@@ -193,25 +193,25 @@ const ConsultationDetail = () => {
                                     ))}
                                 </Box>
                             )}
-                            <Box><Typography variant="caption" fontWeight={700}>DIAGNOSTIC</Typography><Typography variant="body2" color="error.main" fontWeight={700} sx={{ whiteSpace: 'pre-line' }}>{consultation.diagnosis}</Typography></Box>
+                            <Box><Typography variant="caption" color="text.secondary" fontWeight={500}>Diagnostic</Typography><Typography variant="body2" fontWeight={600} sx={{ whiteSpace: 'pre-line' }}>{consultation.diagnosis}</Typography></Box>
                             {consultation.follow_up_date && (
-                                <Box><Typography variant="caption" fontWeight={700}>À REVOIR LE</Typography><Typography variant="body2">{new Date(consultation.follow_up_date).toLocaleDateString('fr-FR')}</Typography></Box>
+                                <Box><Typography variant="caption" color="text.secondary" fontWeight={500}>À revoir le</Typography><Typography variant="body2">{new Date(consultation.follow_up_date).toLocaleDateString('fr-FR')}</Typography></Box>
                             )}
-                            <Accordion elevation={0}>
-                                <AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography variant="caption" fontWeight={700}>ANTÉCÉDENTS</Typography></AccordionSummary>
+                            <Accordion elevation={0} variant="outlined" disableGutters>
+                                <AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography variant="caption" color="text.secondary" fontWeight={500}>Antécédents</Typography></AccordionSummary>
                                 <AccordionDetails>
                                     <Typography variant="caption" display="block">Médicaux: {consultation.antecedents_medical || '-'}</Typography>
                                     <Typography variant="caption" display="block">Chirurgicaux: {consultation.antecedents_surgical || '-'}</Typography>
                                     <Typography variant="caption" display="block">Allergies: {consultation.antecedents_immuno_allergies || '-'}</Typography>
                                 </AccordionDetails>
                             </Accordion>
-                            <Box><Typography variant="caption" fontWeight={700}>PLAN DE TRAITEMENT</Typography><Typography variant="body2">{consultation.treatment_plan}</Typography></Box>
+                            <Box><Typography variant="caption" color="text.secondary" fontWeight={500}>Plan de traitement</Typography><Typography variant="body2">{consultation.treatment_plan}</Typography></Box>
                         </Stack>
                     </Paper>
 
-                    <Accordion defaultExpanded elevation={0}>
-                        <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ bgcolor: 'primary.main', color: 'white', borderRadius: 1 }}>
-                            <MedicationIcon sx={{ mr: 1 }} fontSize="small" /><Typography variant="body2" fontWeight={700}>ORDONNANCE</Typography>
+                    <Accordion defaultExpanded elevation={0} variant="outlined" disableGutters sx={{ borderRadius: 1.5, '&:before': { display: 'none' } }}>
+                        <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ borderBottom: '1px solid', borderColor: 'divider' }}>
+                            <MedicationIcon sx={{ mr: 1, color: 'text.secondary' }} fontSize="small" /><Typography variant="body2" fontWeight={600}>Ordonnance</Typography>
                         </AccordionSummary>
                         <AccordionDetails>
                             {consultation.prescriptions?.map((p, i) => (
@@ -229,40 +229,40 @@ const ConsultationDetail = () => {
                     </Accordion>
 
                     {(consultation.prescribed_lab_tests_data?.length > 0 || consultation.prescribed_imaging_exam_types_data?.length > 0 || consultation.complementary_exams || consultation.imaging) && (
-                        <Accordion defaultExpanded elevation={0} sx={{ mt: 2 }}>
-                            <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ bgcolor: 'info.main', color: 'white', borderRadius: 1 }}>
-                                <AssignmentIcon sx={{ mr: 1 }} fontSize="small" /><Typography variant="body2" fontWeight={700}>EXAMENS & ANALYSES</Typography>
+                        <Accordion defaultExpanded elevation={0} variant="outlined" disableGutters sx={{ mt: 2, borderRadius: 1.5, '&:before': { display: 'none' } }}>
+                            <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ borderBottom: '1px solid', borderColor: 'divider' }}>
+                                <AssignmentIcon sx={{ mr: 1, color: 'text.secondary' }} fontSize="small" /><Typography variant="body2" fontWeight={600}>Examens et analyses</Typography>
                             </AccordionSummary>
                             <AccordionDetails>
                                 {consultation.prescribed_lab_tests_data?.length > 0 && (
                                     <Box sx={{ mb: 2 }}>
-                                        <Typography variant="caption" fontWeight={700} display="block" gutterBottom>LABORATOIRE</Typography>
+                                        <Typography variant="caption" color="text.secondary" fontWeight={500} display="block" gutterBottom>Laboratoire</Typography>
                                         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
                                             {consultation.prescribed_lab_tests_data.map((test, i) => (
-                                                <Chip key={i} label={`${test.test_code} - ${test.name}`} variant="outlined" color="info" size="small" />
+                                                <Chip key={i} label={`${test.test_code} - ${test.name}`} variant="outlined" size="small" />
                                             ))}
                                         </Box>
                                     </Box>
                                 )}
                                 {consultation.prescribed_imaging_exam_types_data?.length > 0 && (
                                     <Box sx={{ mb: 2 }}>
-                                        <Typography variant="caption" fontWeight={700} display="block" gutterBottom>IMAGERIE</Typography>
+                                        <Typography variant="caption" color="text.secondary" fontWeight={500} display="block" gutterBottom>Imagerie</Typography>
                                         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
                                             {consultation.prescribed_imaging_exam_types_data.map((exam, i) => (
-                                                <Chip key={i} label={exam.exam_code ? `${exam.exam_code} - ${exam.name}` : exam.name} variant="outlined" color="secondary" size="small" />
+                                                <Chip key={i} label={exam.exam_code ? `${exam.exam_code} - ${exam.name}` : exam.name} variant="outlined" size="small" />
                                             ))}
                                         </Box>
                                     </Box>
                                 )}
                                 {consultation.complementary_exams && (
                                     <Box sx={{ mb: 2 }}>
-                                        <Typography variant="caption" fontWeight={700} display="block">AUTRES EXAMENS</Typography>
+                                        <Typography variant="caption" color="text.secondary" fontWeight={500} display="block">Autres examens</Typography>
                                         <Typography variant="body2">{consultation.complementary_exams}</Typography>
                                     </Box>
                                 )}
                                 {consultation.imaging && (
                                     <Box>
-                                        <Typography variant="caption" fontWeight={700} display="block">IMAGERIE</Typography>
+                                        <Typography variant="caption" color="text.secondary" fontWeight={500} display="block">Imagerie</Typography>
                                         <Typography variant="body2">{consultation.imaging}</Typography>
                                     </Box>
                                 )}
@@ -272,8 +272,8 @@ const ConsultationDetail = () => {
                 </Grid>
 
                 <Grid item xs={12} md={3}>
-                    <Paper sx={{ p: 2, bgcolor: 'info.lighter', borderRadius: 2 }}>
-                        <Typography variant="caption" fontWeight={700} color="info.dark">INSTRUCTIONS</Typography>
+                    <Paper variant="outlined" sx={{ p: 2, borderRadius: 1.5 }}>
+                        <Typography variant="caption" fontWeight={500} color="text.secondary">Instructions au patient</Typography>
                         <Typography variant="body2" sx={{ mt: 1 }}>{consultation.patient_instructions || 'Aucune instruction'}</Typography>
                     </Paper>
                 </Grid>

@@ -181,7 +181,7 @@ const LabTestCatalog = () => {
                         startIcon={<PdfIcon />}
                         onClick={handleDownloadCatalog}
                         disabled={downloadingCatalog}
-                        sx={{ borderRadius: 2, fontSize: isMobile ? '0.75rem' : undefined }}
+                        sx={{ borderRadius: 1.5, fontSize: isMobile ? '0.75rem' : undefined }}
                         size={isMobile ? 'small' : 'medium'}
                     >
                         {downloadingCatalog ? 'Génération...' : isMobile ? 'PDF Ref.' : 'Valeurs de Référence PDF'}
@@ -192,7 +192,7 @@ const LabTestCatalog = () => {
                             variant="contained"
                             startIcon={<AddIcon />}
                             onClick={handleNewTest}
-                            sx={{ borderRadius: 2 }}
+                            sx={{ borderRadius: 1.5 }}
                             size={isMobile ? 'small' : 'medium'}
                         >
                             {isMobile ? 'Nouveau' : 'Nouveau Test'}
@@ -247,7 +247,7 @@ const LabTestCatalog = () => {
                         <Typography align="center" color="text.secondary" sx={{ py: 4 }}>Aucun examen trouvé</Typography>
                     ) : (
                         tests.map((test) => (
-                            <Card key={test.id} variant="outlined" sx={{ mb: 1.5, borderRadius: 2 }}>
+                            <Card key={test.id} variant="outlined" sx={{ mb: 1.5, borderRadius: 1.5 }}>
                                 <CardContent sx={{ py: 1.5, px: 2, '&:last-child': { pb: 1.5 } }}>
                                     {/* Row 1: code + name + status */}
                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
@@ -321,7 +321,7 @@ const LabTestCatalog = () => {
                 </Box>
             ) : (
                 /* ── Desktop table ── */
-                <TableContainer component={Paper} elevation={0} sx={{ borderRadius: 3 }}>
+                <TableContainer component={Paper} elevation={0} sx={{ borderRadius: 1.5 }}>
                     <Table>
                         <TableHead>
                             <TableRow>
