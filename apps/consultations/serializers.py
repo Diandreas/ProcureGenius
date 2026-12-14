@@ -99,7 +99,10 @@ class PrescriptionListSerializer(serializers.ModelSerializer):
     patient_name = serializers.CharField(source='patient.name', read_only=True)
     status_display = serializers.CharField(source='get_status_display', read_only=True)
     items_count = serializers.IntegerField(read_only=True)
-    
+    prescriber_name = serializers.SerializerMethodField()
+    patient_number = serializers.CharField(source='patient.patient_number', read_only=True)
+    items_summary = serializers.SerializerMethodField()
+
     class Meta:
         model = Prescription
         fields = [
@@ -107,11 +110,22 @@ class PrescriptionListSerializer(serializers.ModelSerializer):
             'prescription_number',
             'patient',
             'patient_name',
+            'patient_number',
+            'prescriber_name',
             'prescribed_date',
             'status',
             'status_display',
             'items_count',
+            'items_summary',
         ]
+
+    def get_prescriber_name(self, obj):
+        if obj.prescriber:
+            return obj.prescriber.get_full_name() or obj.prescriber.username
+        return None
+
+    def get_items_summary(self, obj):
+        return ', '.join((i.medication.name if i.medication else i.medication_name) or '' for i in obj.items.all())
 
 
 class ConsultationSerializer(serializers.ModelSerializer):
@@ -307,12 +321,17 @@ class ConsultationListSerializer(serializers.ModelSerializer):
     patient_number = serializers.CharField(source='patient.patient_number', read_only=True)
     doctor_name = serializers.SerializerMethodField()
     status_display = serializers.CharField(source='get_status_display', read_only=True)
+    visit_status = serializers.CharField(source='visit.status', read_only=True, default=None)
+    visit_priority = serializers.CharField(source='visit.priority', read_only=True, default=None)
 
     class Meta:
         model = Consultation
         fields = [
             'id',
             'consultation_number',
+            'visit',
+            'visit_status',
+            'visit_priority',
             'patient',
             'patient_name',
             'patient_number',

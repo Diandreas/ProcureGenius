@@ -949,7 +949,7 @@ class Invoice(models.Model):
         ('healthcare_imaging', _('Imagerie médicale')),
         ('healthcare_maternity', _('Maternité')),
         ('healthcare_vaccination', _('Vaccination')),
-        ('healthcare_pharmacy', _('Pro-pharmacie / Médicaments')),
+        ('healthcare_pharmacy', _('Pharmacie / médicaments')),
         ('healthcare_services', _('Soins / Petite chirurgie / Hospitalisation')),
         ('credit_note', _('Avoir - Note de crédit')),
     ]
@@ -1124,7 +1124,7 @@ class Invoice(models.Model):
         title_templates = {
             'healthcare_consultation': f"Consultation - {client_name}",
             'healthcare_laboratory': f"Analyses Laboratoire - {client_name}",
-            'healthcare_pharmacy': f"Dispensation Pro-pharmacie - {client_name}",
+            'healthcare_pharmacy': f"Dispensation Pharmacie - {client_name}",
             'standard': "Facture Standard"
         }
 
@@ -1254,7 +1254,8 @@ class Invoice(models.Model):
     def get_balance_due(self):
         """Calcule le solde restant à payer"""
         from decimal import Decimal
-        total_payments = sum(Decimal(str(p.amount)) for p in self.payments.filter(status='success'))
+        # .all() + filtre Python : réutilise le prefetch_related('payments') des listes (évite 2 requêtes par facture)
+        total_payments = sum(Decimal(str(p.amount)) for p in self.payments.all() if p.status == 'success')
         return Decimal(str(self.total_amount)) - total_payments
 
     def get_payment_status(self):

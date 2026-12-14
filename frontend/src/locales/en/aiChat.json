@@ -4,8 +4,8 @@
     "conversations": "Conversations"
   },
   "welcome": {
-    "greeting": "Hello! I'm Procura 👋",
-    "description": "I can help you manage your suppliers, invoices, orders and more."
+    "greeting": "Hello, I am the Procura Santé assistant",
+    "description": "Ask me about patients, the waiting queue, exams, pharmacy stock, billing and follow-ups."
   },
   "messages": {
     "voiceTranscribed": "Voice message transcribed successfully!",

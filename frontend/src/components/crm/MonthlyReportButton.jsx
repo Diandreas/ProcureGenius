@@ -6,6 +6,7 @@ import {
 import { Download as DownloadIcon, MailOutline as MailIcon } from '@mui/icons-material';
 import { useSnackbar } from 'notistack';
 import crmAPI from '../../services/crmAPI';
+import useCurrentUser from '../../hooks/useCurrentUser';
 
 // Date locale AAAA-MM-JJ (toISOString passerait en UTC et décalerait d'un jour).
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -44,13 +45,19 @@ export default function MonthlyReportButton({ size = 'small', renderTrigger }) {
   const [enregistrement, setEnregistrement] = useState(false);
   const [erreur, setErreur] = useState('');
 
+  const { user } = useCurrentUser();
+  // Rapport financier : seulement pour qui gère les utilisateurs ou voit les analyses
+  // (évite un appel refusé, et une erreur 403 en console, pour le reste du personnel).
+  const peutVoir = !!(user?.permissions?.can_manage_users || user?.permissions?.can_view_analytics);
+
   useEffect(() => {
+    if (!peutVoir) return undefined;
     let vivant = true;
     crmAPI.getReportSchedule()
       .then((p) => { if (vivant) { setPlan(p); setAutorise(true); } })
       .catch(() => { if (vivant) setAutorise(false); });
     return () => { vivant = false; };
-  }, []);
+  }, [peutVoir]);
 
   if (!autorise || !plan) return null;
 

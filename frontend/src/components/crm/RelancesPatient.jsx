@@ -7,6 +7,7 @@ import RelanceDialog, { LigneRelance } from './RelanceDialog';
 import useCrmDisponible from './useCrmDisponible';
 import useCurrentUser from '../../hooks/useCurrentUser';
 import { ETATS, libelleIssue, ilYa } from './crmData';
+import { formatCurrency } from '../../utils/currency';
 
 /**
  * Sur la fiche patient : quand a-t-on relancé cette personne pour la dernière fois, et que
@@ -43,7 +44,7 @@ export default function RelancesPatient({ patient }) {
   const derniere = liste && liste[0];
   const etat = derniere ? ETATS[derniere.status] : null;
 
-  const fmt = (n) => `${Math.round(n || 0).toLocaleString('fr-FR')} F`;
+  const fmt = (n) => formatCurrency(n || 0);
 
   return (
     <Box>
@@ -69,7 +70,7 @@ export default function RelancesPatient({ patient }) {
           )}
           {(resume.journey || []).length > 1 && (
             <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.25 }}>
-              Parcours : {resume.journey.slice(-8).map((e) => `${e.services.filter((x) => x !== 'Pro-pharmacie').join(' + ') || 'Pro-pharmacie'} (${e.date.slice(8, 10)}/${e.date.slice(5, 7)})`).join(' → ')}
+              Parcours : {resume.journey.slice(-8).map((e) => `${e.services.filter((x) => x !== 'Pharmacie').join(' + ') || 'Pharmacie'} (${e.date.slice(8, 10)}/${e.date.slice(5, 7)})`).join(' → ')}
             </Typography>
           )}
         </Box>

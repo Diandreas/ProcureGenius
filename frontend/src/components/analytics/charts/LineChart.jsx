@@ -7,11 +7,13 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend,
   ResponsiveContainer
 } from 'recharts';
+import { formatAxisDate, formatTooltipDate } from '../../../utils/chartFormat';
 
-const LineChart = ({ data, dataKey, xAxisKey = 'date', title, color = '#2563eb', height = 300 }) => {
+const SERIES_NAMES = { count: 'Nombre', revenue: "Chiffre d'affaires", total: 'Total', amount: 'Montant' };
+
+const LineChart = ({ data, dataKey, seriesName, xAxisKey = 'date', title, color = '#2563eb', height = 300 }) => {
   if (!data || data.length === 0) {
     return (
       <Box sx={{ textAlign: 'center', py: 4 }}>
@@ -32,11 +34,10 @@ const LineChart = ({ data, dataKey, xAxisKey = 'date', title, color = '#2563eb',
       <ResponsiveContainer width="100%" height={height}>
         <RechartsLineChart data={data}>
           <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey={xAxisKey} />
+          <XAxis dataKey={xAxisKey} tickFormatter={formatAxisDate} />
           <YAxis />
-          <Tooltip />
-          <Legend />
-          <Line type="monotone" dataKey={dataKey} stroke={color} strokeWidth={2} />
+          <Tooltip labelFormatter={formatTooltipDate} />
+          <Line type="monotone" dataKey={dataKey} name={seriesName || SERIES_NAMES[dataKey] || dataKey} stroke={color} strokeWidth={2} />
         </RechartsLineChart>
       </ResponsiveContainer>
     </Box>

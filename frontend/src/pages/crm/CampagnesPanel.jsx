@@ -8,6 +8,7 @@ import { Add as AddIcon, EditOutlined as EditIcon, Campaign as CampaignIcon } fr
 import { useSnackbar } from 'notistack';
 import crmAPI from '../../services/crmAPI';
 import { chargerMotifs, viderCacheCrm } from '../../components/crm/crmData';
+import { formatCurrency } from '../../utils/currency';
 
 const TYPES = [
   { value: 'door_to_door', label: 'Porte-à-porte' },
@@ -19,7 +20,7 @@ const TYPES = [
 ];
 
 const VIDE = { name: '', kind: 'other', reason_id: '', zone: '', start_date: '', end_date: '', budget: '', notes: '', is_active: true };
-const fmt = (n) => `${Math.round(n || 0).toLocaleString('fr-FR')} F`;
+const fmt = (n) => formatCurrency(n || 0);
 const jour = (d) => (d ? new Date(d).toLocaleDateString('fr-FR') : '');
 
 /**

@@ -118,7 +118,7 @@ const StockAnalytics = () => {
                     <ValueIcon sx={{ fontSize: 36, color: 'primary.main' }} />
                     <Box>
                         <Typography variant="h4" fontWeight="700">
-                            Valeur du Stock
+                            Valeur du stock
                         </Typography>
                         <Typography variant="body2" color="text.secondary">
                             Analyse financiere de votre inventaire
@@ -145,8 +145,8 @@ const StockAnalytics = () => {
                         </Grid>
                         <Grid item xs={6} sm={3}>
                             <FormControl fullWidth size="small">
-                                <InputLabel>Categorie</InputLabel>
-                                <Select value={categoryId} label="Categorie" onChange={(e) => { setCategoryId(e.target.value); setPage(0); }}>
+                                <InputLabel>Catégorie</InputLabel>
+                                <Select value={categoryId} label="Catégorie" onChange={(e) => { setCategoryId(e.target.value); setPage(0); }}>
                                     <MenuItem value="">Toutes</MenuItem>
                                     {(data?.filters?.categories || []).map(c => (
                                         <MenuItem key={c.id} value={c.id}>{c.name}</MenuItem>
@@ -156,8 +156,8 @@ const StockAnalytics = () => {
                         </Grid>
                         <Grid item xs={6} sm={3}>
                             <FormControl fullWidth size="small">
-                                <InputLabel>Entrepot</InputLabel>
-                                <Select value={warehouseId} label="Entrepot" onChange={(e) => { setWarehouseId(e.target.value); setPage(0); }}>
+                                <InputLabel>Dépôt</InputLabel>
+                                <Select value={warehouseId} label="Dépôt" onChange={(e) => { setWarehouseId(e.target.value); setPage(0); }}>
                                     <MenuItem value="">Tous</MenuItem>
                                     {(data?.filters?.warehouses || []).map(w => (
                                         <MenuItem key={w.id} value={w.id}>{w.name}</MenuItem>
@@ -184,9 +184,9 @@ const StockAnalytics = () => {
             {/* Summary Cards */}
             <Grid container spacing={2} mb={3}>
                 <Grid item xs={6} md={2.4}>
-                    <Card sx={{ textAlign: 'center' }}>
+                    <Card variant="outlined" sx={{ textAlign: 'center' }}>
                         <CardContent sx={{ py: 2 }}>
-                            <Typography variant="h5" fontWeight="700" color="primary.main">
+                            <Typography variant="h5" fontWeight="700">
                                 {summary.total_products}
                             </Typography>
                             <Typography variant="caption" color="text.secondary">Produits</Typography>
@@ -194,19 +194,19 @@ const StockAnalytics = () => {
                     </Card>
                 </Grid>
                 <Grid item xs={6} md={2.4}>
-                    <Card sx={{ textAlign: 'center' }}>
+                    <Card variant="outlined" sx={{ textAlign: 'center' }}>
                         <CardContent sx={{ py: 2 }}>
-                            <Typography variant="h5" fontWeight="700" color="info.main">
+                            <Typography variant="h5" fontWeight="700">
                                 {formatCurrency(summary.total_cost_value)}
                             </Typography>
-                            <Typography variant="caption" color="text.secondary">Valeur au cout</Typography>
+                            <Typography variant="caption" color="text.secondary">Valeur au coût</Typography>
                         </CardContent>
                     </Card>
                 </Grid>
                 <Grid item xs={6} md={2.4}>
-                    <Card sx={{ textAlign: 'center' }}>
+                    <Card variant="outlined" sx={{ textAlign: 'center' }}>
                         <CardContent sx={{ py: 2 }}>
-                            <Typography variant="h5" fontWeight="700" color="success.main">
+                            <Typography variant="h5" fontWeight="700">
                                 {formatCurrency(summary.total_sell_value)}
                             </Typography>
                             <Typography variant="caption" color="text.secondary">Valeur de vente</Typography>
@@ -214,9 +214,9 @@ const StockAnalytics = () => {
                     </Card>
                 </Grid>
                 <Grid item xs={6} md={2.4}>
-                    <Card sx={{ textAlign: 'center' }}>
+                    <Card variant="outlined" sx={{ textAlign: 'center' }}>
                         <CardContent sx={{ py: 2 }}>
-                            <Typography variant="h5" fontWeight="700" color="warning.main">
+                            <Typography variant="h5" fontWeight="700">
                                 {formatCurrency(summary.total_potential_margin)}
                             </Typography>
                             <Typography variant="caption" color="text.secondary">Marge potentielle</Typography>
@@ -224,9 +224,9 @@ const StockAnalytics = () => {
                     </Card>
                 </Grid>
                 <Grid item xs={6} md={2.4}>
-                    <Card sx={{ textAlign: 'center' }}>
+                    <Card variant="outlined" sx={{ textAlign: 'center' }}>
                         <CardContent sx={{ py: 2 }}>
-                            <Typography variant="h5" fontWeight="700" color="error.main">
+                            <Typography variant="h5" fontWeight="700" color={summary.zero_stock_count ? 'error.main' : 'text.primary'}>
                                 {summary.zero_stock_count}
                             </Typography>
                             <Typography variant="caption" color="text.secondary">Ruptures de stock</Typography>
@@ -249,7 +249,7 @@ const StockAnalytics = () => {
                         <Grid container spacing={3}>
                             <Grid item xs={12} md={5}>
                                 <Typography variant="subtitle1" fontWeight="700" mb={1}>
-                                    Repartition par categorie
+                                    Répartition par catégorie
                                 </Typography>
                                 <ResponsiveContainer width="100%" height={350}>
                                     <PieChart>
@@ -275,10 +275,10 @@ const StockAnalytics = () => {
                                     <Table size="small">
                                         <TableHead>
                                             <TableRow>
-                                                <TableCell sx={{ fontWeight: 700 }}>Categorie</TableCell>
+                                                <TableCell sx={{ fontWeight: 700 }}>Catégorie</TableCell>
                                                 <TableCell align="right" sx={{ fontWeight: 700 }}>Produits</TableCell>
                                                 <TableCell align="right" sx={{ fontWeight: 700 }}>Quantite</TableCell>
-                                                <TableCell align="right" sx={{ fontWeight: 700 }}>Valeur (cout)</TableCell>
+                                                <TableCell align="right" sx={{ fontWeight: 700 }}>Valeur (coût)</TableCell>
                                                 <TableCell align="right" sx={{ fontWeight: 700 }}>Valeur (vente)</TableCell>
                                                 <TableCell align="right" sx={{ fontWeight: 700 }}>Marge %</TableCell>
                                             </TableRow>
@@ -364,7 +364,7 @@ const StockAnalytics = () => {
                                                 onClick={() => handleTableSort('name')}
                                             >Produit</TableSortLabel>
                                         </TableCell>
-                                        <TableCell sx={{ fontWeight: 700 }}>Categorie</TableCell>
+                                        <TableCell sx={{ fontWeight: 700 }}>Catégorie</TableCell>
                                         <TableCell align="right" sx={{ fontWeight: 700 }}>
                                             <TableSortLabel
                                                 active={tableOrderBy === 'stock_quantity'}

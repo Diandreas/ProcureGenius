@@ -15,7 +15,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
 import imagingAPI from '../../../services/imagingAPI';
 import LoadingState from '../../../components/LoadingState';
-import { formatDate as formatDisplayDate } from '../../../utils/formatters';
+import { formatDate as formatDisplayDate, formatAge, formatCurrency } from '../../../utils/formatters';
 
 const STATUS_LABELS = {
     prescribed: 'Prescrit',
@@ -174,9 +174,20 @@ const ImagingOrderDetail = () => {
                         startIcon={<RepresribeIcon />}
                         onClick={() => navigate(`/healthcare/imaging/new?patientId=${order.patient}&represcribe=${order.id}`)}
                     >
-                        Représcrire
+                        Prescrire à nouveau
                     </Button>
-                    <Button variant="outlined" startIcon={<PrintIcon />} onClick={handlePrintPDF}>Imprimer le rapport</Button>
+                    {(() => {
+                        // Le compte rendu n'est imprimable que s'il existe (résultats prêts ou texte saisi)
+                        const pret = ['results_ready', 'results_delivered'].includes(order.status)
+                            || (order.items || []).some(it => String(it.report_text || '').trim());
+                        return (
+                            <Tooltip title={pret ? '' : 'Disponible quand le compte rendu est rédigé'}>
+                                <span>
+                                    <Button variant="outlined" startIcon={<PrintIcon />} onClick={handlePrintPDF} disabled={!pret}>Imprimer le compte rendu</Button>
+                                </span>
+                            </Tooltip>
+                        );
+                    })()}
                     {!order.imaging_invoice && (
                         <Button variant="outlined" startIcon={<ReceiptIcon />} onClick={handleGenerateInvoice}>
                             Générer la facture
@@ -192,7 +203,7 @@ const ImagingOrderDetail = () => {
                             <Typography variant="caption" color="text.secondary" display="block">Patient</Typography>
                             <Typography fontWeight={600}>{order.patient_name}</Typography>
                             <Typography variant="body2" color="text.secondary">
-                                {order.patient_number} — {order.patient_age} ans, {order.patient_gender}
+                                {order.patient_number} — {[formatAge(order.patient_date_of_birth, order.patient_age), ({ M: 'Homme', F: 'Femme' })[order.patient_gender] || order.patient_gender].filter(Boolean).join(', ')}
                             </Typography>
                             <Divider sx={{ my: 2 }} />
                             <Typography variant="body2"><strong>Date :</strong> {formatDisplayDate(order.order_date)}</Typography>
@@ -207,11 +218,11 @@ const ImagingOrderDetail = () => {
                                 </>
                             )}
                             <Divider sx={{ my: 2 }} />
-                            <Typography variant="body2"><strong>Total :</strong> {new Intl.NumberFormat('fr-FR').format(order.total_price)} FCFA</Typography>
+                            <Typography variant="body2"><strong>Total :</strong> {formatCurrency(order.total_price)}</Typography>
                             {order.imaging_invoice && (
                                 <Chip
                                     icon={<ReceiptIcon />}
-                                    label={`Facture ${order.imaging_invoice.invoice_number} (${order.imaging_invoice.status})`}
+                                    label={`Facture ${order.imaging_invoice.invoice_number} · ${order.imaging_invoice.status === 'paid' ? 'Payée' : order.imaging_invoice.status === 'cancelled' ? 'Annulée' : 'À encaisser'}`}
                                     variant="outlined"
                                     clickable
                                     onClick={() => navigate(`/invoices/${order.imaging_invoice.id}`)}

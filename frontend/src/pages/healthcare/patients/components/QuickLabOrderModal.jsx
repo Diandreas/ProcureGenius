@@ -173,7 +173,7 @@ const QuickLabOrderModal = ({ open, onClose, patientId, patientName, onSuccess }
                                                 {idx + 1}. {test.test_code} - {test.name}
                                                 {parseFloat(test.discount) > 0 && (
                                                     <Typography component="span" variant="caption" color="success.main" sx={{ ml: 1 }}>
-                                                        (-{test.discount} XAF)
+                                                        (-{test.discount} FCFA)
                                                     </Typography>
                                                 )}
                                             </Typography>
@@ -217,7 +217,7 @@ const QuickLabOrderModal = ({ open, onClose, patientId, patientName, onSuccess }
                             <TextField
                                 select
                                 fullWidth
-                                label="Méthode de Paiement"
+                                label="Mode de paiement"
                                 name="payment_method"
                                 value={formData.payment_method}
                                 onChange={handleChange}
@@ -235,7 +235,7 @@ const QuickLabOrderModal = ({ open, onClose, patientId, patientName, onSuccess }
                                 fullWidth
                                 multiline
                                 rows={2}
-                                label="Notes Cliniques (Optionnel)"
+                                label="Renseignements cliniques (facultatif)"
                                 name="clinical_notes"
                                 value={formData.clinical_notes}
                                 onChange={handleChange}

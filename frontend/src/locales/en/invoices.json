@@ -5,7 +5,8 @@
   "invoiceNumber": "Invoice #",
   "status": {
     "draft": "Draft",
-    "sent": "Sent",
+    "sent": "To collect",
+    "partially_paid": "Deposit paid",
     "paid": "Paid",
     "overdue": "Overdue",
     "cancelled": "Cancelled"

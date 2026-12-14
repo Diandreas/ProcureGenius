@@ -30,6 +30,7 @@ from apps.imaging.models import ImagingOrder  # noqa: E402
 from apps.maternity.models import PregnancyRecord  # noqa: E402
 from apps.pharmacy.models import PharmacyDispensing  # noqa: E402
 from apps.invoicing.models import Product, Invoice  # noqa: E402
+from apps.hospitalizations.models import Hospitalization  # noqa: E402
 
 ORG = 'Centre Médical Les Palmiers'  # établissement fictif créé par seed_demo_sante
 org = Organization.objects.get(name=ORG)
@@ -78,6 +79,17 @@ usage = PrivilegeCardUsage.objects.filter(organization=org, invoice__isnull=Fals
 inv = usage.invoice if usage else (Invoice.objects.filter(organization=org, status='paid')
                                    .annotate(n=Count('items')).order_by('-n').first())
 out['invoice'] = entry(inv, inv.invoice_number if inv else '')
+
+# Facture patient avec un reste à encaisser (dialogue « Encaisser », bouton mobile « Encaisser · montant »)
+dues = [i for i in Invoice.objects.filter(organization=org, client__isnull=False, status__in=['sent', 'overdue'])
+        .exclude(total_amount=0).prefetch_related('payments')
+        if i.get_balance_due() > 0]
+due = max(dues, key=lambda i: (i.get_balance_due(), i.created_at), default=None)
+out['invoice_due'] = entry(due, due.invoice_number if due else '')
+
+# Séjour en cours (fiche séjour, « Faire sortir le patient ») : le plus ancien encore admis
+hosp = (Hospitalization.objects.filter(organization=org, status='admitted').order_by('admission_date').first())
+out['hospitalization'] = entry(hosp, hosp.patient.name if hosp else '')
 
 sub = SubcontractorLab.objects.filter(organization=org).first()
 out['sub'] = entry(sub, sub.name if sub else '')

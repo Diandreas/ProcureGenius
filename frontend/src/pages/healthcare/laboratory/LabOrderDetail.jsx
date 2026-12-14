@@ -80,7 +80,34 @@ import { isOfflineError } from '../../../services/syncEngine';
 import PrintModal from '../../../components/PrintModal';
 import LabTestFormModal from './LabTestFormModal';
 import RichTextEditor from '../../../components/RichTextEditor';
-import { formatDate, formatTime } from '../../../utils/formatters';
+import { formatDate, formatTime, formatAge, formatCurrency } from '../../../utils/formatters';
+
+// Nombres de laboratoire : sans zéros inutiles, virgule décimale (4,5 et non 4.5000)
+const formatLabNumber = (v) => {
+    const n = parseFloat(v);
+    if (Number.isNaN(n)) return String(v ?? '');
+    return n.toLocaleString('fr-FR', { maximumFractionDigits: 3, useGrouping: false });
+};
+
+// Libellés français des paramètres d'automate (codes anglais de la NFS)
+const LIBELLES_PARAMETRES = {
+    WBC: 'Globules blancs', RBC: 'Globules rouges', HGB: 'Hémoglobine', HB: 'Hémoglobine', HCT: 'Hématocrite',
+    MCV: 'VGM (volume globulaire moyen)', MCH: 'TCMH', MCHC: 'CCMH', RDW: 'IDR (indice de distribution)',
+    'RDW-CV': 'IDR-CV', 'RDW-SD': 'IDR-SD', PLT: 'Plaquettes', MPV: 'VPM (volume plaquettaire moyen)',
+    PDW: 'IDP (indice de distribution plaquettaire)', PCT: 'Plaquettocrite', 'P-LCR': 'Grandes plaquettes',
+    'LYM#': 'Lymphocytes', 'LYM%': 'Lymphocytes (%)', 'LYMPH#': 'Lymphocytes', 'LYMPH%': 'Lymphocytes (%)',
+    'MID#': 'Cellules moyennes', 'MID%': 'Cellules moyennes (%)', 'GRA#': 'Granulocytes', 'GRA%': 'Granulocytes (%)',
+    'NEU#': 'Neutrophiles', 'NEU%': 'Neutrophiles (%)', 'MON#': 'Monocytes', 'MON%': 'Monocytes (%)',
+    'EOS#': 'Éosinophiles', 'EOS%': 'Éosinophiles (%)', 'BAS#': 'Basophiles', 'BAS%': 'Basophiles (%)',
+};
+const libelleParametre = (param) => {
+    const code = String(param.code || '').toUpperCase();
+    const nom = String(param.name || '');
+    const fr = LIBELLES_PARAMETRES[code];
+    // Le nom saisi est le code anglais (« WBC », « LYM# ») : on affiche le libellé français
+    if (fr && (!nom || nom.toUpperCase() === code || nom.toUpperCase().replace(/[^A-Z#%]/g, '') === code.replace(/[^A-Z#%]/g, '') || /^[A-Z#%\/\- ]+$/.test(nom))) return fr;
+    return nom || fr || code;
+};
 import useCurrentUser from '../../../hooks/useCurrentUser';
 
 // Note du technicien repliée par défaut : l'éditeur riche n'apparaît que si une note existe
@@ -610,7 +637,8 @@ const LabOrderDetail = () => {
                         initialParamValues[item.id] = {};
                         item.parameter_results.forEach(pv => {
                             initialParamValues[item.id][pv.parameter] = {
-                                result_numeric: pv.result_numeric !== null ? String(pv.result_numeric) : '',
+                                // « 96.3000 » (décimal du serveur) -> « 96.3 » : pas de zéros inutiles dans la saisie
+                                result_numeric: pv.result_numeric !== null && pv.result_numeric !== undefined ? String(Number(pv.result_numeric)) : '',
                                 result_text: pv.result_text || ''
                             };
                         });
@@ -663,7 +691,8 @@ const LabOrderDetail = () => {
         const v = parseFloat(numValue);
         if (isNaN(v)) return '';
 
-        const isChild = patientAge !== null && patientAge !== undefined && v < (param.child_age_max_years || 17);
+        const hasChildRef = (param.child_ref_min ?? null) !== null || (param.child_ref_max ?? null) !== null;
+        const isChild = hasChildRef && patientAge !== null && patientAge !== undefined && patientAge <= (param.child_age_max_years || 17);
 
         let refMin, refMax;
         if (isChild) {
@@ -1091,8 +1120,8 @@ const LabOrderDetail = () => {
                                 {selectedPatient && (
                                     <Box sx={{ p: 2, bgcolor: 'background.default', borderRadius: 1 }}>
                                         <Typography variant="body2"><strong>Nom:</strong> {selectedPatient.name}</Typography>
-                                        <Typography variant="body2"><strong>Âge:</strong> {selectedPatient.age || 'N/A'}</Typography>
-                                        <Typography variant="body2"><strong>Genre:</strong> {selectedPatient.gender || 'N/A'}</Typography>
+                                        <Typography variant="body2"><strong>Âge :</strong> {selectedPatient.age || '—'}</Typography>
+                                        <Typography variant="body2"><strong>Sexe :</strong> {({ M: 'Homme', F: 'Femme' })[selectedPatient.gender] || selectedPatient.gender || '—'}</Typography>
                                         {selectedPatient.patient_number && (
                                             <Typography variant="body2"><strong>N° Patient:</strong> {selectedPatient.patient_number}</Typography>
                                         )}
@@ -1122,10 +1151,10 @@ const LabOrderDetail = () => {
                                 </FormControl>
 
                                 <FormControl fullWidth sx={{ mb: 2 }}>
-                                    <InputLabel>Méthode de Paiement</InputLabel>
+                                    <InputLabel>Mode de paiement</InputLabel>
                                     <Select
                                         value={payment_method}
-                                        label="Méthode de Paiement"
+                                        label="Mode de paiement"
                                         onChange={(e) => setPaymentMethodState(e.target.value)}
                                     >
                                         <MenuItem value="cash">Espèces</MenuItem>
@@ -1168,7 +1197,7 @@ const LabOrderDetail = () => {
                                             <TableRow>
                                                 <TableCell padding="checkbox">Sélection</TableCell>
                                                 <TableCell>Code</TableCell>
-                                                <TableCell>Nom du Test</TableCell>
+                                                <TableCell>Examen</TableCell>
                                                 <TableCell>Catégorie</TableCell>
                                                 <TableCell>Réduction</TableCell>
                                                 <TableCell>À jeun requis</TableCell>
@@ -1192,7 +1221,7 @@ const LabOrderDetail = () => {
                                                         <TableCell>{test.test_code}</TableCell>
                                                         <TableCell><strong>{test.name}</strong></TableCell>
                                                         <TableCell>{test.category_name || '-'}</TableCell>
-                                                        <TableCell>{test.price} FCFA</TableCell>
+                                                        <TableCell>{formatCurrency(test.price)}</TableCell>
                                                         <TableCell onClick={(e) => e.stopPropagation()}>
                                                             {isSelected ? (
                                                                 <TextField
@@ -1204,7 +1233,7 @@ const LabOrderDetail = () => {
                                                                 />
                                                             ) : (
                                                                 <Typography variant="body2" color="text.secondary">
-                                                                    {test.discount || 0} FCFA
+                                                                    {formatCurrency(test.discount || 0)}
                                                                 </Typography>
                                                             )}
                                                         </TableCell>
@@ -1244,7 +1273,7 @@ const LabOrderDetail = () => {
                                             </Grid>
                                             <Grid item xs={12} sm={4}>
                                                 <Typography variant="body2" color="text.secondary">Prix total estimé</Typography>
-                                                <Typography variant="h6">{getTotalPrice().toFixed(0)} FCFA</Typography>
+                                                <Typography variant="h6">{formatCurrency(getTotalPrice())}</Typography>
                                             </Grid>
                                         </Grid>
                                     </Box>
@@ -1263,6 +1292,10 @@ const LabOrderDetail = () => {
     const itemHasResult = (item) => !!item.result_value
         || (item.result_numeric !== null && item.result_numeric !== undefined)
         || (item.parameter_results?.length > 0);
+
+    // Résultat tapé mais pas encore enregistré : « Valider » est alors proposé aussi
+    const hasEnteredResult = Object.values(results || {}).some(r => r && String(r.result_value || '').replace(/<[^>]*>/g, '').trim())
+        || Object.values(parameterValues || {}).some(p => Object.values(p || {}).some(v => v && ((v.result_numeric !== '' && v.result_numeric != null) || v.result_text)));
 
     // Etat propre a CHAQUE examen, independant du statut global de la commande :
     // depuis que la saisie est independante par test, le statut de la commande
@@ -1388,7 +1421,7 @@ const LabOrderDetail = () => {
                         </Button>
                     )}
 
-                    {canEdit && (
+                    {canEdit && ['in_progress', 'completed', 'results_ready'].includes(order.status) && (
                         <Button data-testid="lab-detail-btn-save-results" variant="outlined" startIcon={<SaveIcon />} onClick={saveResults} size="small">
                             Enregistrer
                         </Button>
@@ -1399,7 +1432,8 @@ const LabOrderDetail = () => {
                         le logiciel de l'automate, et il arrive qu'on doive cloturer une
                         commande sans avoir tout rempli ni tout preleve. Les tests vides sont
                         listes dans la confirmation avant validation. */}
-                    {(order.items?.length > 0) && !verifyLocked && (
+                    {(order.items?.length > 0) && !verifyLocked && order.status !== 'pending' && order.status !== 'results_ready'
+                        && ((order.items || []).some(itemHasResult) || hasEnteredResult) && (
                         <Button data-testid="lab-detail-btn-validate-results" variant="contained" startIcon={<VerifyIcon />} onClick={finalizeOrder} size="small">
                             Valider
                         </Button>
@@ -1437,7 +1471,7 @@ const LabOrderDetail = () => {
                             >
                                 {order.patient_name}
                             </Typography>
-                            <Typography variant="body2">{order.patient_age != null ? `${order.patient_age} ans` : ''}{order.patient_age != null && order.patient_gender ? ' / ' : ''}{order.patient_gender || ''}</Typography>
+                            <Typography variant="body2">{[formatAge(order.patient_date_of_birth, order.patient_age), ({ M: 'Homme', F: 'Femme' })[order.patient_gender] || order.patient_gender].filter(Boolean).join(' / ')}</Typography>
                             {order.prescriber_name && (
                                 <>
                                     <Divider sx={{ my: 1 }} />
@@ -1518,7 +1552,7 @@ const LabOrderDetail = () => {
                                 {order.clinical_notes && (
                                     <Grid item xs={12}>
                                         <Alert severity="info" sx={{ mt: 1 }}>
-                                            <strong>Notes Cliniques:</strong> {order.clinical_notes}
+                                            <strong>Renseignements cliniques :</strong> {order.clinical_notes}
                                         </Alert>
                                     </Grid>
                                 )}
@@ -1608,9 +1642,14 @@ const LabOrderDetail = () => {
             })()}
 
             {/* Workflow guidance message */}
-            {['pending', 'sample_collected'].includes(order.status) && (
+            {order.status === 'pending' && (order.items || []).some(it => !it.sample_collected_at) && (
                 <Alert severity="info" sx={{ mb: 2 }}>
                     Prélevez chaque test (ou « Tout prélever ») : un test devient saisissable dès qu'il est prélevé.
+                </Alert>
+            )}
+            {order.status === 'sample_collected' && (
+                <Alert severity="info" sx={{ mb: 2 }}>
+                    Échantillons prélevés : cliquez sur « Analyser » pour commencer la saisie des résultats.
                 </Alert>
             )}
             {order.status === 'in_progress' && (
@@ -1656,7 +1695,7 @@ const LabOrderDetail = () => {
                     <TableBody>
                         {order.items?.map((item) => {
                             const patientGender = order.patient_gender;
-                            const patientAge = order.patient?.age ?? null;
+                            const patientAge = order.patient_age ?? order.patient?.age ?? null;
                             // Indépendant par test : ce test précis est modifiable dès qu'IL a
                             // été prélevé, peu importe l'état des autres tests de la commande.
                             // MAIS ~75% des commandes réelles n'ont jamais de sample_collected_at
@@ -1687,7 +1726,12 @@ const LabOrderDetail = () => {
 
                                 const getRefDisplay = (param) => {
                                     let refMin, refMax;
-                                    if (patientGender === 'M') {
+                                    const hasChildRef = (param.child_ref_min ?? null) !== null || (param.child_ref_max ?? null) !== null;
+                                    const isChild = patientAge !== null && patientAge !== undefined && patientAge <= (param.child_age_max_years || 17);
+                                    if (isChild && hasChildRef) {
+                                        refMin = param.child_ref_min;
+                                        refMax = param.child_ref_max;
+                                    } else if (patientGender === 'M') {
                                         refMin = param.adult_ref_min_male ?? param.adult_ref_min_general;
                                         refMax = param.adult_ref_max_male ?? param.adult_ref_max_general;
                                     } else if (patientGender === 'F') {
@@ -1700,11 +1744,13 @@ const LabOrderDetail = () => {
 
                                     const minVal = (refMin !== null && refMin !== undefined && refMin !== '') ? parseFloat(refMin) : null;
                                     const maxVal = (refMax !== null && refMax !== undefined && refMax !== '') ? parseFloat(refMax) : null;
-                                    const fmt = (v) => v.toFixed(4);
+                                    const fmt = formatLabNumber;
+                                    // Enfant sans normes pédiatriques : on le signale
+                                    const suffixe = isChild && !hasChildRef ? ' (valeurs adultes)' : '';
 
-                                    if (minVal !== null && maxVal !== null) return `${fmt(minVal)} – ${fmt(maxVal)}`;
-                                    if (minVal !== null) return `≥ ${fmt(minVal)}`;
-                                    if (maxVal !== null) return `≤ ${fmt(maxVal)}`;
+                                    if (minVal !== null && maxVal !== null) return `${fmt(minVal)} – ${fmt(maxVal)}${suffixe}`;
+                                    if (minVal !== null) return `≥ ${fmt(minVal)}${suffixe}`;
+                                    if (maxVal !== null) return `≤ ${fmt(maxVal)}${suffixe}`;
                                     return '—';
                                 };
 
@@ -1795,8 +1841,8 @@ const LabOrderDetail = () => {
 
                                                                     return (
                                                                         <TableRow key={param.id} sx={isCritical ? { bgcolor: '#fef9c3' } : {}}>
-                                                                            <TableCell sx={{ fontWeight: 600, fontSize: '0.8rem' }}>{param.code}</TableCell>
-                                                                            <TableCell sx={{ fontSize: '0.75rem', color: '#374151' }}>{param.name}</TableCell>
+                                                                            <TableCell sx={{ fontWeight: 600, fontSize: '0.75rem', color: 'text.secondary' }}>{param.code}</TableCell>
+                                                                            <TableCell sx={{ fontSize: '0.8rem', color: '#374151' }}>{libelleParametre(param)}</TableCell>
                                                                             <TableCell>
                                                                                 {itemEditable ? (
                                                                                     isNumeric ? (
@@ -1832,7 +1878,7 @@ const LabOrderDetail = () => {
                                                                                     )
                                                                                 ) : (
                                                                                     <Typography variant="body2" fontWeight={isNumeric ? 700 : 400} sx={flagStyle}>
-                                                                                        {displayVal !== '' && displayVal !== null ? (isNumeric ? parseFloat(displayVal).toFixed(4) : String(displayVal)) : '—'}
+                                                                                        {displayVal !== '' && displayVal !== null ? (isNumeric ? formatLabNumber(displayVal) : String(displayVal)) : '—'}
                                                                                     </Typography>
                                                                                 )}
                                                                             </TableCell>
@@ -2012,13 +2058,13 @@ const LabOrderDetail = () => {
                                                                     <Typography variant="body2" fontWeight="700">
                                                                         {(() => {
                                                                             const gender = order.patient_gender;
-                                                                            if (gender === 'M') return item.normal_range_male || item.normal_range_general || 'N/A';
-                                                                            if (gender === 'F') return item.normal_range_female || item.normal_range_general || 'N/A';
-                                                                            return item.normal_range_general || 'N/A';
+                                                                            if (gender === 'M') return item.normal_range_male || item.normal_range_general || '—';
+                                                                            if (gender === 'F') return item.normal_range_female || item.normal_range_general || '—';
+                                                                            return item.normal_range_general || '—';
                                                                         })()}
                                                                     </Typography>
                                                                     <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>UNITÉ :</Typography>
-                                                                    <Typography variant="body2" fontWeight="700">{item.result_unit || item.lab_test_data?.unit_of_measurement || 'N/A'}</Typography>
+                                                                    <Typography variant="body2" fontWeight="700">{item.result_unit || item.lab_test_data?.unit_of_measurement || '—'}</Typography>
                                                                 </Box>
                                                             </Paper>
 
@@ -2057,7 +2103,24 @@ const LabOrderDetail = () => {
                                 return item.normal_range_general || item.normal_range_male || '';
                             })();
 
-                            const resultField = itemEditable ? (
+                            // Test chiffré (unité + norme numérique, sans modèle de compte rendu) : champ numérique
+                            const valeurBrute = String(results[item.id]?.result_value || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim();
+                            const isQuantitative = !item.result_template
+                                && !!(item.result_unit || item.lab_test_data?.unit_of_measurement)
+                                && /\d/.test(refRange || '')
+                                && (valeurBrute === '' || /^[<>≤≥]?\s*-?\d+([.,]\d+)?$/.test(valeurBrute));
+
+                            const resultField = itemEditable && isQuantitative ? (
+                                <TextField
+                                    size="small"
+                                    value={valeurBrute}
+                                    onChange={(e) => handleResultChange(item.id, 'result_value', e.target.value.replace(',', '.'))}
+                                    placeholder="Valeur"
+                                    inputProps={{ inputMode: 'decimal' }}
+                                    InputProps={{ endAdornment: <Typography variant="caption" color="text.secondary" sx={{ ml: 0.5, whiteSpace: 'nowrap' }}>{item.result_unit || item.lab_test_data?.unit_of_measurement}</Typography> }}
+                                    sx={{ width: 160 }}
+                                />
+                            ) : itemEditable ? (
                                 <Box>
                                     <RichTextEditor
                                         value={results[item.id]?.result_value || ''}

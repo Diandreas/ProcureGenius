@@ -23,13 +23,13 @@
     "backup": "Sauvegarde"
   },
   "general": {
-    "title": "Informations de l'entreprise",
+    "title": "Établissement",
     "preview": "Aperçu de l'en-tête des documents",
     "previewHelper": "Cet aperçu reflète exactement ce qui apparaîtra sur vos factures et documents (avec votre couleur de marque)",
-    "companyNameLabel": "Nom de l'entreprise",
-    "companyNamePlaceholder": "Nom de votre entreprise",
-    "organizationName": "Nom de l'organisation",
-    "organizationNamePlaceholder": "Nom de votre entreprise",
+    "companyNameLabel": "Nom du centre de santé",
+    "companyNamePlaceholder": "Ex. Centre médical Les Palmiers",
+    "organizationName": "Nom de l'établissement",
+    "organizationNamePlaceholder": "Nom de votre établissement",
     "language": "Langue",
     "languageFr": "Français",
     "languageEn": "English",
@@ -89,7 +89,8 @@
     "title": "Taxation et facturation",
     "gstHstRate": "Taux TPS/TVH (%)",
     "qstRate": "Taux TVQ (%)",
-    "defaultTaxRate": "Taux de taxe par défaut (%)",
+    "defaultTaxRate": "Taux de TVA (%)",
+    "defaultTaxRateHelper": "Les actes de santé sont en général exonérés : 0 %",
     "enableTaxCalculation": "Activer le calcul automatique des taxes",
     "paymentTerms": "Conditions de paiement (jours)",
     "paymentTermsHelper": "Nombre de jours avant échéance",
@@ -290,7 +291,8 @@
       "nurse": "Infirmier/Infirmière",
       "lab_tech": "Technicien de laboratoire",
       "pharmacist": "Pharmacien",
-      "receptionist": "Réceptionniste"
+      "receptionist": "Réceptionniste",
+      "biologist": "Biologiste"
     },
     "modules": {
       "dashboard": "Tableau de bord",
@@ -314,7 +316,9 @@
       "modules": "Modules",
       "modulesCount": "modules",
       "status": "Statut",
-      "actions": "Actions"
+      "actions": "Actions",
+      "modulesCountN_one": "{{count}} module",
+      "modulesCountN_other": "{{count}} modules"
     },
     "status": {
       "active": "Actif",
@@ -369,6 +373,13 @@
       "deactivate": "Désactiver",
       "deleteSuccess": "Utilisateur désactivé avec succès",
       "deleteError": "Erreur lors de la désactivation de l'utilisateur"
+    },
+    "subtitle": "Comptes du personnel, rôles et accès aux modules",
+    "adminsLabel": "Administrateurs",
+    "kpi": {
+      "total": "Comptes",
+      "active": "Actifs",
+      "inactive": "Désactivés"
     }
   },
   "moduleSettings": {

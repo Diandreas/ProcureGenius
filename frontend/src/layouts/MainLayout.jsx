@@ -242,10 +242,8 @@ function MainLayout() {
         return { action: add(t('navigation:topBar.newPurchaseOrder', 'Nouveau bon de commande'), '/purchase-orders/new') };
       case '/invoices':
         return { action: add('Nouvelle facture', '/invoices/new') };
-      case '/products':
-        return { action: add('Nouvel article', '/products/new') };
-      case '/clients':
-        return { action: add('Nouveau compte', '/clients/new') };
+      // /products : l'action « Nouveau produit » est dans la page (une seule action).
+      // /clients (Soldes patients) : les patients se créent dans Patients.
       case '/e-sourcing/events':
         return { action: add(t('navigation:topBar.newRfqEvent', 'Nouvel événement'), '/e-sourcing/events/new') };
       case '/contracts':
@@ -673,7 +671,9 @@ function MainLayout() {
               minWidth: 0, // sinon une rangée trop large pousse toute la page en défilement horizontal
               px: { xs: 1.5, sm: 2.5, md: 3 },
               pt: { xs: 1.5, sm: 2.5 },
-              pb: { xs: 11, md: 4 },
+              // Marge basse : barre du bas (mobile) + bouton flottant « Un patient est passé »,
+              // pour que le bas des pages ne soit jamais masqué.
+              pb: { xs: 19, md: 12 },
             }}
           >
             <Box sx={{ maxWidth: 1400, mx: 'auto' }}>

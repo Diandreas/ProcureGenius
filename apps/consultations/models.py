@@ -486,8 +486,8 @@ class Consultation(models.Model):
         if not self.started_at:
             self.started_at = timezone.now()
         
-        # Sync with PatientVisit if linked
-        if self.visit:
+        # Sync with PatientVisit if linked (sans faire reculer une visite déjà orientée)
+        if self.visit and self.visit.status in ('registered', 'waiting_consultation', 'in_consultation'):
             self.visit.start_consultation(doctor=doctor_user)
             
         self.save()

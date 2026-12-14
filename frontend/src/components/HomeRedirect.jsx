@@ -75,7 +75,7 @@ const HomeRedirect = () => {
                 textAlign="center"
             >
                 <Typography variant="h4" gutterBottom>
-                    Bienvenue sur le système du Centre de Santé Julianna
+                    Bienvenue sur Procura Santé
                 </Typography>
                 <Typography variant="body1" color="textSecondary" paragraph>
                     Vous n'avez accès à aucun module pour le moment.

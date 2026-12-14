@@ -5,7 +5,8 @@
   "invoiceNumber": "N° de facture",
   "status": {
     "draft": "Brouillon",
-    "sent": "Envoyée",
+    "sent": "À encaisser",
+    "partially_paid": "Acompte versé",
     "paid": "Payée",
     "overdue": "En retard",
     "cancelled": "Annulée"
@@ -106,7 +107,7 @@
     "sentDateLabel": "Date d'envoi",
     "lastUpdate": "Dernière modification",
     "paymentInfo": "Informations de paiement",
-    "paymentMethod": "Méthode de paiement",
+    "paymentMethod": "Mode de paiement",
     "notSpecified": "Non spécifié",
     "paymentReference": "Référence de paiement",
     "createdBy": "Créé par",
@@ -115,7 +116,7 @@
     "noClientLinkedMessage": "Cette facture n'a pas de patient",
     "invoiceTitleField": "Titre de la facture",
     "vatRate": "TVA ({{rate}}%)",
-    "totalTTC": "Total TTC",
+    "totalTTC": "Total",
     "vatRateField": "Taux de TVA (%)",
     "invoiceStatusField": "Statut de la facture",
     "savingLabel": "Enregistrement...",
@@ -130,7 +131,7 @@
     "searchProduct": "Rechercher un produit..."
   },
   "buttons": {
-    "generatePdf": "Générer PDF",
+    "generatePdf": "PDF",
     "edit": "Modifier",
     "send": "Envoyer",
     "markPaid": "Marquer payée",
@@ -144,7 +145,7 @@
     "print": "Imprimer",
     "download": "Télécharger",
     "save": "Enregistrer",
-    "sendEmail": "Envoyer par email"
+    "sendEmail": "Envoyer par e-mail"
   },
   "columns": {
     "reference": "Référence",
@@ -158,7 +159,7 @@
     "clickProductDetails": "Cliquer pour voir les détails du produit",
     "noClientAssigned": "Aucun patient associé à cette facture",
     "noClientEmail": "Le patient n'a pas d'adresse email",
-    "sendEmail": "Envoyer par email"
+    "sendEmail": "Envoyer par e-mail"
   },
   "dialogs": {
     "sendInvoice": "Envoyer la facture",
@@ -183,7 +184,7 @@
   },
   "fields": {
     "paymentDate": "Date de paiement",
-    "paymentMethod": "Méthode de paiement",
+    "paymentMethod": "Mode de paiement",
     "paymentMethodPlaceholder": "Ex: Virement, Chèque, Espèces...",
     "notes": "Notes",
     "notesPlaceholder": "Notes additionnelles...",

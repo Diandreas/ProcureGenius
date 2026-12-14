@@ -11,6 +11,7 @@
  * - Les sections sont les presentations
  */
 
+import NavIcon from '../../components/NavIcon';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
@@ -509,42 +510,13 @@ const Settings = () => {
               <Typography variant="subtitle1" fontWeight={700} gutterBottom>
                 Outils & Intégrations
               </Typography>
-              <Stack spacing={2}>
-                <Paper
-                  onClick={() => navigate('/settings/reports')}
-                  sx={{
-                    p: 3, display: 'flex', alignItems: 'center', gap: 2,
-                    cursor: 'pointer', border: '1px solid', borderColor: 'divider',
-                    borderRadius: 2, transition: 'border-color 0.2s ease',
-                    '&:hover': { borderColor: 'primary.main' }
-                  }}
-                >
-                  <Box sx={{ fontSize: 32, color: 'primary.main', display: 'flex', alignItems: 'center' }}>📧</Box>
-                  <Box>
-                    <Typography variant="subtitle1" fontWeight="700">Rapports Périodiques</Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      Configurez les rapports automatiques par email (hebdomadaire, bi-hebdo, mensuel)
-                    </Typography>
-                  </Box>
-                </Paper>
-                <Paper
-                  onClick={() => navigate('/settings/erpnext-export')}
-                  sx={{
-                    p: 3, display: 'flex', alignItems: 'center', gap: 2,
-                    cursor: 'pointer', border: '1px solid', borderColor: 'divider',
-                    borderRadius: 2, transition: 'border-color 0.2s ease',
-                    '&:hover': { borderColor: 'primary.main' }
-                  }}
-                >
-                  <Box sx={{ fontSize: 32, color: 'warning.main', display: 'flex', alignItems: 'center' }}>📊</Box>
-                  <Box sx={{ flexGrow: 1 }}>
-                    <Typography variant="subtitle1" fontWeight="700">Export ERPNext — Comptabilité</Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      Exportez factures, clients, articles, paiements et bons de commande (CSV / Excel / ERPNext natif)
-                    </Typography>
-                  </Box>
-                  <Chip label="Admin" color="warning" size="small" />
-                </Paper>
+              <Stack spacing={1.5}>
+                <ToolCard iconSrc="/icon/analysis.png" title="Rapports périodiques"
+                  description="Rapports d'activité envoyés automatiquement par e-mail (hebdomadaire, bimensuel, mensuel)."
+                  onClick={() => navigate('/settings/reports')} />
+                <ToolCard iconSrc="/icon/accounting.svg" title="Export comptable (ERPNext)"
+                  description="Exportez patients, factures, paiements et produits (CSV, Excel ou format ERPNext)."
+                  onClick={() => navigate('/settings/erpnext-export')} badge="Admin" />
               </Stack>
             </>
           )}
@@ -579,40 +551,14 @@ const Settings = () => {
                 showSnackbar={showSnackbar}
               />
               <Divider sx={{ my: 4 }} />
-              <Paper
-                onClick={() => navigate('/settings/reports')}
-                sx={{
-                  p: 3, display: 'flex', alignItems: 'center', gap: 2,
-                  cursor: 'pointer', border: '1px solid', borderColor: 'divider',
-                  borderRadius: 2, transition: 'all 0.2s ease',
-                  '&:hover': { borderColor: 'primary.main', transform: 'translateY(-1px)' }
-                }}
-              >
-                <EmailIcon sx={{ fontSize: 32, color: 'primary.main' }} />
-                <Box>
-                  <Typography variant="subtitle1" fontWeight="700">Rapports Periodiques</Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    Configurez les rapports automatiques par email (hebdomadaire, bi-hebdo, mensuel)
-                  </Typography>
-                </Box>
-              </Paper>
-              <Paper
-                onClick={() => navigate('/settings/erpnext-export')}
-                sx={{
-                  p: 3, display: 'flex', alignItems: 'center', gap: 2,
-                  cursor: 'pointer', border: '1px solid', borderColor: 'divider',
-                  borderRadius: 2, transition: 'all 0.2s ease', mt: 2,
-                  '&:hover': { borderColor: 'warning.main', transform: 'translateY(-1px)' }
-                }}
-              >
-                <Box sx={{ fontSize: 32, color: 'warning.main', display: 'flex', alignItems: 'center' }}>📊</Box>
-                <Box>
-                  <Typography variant="subtitle1" fontWeight="700">Export ERPNext — Comptabilité</Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    Exportez factures, clients, articles, paiements et bons de commande au format ERPNext (CSV)
-                  </Typography>
-                </Box>
-              </Paper>
+              <Stack spacing={1.5}>
+                <ToolCard iconSrc="/icon/analysis.png" title="Rapports périodiques"
+                  description="Rapports d'activité envoyés automatiquement par e-mail (hebdomadaire, bimensuel, mensuel)."
+                  onClick={() => navigate('/settings/reports')} />
+                <ToolCard iconSrc="/icon/accounting.svg" title="Export comptable (ERPNext)"
+                  description="Exportez patients, factures, paiements et produits (CSV, Excel ou format ERPNext)."
+                  onClick={() => navigate('/settings/erpnext-export')} />
+              </Stack>
             </>
           )}
 
@@ -767,8 +713,31 @@ const Settings = () => {
 /**
  * Section Général - Informations de l'entreprise
  */
+/** Carte d'outil (Paramètres) : icône illustrée de la charte, titre, description. */
+function ToolCard({ iconSrc, title, description, onClick, badge }) {
+  return (
+    <Paper
+      elevation={0}
+      onClick={onClick}
+      sx={{
+        p: 2, display: 'flex', alignItems: 'center', gap: 2, cursor: 'pointer',
+        border: '1px solid', borderColor: 'divider', borderRadius: '6px',
+        '&:hover': { borderColor: 'primary.main' },
+      }}
+    >
+      <NavIcon src={iconSrc} size={32} />
+      <Box sx={{ flexGrow: 1 }}>
+        <Typography variant="subtitle2" fontWeight={600}>{title}</Typography>
+        <Typography variant="body2" color="text.secondary">{description}</Typography>
+      </Box>
+      {badge && <Chip label={badge} size="small" variant="outlined" />}
+    </Paper>
+  );
+}
+
 const GeneralSection = ({ settings, onUpdate, onFileSelect }) => {
   const { t } = useTranslation(['settings', 'common']);
+  const { hasModule } = useModules();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
@@ -1139,7 +1108,9 @@ const GeneralSection = ({ settings, onUpdate, onFileSelect }) => {
             </AccordionSummary>
             <AccordionDetails>
               <Grid container spacing={2}>
-                {/* Taux de taxes */}
+                {/* Taux de taxes : un seul taux de TVA (0 % par défaut pour les actes de santé) ;
+                    les taxes canadiennes TPS/TVQ ne s'affichent que pour la région fiscale Canada. */}
+                {settings.taxRegion === 'canada' && (<>
                 <Grid item xs={12} md={4}>
                   <TextField
                     fullWidth
@@ -1160,13 +1131,15 @@ const GeneralSection = ({ settings, onUpdate, onFileSelect }) => {
                     onChange={(e) => onUpdate('qstRate', parseFloat(e.target.value))}
                   />
                 </Grid>
+                </>)}
                 <Grid item xs={12} md={4}>
                   <TextField
                     fullWidth
                     size="small"
                     label={t('settings:billing.defaultTaxRate')}
                     type="number"
-                    value={settings.defaultTaxRate || 15}
+                    value={settings.defaultTaxRate ?? 0}
+                    helperText={t('settings:billing.defaultTaxRateHelper', 'Les actes de santé sont en général exonérés : 0 %')}
                     onChange={(e) => onUpdate('defaultTaxRate', parseFloat(e.target.value))}
                   />
                 </Grid>
@@ -1192,6 +1165,7 @@ const GeneralSection = ({ settings, onUpdate, onFileSelect }) => {
                     onChange={(e) => onUpdate('invoicePrefix', e.target.value)}
                   />
                 </Grid>
+                {hasModule('purchase-orders') && (
                 <Grid item xs={12} md={6}>
                   <TextField
                     fullWidth
@@ -1200,6 +1174,7 @@ const GeneralSection = ({ settings, onUpdate, onFileSelect }) => {
                     onChange={(e) => onUpdate('poPrefix', e.target.value)}
                   />
                 </Grid>
+                )}
               </Grid>
             </AccordionDetails>
           </Accordion>
@@ -1209,7 +1184,7 @@ const GeneralSection = ({ settings, onUpdate, onFileSelect }) => {
         <Grid item xs={12}>
           <Accordion defaultExpanded={false}>
             <AccordionSummary expandIcon={<ExpandMore />}>
-              <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>Carte Privilège</Typography>
+              <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>Carte privilège</Typography>
             </AccordionSummary>
             <AccordionDetails>
               <Grid container spacing={2}>
@@ -1244,7 +1219,7 @@ const GeneralSection = ({ settings, onUpdate, onFileSelect }) => {
                   <TextField
                     fullWidth
                     size="small"
-                    label="Réduction Pro-pharmacie (%)"
+                    label="Réduction Pharmacie (%)"
                     type="number"
                     value={settings.privilegeCardPharmacyDiscountPercent ?? 20}
                     onChange={(e) => onUpdate('privilegeCardPharmacyDiscountPercent', parseFloat(e.target.value))}
@@ -1308,7 +1283,7 @@ const GeneralSection = ({ settings, onUpdate, onFileSelect }) => {
         <Grid item xs={12}>
           <Accordion defaultExpanded={false}>
             <AccordionSummary expandIcon={<ExpandMore />}>
-              <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>Stock & Pro-pharmacie</Typography>
+              <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>Stock et pharmacie</Typography>
             </AccordionSummary>
             <AccordionDetails>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>

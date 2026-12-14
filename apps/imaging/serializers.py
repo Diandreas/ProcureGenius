@@ -58,6 +58,7 @@ class ImagingOrderSerializer(serializers.ModelSerializer):
     patient_number = serializers.CharField(source='patient.patient_number', read_only=True)
     patient_gender = serializers.CharField(source='patient.gender', read_only=True)
     patient_age = serializers.SerializerMethodField()
+    patient_date_of_birth = serializers.DateField(source='patient.date_of_birth', read_only=True, default=None)
     subcontractor_name = serializers.CharField(source='subcontractor.name', read_only=True, default=None)
     is_subcontracted = serializers.SerializerMethodField()
     ordered_by_name = serializers.SerializerMethodField()
@@ -74,7 +75,7 @@ class ImagingOrderSerializer(serializers.ModelSerializer):
         model = ImagingOrder
         fields = [
             'id', 'organization', 'order_number',
-            'patient', 'patient_name', 'patient_number', 'patient_gender', 'patient_age',
+            'patient', 'patient_name', 'patient_number', 'patient_gender', 'patient_age', 'patient_date_of_birth',
             'visit', 'order_date', 'status', 'status_display', 'priority', 'priority_display',
             'clinical_notes', 'ordered_by', 'ordered_by_name',
             'prescriber', 'prescriber_name',

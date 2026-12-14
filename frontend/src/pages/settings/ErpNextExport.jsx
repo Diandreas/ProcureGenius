@@ -1,3 +1,4 @@
+import { useModules } from '../../contexts/ModuleContext';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -26,26 +27,26 @@ const EXPORTS = [
     label: 'Factures de vente',
     erpnextDoc: 'Sales Invoice',
     description: 'Factures avec lignes article (consultations, labo, pharmacie).',
-    icon: <ReceiptIcon sx={{ fontSize: 40, color: '#1976d2' }} />,
-    color: '#e3f2fd',
+    icon: <ReceiptIcon sx={{ fontSize: 28, color: 'text.secondary' }} />,
+    color: 'transparent',
     usesDates: true,
   },
   {
     key: 'customers',
-    label: 'Clients / Patients',
+    label: 'Patients',
     erpnextDoc: 'Customer',
-    description: 'Tous les clients et patients enregistrés.',
-    icon: <PeopleIcon sx={{ fontSize: 40, color: '#388e3c' }} />,
-    color: '#e8f5e9',
+    description: 'Tous les patients enregistrés.',
+    icon: <PeopleIcon sx={{ fontSize: 28, color: 'text.secondary' }} />,
+    color: 'transparent',
     usesDates: false,
   },
   {
     key: 'items',
-    label: 'Articles / Produits',
+    label: 'Produits et actes',
     erpnextDoc: 'Item',
-    description: 'Catalogue produits avec prix, stock et fournisseur.',
-    icon: <InventoryIcon sx={{ fontSize: 40, color: '#f57c00' }} />,
-    color: '#fff3e0',
+    description: 'Médicaments, consommables et actes, avec prix et stock.',
+    icon: <InventoryIcon sx={{ fontSize: 28, color: 'text.secondary' }} />,
+    color: 'transparent',
     usesDates: false,
   },
   {
@@ -53,8 +54,8 @@ const EXPORTS = [
     label: 'Paiements reçus',
     erpnextDoc: 'Payment Entry',
     description: 'Paiements encaissés (factures payées uniquement).',
-    icon: <PaymentIcon sx={{ fontSize: 40, color: '#7b1fa2' }} />,
-    color: '#f3e5f5',
+    icon: <PaymentIcon sx={{ fontSize: 28, color: 'text.secondary' }} />,
+    color: 'transparent',
     usesDates: true,
   },
   {
@@ -62,8 +63,8 @@ const EXPORTS = [
     label: 'Bons de commande',
     erpnextDoc: 'Purchase Order',
     description: 'Commandes fournisseurs avec lignes article.',
-    icon: <ShoppingCartIcon sx={{ fontSize: 40, color: '#c62828' }} />,
-    color: '#ffebee',
+    icon: <ShoppingCartIcon sx={{ fontSize: 28, color: 'text.secondary' }} />,
+    color: 'transparent',
     usesDates: true,
   },
 ];
@@ -105,6 +106,7 @@ function getDefaultDates() {
 }
 
 export default function ErpNextExport() {
+  const { hasModule } = useModules();
   const navigate = useNavigate();
   const [dates, setDates] = useState(getDefaultDates());
   const [exportFormat, setExportFormat] = useState('csv');
@@ -260,7 +262,7 @@ export default function ErpNextExport() {
 
         {/* Cartes d'export */}
         <Grid container spacing={3}>
-          {EXPORTS.map(exp => {
+          {EXPORTS.filter((exp) => exp.key !== 'purchase-orders' || hasModule('purchase-orders')).map(exp => {
             const loadKey = `${exp.key}-${exportFormat}`;
             const isLoading = !!loading[loadKey];
             return (
@@ -336,7 +338,7 @@ export default function ErpNextExport() {
             </Grid>
           </Grid>
           <Alert severity="warning" sx={{ mt: 2 }}>
-            <strong>Important :</strong> Assurez-vous que les noms des clients, articles et fournisseurs correspondent exactement à ceux dans ERPNext avant d'importer. Faites d'abord un test avec quelques enregistrements.
+            <strong>Important :</strong> Assurez-vous que les noms des patients, produits et fournisseurs correspondent exactement à ceux dans ERPNext avant d'importer. Faites d'abord un test avec quelques enregistrements.
           </Alert>
         </Paper>
       </Container>

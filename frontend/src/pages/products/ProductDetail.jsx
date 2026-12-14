@@ -316,7 +316,6 @@ function ProductDetail() {
 
           {/* Navigation Précédent/Suivant */}
           <ButtonGroup variant="outlined" size="small" sx={{ mr: 2 }}>
-            <Tooltip title="Produit précédent (physique)">
               <Button 
                 onClick={() => navigate(`/products/${product.prev_product_id}`)}
                 disabled={!product.prev_product_id}
@@ -324,8 +323,6 @@ function ProductDetail() {
               >
                 Précédent
               </Button>
-            </Tooltip>
-            <Tooltip title="Produit suivant (physique)">
               <Button 
                 onClick={() => navigate(`/products/${product.next_product_id}`)}
                 disabled={!product.next_product_id}
@@ -333,7 +330,6 @@ function ProductDetail() {
               >
                 Suivant
               </Button>
-            </Tooltip>
           </ButtonGroup>
 
           <Typography variant="h4" fontWeight="bold" sx={{ flex: 1 }}>
@@ -913,7 +909,7 @@ function ProductDetail() {
                         <Box sx={{ p: 1.5, borderRadius: 2, bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1 }}>
                           <Warehouse color="action" fontSize="small" />
                           <Box>
-                            <Typography variant="caption" color="text.secondary" display="block">Entrepôt</Typography>
+                            <Typography variant="caption" color="text.secondary" display="block">Dépôt</Typography>
                             <Typography variant="body2" fontWeight="500">{product.warehouse_name}</Typography>
                           </Box>
                         </Box>

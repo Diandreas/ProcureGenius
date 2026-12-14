@@ -1,24 +1,53 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
     Box,
     Button,
-    Card,
-    CardContent,
     Grid,
     TextField,
     Typography,
     MenuItem,
     CircularProgress,
-    Autocomplete
+    Autocomplete,
+    ToggleButton,
+    ToggleButtonGroup,
 } from '@mui/material';
+import { PersonAddAlt as PersonAddIcon } from '@mui/icons-material';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
 import { useSnackbar } from 'notistack';
 import patientAPI from '../../../services/patientAPI';
+import api from '../../../services/api';
 import PatientQuickViewButton from '../../../components/patients/PatientQuickView';
+import PageHeader from '../../../components/common/PageHeader';
+import { SectionCard } from '../../../components/healthcare/HealthUI';
+import { formatAge } from '../../../utils/formatters';
+
+const VISIT_TYPES = [
+    { value: 'consultation', label: 'Consultation médicale' },
+    { value: 'follow_up', label: 'Consultation de suivi' },
+    { value: 'emergency', label: 'Urgence' },
+    { value: 'lab_results', label: 'Retrait de résultats' },
+    { value: 'laboratory', label: 'Examens de laboratoire' },
+    { value: 'imaging', label: 'Imagerie médicale' },
+    { value: 'vaccination', label: 'Vaccination' },
+    { value: 'pharmacy', label: 'Dispensation pharmacie' },
+    { value: 'prescription_renewal', label: "Renouvellement d'ordonnance" },
+    { value: 'follow_up_exam', label: 'Suivi après examens' },
+    { value: 'wound_care', label: 'Soins infirmiers' },
+    { value: 'physiotherapy', label: 'Kinésithérapie' },
+    { value: 'administrative', label: 'Démarche administrative' },
+    { value: 'other', label: 'Autre' },
+];
+
+// Motifs fréquents proposés au guichet (saisie libre possible)
+const MOTIFS = [
+    'Fièvre', 'Fièvre et céphalées', 'Toux', 'Douleurs abdominales', 'Diarrhée, vomissements',
+    'Contrôle tension artérielle', 'Suivi diabète', 'Douleurs articulaires', 'Fatigue, vertiges',
+    'Maux de gorge', 'Éruption cutanée', 'Plaie à panser', 'Contrôle de grossesse', "Résultats d'analyses",
+];
+
+const MEDICAL_TYPES = ['consultation', 'follow_up', 'emergency'];
 
 const VisitForm = () => {
-    const { t } = useTranslation();
     const navigate = useNavigate();
     const { enqueueSnackbar } = useSnackbar();
     const [searchParams] = useSearchParams();
@@ -26,235 +55,207 @@ const VisitForm = () => {
 
     const [loading, setLoading] = useState(false);
     const [patient, setPatient] = useState(null);
+    const [doctors, setDoctors] = useState([]);
     const [formData, setFormData] = useState({
-        patient: patientId || '',
         visit_type: 'consultation',
         priority: 'routine',
-        notes: ''
+        chief_complaint: '',
+        doctor: '',
+        notes: '',
     });
 
-    const visitTypes = [
-        { value: 'consultation', label: 'Consultation Médicale' },
-        { value: 'lab_results', label: 'Retrait Résultats Labo' },
-        { value: 'follow_up_exam', label: 'Suivi après Examens' },
-        { value: 'prescription_renewal', label: 'Renouvellement Ordonnance' },
-        { value: 'laboratory', label: 'Examens Laboratoire' },
-        { value: 'pharmacy', label: 'Dispensation Pro-pharmacie' },
-        { value: 'emergency', label: 'Urgence' },
-        { value: 'follow_up', label: 'Consultation de Suivi' },
-        { value: 'vaccination', label: 'Vaccination' },
-        { value: 'imaging', label: 'Imagerie Médicale' },
-        { value: 'administrative', label: 'Démarche Administrative' },
-        { value: 'wound_care', label: 'Soins Infirmiers' },
-        { value: 'physiotherapy', label: 'Kinésithérapie' },
-        { value: 'other', label: 'Autre' }
-    ];
-
-    // Patient Search State
     const [patientOptions, setPatientOptions] = useState([]);
-    const [patientSearch, setPatientSearch] = useState('');
+    const [patientInput, setPatientInput] = useState('');
     const [searching, setSearching] = useState(false);
+    const searchTimer = useRef(null);
 
     useEffect(() => {
-        if (!patientId) {
-            searchPatients('');
-        }
-    }, [patientId]);
+        api.get('/healthcare/consultations/doctors/').then(r => setDoctors(r.data || [])).catch(() => setDoctors([]));
+    }, []);
 
-    const searchPatients = async (query) => {
-        setSearching(true);
-        try {
-            const response = await patientAPI.getPatients({ search: query, page_size: 20 });
-            setPatientOptions(response.results || []);
-        } catch (error) {
-            console.error('Error searching patients:', error);
-        } finally {
-            setSearching(false);
-        }
+    const searchPatients = (query) => {
+        clearTimeout(searchTimer.current);
+        searchTimer.current = setTimeout(async () => {
+            setSearching(true);
+            try {
+                const response = await patientAPI.getPatients({ search: query, page_size: 20 });
+                setPatientOptions(response.results || []);
+            } catch (error) {
+                console.error('Error searching patients:', error);
+            } finally {
+                setSearching(false);
+            }
+        }, 250);
     };
 
     useEffect(() => {
-        if (patientId) {
-            fetchPatient();
-        }
+        if (!patientId) { setPatient(null); searchPatients(''); return; }
+        patientAPI.getPatient(patientId)
+            .then(setPatient)
+            .catch(() => enqueueSnackbar('Erreur lors du chargement du patient', { variant: 'error' }));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [patientId]);
 
-    const fetchPatient = async () => {
-        try {
-            const data = await patientAPI.getPatient(patientId);
-            setPatient(data);
-            setFormData(prev => ({ ...prev, patient: patientId }));
-        } catch (error) {
-            console.error('Error fetching patient:', error);
-            enqueueSnackbar('Erreur lors du chargement du patient', { variant: 'error' });
-        }
-    };
-
-    const handleChange = (e) => {
-        const { name, value } = e.target;
-        setFormData(prev => ({ ...prev, [name]: value }));
-    };
+    const set = (name, value) => setFormData(prev => ({ ...prev, [name]: value }));
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (!patient) return;
         setLoading(true);
-
-        // Auto-generate chief_complaint from visit_type label
-        const selectedType = visitTypes.find(vt => vt.value === formData.visit_type);
-        const chiefComplaint = selectedType ? selectedType.label : formData.visit_type;
-
         try {
             await patientAPI.registerVisit({
-                patient_id: formData.patient,
+                patient_id: patient.id,
                 visit_type: formData.visit_type,
-                chief_complaint: chiefComplaint,
+                chief_complaint: formData.chief_complaint.trim(),
                 priority: formData.priority,
-                notes: formData.notes
+                assigned_doctor_id: formData.doctor || null,
+                notes: formData.notes,
             });
-            enqueueSnackbar('Visite enregistrée avec succès', { variant: 'success' });
-
-            if (patientId) {
-                navigate(`/healthcare/patients/${patientId}`);
-            } else {
-                navigate('/healthcare/visits');
-            }
+            enqueueSnackbar(`${patient.name} est dans la file d'attente`, { variant: 'success' });
+            navigate('/healthcare/visits');
         } catch (error) {
             console.error('Error registering visit:', error);
-            enqueueSnackbar(error?.response?.data?.message || 'Erreur lors de l\'enregistrement', { variant: 'error' });
+            const d = error?.response?.data;
+            enqueueSnackbar(d?.message || d?.error || "La visite n'a pas pu être enregistrée", { variant: 'error' });
         } finally {
             setLoading(false);
         }
     };
 
+    const createPatientUrl = '/healthcare/patients/new?next=visit';
+    const isMedical = MEDICAL_TYPES.includes(formData.visit_type);
+
     return (
-        <Box sx={{ p: 3 }}>
-            <Box sx={{ mb: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 1 }}>
-                <Box>
-                    <Typography variant="h4" fontWeight="bold" gutterBottom>
-                        Nouvelle Visite
-                    </Typography>
-                    {patient && (
-                        <Typography variant="body1" color="text.secondary">
-                            Patient: {patient.name} ({patient.patient_number})
-                        </Typography>
-                    )}
-                </Box>
-                {patient?.id && <PatientQuickViewButton patientId={patient.id} patientName={patient.name} />}
-            </Box>
+        <Box>
+            <PageHeader
+                title="Nouvelle visite"
+                subtitle="Enregistrez l'arrivée du patient : il rejoint la file d'attente de l'accueil."
+                actions={patient?.id ? <PatientQuickViewButton patientId={patient.id} patientName={patient.name} /> : null}
+            />
 
-            <Card>
-                <CardContent>
-                    <form onSubmit={handleSubmit}>
-                        <Grid container spacing={3}>
-                            {!patientId && (
-                                <Grid item xs={12}>
-                                    <Autocomplete
-                                        options={patientOptions}
-                                        getOptionLabel={(option) => `${option.name} (${option.patient_number})`}
-                                        loading={searching}
-                                        onInputChange={(e, value) => {
-                                            setPatientSearch(value);
-                                            searchPatients(value);
+            <form onSubmit={handleSubmit}>
+                <SectionCard title="Patient" sx={{ mb: 2 }}>
+                    {patientId && patient ? (
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+                            <Box sx={{ flex: 1, minWidth: 0 }}>
+                                <Typography variant="body1" fontWeight={600}>{patient.name}</Typography>
+                                <Typography variant="body2" color="text.secondary">
+                                    {[patient.patient_number, formatAge(patient.date_of_birth, patient.age), patient.phone].filter(Boolean).join(' · ')}
+                                </Typography>
+                            </Box>
+                            <Button size="small" onClick={() => navigate('/healthcare/visits/new', { replace: true })}>Changer de patient</Button>
+                        </Box>
+                    ) : (
+                        <>
+                            <Autocomplete
+                                options={patientOptions}
+                                value={patient}
+                                filterOptions={(x) => x}
+                                getOptionLabel={(option) => `${option.name}${option.patient_number ? ` (${option.patient_number})` : ''}`}
+                                isOptionEqualToValue={(o, v) => o.id === v?.id}
+                                loading={searching}
+                                loadingText="Recherche…"
+                                noOptionsText={(
+                                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
+                                        <span>Aucun patient trouvé</span>
+                                        <Button size="small" variant="outlined" startIcon={<PersonAddIcon />}
+                                            onMouseDown={(e) => e.preventDefault()}
+                                            onClick={() => navigate(createPatientUrl)}>
+                                            Créer le patient
+                                        </Button>
+                                    </Box>
+                                )}
+                                inputValue={patientInput}
+                                onInputChange={(e, value, reason) => {
+                                    setPatientInput(value);
+                                    if (reason === 'input') searchPatients(value);
+                                }}
+                                onChange={(e, value) => setPatient(value)}
+                                renderInput={(params) => (
+                                    <TextField
+                                        {...params}
+                                        autoFocus
+                                        size="small"
+                                        label="Patient"
+                                        placeholder="Nom, numéro de dossier ou téléphone"
+                                        required
+                                        InputProps={{
+                                            ...params.InputProps,
+                                            endAdornment: (
+                                                <>
+                                                    {searching ? <CircularProgress color="inherit" size={18} /> : null}
+                                                    {params.InputProps.endAdornment}
+                                                </>
+                                            ),
                                         }}
-                                        onChange={(e, value) => {
-                                            if (value) {
-                                                setPatient(value);
-                                                setFormData(prev => ({ ...prev, patient: value.id }));
-                                            } else {
-                                                setPatient(null);
-                                                setFormData(prev => ({ ...prev, patient: '' }));
-                                            }
-                                        }}
-                                        renderInput={(params) => (
-                                            <TextField
-                                                {...params}
-                                                label="Rechercher un Patient"
-                                                placeholder="Nom ou Numéro"
-                                                required
-                                                InputProps={{
-                                                    ...params.InputProps,
-                                                    endAdornment: (
-                                                        <React.Fragment>
-                                                            {searching ? <CircularProgress color="inherit" size={20} /> : null}
-                                                            {params.InputProps.endAdornment}
-                                                        </React.Fragment>
-                                                    ),
-                                                }}
-                                            />
-                                        )}
                                     />
-                                </Grid>
-                            )}
+                                )}
+                            />
+                            <Typography variant="caption" color="text.secondary" component="div" sx={{ mt: 1 }}>
+                                Nouveau patient ?{' '}
+                                <Button size="small" sx={{ p: 0, minWidth: 0, verticalAlign: 'baseline' }} onClick={() => navigate(createPatientUrl)}>Créez sa fiche</Button>
+                                , vous reviendrez ici.
+                            </Typography>
+                        </>
+                    )}
+                </SectionCard>
 
-                            <Grid item xs={12} md={6}>
-                                <TextField
-                                    fullWidth
-                                    select
-                                    required
-                                    label="Type de Visite"
-                                    name="visit_type"
-                                    value={formData.visit_type}
-                                    onChange={handleChange}
-                                >
-                                    {visitTypes.map(type => (
-                                        <MenuItem key={type.value} value={type.value}>
-                                            {type.label}
-                                        </MenuItem>
-                                    ))}
-                                </TextField>
-                            </Grid>
-
-                            <Grid item xs={12} md={6}>
-                                <TextField
-                                    fullWidth
-                                    select
-                                    required
-                                    label="Priorité"
-                                    name="priority"
-                                    value={formData.priority}
-                                    onChange={handleChange}
-                                >
-                                    <MenuItem value="routine">Normale</MenuItem>
-                                    <MenuItem value="urgent">Urgente</MenuItem>
-                                    <MenuItem value="emergency">Urgence</MenuItem>
-                                </TextField>
-                            </Grid>
-
-                            <Grid item xs={12}>
-                                <TextField
-                                    fullWidth
-                                    label="Notes complémentaires"
-                                    name="notes"
-                                    value={formData.notes}
-                                    onChange={handleChange}
-                                    multiline
-                                    rows={3}
-                                    placeholder="Informations complémentaires (optionnel)"
-                                />
-                            </Grid>
-
-                            <Grid item xs={12}>
-                                <Box sx={{ display: 'flex', gap: 2, justifyContent: 'flex-end' }}>
-                                    <Button
-                                        variant="outlined"
-                                        onClick={() => navigate(-1)}
-                                        disabled={loading}
-                                    >
-                                        Annuler
-                                    </Button>
-                                    <Button
-                                        type="submit"
-                                        variant="contained"
-                                        disabled={loading || !formData.patient}
-                                    >
-                                        {loading ? <CircularProgress size={24} /> : 'Enregistrer'}
-                                    </Button>
-                                </Box>
-                            </Grid>
+                <SectionCard title="Visite" sx={{ mb: 2 }}>
+                    <Grid container spacing={2}>
+                        <Grid item xs={12} md={6}>
+                            <TextField fullWidth select required size="small" label="Type de visite"
+                                value={formData.visit_type} onChange={(e) => set('visit_type', e.target.value)}>
+                                {VISIT_TYPES.map(type => (
+                                    <MenuItem key={type.value} value={type.value}>{type.label}</MenuItem>
+                                ))}
+                            </TextField>
                         </Grid>
-                    </form>
-                </CardContent>
-            </Card>
+                        <Grid item xs={12} md={6}>
+                            <Typography variant="caption" color="text.secondary" component="div" sx={{ mb: 0.5 }}>Priorité</Typography>
+                            <ToggleButtonGroup size="small" exclusive value={formData.priority} onChange={(e, v) => v && set('priority', v)}>
+                                <ToggleButton value="routine">Normale</ToggleButton>
+                                <ToggleButton value="urgent" color="warning">Urgent</ToggleButton>
+                                <ToggleButton value="emergency" color="error">Urgence vitale</ToggleButton>
+                            </ToggleButtonGroup>
+                        </Grid>
+                        <Grid item xs={12} md={isMedical ? 8 : 12}>
+                            <Autocomplete
+                                freeSolo
+                                options={MOTIFS}
+                                inputValue={formData.chief_complaint}
+                                onInputChange={(e, v) => set('chief_complaint', v)}
+                                renderInput={(params) => (
+                                    <TextField {...params} size="small" label="Motif de venue"
+                                        placeholder="Ce que décrit le patient (ex. fièvre depuis 3 jours)"
+                                        helperText="Repris comme motif dans la consultation" />
+                                )}
+                            />
+                        </Grid>
+                        {isMedical && (
+                            <Grid item xs={12} md={4}>
+                                <TextField fullWidth select size="small" label="Médecin (facultatif)"
+                                    value={formData.doctor} onChange={(e) => set('doctor', e.target.value)}
+                                    SelectProps={{ displayEmpty: true }} InputLabelProps={{ shrink: true }}>
+                                    <MenuItem value="">Premier médecin disponible</MenuItem>
+                                    {doctors.map(d => <MenuItem key={d.id} value={d.id}>Dr {d.name}</MenuItem>)}
+                                </TextField>
+                            </Grid>
+                        )}
+                        <Grid item xs={12}>
+                            <TextField fullWidth size="small" label="Notes (facultatif)" multiline minRows={2}
+                                value={formData.notes} onChange={(e) => set('notes', e.target.value)}
+                                placeholder="Accompagnant, assurance, information pour l'équipe…" />
+                        </Grid>
+                    </Grid>
+                </SectionCard>
+
+                <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end' }}>
+                    <Button variant="outlined" color="inherit" onClick={() => navigate(-1)} disabled={loading}>Annuler</Button>
+                    <Button type="submit" variant="contained" disabled={loading || !patient}>
+                        {loading ? <CircularProgress size={18} color="inherit" /> : 'Enregistrer la visite'}
+                    </Button>
+                </Box>
+            </form>
         </Box>
     );
 };

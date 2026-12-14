@@ -47,6 +47,8 @@ class PharmacyDispensingSerializer(serializers.ModelSerializer):
     patient_number = serializers.CharField(source='patient.patient_number', read_only=True)
     dispensed_by_name = serializers.SerializerMethodField()
     status_display = serializers.CharField(source='get_status_display', read_only=True)
+    prescriber_name = serializers.SerializerMethodField()
+    prescription_number = serializers.SerializerMethodField()
     total_amount = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
     items_count = serializers.IntegerField(read_only=True)
     pharmacy_invoice = serializers.SerializerMethodField()
@@ -73,6 +75,8 @@ class PharmacyDispensingSerializer(serializers.ModelSerializer):
             'items',
             'total_amount',
             'items_count',
+            'prescriber_name',
+            'prescription_number',
             'created_at',
             'updated_at',
         ]
@@ -95,6 +99,23 @@ class PharmacyDispensingSerializer(serializers.ModelSerializer):
             }
         return None
 
+    def get_prescriber_name(self, obj):
+        """Médecin de l'ordonnance délivrée (si la dispensation vient d'une ordonnance)."""
+        try:
+            p = obj.prescriptions.select_related('prescriber').first()
+        except Exception:
+            return None
+        if p and p.prescriber:
+            return p.prescriber.get_full_name() or p.prescriber.username
+        return None
+
+    def get_prescription_number(self, obj):
+        try:
+            p = obj.prescriptions.first()
+        except Exception:
+            return None
+        return p.prescription_number if p else None
+
 
 class PharmacyDispensingListSerializer(serializers.ModelSerializer):
     """Lightweight serializer for dispensing lists"""
@@ -102,7 +123,9 @@ class PharmacyDispensingListSerializer(serializers.ModelSerializer):
     status_display = serializers.CharField(source='get_status_display', read_only=True)
     total_amount = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
     items_count = serializers.IntegerField(read_only=True)
-    
+    prescriber_name = serializers.SerializerMethodField()
+    prescription_number = serializers.SerializerMethodField()
+
     class Meta:
         model = PharmacyDispensing
         fields = [
@@ -115,7 +138,26 @@ class PharmacyDispensingListSerializer(serializers.ModelSerializer):
             'status_display',
             'total_amount',
             'items_count',
+            'prescriber_name',
+            'prescription_number',
         ]
+
+    def get_prescriber_name(self, obj):
+        """Médecin de l'ordonnance délivrée (si la dispensation vient d'une ordonnance)."""
+        try:
+            p = obj.prescriptions.select_related('prescriber').first()
+        except Exception:
+            return None
+        if p and p.prescriber:
+            return p.prescriber.get_full_name() or p.prescriber.username
+        return None
+
+    def get_prescription_number(self, obj):
+        try:
+            p = obj.prescriptions.first()
+        except Exception:
+            return None
+        return p.prescription_number if p else None
 
 
 class DispensingItemCreateSerializer(serializers.Serializer):
@@ -136,6 +178,7 @@ class DispensingCreateSerializer(serializers.Serializer):
     """Serializer for creating a dispensing with items"""
     patient_id = serializers.UUIDField(required=False, allow_null=True)
     visit_id = serializers.UUIDField(required=False, allow_null=True)
+    prescription_id = serializers.UUIDField(required=False, allow_null=True)
     items = DispensingItemCreateSerializer(many=True, min_length=1)
     counseling_provided = serializers.BooleanField(default=False)
     counseling_notes = serializers.CharField(required=False, allow_blank=True)

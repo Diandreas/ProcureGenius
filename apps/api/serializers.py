@@ -711,8 +711,25 @@ class InvoiceSerializer(ModuleAwareSerializerMixin, serializers.ModelSerializer)
     items = InvoiceItemSerializer(many=True, required=False)
 
     # Nested serializers pour read (affichage complet)
-    client_detail = ClientSerializer(source='client', read_only=True)
-    created_by_detail = UserSerializer(source='created_by', read_only=True)
+    # Détail client / créateur : calculé une fois par client (resp. utilisateur) et par requête.
+    # En liste, ClientSerializer calcule des statistiques de facturation (plusieurs requêtes) :
+    # sans ce cache, elles étaient recalculées pour chaque facture du même patient.
+    client_detail = serializers.SerializerMethodField()
+    created_by_detail = serializers.SerializerMethodField()
+
+    def _cached_nested(self, key, instance, serializer_cls):
+        if instance is None:
+            return None
+        cache = self.context.setdefault(key, {}) if isinstance(self.context, dict) else {}
+        if instance.pk not in cache:
+            cache[instance.pk] = serializer_cls(instance, context=self.context).data
+        return cache[instance.pk]
+
+    def get_client_detail(self, obj):
+        return self._cached_nested('_client_detail_cache', obj.client, ClientSerializer)
+
+    def get_created_by_detail(self, obj):
+        return self._cached_nested('_created_by_detail_cache', obj.created_by, UserSerializer)
 
     # Champs simples pour rétrocompatibilité
     client_name = serializers.CharField(source='client.name', read_only=True)
@@ -738,6 +755,18 @@ class InvoiceSerializer(ModuleAwareSerializerMixin, serializers.ModelSerializer)
 
     def get_privilege_card_usage(self, obj):
         from apps.accounts.privilege_card import get_privilege_card_usage_display
+        # En liste : une seule requête pour savoir quelles factures ont une carte privilège
+        # (au lieu d'une requête par facture) ; le détail n'est lu que pour celles-là.
+        if isinstance(self.context, dict) and getattr(self.parent, 'many', False):
+            ids = self.context.get('_privilege_usage_invoice_ids')
+            if ids is None:
+                from apps.accounts.models import PrivilegeCardUsage
+                ids = set(PrivilegeCardUsage.objects.filter(
+                    organization_id=obj.organization_id, invoice__isnull=False,
+                ).values_list('invoice_id', flat=True))
+                self.context['_privilege_usage_invoice_ids'] = ids
+            if obj.pk not in ids:
+                return None
         return get_privilege_card_usage_display(obj)
 
     privilege_card_toggle_available = serializers.SerializerMethodField()
@@ -747,7 +776,15 @@ class InvoiceSerializer(ModuleAwareSerializerMixin, serializers.ModelSerializer)
         privilège sur cette facture (paramètre d'organisation + type de
         facture éligible à la carte privilège)."""
         from apps.accounts.privilege_card import is_privilege_card_toggle_available
-        return is_privilege_card_toggle_available(obj)
+        # Mis en cache par organisation pour la durée de la requête : en liste, évite une
+        # lecture d'OrganizationSettings par facture (le résultat ne dépend que de l'org et du type).
+        from apps.accounts.privilege_card import get_module_for_invoice
+        if not get_module_for_invoice(obj):
+            return False
+        cache = self.context.setdefault('_privilege_toggle_by_org', {}) if isinstance(self.context, dict) else {}
+        if obj.organization_id not in cache:
+            cache[obj.organization_id] = is_privilege_card_toggle_available(obj)
+        return cache[obj.organization_id]
 
     # Hide fields for disabled modules
     module_dependent_fields = {

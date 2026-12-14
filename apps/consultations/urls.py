@@ -41,6 +41,7 @@ urlpatterns = [
 
     # Lab order endpoints
     path('lab-orders/create/', api.CreateLabOrderView.as_view(), name='create-lab-order'),
+    path('doctors/', api.DoctorListView.as_view(), name='doctor-list'),
 
     # Consultation adaptee a la specialite
     path('patient-context/<uuid:patient_id>/', api.ConsultationPatientContextView.as_view(), name='patient-context'),

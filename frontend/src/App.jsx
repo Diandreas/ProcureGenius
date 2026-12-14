@@ -128,6 +128,7 @@ import PregnancyList from './pages/healthcare/maternity/PregnancyList';
 import PregnancyForm from './pages/healthcare/maternity/PregnancyForm';
 import PregnancyDetail from './pages/healthcare/maternity/PregnancyDetail';
 import VaccineTypeCatalog from './pages/healthcare/vaccination/VaccineTypeCatalog';
+import VaccinationHome from './pages/healthcare/vaccination/VaccinationHome';
 import SuiviPatients from './pages/crm/SuiviPatients';
 import DispensingList from './pages/healthcare/pharmacy/DispensingList';
 import DispensingForm from './pages/healthcare/pharmacy/DispensingForm';
@@ -137,6 +138,7 @@ import ConsultationForm from './pages/healthcare/consultations/ConsultationForm'
 import ConsultationDetail from './pages/healthcare/consultations/ConsultationDetail';
 import HospitalizationList from './pages/healthcare/hospitalizations/HospitalizationList';
 import HospitalizationForm from './pages/healthcare/hospitalizations/HospitalizationForm';
+import HospitalizationDetail from './pages/healthcare/hospitalizations/HospitalizationDetail';
 import MedicalDocumentList from './pages/healthcare/medical-documents/MedicalDocumentList';
 import MedicalDocumentForm from './pages/healthcare/medical-documents/MedicalDocumentForm';
 import DocumentManager from './pages/admin/DocumentManager';
@@ -145,7 +147,14 @@ import CouponManager from './pages/admin/CouponManager';
 // Guards
 import PrivateRoute from './components/guards/PrivateRoute';
 import ModuleRoute from './components/guards/ModuleRoute';
+import AnalyticsRoute from './components/guards/AnalyticsRoute';
 import AccountingRoute from './components/guards/AccountingRoute';
+import BootShell from './components/BootShell';
+import NotFound from './pages/NotFound';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { frFR } from '@mui/x-date-pickers/locales';
+import 'dayjs/locale/fr';
 import BorisRoute from './components/guards/BorisRoute';
 import HomeRedirect from './components/HomeRedirect';
 
@@ -587,7 +596,7 @@ function AppInitializer({ children }) {
     initializeApp();
   }, [dispatch]);
 
-  if (!initialized) return null;
+  if (!initialized) return <BootShell />;
   return children;
 }
 
@@ -713,6 +722,8 @@ function App() {
       <Provider store={store}>
         <I18nextProvider i18n={i18n}>
           <ThemeProvider theme={theme}>
+            {/* Sélecteurs de date : textes et gabarits en français (JJ/MM/AAAA) partout */}
+            <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="fr" localeText={frFR.components.MuiLocalizationProvider.defaultProps.localeText}>
             <CssBaseline />
             <SnackbarProvider
               maxSnack={3}
@@ -724,6 +735,7 @@ function App() {
                   <NotificationProvider>
                   <SharedElementProvider>
                     <AdSenseScript />
+                    {!onboardingChecked && <BootShell />}
                     {onboardingChecked && (
                       <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
                         <Routes>
@@ -750,8 +762,8 @@ function App() {
                               {/* Healthcare Analytics - detail pages only (overview is in /dashboard tabs) */}
                               <Route path="/healthcare/analytics/exam-status" element={<ExamStatusAnalytics />} />
                               <Route path="/healthcare/analytics/exam-types" element={<ExamTypesAnalytics />} />
-                              <Route path="/healthcare/analytics/revenue" element={<RevenueAnalyticsDashboard />} />
-                              <Route path="/healthcare/analytics/prescribers" element={<PrescriberAnalyticsPage />} />
+                              <Route path="/healthcare/analytics/revenue" element={<AnalyticsRoute><RevenueAnalyticsDashboard /></AnalyticsRoute>} />
+                              <Route path="/healthcare/analytics/prescribers" element={<AnalyticsRoute><PrescriberAnalyticsPage /></AnalyticsRoute>} />
 
                               {/* Inventory Analytics */}
                               <Route path="/inventory/analytics" element={<StockAnalytics />} />
@@ -784,6 +796,7 @@ function App() {
                               {/* Invoices */}
                               <Route path="/invoices" element={<ModuleRoute module="invoices"><Invoices /></ModuleRoute>} />
                               <Route path="/invoices/new" element={<ModuleRoute module="invoices"><InvoiceForm /></ModuleRoute>} />
+                              <Route path="/invoices/service-rates" element={<ModuleRoute module="invoices"><Products mode="services" /></ModuleRoute>} />
                               <Route path="/invoices/:id" element={<ModuleRoute module="invoices"><InvoiceDetail /></ModuleRoute>} />
                               <Route path="/invoices/:id/edit" element={<ModuleRoute module="invoices"><InvoiceForm /></ModuleRoute>} />
 
@@ -871,6 +884,7 @@ function App() {
                               <Route path="/healthcare/maternity" element={<ModuleRoute module="maternity"><PregnancyList /></ModuleRoute>} />
                               <Route path="/healthcare/maternity/new" element={<ModuleRoute module="maternity"><PregnancyForm /></ModuleRoute>} />
                               <Route path="/healthcare/maternity/:id" element={<ModuleRoute module="maternity"><PregnancyDetail /></ModuleRoute>} />
+                              <Route path="/healthcare/vaccination" element={<ModuleRoute module="vaccination"><VaccinationHome /></ModuleRoute>} />
                               <Route path="/healthcare/vaccination/catalog" element={<ModuleRoute module="vaccination"><VaccineTypeCatalog /></ModuleRoute>} />
                               <Route path="/crm" element={<ModuleRoute module="crm"><SuiviPatients /></ModuleRoute>} />
 
@@ -889,6 +903,7 @@ function App() {
                               <Route path="/healthcare/hospitalizations" element={<HospitalizationList />} />
                               <Route path="/healthcare/hospitalizations/new" element={<HospitalizationForm />} />
                               <Route path="/healthcare/hospitalizations/:id/edit" element={<HospitalizationForm />} />
+                              <Route path="/healthcare/hospitalizations/:id" element={<HospitalizationDetail />} />
 
                               {/* Documents médicaux */}
                               <Route path="/healthcare/medical-documents" element={<MedicalDocumentList />} />
@@ -914,8 +929,12 @@ function App() {
                             </Route>
                           </Route>
 
-                          {/* 404 */}
-                          <Route path="*" element={<Navigate to="/" replace />} />
+                          {/* 404 : page introuvable (mascotte « error ») ; « / » garde sa redirection */}
+                          <Route element={<PrivateRoute />}>
+                            <Route element={<MainLayout />}>
+                              <Route path="*" element={<NotFound />} />
+                            </Route>
+                          </Route>
                         </Routes>
                         <PWAInstallPrompt />
                       </Router>
@@ -925,6 +944,7 @@ function App() {
                 </ModuleProvider>
               </AppInitializer>
             </SnackbarProvider>
+            </LocalizationProvider>
           </ThemeProvider>
         </I18nextProvider>
       </Provider>

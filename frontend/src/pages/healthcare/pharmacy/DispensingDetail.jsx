@@ -256,10 +256,10 @@ const DispensingDetail = () => {
 
                                         <Box>
                                             <Typography variant="caption" color="text.secondary" fontWeight={600}>
-                                                Dispensé par
+                                                Délivré par
                                             </Typography>
                                             <Typography variant="body1">
-                                                {dispensing.dispensed_by_name || 'N/A'}
+                                                {dispensing.dispensed_by_name || '—'}
                                             </Typography>
                                         </Box>
                                     </Stack>
@@ -292,7 +292,7 @@ const DispensingDetail = () => {
                     <Card variant="outlined">
                         <CardContent>
                             <Typography variant="body1" fontWeight={600} sx={{ mb: 1.5 }}>
-                                Médicaments dispensés
+                                Médicaments délivrés
                             </Typography>
 
                             <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 1.5 }}>
@@ -362,7 +362,7 @@ const DispensingDetail = () => {
                                         Statut
                                     </Typography>
                                     <Chip
-                                        label={dispensing.status_display || 'DISPENSÉ'}
+                                        label={({ dispensed: 'Délivré', partial: 'Partiellement délivré', pending: 'En attente', cancelled: 'Annulé' })[dispensing.status] || dispensing.status_display || 'Délivré'}
                                         size="small"
                                         color="success"
                                         variant="outlined"

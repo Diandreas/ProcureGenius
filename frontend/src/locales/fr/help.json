@@ -54,37 +54,37 @@
     "print": "Imprimer cette page"
   },
   "categories": {
-    "gettingStarted": {
+    "getting-started": {
       "title": "Démarrage",
-      "description": "Premiers pas avec Procura Santé"
+      "description": "Premiers pas dans Procura Santé"
     },
-    "suppliers": {
-      "title": "Fournisseurs",
-      "description": "Gérer vos fournisseurs"
+    "reception": {
+      "title": "Accueil et patients",
+      "description": "Enregistrer un patient, gérer la file d'attente"
     },
-    "purchaseOrders": {
-      "title": "Bons de commande",
-      "description": "Créer et suivre vos commandes"
+    "care": {
+      "title": "Soins",
+      "description": "Consultations, maternité, vaccination, documents"
     },
-    "invoices": {
-      "title": "Factures",
-      "description": "Gérer vos factures"
+    "laboratory": {
+      "title": "Laboratoire et imagerie",
+      "description": "Demandes, résultats, réactifs, sous-traitance"
     },
-    "clients": {
-      "title": "Clients",
-      "description": "Gérer votre portefeuille clients"
+    "pharmacy": {
+      "title": "Pharmacie et stock",
+      "description": "Dispensation, lots, péremptions, inventaire"
     },
-    "products": {
-      "title": "Produits",
-      "description": "Catalogue et gestion des produits"
+    "billing": {
+      "title": "Facturation et caisse",
+      "description": "Encaisser, acomptes, Mobile Money, soldes patients"
+    },
+    "followup": {
+      "title": "Suivi patients et analyses",
+      "description": "Relances, indicateurs, chiffre d'affaires"
     },
     "settings": {
-      "title": "Paramètres",
-      "description": "Configuration de l'application"
-    },
-    "tips": {
-      "title": "Astuces",
-      "description": "Conseils et bonnes pratiques"
+      "title": "Paramètres et comptes",
+      "description": "Établissement, utilisateurs et rôles, support"
     }
   }
 }

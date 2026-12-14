@@ -13,6 +13,15 @@ from datetime import timedelta, datetime
 from decimal import Decimal
 import logging
 
+
+def _fcfa(montant):
+    """Montant affiché comme dans l'application : « 1 500 FCFA » (sans centimes)."""
+    try:
+        return f"{float(montant or 0):,.0f}".replace(',', '\u202f') + '\u00a0FCFA'
+    except (TypeError, ValueError):
+        return '0\u00a0FCFA'
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -83,18 +92,18 @@ class IntelligentInsightsEngine:
                 invoice_details = []
                 for inv in draft_invoices[:3]:
                     client_name = inv.client.name if inv.client else "Sans client"
-                    invoice_details.append(f"• #{inv.invoice_number} - {client_name}: {inv.total_amount or 0:.2f}€")
+                    invoice_details.append(f"• #{inv.invoice_number} - {client_name}: {_fcfa(inv.total_amount or 0)}")
 
                 insights.append({
                     'type': 'alert',
                     'priority': 10,
                     'title': f'📝 {count} facture(s) brouillon en attente',
-                    'message': f'Vous avez {count} facture(s) non finalisée(s) pour un total de **{total_amount:.2f}€**.\n'
+                    'message': f'Vous avez {count} facture(s) non finalisée(s) pour un total de **{_fcfa(total_amount)}**.\n'
                                f'La plus ancienne date de {days_old} jour(s).',
                     'detail': '\n'.join(invoice_details),
                     'action_label': 'Voir les brouillons',
                     'action_url': '/invoices?status=draft',
-                    'impact': f'Trésorerie bloquée: {total_amount:.2f}€',
+                    'impact': f'Trésorerie bloquée: {_fcfa(total_amount)}',
                     'insight_key': 'draft_invoices',
                     'conseil_context': {
                         'type': 'factures_brouillon',
@@ -211,7 +220,7 @@ class IntelligentInsightsEngine:
                 )
 
                 product_list = '\n'.join([
-                    f"• {p.name}: {p.stock_quantity} unités ({(p.stock_quantity * (p.cost_price or p.price or 0)):.2f}€)"
+                    f"• {p.name}: {p.stock_quantity} unités ({_fcfa((p.stock_quantity * (p.cost_price or p.price or 0)))})"
                     for p in dead_stock[:3]
                 ])
 
@@ -219,10 +228,10 @@ class IntelligentInsightsEngine:
                     'type': 'suggestion',
                     'priority': 6,
                     'title': f'📦 {count} produit(s) invendu(s) depuis 3 mois',
-                    'message': f'Stock dormant représentant **{total_value:.2f}€** de capital immobilisé:\n{product_list}',
+                    'message': f'Stock dormant représentant **{_fcfa(total_value)}** de capital immobilisé:\n{product_list}',
                     'action_label': 'Analyser',
                     'action_url': '/ai-chat',
-                    'impact': f'Capital immobilisé: {total_value:.2f}€',
+                    'impact': f'Capital immobilisé: {_fcfa(total_value)}',
                     'insight_key': 'dead_stock',
                     'conseil_context': {
                         'type': 'stock_dormant',
@@ -296,11 +305,11 @@ class IntelligentInsightsEngine:
                         'type': insight_type,
                         'priority': priority,
                         'title': f'{emoji} CA en {trend} de {abs(change_pct):.1f}%',
-                        'message': f'Votre CA ce mois: **{current_revenue:.2f}€** vs **{previous_revenue:.2f}€** le mois dernier '
+                        'message': f'Votre CA ce mois: **{_fcfa(current_revenue)}** vs **{_fcfa(previous_revenue)}** le mois dernier '
                                    f'(sur la même période de {days_in_current_month} jours).',
                         'action_label': 'Analyser',
                         'action_url': '/ai-chat',
-                        'impact': f'{trend.capitalize()} de {abs(current_revenue - previous_revenue):.2f}€',
+                        'impact': f'{trend.capitalize()} de {_fcfa(abs(current_revenue - previous_revenue))}',
                         'insight_key': 'revenue_comparison',
                         'conseil_context': {
                             'type': 'evolution_ca',
@@ -393,7 +402,7 @@ class IntelligentInsightsEngine:
                     'priority': 8,
                     'title': f'📉 Marge en baisse sur {len(margin_drops)} produit(s)',
                     'message': f'Le produit **{worst["name"]}** a perdu **{abs(worst["change"]):.1f}%** de marge '
-                               f'(de {worst["previous"]:.2f}€ à {worst["current"]:.2f}€/unité).',
+                               f'(de {_fcfa(worst["previous"])} à {_fcfa(worst["current"])}/unité).',
                     'action_label': 'Analyser',
                     'action_url': '/ai-chat',
                     'impact': f'Érosion de marge: {abs(worst["change"]):.1f}%',
@@ -441,7 +450,7 @@ class IntelligentInsightsEngine:
                 total_revenue = sum(p.month_revenue or 0 for p in top_products)
 
                 product_list = '\n'.join([
-                    f"• **{p.name}**: {p.month_qty} vendus ({p.month_revenue:.2f}€)"
+                    f"• **{p.name}**: {p.month_qty} vendus ({_fcfa(p.month_revenue)})"
                     for p in top_products[:3]
                 ])
 
@@ -449,7 +458,7 @@ class IntelligentInsightsEngine:
                     'type': 'insight',
                     'priority': 4,
                     'title': f'⭐ Top produits ce mois',
-                    'message': f'Vos meilleurs produits représentent **{total_revenue:.2f}€** de CA:\n{product_list}',
+                    'message': f'Vos meilleurs produits représentent **{_fcfa(total_revenue)}** de CA:\n{product_list}',
                     'action_label': 'Voir analyse',
                     'action_url': '/ai-chat',
                     'insight_key': 'top_products',
@@ -498,7 +507,7 @@ class IntelligentInsightsEngine:
                     'priority': 3,
                     'title': f'🔄 Commandes récurrentes: {top.name}',
                     'message': f'Vous avez passé **{top.po_count} commandes** chez {top.name} '
-                               f'pour un total de **{top.total_amount or 0:.2f}€**.',
+                               f'pour un total de **{_fcfa(top.total_amount or 0)}**.',
                     'action_label': 'Préparer commande',
                     'action_url': '/ai-chat',
                     'insight_key': 'recurring_orders',
@@ -594,7 +603,7 @@ class IntelligentInsightsEngine:
                     'message': f'**{worst["name"]}** nécessite votre attention:\n{reasons_text}',
                     'action_label': 'Analyser',
                     'action_url': '/ai-chat',
-                    'impact': f'Risque de perte: {worst["recent_revenue"]:.2f}€/mois',
+                    'impact': f'Risque de perte: {_fcfa(worst["recent_revenue"])}/mois',
                     'insight_key': 'at_risk_clients',
                     'conseil_context': {
                         'type': 'clients_a_risque',
@@ -661,7 +670,7 @@ class IntelligentInsightsEngine:
                             'priority': 5,
                             'title': f'🤖 Automatisation possible: {client.name}',
                             'message': f'Ce client a **{rec["count"]} factures** en 90 jours '
-                                       f'(~{rec["avg_amount"]:.2f}€ en moyenne). '
+                                       f'(~{_fcfa(rec["avg_amount"])} en moyenne). '
                                        f'Envisagez une facturation récurrente automatique.',
                             'action_label': 'Configurer',
                             'action_url': '/ai-chat',

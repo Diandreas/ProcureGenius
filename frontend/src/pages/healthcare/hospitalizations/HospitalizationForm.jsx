@@ -14,6 +14,7 @@ import {
 import { useSnackbar } from 'notistack';
 import { DateTimePicker, DatePicker } from '@mui/x-date-pickers';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { frFR } from '@mui/x-date-pickers/locales';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import dayjs from 'dayjs';
 import 'dayjs/locale/fr';
@@ -138,11 +139,12 @@ export default function HospitalizationForm() {
       const payload = buildPayload();
       if (isEdit) {
         await hospitalizationAPI.update(id, payload);
-        enqueueSnackbar('Hospitalisation mise à jour', { variant: 'success' });
+        enqueueSnackbar('Séjour mis à jour', { variant: 'success' });
+        navigate(`/healthcare/hospitalizations/${id}`);
       } else {
-        await hospitalizationAPI.create(payload);
-        enqueueSnackbar('Hospitalisation créée', { variant: 'success' });
-        navigate('/healthcare/hospitalizations');
+        const cree = await hospitalizationAPI.create(payload);
+        enqueueSnackbar('Patient admis', { variant: 'success' });
+        navigate(cree?.id ? `/healthcare/hospitalizations/${cree.id}` : '/healthcare/hospitalizations');
       }
     } catch (err) {
       const msg = err.response?.data ? JSON.stringify(err.response.data) : 'Erreur lors de l\'enregistrement';
@@ -189,9 +191,8 @@ export default function HospitalizationForm() {
 
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2.5, flexWrap: 'wrap', gap: 1 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <HospitalIcon color="primary" />
           <Typography variant="h5" fontWeight={700}>
-            {isEdit ? 'Fiche d\'hospitalisation' : 'Nouvelle hospitalisation'}
+            {isEdit ? 'Modifier le séjour' : 'Nouvelle admission'}
           </Typography>
           {isEdit && (
             <Chip
@@ -224,7 +225,7 @@ export default function HospitalizationForm() {
         </Box>
       </Box>
 
-      <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="fr">
+      <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="fr" localeText={frFR.components.MuiLocalizationProvider.defaultProps.localeText}>
       <Card variant="outlined">
         <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
 
@@ -242,13 +243,14 @@ export default function HospitalizationForm() {
                 }}
                 onInputChange={(_, v) => setPatientSearch(v)}
                 isOptionEqualToValue={(a, b) => a.id === b.id}
+                disabled={isEdit}
                 renderInput={(params) => (
                   <TextField
                     {...params}
                     label="Patient *"
                     size="small"
                     error={Boolean(errors.patient)}
-                    helperText={errors.patient}
+                    helperText={errors.patient || (isEdit ? 'Le patient ne se change pas après l\'admission' : '')}
                   />
                 )}
                 noOptionsText="Aucun patient trouvé"
@@ -271,6 +273,8 @@ export default function HospitalizationForm() {
             <Grid item xs={12} sm={6}>
               <DateTimePicker
                 label="Date d'admission *"
+                format="DD/MM/YYYY HH:mm"
+                ampm={false}
                 value={formData.admission_date}
                 onChange={(v) => handleChange('admission_date', v)}
                 slotProps={{
@@ -285,6 +289,8 @@ export default function HospitalizationForm() {
             <Grid item xs={12} sm={6}>
               <DateTimePicker
                 label="Date de sortie"
+                format="DD/MM/YYYY HH:mm"
+                ampm={false}
                 value={formData.discharge_date}
                 onChange={(v) => handleChange('discharge_date', v)}
                 slotProps={{ textField: { size: 'small', fullWidth: true } }}
@@ -359,6 +365,7 @@ export default function HospitalizationForm() {
             </Grid>
             <Grid item xs={12} sm={6}>
               <DatePicker
+                format="DD/MM/YYYY"
                 label="Prochain RDV de suivi"
                 value={formData.next_appointment_date}
                 onChange={(v) => handleChange('next_appointment_date', v)}

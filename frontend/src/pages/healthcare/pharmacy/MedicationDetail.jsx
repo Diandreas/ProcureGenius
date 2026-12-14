@@ -264,7 +264,7 @@ const MedicationDetail = () => {
                                 label="Statut péremption"
                                 value={medication.expiration_date
                                     ? (medication.is_expired ? `${Math.abs(medication.days_until_expiration)}j périmé` : `${medication.days_until_expiration}j restants`)
-                                    : 'N/A'
+                                    : '—'
                                 }
                                 color={getExpirationColor()}
                                 icon={ScheduleIcon}
@@ -451,7 +451,7 @@ const MedicationDetail = () => {
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                                     <WarehouseIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
                                     <Box>
-                                        <Typography variant="caption" color="text.secondary">Entrepôt</Typography>
+                                        <Typography variant="caption" color="text.secondary">Dépôt</Typography>
                                         <Typography variant="body2" fontWeight={600}>{medication.warehouse_name}</Typography>
                                     </Box>
                                 </Box>

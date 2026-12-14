@@ -6,31 +6,39 @@ import { formatCurrency, formatCurrencyCompact, getCurrencySymbol } from '../uti
  * Hook pour gérer la devise de l'organisation
  * Récupère automatiquement la devise depuis les paramètres
  */
-export const useCurrency = () => {
-  const [currency, setCurrency] = useState('CAD'); // Devise par défaut
-  const [loading, setLoading] = useState(true);
+// Un seul appel partagé entre tous les composants (le hook est utilisé par des
+// dizaines de composants : sans cache, chacun refaisait la requête).
+let sharedCurrency = null;
+let sharedRequest = null;
+let sharedAt = 0;
+const fetchSettingsShared = (force = false) => {
+  const fresh = Date.now() - sharedAt < 30000;
+  if (!force && sharedRequest && fresh) return sharedRequest;
+  sharedAt = Date.now();
+  sharedRequest = api.get('/accounts/organization/settings/').catch((e) => { sharedAt = 0; throw e; });
+  return sharedRequest;
+};
 
-  const loadCurrency = useCallback(async () => {
+export const useCurrency = () => {
+  const [currency, setCurrency] = useState(sharedCurrency || 'XAF'); // Devise par défaut (FCFA)
+  const [loading, setLoading] = useState(!sharedCurrency);
+
+  const loadCurrency = useCallback(async (force = false) => {
     try {
-      const response = await api.get('/accounts/organization/settings/');
+      const response = await fetchSettingsShared(force === true);
       // Support both camelCase and snake_case formats
-      const defaultCurrency = response.data.defaultCurrency || response.data.default_currency || 'CAD';
+      const defaultCurrency = response.data.defaultCurrency || response.data.default_currency || 'XAF';
       
       if (defaultCurrency) {
-        setCurrency(prevCurrency => {
-          if (prevCurrency !== defaultCurrency) {
-            console.log('Devise chargée depuis l\'organisation:', defaultCurrency);
-            return defaultCurrency;
-          }
-          return prevCurrency;
-        });
+        sharedCurrency = defaultCurrency;
+        setCurrency(defaultCurrency);
       } else {
-        console.warn('Aucune devise trouvée dans les paramètres, utilisation de CAD par défaut');
-        setCurrency('CAD');
+        console.warn('Aucune devise trouvée dans les paramètres, utilisation du FCFA par défaut');
+        setCurrency('XAF');
       }
     } catch (error) {
-      console.warn('Erreur lors du chargement de la devise, utilisation de CAD par défaut:', error);
-      setCurrency('CAD');
+      console.warn('Erreur lors du chargement de la devise, utilisation du FCFA par défaut:', error);
+      setCurrency('XAF');
     } finally {
       setLoading(false);
     }
@@ -41,8 +49,7 @@ export const useCurrency = () => {
 
     // Écouter les changements de devise depuis les paramètres
     const handleCurrencyChange = () => {
-      console.log('Changement de devise détecté, rechargement...');
-      loadCurrency();
+      loadCurrency(true);
     };
 
     // Écouter l'événement personnalisé pour le changement de devise

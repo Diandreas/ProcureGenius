@@ -14,6 +14,7 @@ import {
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
 import useCurrentUser from '../../../hooks/useCurrentUser';
+import { StatusChip } from '../../../components/healthcare/HealthUI';
 import consultationAPI from '../../../services/consultationAPI';
 import patientAPI from '../../../services/patientAPI';
 import pharmacyAPI from '../../../services/pharmacyAPI';
@@ -179,7 +180,11 @@ const ConsultationForm = () => {
                 setPraticiens(prat || []);
 
                 if (id) {
-                    const data = await consultationAPI.getConsultation(id);
+                    let data = await consultationAPI.getConsultation(id);
+                    // Ouvrir une consultation en attente = la prendre en charge (heure de début, visite « En consultation »)
+                    if (['waiting', 'vitals_pending', 'ready_for_doctor'].includes(data.status)) {
+                        try { data = await consultationAPI.startConsultationWorkflow(id); } catch { /* lecture seule si refusé */ }
+                    }
                     let medicationsList = [];
                     const ordo = (data.prescriptions || []).find(p => p.status !== 'cancelled') || (data.prescriptions || [])[0];
                     if (ordo) {
@@ -442,10 +447,18 @@ const ConsultationForm = () => {
                 await consultationAPI.clearPrescription(consultId);
             }
 
-            if (statusArg === 'completed') await consultationAPI.completeConsultation(consultId);
+            // Terminer : le serveur crée les demandes de labo / d'imagerie prescrites
+            // et oriente la visite (labo, pharmacie ou visite terminée)
+            let suite = '';
+            if (statusArg === 'completed') {
+                await consultationAPI.completeConsultation(consultId);
+                const examens = (formData.lab_tests?.length || 0) + (formData.imaging_exam_types?.length || 0);
+                if (examens) suite = ' : demande d\'examens transmise, patient orienté vers le laboratoire';
+                else if (meds.length) suite = ' : ordonnance transmise à la pharmacie';
+            }
             ecrireStockage(cleBrouillon(id), null);
             ecrireStockage(cleBrouillon(null), null);
-            enqueueSnackbar(statusArg === 'completed' ? 'Consultation terminée' : 'Consultation enregistrée', { variant: 'success' });
+            enqueueSnackbar(statusArg === 'completed' ? `Consultation terminée${suite}` : 'Consultation enregistrée', { variant: 'success' });
             if (statusArg === 'completed') navigate(`/healthcare/consultations/${consultId}`);
             else if (isNew) navigate(`/healthcare/consultations/${consultId}/edit`, { replace: true });
         } catch (error) {
@@ -481,7 +494,9 @@ const ConsultationForm = () => {
                 <Typography variant="h5" sx={{ fontWeight: 600, flex: 1, minWidth: 160 }} noWrap>
                     {formData.patient?.name || 'Nouvelle consultation'}
                 </Typography>
-                {consultationStatus && <Chip label={isCompleted ? 'Terminée' : 'En cours'} color={isCompleted ? 'success' : 'warning'} size="small" />}
+                {consultationStatus && (
+                    <StatusChip label={isCompleted ? 'Terminée' : (formData.started_at ? 'En cours' : 'Non démarrée')} tone={isCompleted ? 'success' : (formData.started_at ? 'primary' : 'neutral')} dot />
+                )}
                 {formData.patient?.id && <PatientQuickViewButton patientId={formData.patient.id} patientName={formData.patient.name} size="small" />}
                 {isCompleted && !canEdit ? (
                     <Button variant="contained" startIcon={<ViewIcon />} onClick={() => navigate(`/healthcare/consultations/${id}`)}>Voir le dossier</Button>
@@ -563,10 +578,10 @@ const ConsultationForm = () => {
                 )}
                 <Grid container spacing={2}>
                 <Grid item xs={12} md={dossier ? 8 : 12}>
-                {/* Les 4 onglets de toujours : Vitals, Histoire, Examen, Traitement */}
+                {/* Les 4 onglets de toujours : Constantes, Histoire, Examen, Traitement */}
                 <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 2 }}>
                     <Tabs value={tabValue} onChange={(e, v) => setTabValue(v)} variant="scrollable" scrollButtons="auto">
-                        <Tab data-testid="consult-tab-vitals" icon={<PersonIcon />} iconPosition="start" label="Vitals" />
+                        <Tab data-testid="consult-tab-vitals" icon={<PersonIcon />} iconPosition="start" label="Constantes" />
                         <Tab data-testid="consult-tab-history" icon={<HistoryIcon />} iconPosition="start" label="Histoire" />
                         <Tab data-testid="consult-tab-exam" icon={<ExamIcon />} iconPosition="start" label="Examen" />
                         <Tab data-testid="consult-tab-treatment" icon={<RxIcon />} iconPosition="start" label="Traitement" />

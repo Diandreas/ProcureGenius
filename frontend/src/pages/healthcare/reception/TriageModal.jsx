@@ -9,7 +9,9 @@ import {
     TextField,
     Typography,
     Box,
-    InputAdornment
+    InputAdornment,
+    ToggleButton,
+    ToggleButtonGroup
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import patientAPI from '../../../services/patientAPI';
@@ -33,6 +35,7 @@ const TriageModal = ({ open, onClose, visit, onVitalsSaved }) => {
         vitals_respiratory_rate: visit?.vitals_respiratory_rate || '',
         notes: visit?.notes || '' // Allow updating notes during triage
     });
+    const [priority, setPriority] = useState(visit?.priority === 'urgent' || visit?.priority === 'emergency' ? visit.priority : 'routine');
 
     const numericFields = new Set([
         'vitals_weight', 'vitals_height', 'vitals_temperature',
@@ -50,19 +53,22 @@ const TriageModal = ({ open, onClose, visit, onVitalsSaved }) => {
         setLoading(true);
         try {
             // Update visit with new vitals and status
-            const payload = {
-                ...formData,
-                status: 'waiting_doctor' // Move to next stage
-            };
+            // Champs vides : null (sinon le serveur refuse la valeur « »)
+            const payload = Object.fromEntries(Object.entries(formData).map(([k, v]) => [k, numericFields.has(k) && v === '' ? null : v]));
+            payload.priority = priority;
+            // le patient enregistré passe en attente du médecin ; les autres gardent leur étape
+            if (['registered', 'checked_in'].includes(visit?.status)) payload.status = 'waiting_consultation';
 
             await patientAPI.updateVisit(visit.id, payload);
 
-            enqueueSnackbar('Vitals enregistrés avec succès', { variant: 'success' });
+            enqueueSnackbar('Constantes enregistrées', { variant: 'success' });
             onVitalsSaved(); // Callback to refresh dashboard
             onClose();
         } catch (error) {
             console.error('Error saving vitals:', error);
-            enqueueSnackbar('Erreur lors de l\'enregistrement', { variant: 'error' });
+            const d = error.response?.data;
+            const detail = d && typeof d === 'object' ? Object.values(d).flat().join(' ') : '';
+            enqueueSnackbar(`Constantes non enregistrées${detail ? ` : ${detail}` : ''}`, { variant: 'error' });
         } finally {
             setLoading(false);
         }
@@ -71,13 +77,23 @@ const TriageModal = ({ open, onClose, visit, onVitalsSaved }) => {
     return (
         <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
             <DialogTitle>
-                Tri & Constantes - {visit?.patient_name}
+                Constantes et tri — {visit?.patient_name}
             </DialogTitle>
             <DialogContent dividers>
                 <Grid container spacing={3}>
                     <Grid item xs={12}>
                         <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-                            Mesures Physiologiques
+                            Priorité
+                        </Typography>
+                        <ToggleButtonGroup size="small" exclusive value={priority} onChange={(e, v) => v && setPriority(v)}>
+                            <ToggleButton value="routine">Normale</ToggleButton>
+                            <ToggleButton value="urgent" color="warning">Urgent</ToggleButton>
+                            <ToggleButton value="emergency" color="error">Urgence vitale</ToggleButton>
+                        </ToggleButtonGroup>
+                    </Grid>
+                    <Grid item xs={12}>
+                        <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+                            Mesures
                         </Typography>
                     </Grid>
 
@@ -141,7 +157,7 @@ const TriageModal = ({ open, onClose, visit, onVitalsSaved }) => {
                     <Grid item xs={6} md={4}>
                         <TextField
                             fullWidth
-                            label="Tension Sys."
+                            label="Tension systolique"
                             name="vitals_systolic"
                             type="number"
                             value={formData.vitals_systolic}
@@ -154,7 +170,7 @@ const TriageModal = ({ open, onClose, visit, onVitalsSaved }) => {
                     <Grid item xs={6} md={4}>
                         <TextField
                             fullWidth
-                            label="Tension Dia."
+                            label="Tension diastolique"
                             name="vitals_diastolic"
                             type="number"
                             value={formData.vitals_diastolic}
@@ -167,7 +183,7 @@ const TriageModal = ({ open, onClose, visit, onVitalsSaved }) => {
                     <Grid item xs={6} md={4}>
                         <TextField
                             fullWidth
-                            label="Fréquence Cardiaque (FC)"
+                            label="Fréquence cardiaque (FC)"
                             name="vitals_heart_rate"
                             type="number"
                             value={formData.vitals_heart_rate}
@@ -180,7 +196,7 @@ const TriageModal = ({ open, onClose, visit, onVitalsSaved }) => {
                     <Grid item xs={6} md={4}>
                         <TextField
                             fullWidth
-                            label="Fréquence Respiratoire (FR)"
+                            label="Fréquence respiratoire (FR)"
                             name="vitals_respiratory_rate"
                             type="number"
                             value={formData.vitals_respiratory_rate}
@@ -211,7 +227,7 @@ const TriageModal = ({ open, onClose, visit, onVitalsSaved }) => {
                         </Typography>
                         <TextField
                             fullWidth
-                            label="Notes additionnelles / Observations"
+                            label="Notes de tri"
                             name="notes"
                             multiline
                             rows={3}
@@ -226,7 +242,7 @@ const TriageModal = ({ open, onClose, visit, onVitalsSaved }) => {
                     Annuler
                 </Button>
                 <Button onClick={handleSubmit} variant="contained" color="primary" disabled={loading}>
-                    {loading ? 'Enregistrement...' : 'Valider & Mettre en Attente'}
+                    {loading ? 'Enregistrement…' : 'Enregistrer et envoyer au médecin'}
                 </Button>
             </DialogActions>
         </Dialog>

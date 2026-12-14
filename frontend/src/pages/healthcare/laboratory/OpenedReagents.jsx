@@ -26,6 +26,8 @@ import {
 } from '@mui/icons-material';
 import { useSnackbar } from 'notistack';
 import { useNavigate } from 'react-router-dom';
+import PageHeader from '../../../components/common/PageHeader';
+import { StatTile, StatStrip, FilterBar } from '../../../components/healthcare/HealthUI';
 import batchAPI from '../../../services/batchAPI';
 import { productsAPI } from '../../../services/api';
 import OpenBatchDialog, { imprimerEtiquetteOuverture } from '../../../components/stock/OpenBatchDialog';
@@ -100,7 +102,7 @@ const formatDate = (s) => (s ? new Date(s).toLocaleDateString('fr-FR', { day: '2
 const APERCU = 5;
 const BASE = '/healthcare/laboratory/opened-reagents';
 const TITRES = {
-    apercu: ['Réactifs & Lots', "Ouverture, date limite d'utilisation et clôture des réactifs de laboratoire"],
+    apercu: ['Réactifs et lots', "Ouverture, date limite d'utilisation et clôture des réactifs de laboratoire"],
     lots: ['Réactifs — tous les lots', 'Ouverts, non ouverts : filtrez et recherchez'],
     sorties: ['Sorties pour péremption', 'Ce qui est sorti du stock par péremption normale (date du lot) ou après ouverture'],
 };
@@ -412,56 +414,44 @@ const OpenedReagents = ({ vue = 'apercu' }) => {
 
     return (
         <Box>
-            {/* En-tete */}
-            <Box sx={{
-                background: (theme) => `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
-                color: 'white', py: 3, px: 3, borderRadius: 1.5, mb: 3,
-            }}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
-                    <Box>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
-                            <ScienceIcon sx={{ fontSize: 40 }} />
-                            <Typography variant="h4" fontWeight={700}>{TITRES[vue][0]}</Typography>
-                        </Box>
-                        <Typography variant="subtitle1" sx={{ opacity: 0.9 }}>{TITRES[vue][1]}</Typography>
+            {/* En-tête (sobre, comme les autres pages) */}
+            <PageHeader
+                title={TITRES[vue][0]}
+                subtitle={TITRES[vue][1]}
+                actions={(
+                    <>
                         {vue !== 'apercu' && (
-                            <Button size="small" onClick={() => navigate(BASE)} sx={{ color: 'white', mt: 1, px: 0 }}>
-                                ← Retour aux réactifs
-                            </Button>
+                            <Button onClick={() => navigate(BASE)} color="inherit">← Retour aux réactifs</Button>
                         )}
-                    </Box>
-                    <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap' }}>
-                        {vue !== 'sorties' && <TextField
-                            select size="small" value={etat} onChange={(e) => setEtat(e.target.value)}
-                            sx={{ minWidth: 150, bgcolor: 'white', borderRadius: 1 }}
-                        >
-                            {ETATS.map((x) => <MenuItem key={x.value} value={x.value}>{x.label}</MenuItem>)}
-                        </TextField>}
-                        <TextField
-                            size="small" placeholder="Rechercher un réactif ou un lot" value={recherche}
-                            onChange={(e) => setRecherche(e.target.value)}
-                            sx={{ minWidth: 220, bgcolor: 'white', borderRadius: 1 }}
-                        />
-                        <Button startIcon={<RefreshIcon />} onClick={fetchData} variant="outlined"
-                            sx={{ color: 'white', borderColor: 'rgba(255,255,255,0.5)' }}>
-                            Actualiser
-                        </Button>
-                        <Button id="manual-btn-ouvrir-reactif" startIcon={<AddIcon />} onClick={ouvrirChoix} variant="contained"
-                            sx={{ bgcolor: 'white', color: 'primary.main', fontWeight: 600, '&:hover': { bgcolor: 'grey.100' } }}>
+                        <Button startIcon={<RefreshIcon />} onClick={fetchData} variant="outlined">Actualiser</Button>
+                        <Button id="manual-btn-ouvrir-reactif" startIcon={<AddIcon />} onClick={ouvrirChoix} variant="contained">
                             Ouvrir un réactif
                         </Button>
-                    </Box>
-                </Box>
-            </Box>
+                    </>
+                )}
+            />
+            <FilterBar>
+                <TextField
+                    size="small" placeholder="Rechercher un réactif ou un lot" value={recherche}
+                    onChange={(e) => setRecherche(e.target.value)}
+                    sx={{ flex: '1 1 240px' }}
+                />
+                {vue !== 'sorties' && <TextField
+                    select size="small" value={etat} onChange={(e) => setEtat(e.target.value)}
+                    sx={{ minWidth: 160 }}
+                >
+                    {ETATS.map((x) => <MenuItem key={x.value} value={x.value}>{x.label}</MenuItem>)}
+                </TextField>}
+            </FilterBar>
 
             {vue === 'apercu' && (<>
             {/* Indicateurs */}
-            <Grid container spacing={2} sx={{ mb: 3 }}>
-                <Grid item xs={6} md={3}><StatCard title="Total lots" value={data.total} icon={<InventoryIcon />} color="#1976d2" /></Grid>
-                <Grid item xs={6} md={3}><StatCard title="Ouverts" value={data.opened_count} icon={<OpacityIcon />} color="#2e7d32" /></Grid>
-                <Grid item xs={6} md={3}><StatCard title="Expirent bientôt" value={data.expiring_soon_count} icon={<ScheduleIcon />} color="#ed6c02" /></Grid>
-                <Grid item xs={6} md={3}><StatCard title="Périmés" value={data.expired_count} icon={<ExpiredIcon />} color="#d32f2f" /></Grid>
-            </Grid>
+            <StatStrip>
+                <StatTile label="Total lots" value={data.total ?? 0} />
+                <StatTile label="Ouverts" value={data.opened_count ?? 0} tone="primary" />
+                <StatTile label="Expirent bientôt" value={data.expiring_soon_count ?? 0} tone={data.expiring_soon_count ? 'warning' : undefined} />
+                <StatTile label="Périmés" value={data.expired_count ?? 0} tone={data.expired_count ? 'error' : undefined} />
+            </StatStrip>
 
             {data.expired_count > 0 && (
                 <Alert severity="error" icon={<ExpiredIcon />} sx={{ mb: 2, borderRadius: 1.5 }}>
@@ -503,9 +493,9 @@ const OpenedReagents = ({ vue = 'apercu' }) => {
 
             {vue !== 'sorties' && (<>
             {/* Tableau des lots */}
-            <Card sx={{ borderRadius: 1.5, mb: 3 }}>
+            <Card variant="outlined" sx={{ borderRadius: 1.5, mb: 3 }}>
                 <TableContainer sx={{ overflowX: 'auto' }}>
-                    <Table>
+                    <Table size="small">
                         <TableHead>
                             <TableRow sx={{ bgcolor: 'grey.50' }}>
                                 <TableCell sx={{ fontWeight: 700 }}>Produit</TableCell>
@@ -523,9 +513,9 @@ const OpenedReagents = ({ vue = 'apercu' }) => {
                                 <TableRow><TableCell colSpan={8} align="center" sx={{ py: 6 }}><CircularProgress /></TableCell></TableRow>
                             ) : lotsAffiches.length === 0 ? (
                                 <TableRow>
-                                    <TableCell colSpan={8} align="center" sx={{ py: 8 }}>
-                                        <ScienceIcon sx={{ fontSize: 64, color: 'grey.300', mb: 2 }} />
-                                        <Typography variant="h6" color="text.secondary">
+                                    <TableCell colSpan={8} align="center" sx={{ py: 5 }}>
+                                        <Box component="img" src="/icon/laboratory.svg" alt="" sx={{ width: 40, height: 40, mb: 1, opacity: 0.9 }} />
+                                        <Typography variant="body1" fontWeight={600} color="text.secondary">
                                             {texteRecherche ? 'Aucun lot ne correspond à la recherche'
                                                 : etat === 'sealed' ? 'Aucun lot non ouvert' : showAll ? 'Aucun lot disponible' : 'Aucun réactif ouvert'}
                                         </Typography>
@@ -557,8 +547,8 @@ const OpenedReagents = ({ vue = 'apercu' }) => {
                                                 <Chip
                                                     icon={estOuvert ? <OpenIcon /> : <OkIcon />}
                                                     label={estOuvert ? 'Ouvert' : 'Disponible'}
-                                                    color={estOuvert ? 'primary' : 'success'}
-                                                    size="small" sx={{ fontWeight: 600 }}
+                                                    color={estOuvert ? 'primary' : 'default'}
+                                                    size="small" variant="outlined" sx={{ fontWeight: 600 }}
                                                 />
                                                 <Chip
                                                     label={(ETAT_CQ[b.qc_status] || ETAT_CQ.pending).label}
@@ -586,13 +576,13 @@ const OpenedReagents = ({ vue = 'apercu' }) => {
                                         </TableCell>
                                         <TableCell>
                                             <Box sx={{ minWidth: 150 }}>
-                                                <Chip label={progress.label} color={progress.color} size="small" sx={{ fontWeight: 700, mb: 0.5 }} />
+                                                <Chip label={progress.label} color={['error', 'warning'].includes(progress.color) ? progress.color : 'default'} size="small" variant="outlined" sx={{ fontWeight: 700, mb: 0.5 }} />
                                                 <LinearProgress variant="determinate" value={Math.min(progress.percent, 100)}
                                                     color={progress.color} sx={{ height: 6, borderRadius: 1.5 }} />
                                             </Box>
                                         </TableCell>
                                         <TableCell>
-                                            <Typography variant="h6" fontWeight={700} color="primary">{b.quantity_remaining}</Typography>
+                                            <Typography variant="subtitle1" fontWeight={700}>{b.quantity_remaining}</Typography>
                                             <Typography variant="caption" color="text.secondary" display="block">/ {b.quantity} total</Typography>
                                             {b.tests_per_unit && estOuvert && (
                                                 <Tooltip title="Tests restants dans le flacon en cours · tests disponibles sur tout le lot">
@@ -719,8 +709,7 @@ const OpenedReagents = ({ vue = 'apercu' }) => {
             <Card variant="outlined">
                 <CardContent>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-                        <LinkIcon color="primary" />
-                        <Typography variant="h6" fontWeight={700}>Examens sans réactif rattaché</Typography>
+                        <Typography variant="subtitle1" fontWeight={600}>Examens sans réactif rattaché</Typography>
                     </Box>
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
                         Tant qu&apos;un examen n&apos;a pas de réactif rattaché, sa réalisation ne décompte rien du stock.
@@ -804,7 +793,7 @@ const OpenedReagents = ({ vue = 'apercu' }) => {
                                     {lotsDisponibles.map((lot) => (
                                         <TableRow key={lot.id} hover>
                                             <TableCell><Typography fontWeight={600}>{lot.batch_number}</Typography></TableCell>
-                                            <TableCell><Chip label={lot.quantity_remaining} color="primary" size="small" /></TableCell>
+                                            <TableCell><Typography variant="body2" fontWeight={600}>{lot.quantity_remaining}</Typography></TableCell>
                                             <TableCell>{formatDate(lot.expiry_date)}</TableCell>
                                             <TableCell align="right">
                                                 <Button size="small" variant="contained" startIcon={<OpenIcon />} onClick={() => choisirLot(lot)}>
@@ -969,7 +958,7 @@ const OpenedReagents = ({ vue = 'apercu' }) => {
                     ) : (
                         <>
                             <Stack direction="row" spacing={1} sx={{ mb: 1.5 }}>
-                                <Chip size="small" color="primary" label={`${donneesPatients.patients_count} patient(s)`} />
+                                <Chip size="small" variant="outlined" label={`${donneesPatients.patients_count} patient(s)`} />
                                 <Chip size="small" label={`${donneesPatients.count} examen(s)`} />
                             </Stack>
                             <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 1.5, maxHeight: '50vh' }}>

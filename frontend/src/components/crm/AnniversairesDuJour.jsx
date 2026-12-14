@@ -5,6 +5,7 @@ import { useSnackbar } from 'notistack';
 import crmAPI from '../../services/crmAPI';
 import useCurrentUser from '../../hooks/useCurrentUser';
 import useCrmDisponible from './useCrmDisponible';
+import { useModules } from '../../contexts/ModuleContext';
 import { chargerMotifs } from './crmData';
 
 const titre = (nom) => (nom || '').toLowerCase().replace(/(^|\s|-)(\S)/g, (_, a, b) => a + b.toUpperCase());
@@ -18,7 +19,9 @@ const ecrire = (cle, v) => { try { window.localStorage.setItem(cle, v); } catch 
  * note les vœux dans le Suivi patients — on voit tout de suite qui les a déjà envoyés.
  */
 export default function AnniversairesDuJour() {
-  const disponible = useCrmDisponible();
+  // La liste des patients du Suivi exige le module « crm » (sinon 403) : bloc masqué sans lui.
+  const { hasModule } = useModules();
+  const disponible = useCrmDisponible() && hasModule('crm');
   const { user } = useCurrentUser();
   const { enqueueSnackbar } = useSnackbar();
   const [patients, setPatients] = useState([]);

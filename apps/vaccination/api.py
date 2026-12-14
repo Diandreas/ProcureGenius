@@ -116,6 +116,19 @@ class VaccinationRecordViewSet(viewsets.ModelViewSet):
         pregnancy_id = self.request.query_params.get('pregnancy')
         if pregnancy_id:
             qs = qs.filter(pregnancy_id=pregnancy_id)
+        # Registre du jour : vaccinations faites à une date (AAAA-MM-JJ)
+        administered_on = self.request.query_params.get('administered_on')
+        if administered_on:
+            qs = qs.filter(administered_date__date=administered_on)
+        # Rappels dus jusqu'à une date, sans les doses déjà faites depuis
+        due_until = self.request.query_params.get('due_until')
+        if due_until:
+            from django.db.models import Exists, OuterRef
+            dose_suivante = VaccinationRecord.objects.filter(
+                patient=OuterRef('patient'), vaccine_type=OuterRef('vaccine_type'),
+                administered_date__gt=OuterRef('administered_date'))
+            qs = qs.filter(next_dose_due_date__isnull=False, next_dose_due_date__lte=due_until) \
+                .exclude(Exists(dose_suivante)).order_by('next_dose_due_date')
         return qs
 
     def perform_create(self, serializer):

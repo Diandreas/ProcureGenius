@@ -21,6 +21,16 @@ dayjs.locale('fr');
 const STATUS_LABELS = { ongoing: 'En cours', delivered: 'Accouchée', terminated: 'Interrompue' };
 const STATUS_COLORS = { ongoing: 'info', delivered: 'success', terminated: 'default' };
 
+// Terme actuel en semaines d'aménorrhée (SA) depuis la date des dernières règles
+const termeActuel = (ddr) => {
+    if (!ddr) return '';
+    const jours = Math.floor((new Date() - new Date(`${String(ddr).slice(0, 10)}T00:00:00`)) / 86400000);
+    if (jours < 0) return '';
+    const sa = Math.floor(jours / 7);
+    const j = jours % 7;
+    return `${sa} SA${j ? ` + ${j} j` : ''}`;
+};
+
 export default function PregnancyList() {
     const theme = useTheme();
     const navigate = useNavigate();
@@ -70,21 +80,37 @@ export default function PregnancyList() {
                             <CardContent>
                                 <Stack direction="row" justifyContent="space-between" alignItems="flex-start">
                                     <Stack direction="row" alignItems="center" spacing={1}>
-                                        <MaternityIcon fontSize="small" sx={{ color: 'text.secondary' }} />
+
                                         <Typography variant="subtitle1" fontWeight="700">
                                             {p.patient_details?.name}
                                         </Typography>
                                     </Stack>
                                     <StatusChip label={STATUS_LABELS[p.status] || p.status} tone={STATUS_COLORS[p.status]} dot />
                                 </Stack>
-                                <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>
+                                {p.status === 'ongoing' && termeActuel(p.lmp_date) && (
+                                    <Typography variant="body2" fontWeight={600} sx={{ mt: 1 }}>
+                                        {termeActuel(p.lmp_date)}
+                                    </Typography>
+                                )}
+                                <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
                                     DPA : {p.expected_delivery_date ? formatDisplayDate(p.expected_delivery_date) : 'Non renseignée'}
                                 </Typography>
+                                {p.status === 'ongoing' && (
+                                    <Typography variant="caption" display="block"
+                                        color={p.next_visit_date && p.next_visit_date < new Date().toISOString().slice(0, 10) ? 'error.main' : 'text.secondary'}>
+                                        Prochaine CPN : {p.next_visit_date ? formatDisplayDate(p.next_visit_date) : 'à programmer'}
+                                        {p.next_visit_date && p.next_visit_date < new Date().toISOString().slice(0, 10) ? ' (dépassée)' : ''}
+                                    </Typography>
+                                )}
                                 {p.last_visit_date && (
                                     <Typography variant="caption" color="text.secondary" display="block">
                                         Dernière CPN : {formatDisplayDate(p.last_visit_date)}
                                     </Typography>
                                 )}
+                                {(p.overdue_vaccines || []).map((v, i) => (
+                                    <StatusChip key={i} sx={{ mt: 0.75, mr: 0.5 }} tone="error"
+                                        label={`${v.vaccine}${v.dose ? ` dose ${v.dose}` : ''} en retard de ${v.days_late} j`} />
+                                ))}
                                 <Stack direction="row" justifyContent="flex-end" sx={{ mt: 1 }}>
                                     <IconButton size="small"><ArrowForward fontSize="small" /></IconButton>
                                 </Stack>

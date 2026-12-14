@@ -54,12 +54,14 @@ import consultationAPI from '../../../services/consultationAPI';
 import { formatDate as formatDisplayDate, formatTime } from '../../../utils/formatters';
 import useAutoRefresh from '../../../hooks/useAutoRefresh';
 import PageHeader from '../../../components/common/PageHeader';
-import { StatusChip, StatTile, StatStrip, SectionCard, FilterBar, EmptyState, formatMinutes } from '../../../components/healthcare/HealthUI';
+import { StatusChip, StatTile, StatStrip, SectionCard, FilterBar, EmptyState, formatMinutes, VISIT_STATUS, CONSULTATION_STATUS } from '../../../components/healthcare/HealthUI';
+import { useSnackbar } from 'notistack';
 
 const ConsultationList = () => {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const { user } = useCurrentUser();
+    const { enqueueSnackbar } = useSnackbar();
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
@@ -109,13 +111,6 @@ const ConsultationList = () => {
         }, { replace: true });
     };
 
-    // Compute stats (using real backend statuses)
-    const stats = {
-        all: consultations.length,
-        scheduled: consultations.filter(c => ['waiting', 'vitals_pending', 'ready_for_doctor'].includes(c.status)).length,
-        in_progress: consultations.filter(c => c.status === 'in_consultation').length,
-        completed: consultations.filter(c => c.status === 'completed').length
-    };
 
     const fetchConsultations = async () => {
         setLoading(true);
@@ -186,7 +181,7 @@ const ConsultationList = () => {
         );
     };
 
-    const filteredConsultations = consultations.filter(c => {
+    const periodConsultations = consultations.filter(c => {
         // Date filter (client-side for additional filtering)
         if (startDate || endDate) {
             const consultDate = new Date(c.consultation_date);
@@ -202,14 +197,21 @@ const ConsultationList = () => {
             }
         }
 
-        // Status filter (only if no custom date range)
-        if (!startDate && !endDate) {
-            if (statusFilter === 'all') return true;
-            if (statusFilter === 'scheduled') return ['waiting', 'vitals_pending', 'ready_for_doctor'].includes(c.status);
-            if (statusFilter === 'in_progress') return c.status === 'in_consultation';
-            if (statusFilter === 'completed') return c.status === 'completed';
-        }
+        return true;
+    });
 
+    // Tuiles : même période que la liste (aujourd'hui par défaut), mêmes définitions que les sections
+    const isWaiting = (c) => ['waiting', 'vitals_pending', 'ready_for_doctor'].includes(c.status);
+    const stats = {
+        all: periodConsultations.length,
+        scheduled: periodConsultations.filter(isWaiting).length,
+        in_progress: periodConsultations.filter(c => c.status === 'in_consultation').length,
+        completed: periodConsultations.filter(c => c.status === 'completed').length
+    };
+    const filteredConsultations = periodConsultations.filter(c => {
+        if (statusFilter === 'scheduled') return isWaiting(c);
+        if (statusFilter === 'in_progress') return c.status === 'in_consultation';
+        if (statusFilter === 'completed') return c.status === 'completed';
         return true;
     });
 
@@ -217,15 +219,12 @@ const ConsultationList = () => {
     const activeConsultations = filteredConsultations.filter(c => c.status !== 'completed');
     const completedConsultations = filteredConsultations.filter(c => c.status === 'completed');
 
+    // Salle d'attente : urgences d'abord, puis par ordre d'arrivée (numérotée selon l'ordre affiché)
+    const rangPriorite = (c) => ({ emergency: 0, urgent: 1 }[c.visit_priority] ?? 2);
     const waitingQueue = consultations
-        .filter(c => ['waiting', 'vitals_pending', 'ready_for_doctor'].includes(c.status))
-        .sort((a, b) => {
-            // Sort by queue_position if available, otherwise by consultation_date
-            if (a.queue_position && b.queue_position) {
-                return a.queue_position - b.queue_position;
-            }
-            return new Date(a.consultation_date) - new Date(b.consultation_date);
-        });
+        .filter(isWaiting)
+        .filter(c => !c.visit_status || ['registered', 'checked_in', 'waiting_consultation', 'waiting_doctor'].includes(c.visit_status))
+        .sort((a, b) => (rangPriorite(a) - rangPriorite(b)) || (new Date(a.consultation_date) - new Date(b.consultation_date)));
 
     // Calculate wait time helper
     const getWaitTime = (dateString) => {
@@ -249,23 +248,32 @@ const ConsultationList = () => {
         return theme.palette.success.main;
     };
 
-    const STATUS_TONE = {
-        waiting: { label: 'En attente', tone: 'neutral' },
-        vitals_pending: { label: 'Constantes à prendre', tone: 'warning' },
-        ready_for_doctor: { label: 'Prêt pour le médecin', tone: 'warning' },
-        in_consultation: { label: 'En consultation', tone: 'primary' },
-        completed: { label: 'Terminée', tone: 'success' },
-        cancelled: { label: 'Annulée', tone: 'error' },
+    // Une seule source pour l'étape du patient : la visite (comme à l'accueil),
+    // sinon le statut de la consultation (consultation sans visite).
+    const stepOf = (c) => {
+        if (c.status === 'completed' || c.status === 'cancelled' || !c.visit_status) return CONSULTATION_STATUS[c.status] || { label: c.status, tone: 'neutral' };
+        return VISIT_STATUS[c.visit_status] || CONSULTATION_STATUS[c.status] || { label: c.status, tone: 'neutral' };
     };
-    const statusChip = (status) => {
-        const c = STATUS_TONE[status] || { label: status, tone: 'neutral' };
+    const statusChip = (cOrStatus) => {
+        const c = typeof cOrStatus === 'string' ? (CONSULTATION_STATUS[cOrStatus] || { label: cOrStatus, tone: 'neutral' }) : stepOf(cOrStatus);
         return <StatusChip label={c.label} tone={c.tone} dot />;
     };
 
+    // Terminée : compte rendu en lecture seule ; sinon le formulaire
     const openConsultation = (consult) => {
-        const isValidator = consult.completed_by === user?.id;
-        const canEdit = consult.status !== 'completed' || isValidator;
-        navigate(`/healthcare/consultations/${consult.id}${canEdit ? '/edit' : ''}`);
+        navigate(`/healthcare/consultations/${consult.id}${consult.status === 'completed' ? '' : '/edit'}`);
+    };
+
+    // « Prendre en charge » : démarre la consultation (heure de début, visite « En consultation »)
+    const takeCharge = async (consult) => {
+        try {
+            await consultationAPI.startConsultationWorkflow(consult.id);
+        } catch (error) {
+            if (error.response?.status !== 403) {
+                enqueueSnackbar(error.response?.data?.error || 'La consultation n\'a pas pu être démarrée', { variant: 'warning' });
+            }
+        }
+        navigate(`/healthcare/consultations/${consult.id}/edit`);
     };
 
     const isToday = startDate === getTodayStr() && endDate === getTodayStr();
@@ -278,7 +286,7 @@ const ConsultationList = () => {
                         sx={{ px: 1.5, py: 1.25, borderTop: i ? '1px solid' : 'none', borderColor: 'divider', cursor: 'pointer' }}>
                         <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
                             <Typography variant="body2" fontWeight={600} noWrap>{c.patient_name}</Typography>
-                            {statusChip(c.status)}
+                            {statusChip(c)}
                         </Stack>
                         <Typography variant="caption" color="text.secondary" component="div" noWrap>
                             {formatTime(c.consultation_date)}{c.doctor_name ? ` · Dr ${c.doctor_name}` : ''}{c.chief_complaint ? ` · ${c.chief_complaint}` : ''}
@@ -312,7 +320,7 @@ const ConsultationList = () => {
                                     <Typography variant="body2" noWrap title={c.chief_complaint || ''}>{c.chief_complaint || '—'}</Typography>
                                 </TableCell>
                                 <TableCell sx={{ whiteSpace: 'nowrap' }}>{c.doctor_name ? `Dr ${c.doctor_name}` : '—'}</TableCell>
-                                <TableCell>{statusChip(c.status)}</TableCell>
+                                <TableCell>{statusChip(c)}</TableCell>
                             </TableRow>
                         ))}
                     </TableBody>
@@ -342,7 +350,7 @@ const ConsultationList = () => {
             {/* Salle d'attente */}
             <SectionCard
                 title="Salle d'attente"
-                subtitle={waitingQueue.length ? `${waitingQueue.length} patient${waitingQueue.length > 1 ? 's' : ''} à voir, dans l'ordre d'arrivée` : null}
+                subtitle={waitingQueue.length ? `${waitingQueue.length} patient${waitingQueue.length > 1 ? 's' : ''} à voir · urgences d'abord, puis par ordre d'arrivée` : null}
                 noPadding
                 sx={{ mb: 2.5 }}
             >
@@ -363,10 +371,15 @@ const ConsultationList = () => {
                                     fontSize: '0.75rem', fontWeight: 600,
                                     bgcolor: index === 0 ? 'primary.main' : 'grey.100', color: index === 0 ? '#fff' : 'text.secondary',
                                 }}>
-                                    {patient.queue_position || index + 1}
+                                    {index + 1}
                                 </Box>
                                 <Box sx={{ flex: 1, minWidth: 0 }}>
-                                    <Typography variant="body2" fontWeight={600} noWrap>{patient.patient_name}</Typography>
+                                    <Stack direction="row" spacing={0.75} alignItems="center">
+                                        <Typography variant="body2" fontWeight={600} noWrap>{patient.patient_name}</Typography>
+                                        {['urgent', 'emergency'].includes(patient.visit_priority) && (
+                                            <StatusChip label={patient.visit_priority === 'emergency' ? 'Urgence vitale' : 'Urgent'} tone={patient.visit_priority === 'emergency' ? 'error' : 'warning'} />
+                                        )}
+                                    </Stack>
                                     <Typography variant="caption" color="text.secondary" noWrap component="div">
                                         {patient.chief_complaint || 'Motif non renseigné'}
                                     </Typography>
@@ -374,12 +387,12 @@ const ConsultationList = () => {
                                 <Typography variant="body2" sx={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', color: waitMin > 45 ? 'warning.dark' : 'text.secondary', minWidth: 64 }}>
                                     {waitMin < 0 ? 'Bientôt' : formatMinutes(waitMin)}
                                 </Typography>
-                                <Box sx={{ minWidth: { sm: 150 } }}>{statusChip(patient.status)}</Box>
+                                <Box sx={{ minWidth: { sm: 150 } }}>{statusChip(patient)}</Box>
                                 <Button
                                     size="small"
                                     variant={index === 0 ? 'contained' : 'outlined'}
                                     startIcon={<StartIcon />}
-                                    onClick={(e) => { e.stopPropagation(); navigate(`/healthcare/consultations/${patient.id}/edit`); }}
+                                    onClick={(e) => { e.stopPropagation(); takeCharge(patient); }}
                                     sx={{ flexShrink: 0, ml: { xs: 'auto', sm: 0 } }}
                                 >
                                     Prendre en charge
@@ -441,7 +454,7 @@ const ConsultationList = () => {
             ) : (
                 <>
                     {activeConsultations.length > 0 && (
-                        <SectionCard title={`Consultations en cours (${activeConsultations.length})`} noPadding sx={{ mb: 2 }}>
+                        <SectionCard title={`À voir et en cours (${activeConsultations.length})`} noPadding sx={{ mb: 2 }}>
                             {renderTable(activeConsultations)}
                         </SectionCard>
                     )}

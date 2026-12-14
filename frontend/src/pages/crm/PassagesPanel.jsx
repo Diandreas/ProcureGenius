@@ -6,6 +6,7 @@ import {
 import { DeleteOutline as DeleteIcon, HowToReg as PassageIcon } from '@mui/icons-material';
 import { useSnackbar } from 'notistack';
 import crmAPI from '../../services/crmAPI';
+import { formatPersonName } from '../../utils/formatters';
 
 const PERIODES = [
   { jours: 1, label: '24 h' },
@@ -15,8 +16,8 @@ const PERIODES = [
 
 const TAILLE_PAGE = 30;
 
-const titre = (nom) => (nom || '')
-  .toLowerCase().replace(/(^|\s|-)(\S)/g, (_, a, b) => a + b.toUpperCase());
+// Une seule règle d'affichage des noms dans l'application : « Prénom NOM »
+const titre = (nom) => formatPersonName(nom);
 
 const heure = (d) => d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 

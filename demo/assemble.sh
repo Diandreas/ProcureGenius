@@ -59,8 +59,27 @@ elif [ -f "$IN/frames.json" ]; then
 import json, sys, os
 src, dst, total = sys.argv[1], sys.argv[2], float(sys.argv[3])
 m = json.load(open(os.path.join(src, 'frames.json')))
-t0, end = m['t0'], min(m['end'], m['t0'] + total)
-fr = m['frames']
+# Coupes : temps de chargement figé sous le voile, retirés au montage (record_demo.js
+# a déjà décalé l'horloge des scènes d'autant). Les heures des images sont ramenées
+# sur une horloge continue, les images tombées dans une coupe sont écartées.
+cuts = sorted(m.get('cuts', []))
+def shift(ts):
+    d = 0.0
+    for a, b in cuts:
+        if ts >= b:
+            d += b - a
+        elif ts > a:
+            return None
+    return ts - d
+fr = []
+for name, ts in m['frames']:
+    t2 = shift(ts)
+    if t2 is not None:
+        fr.append([name, t2])
+t0 = m['t0']
+end = min(shift(m['end']) or m['end'], t0 + total)
+if cuts:
+    print(f"  {len(cuts)} coupe(s) de chargement, {sum(b - a for a, b in cuts):.1f} s retirées")
 # première image : la dernière reçue avant t0 (ou la toute première)
 k = 0
 for i, (_, ts) in enumerate(fr):

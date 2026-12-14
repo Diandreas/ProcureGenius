@@ -42,7 +42,7 @@ import MaternityHistoryTab from './components/MaternityHistoryTab';
 import VaccinationHistoryTab from './components/VaccinationHistoryTab';
 import PrintModal from '../../../components/PrintModal';
 import BackButton from '../../../components/navigation/BackButton';
-import { formatDate } from '../../../utils/formatters';
+import { formatDate, formatAge } from '../../../utils/formatters';
 
 const PatientDetail = () => {
     const { t } = useTranslation();
@@ -387,7 +387,7 @@ const PatientDetail = () => {
 
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
                             <Chip
-                                label={`Groupe ${patient.blood_type || 'N/A'}`}
+                                label={patient.blood_type ? `Groupe ${patient.blood_type}` : 'Groupe sanguin non renseigné'}
                                 size="small"
                                 variant="outlined"
                                 sx={{ fontWeight: 600 }}
@@ -408,7 +408,7 @@ const PatientDetail = () => {
                     <Grid container spacing={2}>
                         <Grid item xs={6} sm={4} md={2.4}>
                             <Typography variant="caption" color="text.secondary">Âge / Sexe</Typography>
-                            <Typography variant="body2" fontWeight="500">{patient.age} ans / {patient.gender}</Typography>
+                            <Typography variant="body2" fontWeight="500">{formatAge(patient.date_of_birth, patient.age) || '—'} / {({ M: 'Homme', F: 'Femme' })[patient.gender] || patient.gender || '—'}</Typography>
                         </Grid>
                         <Grid item xs={6} sm={4} md={2.4}>
                             <Typography variant="caption" color="text.secondary">Date de naissance</Typography>
@@ -459,7 +459,7 @@ const PatientDetail = () => {
                         <SafeTab icon={<TimelineIcon />} iconPosition="start" label="Chronologie" />
                         <SafeTab icon={<ConsultationIcon />} iconPosition="start" label="Consultations" />
                         <SafeTab icon={<LabIcon />} iconPosition="start" label="Examens labo" />
-                        <SafeTab icon={<PharmacyIcon />} iconPosition="start" label="Pro-pharmacie" />
+                        <SafeTab icon={<PharmacyIcon />} iconPosition="start" label="Médicaments délivrés" />
                         {showMaternityTab && (
                             <SafeTab icon={<MaternityTabIcon />} iconPosition="start" label="Maternité" />
                         )}

@@ -25,7 +25,34 @@
 </head>
 
 <body>
-  <div id="root"></div>
+  <div id="root">
+    <!-- Squelette affiché pendant le chargement du code (remplacé par React, voir components/BootShell.jsx) -->
+    <div id="boot-shell" style="display:flex;min-height:100vh;background:#f8fafc;font-family:Inter,system-ui,sans-serif">
+      <style>
+        .bs-side{width:260px;flex-shrink:0;background:#fff;border-right:1px solid #e2e8f0;padding:14px 16px}
+        .bs-bar{height:10px;border-radius:4px;background:#e2e8f0}
+        .bs-row{display:flex;align-items:center;gap:12px;margin:0 0 18px 4px}
+        @media (max-width:899px){.bs-side{display:none}}
+      </style>
+      <script>if(/^\/(login|register|pricing)/.test(location.pathname)){document.currentScript.parentNode.style.display='none'}</script>
+      <div class="bs-side">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:28px">
+          <div style="width:32px;height:32px;border-radius:6px;background:#d2e8fe;border:1px solid rgba(6,52,114,.18);overflow:hidden"><img src="/mascote/procura_avatar.png" alt="" style="width:100%;height:100%;object-fit:cover"></div>
+          <div style="font-weight:600;font-size:15px;color:#0f172a">Procura <span style="color:#2563eb">Santé</span></div>
+        </div>
+        <div class="bs-row"><div class="bs-bar" style="width:20px;height:20px;border-radius:6px"></div><div class="bs-bar" style="width:110px"></div></div>
+        <div class="bs-row"><div class="bs-bar" style="width:20px;height:20px;border-radius:6px"></div><div class="bs-bar" style="width:140px"></div></div>
+        <div class="bs-row"><div class="bs-bar" style="width:20px;height:20px;border-radius:6px"></div><div class="bs-bar" style="width:95px"></div></div>
+        <div class="bs-row"><div class="bs-bar" style="width:20px;height:20px;border-radius:6px"></div><div class="bs-bar" style="width:125px"></div></div>
+        <div class="bs-row"><div class="bs-bar" style="width:20px;height:20px;border-radius:6px"></div><div class="bs-bar" style="width:100px"></div></div>
+        <div class="bs-row"><div class="bs-bar" style="width:20px;height:20px;border-radius:6px"></div><div class="bs-bar" style="width:135px"></div></div>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="height:64px;background:#fff;border-bottom:1px solid #e2e8f0"></div>
+        <div style="padding:24px"><div class="bs-bar" style="width:220px;height:16px"></div></div>
+      </div>
+    </div>
+  </div>
   <script type="module" src="/src/main.jsx"></script>
 
   <!-- Fallback pour les navigateurs sans JS -->

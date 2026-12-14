@@ -2,29 +2,29 @@
 
 > Fichier généré par `demo/tools/build_scenes.py` : modifiez le script Python, pas ce fichier.
 
-Durée totale : **611 s (10:11)**, 18 scènes. Rythme visé : 2,4 mots par seconde (voix française ElevenLabs).
+Durée totale : **616 s (10:16)**, 18 scènes. Rythme visé : 2,4 mots par seconde (voix française ElevenLabs).
 Public : cliniques, médecins, gestionnaires de centres de santé (Afrique francophone, FCFA). Ton : chaleureux et professionnel, en vouvoyant. Données 100 % fictives (Centre Médical Les Palmiers, Douala).
 
 | # | Scène | Début | Durée | Mots |
 |---|---|---|---|---|
 | 01 | Introduction : le quotidien d'un centre de santé | 0:00 | 30 s | 68 |
 | 02 | Tableau de bord et navigation | 0:30 | 38 s | 87 |
-| 03 | Accueil et file d'attente | 1:08 | 35 s | 78 |
+| 03 | Accueil et file d'attente | 1:08 | 35 s | 74 |
 | 04 | Le dossier patient unique | 1:43 | 37 s | 82 |
-| 05 | La consultation | 2:20 | 40 s | 83 |
+| 05 | La consultation | 2:20 | 40 s | 85 |
 | 06 | Laboratoire : de la demande au compte rendu | 3:00 | 48 s | 109 |
 | 07 | Laboratoire : catalogue, sous-traitance et contrôle qualité | 3:48 | 30 s | 66 |
 | 08 | Imagerie | 4:18 | 27 s | 59 |
-| 09 | Pro-pharmacie : stock, lots et péremptions | 4:45 | 35 s | 78 |
-| 10 | Pro-pharmacie : dispensation et vente au comptoir | 5:20 | 31 s | 68 |
-| 11 | Maternité et vaccination | 5:51 | 36 s | 76 |
+| 09 | Pharmacie : stock, lots et péremptions | 4:45 | 35 s | 79 |
+| 10 | Pharmacie : ordonnances et vente au comptoir | 5:20 | 31 s | 72 |
+| 11 | Maternité et vaccination | 5:51 | 36 s | 75 |
 | 12 | Hospitalisation et documents médicaux | 6:27 | 30 s | 68 |
-| 13 | Facturation, paiements et carte privilège | 6:57 | 33 s | 71 |
-| 14 | Suivi patients : faire revenir vos patients | 7:30 | 53 s | 120 |
-| 15 | Analyses et comptabilité | 8:23 | 36 s | 82 |
-| 16 | L'assistant IA | 8:59 | 21 s | 46 |
-| 17 | Sur mobile, hors ligne et en sécurité | 9:20 | 31 s | 70 |
-| 18 | Conclusion | 9:51 | 20 s | 41 |
+| 13 | Facturation, caisse et soldes patients | 6:57 | 38 s | 78 |
+| 14 | Suivi patients : faire revenir vos patients | 7:35 | 53 s | 120 |
+| 15 | Analyses et comptabilité | 8:28 | 36 s | 82 |
+| 16 | L'assistant IA | 9:04 | 21 s | 46 |
+| 17 | Sur mobile, hors ligne et en sécurité | 9:25 | 31 s | 70 |
+| 18 | Conclusion | 9:56 | 20 s | 41 |
 
 ## Scène 01 : Introduction : le quotidien d'un centre de santé
 
@@ -39,7 +39,7 @@ Public : cliniques, médecins, gestionnaires de centres de santé (Afrique franc
 **À l'écran**
 
 1. Carton (problem) : « Le quotidien d'un centre de santé » / Des registres papier, des fiches qui se perdent / Des patients qui attendent sans savoir quand ils passeront / Des résultats d'analyses difficiles à retrouver / Une caisse qui ne correspond jamais tout à fait au stock (10,5 s)
-2. Carton (intro) : « Tout votre centre de santé, dans un seul outil » (7 s)
+2. Carton (intro) : « Tout votre centre de santé, dans un seul outil » (6,5 s)
 3. Se connecter avec `demo@procura-sante.example` (saisie filmée)
 4. Laisser à l'écran 1.5 s
 
@@ -59,41 +59,47 @@ Public : cliniques, médecins, gestionnaires de centres de santé (Afrique franc
 2. Mettre en évidence « Activité de la période » (2,5 s)
 3. Mettre en évidence « Patients uniques » (2,8 s)
 4. Mettre en évidence « Chiffre d'affaires » (3 s)
-5. Mettre en évidence « CA Laboratoire » (2,5 s)
-6. Survoler « Accueil et file d'attente »
-7. Survoler « Consultations »
-8. Survoler « Laboratoire »
-9. Survoler « Dispensation »
-10. Survoler « Facturation »
-11. Survoler « Suivi patients »
-12. Survoler « Analyses »
-13. Cliquer sur « Stock & Alertes » (3,5 s)
-14. Cliquer sur « Laboratoire » (2,5 s)
+5. Mettre en évidence « CA Consultations » (1,3 s)
+6. Mettre en évidence « CA Pharmacie » (1,2 s)
+7. Survoler « Accueil et file d'attente »
+8. Survoler « Consultations »
+9. Survoler « Laboratoire »
+10. Survoler « Dispensation »
+11. Survoler « Facturation »
+12. Survoler « Suivi patients »
+13. Survoler « Analyses »
+14. Cliquer sur « Stock & Alertes » (3,5 s)
+15. Cliquer sur « Laboratoire » (2,5 s)
 
 ## Scène 03 : Accueil et file d'attente
 
-- Début : 1:08, durée : 35 s (78 mots, environ 32,5 s de voix)
+- Début : 1:08, durée : 35 s (74 mots, environ 30,8 s de voix)
 - Routes : `/healthcare/visits`, `/healthcare/visits/new`
 - Fichier voix : `demo/voix/scene_03.mp3`
 
 **Voix off**
 
-> Commençons par l'accueil. L'arrivée d'un patient s'enregistre en quelques secondes, avec le motif de sa visite. La file d'attente affiche chaque patient, l'étape où il se trouve, enregistrement, constantes, consultation, laboratoire ou pharmacie, et depuis combien de temps il attend. L'infirmière saisit les constantes au triage : la tension, la température, le poids. Ainsi, toute l'équipe sait qui attend, où, et depuis quand. Les patients passent dans le bon ordre, et l'accueil reste calme, même aux heures de pointe.
+> Commençons par l'accueil. L'arrivée d'un patient s'enregistre en quelques secondes, avec le motif de sa visite et sa priorité. La file d'attente affiche les urgences d'abord, puis les patients par ordre d'arrivée, avec l'étape où chacun se trouve et un seul bouton pour l'étape suivante. L'infirmière saisit les constantes au triage : le poids, la température, la tension. Le patient passe alors en attente du médecin. Toute l'équipe sait qui attend, où, et depuis quand.
 
 **À l'écran**
 
 1. Menu latéral : « Accueil et file d'attente » (`/healthcare/visits`)
-2. Mettre en évidence « Nouvelle visite » (1,6 s)
+2. Mettre en évidence « Nouvelle visite » (1,2 s)
 3. Ouvrir `/healthcare/visits/new`
 4. Saisir « MANGA »
-5. Mettre en évidence « Type de Visite » (1,8 s)
-6. Ouvrir `/healthcare/visits`
-7. Mettre en évidence « File d'attente » (3,5 s)
-8. Mettre en évidence « Étape » (2 s)
-9. Mettre en évidence « Attente » (2 s)
-10. Cliquer sur « Constantes » (5,5 s)
-11. Touche Escape
-12. Mettre en évidence « En attente » (2,5 s)
+5. Touche Escape
+6. Mettre en évidence « Motif de venue » (1,3 s)
+7. Mettre en évidence « Urgence vitale » (1,5 s)
+8. Ouvrir `/healthcare/visits`
+9. Mettre en évidence « Urgences d'abord, puis par ordre d'arrivée » (2,6 s)
+10. Mettre en évidence « Étape » (1,3 s)
+11. Cliquer sur « Constantes » (0,7 s)
+12. Saisir « 64 »
+13. Saisir « 38.6 »
+14. Saisir « 125 »
+15. Saisir « 80 »
+16. Cliquer sur « Enregistrer et envoyer au médecin » (1,2 s)
+17. Mettre en évidence « Constantes enregistrées » (2,4 s)
 
 ## Scène 04 : Le dossier patient unique
 
@@ -122,26 +128,27 @@ Public : cliniques, médecins, gestionnaires de centres de santé (Afrique franc
 
 ## Scène 05 : La consultation
 
-- Début : 2:20, durée : 40 s (83 mots, environ 34,6 s de voix)
+- Début : 2:20, durée : 40 s (85 mots, environ 35,4 s de voix)
 - Routes : `/healthcare/consultations`, `/healthcare/consultations/:id`
 - Fichier voix : `demo/voix/scene_05.mp3`
 
 **Voix off**
 
-> Passons en consultation. Le médecin retrouve directement les constantes prises au triage. Il note les symptômes, l'examen clinique et son diagnostic, puis rédige l'ordonnance à partir de la liste des médicaments réellement disponibles en stock, ce qui évite d'envoyer le patient chercher ailleurs un produit que vous avez. S'il a besoin d'analyses ou d'une échographie, il les demande depuis la consultation : la demande part au laboratoire ou à l'imagerie, et la facture se prépare automatiquement. L'ordonnance s'imprime proprement, avec l'en-tête de votre centre.
+> Passons en consultation. Dans la salle d'attente, le médecin prend en charge le patient suivant et retrouve directement les constantes prises au triage. Il note les symptômes, l'examen clinique et son diagnostic, puis rédige l'ordonnance à partir des médicaments réellement disponibles en stock. S'il prescrit des analyses ou une échographie, il lui suffit de terminer la consultation : les demandes partent au laboratoire ou à l'imagerie, et le patient est orienté vers le labo, la pharmacie ou la caisse. L'ordonnance s'imprime avec l'en-tête de votre centre.
 
 **À l'écran**
 
 1. Menu latéral : « Consultations » (`/healthcare/consultations`)
-2. Mettre en évidence « Salle d'attente » (4 s)
-3. Ouvrir la fiche `/healthcare/consultations/{ids.consultation}`
-4. Mettre en évidence « TA: » (4,5 s)
-5. Mettre en évidence « Examen physique » (3,5 s)
-6. Mettre en évidence « Diagnostic » (4 s)
-7. Défiler jusqu'à « Ordonnance »
-8. Mettre en évidence « Ordonnance N° » (6 s)
-9. Remonter en haut de la page
-10. Mettre en évidence « Rapport » (3,5 s)
+2. Mettre en évidence « Salle d'attente » (3 s)
+3. Mettre en évidence « Prendre en charge » (2,2 s)
+4. Ouvrir la fiche `/healthcare/consultations/{ids.consultation}`
+5. Mettre en évidence « TA: » (3,5 s)
+6. Mettre en évidence « Examen physique » (3 s)
+7. Mettre en évidence « Diagnostic » (3,5 s)
+8. Défiler jusqu'à « Ordonnance »
+9. Mettre en évidence « Ordonnance N° » (5,5 s)
+10. Remonter en haut de la page
+11. Mettre en évidence « Rapport » (3 s)
 
 ## Scène 06 : Laboratoire : de la demande au compte rendu
 
@@ -185,7 +192,7 @@ Public : cliniques, médecins, gestionnaires de centres de santé (Afrique franc
 **À l'écran**
 
 1. Ouvrir `/healthcare/laboratory/catalog`
-2. Mettre en évidence « Prix (XAF) » (4 s)
+2. Mettre en évidence « Prix (FCFA) » (4 s)
 3. Ouvrir `/healthcare/laboratory/prescribers`
 4. Mettre en évidence « Taux (%) » (4 s)
 5. Ouvrir `/healthcare/laboratory/subcontractors`
@@ -209,124 +216,139 @@ Public : cliniques, médecins, gestionnaires de centres de santé (Afrique franc
 1. Menu latéral : « Imagerie » (`/healthcare/imaging`)
 2. Mettre en évidence « partage des honoraires » (3,5 s)
 3. Ouvrir la fiche `/healthcare/imaging/{ids.imaging}`, depuis la ligne « {label.imaging} »
-4. Mettre en évidence « Prescripteur : » (3 s)
+4. Mettre en évidence « Radiographie » (3 s)
 5. Mettre en évidence « Compte rendu » (4,5 s)
-6. Mettre en évidence « Imprimer le rapport » (3,5 s)
-7. Défiler de 450 px
+6. Mettre en évidence « Imprimer le compte rendu » (3 s)
+7. Mettre en évidence « Prescrire à nouveau » (2,5 s)
 
-## Scène 09 : Pro-pharmacie : stock, lots et péremptions
+## Scène 09 : Pharmacie : stock, lots et péremptions
 
-- Début : 4:45, durée : 35 s (78 mots, environ 32,5 s de voix)
+- Début : 4:45, durée : 35 s (79 mots, environ 32,9 s de voix)
 - Routes : `/products`, `/products/:id/batches`, `/products/reception`, `/products/inventory`
 - Fichier voix : `demo/voix/scene_09.mp3`
 
 **Voix off**
 
-> Votre pharmacie devient une véritable pro-pharmacie. Chaque médicament est suivi par lot, avec sa date de péremption. Les produits en stock bas et les lots qui vont bientôt expirer sont signalés à temps, avant la rupture ou la perte. La réception d'une livraison se fait à l'écran, lot par lot, tout comme l'inventaire. Chaque entrée et chaque sortie sont tracées : vous savez à tout moment ce que vous avez, où cela se trouve, et ce que cela vaut.
+> Le stock de la pharmacie est suivi avec précision : médicaments, consommables et réactifs, filtrés par type. Chaque produit est suivi par lot, avec sa date de péremption. Les produits en stock bas et les lots qui vont bientôt expirer sont signalés à temps. La réception d'une livraison se fait lot par lot, tout comme l'inventaire. Chaque entrée et chaque sortie sont tracées : vous savez à tout moment ce que vous avez, dans quel dépôt, et ce que cela vaut.
 
 **À l'écran**
 
 1. Menu latéral : « Stock et lots » (`/products`)
-2. Mettre en évidence « Stock bas » (3 s)
-3. Mettre en évidence « Expire < 30j » (3 s)
-4. Ouvrir la fiche `/products/{ids.product}/batches`, depuis la ligne « {label.product} »
-5. Mettre en évidence « Péremption » (3,5 s)
-6. Mettre en évidence « Jours restants » (3 s)
-7. Ouvrir `/products/reception`
-8. Mettre en évidence « N° de lot » (3,5 s)
-9. Ouvrir `/products/inventory`
-10. Mettre en évidence « Écart » (3,5 s)
+2. Mettre en évidence « Type : » (1,8 s)
+3. Cliquer sur « Médicaments » (1,5 s)
+4. Mettre en évidence « Stock bas » (2,2 s)
+5. Mettre en évidence « Expire < 30j » (2,2 s)
+6. Ouvrir la fiche `/products/{ids.product}/batches`, depuis la ligne « {label.product} »
+7. Mettre en évidence « Péremption » (3 s)
+8. Mettre en évidence « Jours restants » (2,5 s)
+9. Ouvrir `/products/reception`
+10. Mettre en évidence « N° de lot » (3 s)
+11. Ouvrir `/products/inventory`
+12. Mettre en évidence « Écart » (3 s)
 
-## Scène 10 : Pro-pharmacie : dispensation et vente au comptoir
+## Scène 10 : Pharmacie : ordonnances et vente au comptoir
 
-- Début : 5:20, durée : 31 s (68 mots, environ 28,3 s de voix)
-- Routes : `/healthcare/pharmacy/dispensing`, `/healthcare/pharmacy/dispensing/:id`, `/healthcare/pharmacy/dispense/new`
+- Début : 5:20, durée : 31 s (72 mots, environ 30,0 s de voix)
+- Routes : `/healthcare/pharmacy/dispensing`, `/healthcare/pharmacy/dispense/new?prescription=…`, `/healthcare/pharmacy/dispensing/:id`
 - Fichier voix : `demo/voix/scene_10.mp3`
 
 **Voix off**
 
-> Au comptoir, le pharmacien délivre l'ordonnance prescrite par le médecin, ou fait une vente directe à un patient de passage. Le stock sort automatiquement, en commençant par les lots qui expirent le plus tôt, et la facture est créée au même moment. Résultat : la caisse et le stock restent d'accord, et les écarts de fin de mois disparaissent. Chaque dispensation reste consultable, avec ses lots et son montant.
+> Au comptoir, le pharmacien retrouve les ordonnances du jour à délivrer. Un clic, et la dispensation est pré-remplie : le patient, les médicaments, et les lots qui expirent le plus tôt. Il peut aussi faire une vente directe à un client de passage. À la validation, le stock sort automatiquement et la facture part à la caisse. Résultat : la caisse et le stock restent d'accord, et les écarts de fin de mois disparaissent.
 
 **À l'écran**
 
 1. Menu latéral : « Dispensation » (`/healthcare/pharmacy/dispensing`)
-2. Mettre en évidence « Client comptoir » (3,5 s)
-3. Ouvrir la fiche `/healthcare/pharmacy/dispensing/{ids.dispensing}`, depuis la ligne « {label.dispensing} »
-4. Mettre en évidence « Médicaments dispensés » (5 s)
-5. Mettre en évidence « Voir la facture » (2,5 s)
-6. Ouvrir `/healthcare/pharmacy/dispense/new`
-7. Mettre en évidence « Laisser vide pour une vente directe » (4 s)
-8. Mettre en évidence « Lot / Péremption » (3,5 s)
+2. Mettre en évidence « Ordonnances à délivrer » (3 s)
+3. Cliquer sur « Délivrer » (0,3 s)
+4. Mettre en évidence « Ordonnance RX- » (2,8 s)
+5. Mettre en évidence « Lot / péremption » (2,4 s)
+6. Mettre en évidence « Laisser vide pour une vente directe » (2,4 s)
+7. Cliquer sur « Valider la dispensation » (0,2 s)
+8. Mettre en évidence « La facture est transmise à la caisse » (2,2 s)
+9. Mettre en évidence « Médicaments délivrés » (3 s)
 
 ## Scène 11 : Maternité et vaccination
 
-- Début : 5:51, durée : 36 s (76 mots, environ 31,7 s de voix)
-- Routes : `/healthcare/maternity`, `/healthcare/maternity/:id`, `/healthcare/vaccination/catalog`
+- Début : 5:51, durée : 36 s (75 mots, environ 31,2 s de voix)
+- Routes : `/healthcare/maternity`, `/healthcare/maternity/:id`, `/healthcare/vaccination`, `/healthcare/vaccination/catalog`
 - Fichier voix : `demo/voix/scene_11.mp3`
 
 **Voix off**
 
-> La maternité suit chaque grossesse, du début à la fin : les consultations prénatales, l'accouchement, le suivi post-natal, et le nouveau-né, avec son poids de naissance et ses premiers vaccins. Côté vaccination, le catalogue définit chaque vaccin et le calendrier de ses rappels. Les doses à venir remontent ensuite dans le suivi des patients, pour que les mamans soient prévenues et que personne n'oublie son rappel. Vous savez quelles futures mamans doivent revenir pour leur prochaine consultation.
+> La maternité suit chaque grossesse, du début à la fin : le terme en semaines, les consultations prénatales et la prochaine CPN, l'accouchement, le suivi post-natal, et le nouveau-né, avec son poids de naissance et ses premiers vaccins. Côté vaccination, la page d'accueil liste les rappels en retard ou dus dans la semaine : un clic pour relancer la famille par WhatsApp, un autre pour vacciner. Le catalogue définit chaque vaccin et le calendrier de ses rappels.
 
 **À l'écran**
 
 1. Menu latéral : « Maternité » (`/healthcare/maternity`)
-2. Ouvrir la fiche `/healthcare/maternity/{ids.maternity}`, depuis la ligne « {label.maternity} »
-3. Mettre en évidence « Suivi prénatal (CPN) » (4,5 s)
-4. Mettre en évidence « Accouchement » (3,5 s)
-5. Mettre en évidence « Nouveau-né(s) » (3,5 s)
-6. Mettre en évidence « Suivi post-natal » (3,5 s)
-7. Menu latéral : « Vaccination » (`/healthcare/vaccination/catalog`)
-8. Mettre en évidence « Population » (3 s)
-9. Mettre en évidence « Pentavalent » (3,5 s)
+2. Mettre en évidence « Prochaine CPN » (2,6 s)
+3. Ouvrir la fiche `/healthcare/maternity/{ids.maternity}`, depuis la ligne « {label.maternity} »
+4. Mettre en évidence « Suivi prénatal (CPN) » (3 s)
+5. Mettre en évidence « Accouchement » (2,5 s)
+6. Mettre en évidence « Nouveau-né(s) » (2,5 s)
+7. Menu latéral : « Vaccination » (`/healthcare/vaccination`)
+8. Mettre en évidence « Rappels dus » (2,8 s)
+9. Mettre en évidence « Relancer » (1,8 s)
+10. Mettre en évidence « Vacciner » (1,5 s)
+11. Cliquer sur « Catalogue des vaccins » (0,3 s)
+12. Mettre en évidence « Pentavalent » (2,8 s)
 
 ## Scène 12 : Hospitalisation et documents médicaux
 
 - Début : 6:27, durée : 30 s (68 mots, environ 28,3 s de voix)
-- Routes : `/healthcare/hospitalizations`, `/healthcare/medical-documents`, `/healthcare/medical-documents/new`
+- Routes : `/healthcare/hospitalizations`, `/healthcare/hospitalizations/:id`, `/healthcare/medical-documents`
 - Fichier voix : `demo/voix/scene_12.mp3`
 
 **Voix off**
 
-> Les hospitalisations sont suivies de l'admission jusqu'à la sortie, avec le lit, le motif, le traitement et le résumé de sortie. Et les documents médicaux sont prêts en un clic : fiche de référence et de contre-référence, fiche de repos médical, fiche de soins infirmiers. Ils se remplissent à partir du dossier du patient et s'impriment avec l'en-tête du centre. Le patient repart avec un document clair et propre.
+> Les hospitalisations sont suivies de l'admission jusqu'à la sortie, avec le lit, le motif et le traitement. Le jour de la sortie, un clic suffit : résumé, ordonnance, consignes et prochain rendez-vous, et le bon de sortie est prêt en PDF. Les documents médicaux sont prêts en un clic : référence et contre-référence, repos médical, soins infirmiers. Ils se remplissent à partir du dossier et s'impriment avec l'en-tête du centre.
 
 **À l'écran**
 
 1. Menu latéral : « Hospitalisations » (`/healthcare/hospitalizations`)
-2. Mettre en évidence « Lit » (3 s)
-3. Mettre en évidence « Admis » (3,5 s)
-4. Menu latéral : « Documents médicaux » (`/healthcare/medical-documents`)
-5. Mettre en évidence « Référence & contre-référence » (2 s)
-6. Mettre en évidence « Repos médical » (1,8 s)
-7. Mettre en évidence « Soins infirmiers » (1,8 s)
-8. Ouvrir `/healthcare/medical-documents/new`
-9. Cliquer sur « main [role=combobox] » (5 s)
-10. Touche Escape
+2. Mettre en évidence « Lit » (1,8 s)
+3. Ouvrir la fiche `/healthcare/hospitalizations/{ids.hospitalization}`, depuis la ligne « {label.hospitalization} »
+4. Mettre en évidence « Séjour » (2,4 s)
+5. Cliquer sur « Faire sortir le patient » (0,9 s)
+6. Mettre en évidence « Ordonnance de sortie » (3,2 s)
+7. Touche Escape
+8. Menu latéral : « Documents médicaux » (`/healthcare/medical-documents`)
+9. Mettre en évidence « Référence & contre-référence » (1,8 s)
+10. Mettre en évidence « Repos médical » (1,6 s)
+11. Mettre en évidence « Soins infirmiers » (1,6 s)
 
-## Scène 13 : Facturation, paiements et carte privilège
+## Scène 13 : Facturation, caisse et soldes patients
 
-- Début : 6:57, durée : 33 s (71 mots, environ 29,6 s de voix)
-- Routes : `/invoices`, `/invoices/:id`
+- Début : 6:57, durée : 38 s (78 mots, environ 32,5 s de voix)
+- Routes : `/invoices`, `/invoices?vue=a-encaisser`, `/invoices/:id`, `/clients`
 - Fichier voix : `demo/voix/scene_13.mp3`
 
 **Voix off**
 
-> Consultations, analyses, imagerie et médicaments arrivent tous sur la facture du patient. Vous encaissez en espèces ou par mobile money, en une ou plusieurs fois, et le reste à payer est toujours à jour. Pour vos patients fidèles, la carte privilège applique automatiquement leurs remises, et chaque utilisation est enregistrée. Fini les oublis de facturation : ce qui a été fait est facturé. Les soldes restant dus sont visibles patient par patient.
+> Consultations, analyses, imagerie et médicaments arrivent tous sur la facture du patient. La caisse du jour sépare les espèces et le mobile money. L'onglet « À encaisser » donne le reste à encaisser, les factures les plus anciennes d'abord, et depuis combien de jours chacune attend. Vous encaissez en une ou plusieurs fois ; en mobile money, l'opérateur et le numéro de transaction sont obligatoires, et imprimés sur le reçu. Enfin, les soldes patients montrent qui doit combien, et depuis quand.
 
 **À l'écran**
 
 1. Menu latéral : « Facturation » (`/invoices`)
-2. Mettre en évidence « Cash » (2 s)
-3. Mettre en évidence « Mobile Money » (2,5 s)
-4. Mettre en évidence « Factures impayées » (2,5 s)
-5. Ouvrir la fiche `/invoices/{ids.invoice}`
-6. Mettre en évidence « Articles facturés » (3 s)
-7. Mettre en évidence « Carte Privilège utilisée » (4,5 s)
-8. Mettre en évidence « Informations de paiement » (3 s)
+2. Mettre en évidence « Espèces » (1,6 s)
+3. Mettre en évidence « Mobile Money » (1,6 s)
+4. Cliquer sur « À encaisser » (0,5 s)
+5. Mettre en évidence « Reste à encaisser » (2 s)
+6. Mettre en évidence « Impayée depuis » (1,8 s)
+7. Ouvrir la fiche `/invoices/{ids.invoice_due}`
+8. Cliquer sur « Encaisser » (0,6 s)
+9. Cliquer sur « Espèces » (0,3 s)
+10. Cliquer sur « Mobile Money » (0,3 s)
+11. Saisir « MP261214.0931 »
+12. Mettre en évidence « Opérateur » (2,4 s)
+13. Touche Escape
+14. Menu latéral : « Soldes patients » (`/clients`)
+15. Mettre en évidence « Plus ancienne impayée » (2 s)
+16. Mettre en évidence « Reste dû » (2 s)
 
 ## Scène 14 : Suivi patients : faire revenir vos patients
 
-- Début : 7:30, durée : 53 s (120 mots, environ 50,0 s de voix)
+- Début : 7:35, durée : 53 s (120 mots, environ 50,0 s de voix)
 - Routes : `/crm`, `/crm?onglet=patients`, `/crm?onglet=relances`, `/crm?onglet=stats`
 - Fichier voix : `demo/voix/scene_14.mp3`
 
@@ -354,8 +376,8 @@ Public : cliniques, médecins, gestionnaires de centres de santé (Afrique franc
 
 ## Scène 15 : Analyses et comptabilité
 
-- Début : 8:23, durée : 36 s (82 mots, environ 34,2 s de voix)
-- Routes : `/healthcare/analytics/revenue`, `/healthcare/analytics/exam-types`, `/healthcare/analytics/prescribers`, `/inventory/analytics`
+- Début : 8:28, durée : 36 s (82 mots, environ 34,2 s de voix)
+- Routes : `/healthcare/analytics/revenue`, `/healthcare/analytics/prescribers`, `/accounting`, `/accounting/entries`, `/accounting/reports/income-statement`
 - Fichier voix : `demo/voix/scene_15.mp3`
 
 **Voix off**
@@ -365,20 +387,22 @@ Public : cliniques, médecins, gestionnaires de centres de santé (Afrique franc
 **À l'écran**
 
 1. Ouvrir `/healthcare/analytics/revenue`
-2. Mettre en évidence « Chiffre d'affaires total » (3,5 s)
+2. Mettre en évidence « Chiffre d'affaires total » (2,8 s)
 3. Défiler de 380 px
-4. Ouvrir `/healthcare/analytics/exam-types`
-5. Laisser à l'écran 4.5 s
-6. Ouvrir `/healthcare/analytics/prescribers`
-7. Mettre en évidence « Commissions à payer » (3,5 s)
-8. Mettre en évidence « Détail par prescripteur » (2,5 s)
-9. Ouvrir `/inventory/analytics`
-10. Mettre en évidence « Marge potentielle » (3,5 s)
-11. Mettre en évidence « Repartition par categorie » (3,5 s)
+4. Ouvrir `/healthcare/analytics/prescribers`
+5. Mettre en évidence « Commissions à payer » (2,6 s)
+6. Menu latéral : « Comptabilité » (`/accounting`)
+7. Mettre en évidence « Total des recettes » (2,4 s)
+8. Ouvrir `/accounting/entries`
+9. Mettre en évidence « Vente — » (2,6 s)
+10. Mettre en évidence « Encaissement — » (2,4 s)
+11. Mettre en évidence « Source » (1,6 s)
+12. Ouvrir `/accounting/reports/income-statement`
+13. Laisser à l'écran 2.5 s
 
 ## Scène 16 : L'assistant IA
 
-- Début : 8:59, durée : 21 s (46 mots, environ 19,2 s de voix)
+- Début : 9:04, durée : 21 s (46 mots, environ 19,2 s de voix)
 - Routes : `/ai-chat`
 - Fichier voix : `demo/voix/scene_16.mp3`
 
@@ -389,14 +413,15 @@ Public : cliniques, médecins, gestionnaires de centres de santé (Afrique franc
 **À l'écran**
 
 1. Ouvrir `/ai-chat`
-2. Mettre en évidence « Importer un document » (3 s)
-3. Saisir « Quels produits sont en stock bas cette semaine ? »
-4. Mettre en évidence « main textarea, main input[type=text] » (5 s)
+2. Mettre en évidence « Importer un document » (2,2 s)
+3. Mettre en évidence « Stock pharmacie » (2,2 s)
+4. Saisir « Quels produits sont en stock bas cette semaine ? »
+5. Mettre en évidence « main textarea, main input[type=text] » (4 s)
 
 ## Scène 17 : Sur mobile, hors ligne et en sécurité
 
-- Début : 9:20, durée : 31 s (70 mots, environ 29,2 s de voix)
-- Routes : `/settings/users`, `/healthcare/laboratory/audit-log`, `/healthcare/visits (mobile)`, `/crm (mobile)`
+- Début : 9:25, durée : 31 s (70 mots, environ 29,2 s de voix)
+- Routes : `/settings/users`, `/healthcare/laboratory/audit-log`, `/healthcare/visits (mobile)`, `/invoices/:id (mobile)`
 - Fichier voix : `demo/voix/scene_17.mp3`
 
 **Voix off**
@@ -405,18 +430,20 @@ Public : cliniques, médecins, gestionnaires de centres de santé (Afrique franc
 
 **À l'écran**
 
-1. Ouvrir `/settings/users`
-2. Mettre en évidence « Rôle » (3,5 s)
-3. Ouvrir `/healthcare/laboratory/audit-log`
-4. Mettre en évidence « Utilisateur » (2,5 s)
-5. Téléphone 390 x 844 : `/healthcare/visits` (4,5 s)
-6. Défiler dans le téléphone
-7. Téléphone 390 x 844 : `/crm` (5 s)
-8. Retour à la vue bureau
+1. Préparer hors champ l'écran de téléphone `/healthcare/visits`
+2. Préparer hors champ l'écran de téléphone `/invoices/{ids.invoice_due}`
+3. Ouvrir `/settings/users`
+4. Mettre en évidence « Rôle » (3,5 s)
+5. Ouvrir `/healthcare/laboratory/audit-log`
+6. Mettre en évidence « Utilisateur » (2,5 s)
+7. Téléphone 390 x 844 : `/healthcare/visits` (5,5 s)
+8. Défiler dans le téléphone
+9. Téléphone 390 x 844 : `/invoices/{ids.invoice_due}` (8 s)
+10. Retour à la vue bureau
 
 ## Scène 18 : Conclusion
 
-- Début : 9:51, durée : 20 s (41 mots, environ 17,1 s de voix)
+- Début : 9:56, durée : 20 s (41 mots, environ 17,1 s de voix)
 - Routes : `/dashboard`
 - Fichier voix : `demo/voix/scene_18.mp3`
 

@@ -4,6 +4,7 @@ import {
   Stack, LinearProgress, Tooltip, Pagination,
 } from '@mui/material';
 import crmAPI from '../../services/crmAPI';
+import { formatPersonName } from '../../utils/formatters';
 
 const PERIODES = [
   { jours: 30, label: 'Créées sur 30 jours' },
@@ -12,8 +13,8 @@ const PERIODES = [
   { jours: 0, label: 'Toutes les fiches' },
 ];
 
-const titre = (nom) => (nom || '')
-  .toLowerCase().replace(/(^|\s|-)(\S)/g, (_, a, b) => a + b.toUpperCase());
+// Une seule règle d'affichage des noms dans l'application : « Prénom NOM »
+const titre = (nom) => formatPersonName(nom);
 const pc = (n) => (n === null || n === undefined ? '—' : `${n} %`);
 const couleur = (taux) => (taux === null || taux === undefined ? 'inherit' : taux >= 95 ? 'success' : taux >= 80 ? 'warning' : 'error');
 const couleurTexte = (taux) => (taux === null || taux === undefined ? 'text.secondary'

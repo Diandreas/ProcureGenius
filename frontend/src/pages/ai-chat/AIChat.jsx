@@ -838,94 +838,48 @@ const ConversationsHistory = ({ open, onClose, conversations, onSelectConversati
   );
 };
 
-// Quick Actions améliorées
+// Suggestions de l'accueil : les questions courantes d'un centre de santé.
+// Un clic remplit le champ de saisie (la question reste modifiable avant envoi).
 const QUICK_ACTIONS_CATEGORIES = [
   {
-    id: 'chat',
-    label: 'Conversation IA',
-    icon: <Mascot pose="happy" animation="none" size={20} />,
-    color: '#6366f1',
+    id: 'journee',
+    label: 'Journée en cours',
+    icon: <AccessTime />,
+    color: '#2563eb',
     actions: [
-      {
-        id: 'help_me',
-        title: 'Aide-moi',
-        icon: <Lightbulb />,
-        prompt: 'Peux-tu m\'aider avec mes tâches quotidiennes ?',
-        description: 'Assistance générale pour vos questions'
-      },
-      {
-        id: 'analyze_data',
-        title: 'Analyser mes données',
-        icon: <Analytics />,
-        prompt: 'Analyse mes données et donne-moi des insights pertinents pour mon entreprise.',
-        description: 'Insights intelligents sur vos données'
-      },
-      {
-        id: 'optimize',
-        title: 'Optimisations',
-        icon: <TrendingUp />,
-        prompt: 'Quelles optimisations puis-je apporter à mon entreprise pour améliorer l\'efficacité et réduire les coûts ?',
-        description: 'Suggestions d\'optimisation'
-      },
-    ]
+      { id: 'file_attente', title: "File d'attente", icon: <People />, prompt: "Combien de patients attendent en ce moment, et depuis combien de temps ?", description: "Patients en attente à l'accueil" },
+      { id: 'examens_attente', title: 'Examens en attente', icon: <Assignment />, prompt: "Quels examens de laboratoire et d'imagerie sont encore en attente de résultat aujourd'hui ?", description: 'Laboratoire et imagerie' },
+    ],
   },
   {
-    id: 'actions',
-    label: 'Actions',
-    icon: <Category />,
-    color: '#10b981',
+    id: 'caisse',
+    label: 'Facturation',
+    icon: <Receipt />,
+    color: '#2563eb',
     actions: [
-      {
-        id: 'create_invoice',
-        title: 'Créer facture',
-        icon: <Receipt />,
-        prompt: 'Je souhaite créer une nouvelle facture. Peux-tu me guider dans le processus ?',
-        description: 'Création de factures'
-      },
-      {
-        id: 'create_purchase_order',
-        title: 'Bon de commande',
-        icon: <ShoppingCart />,
-        prompt: 'J\'ai besoin de créer un nouveau bon de commande. Quelle est la procédure ?',
-        description: 'Gestion des commandes'
-      },
-      {
-        id: 'create_supplier',
-        title: 'Ajouter fournisseur',
-        icon: <Business />,
-        prompt: 'Je veux ajouter un nouveau fournisseur à mon système. Comment procéder ?',
-        description: 'Gestion des fournisseurs'
-      },
-    ]
+      { id: 'impayes', title: 'Factures impayées', icon: <Receipt />, prompt: 'Liste les factures patients encore impayées, de la plus ancienne à la plus récente.', description: 'Ce qu\'il reste à encaisser' },
+      { id: 'caisse_jour', title: 'Caisse du jour', icon: <BarChart />, prompt: "Fais-moi le point de la caisse du jour : espèces, Mobile Money et total encaissé.", description: 'Encaissements du jour' },
+    ],
   },
   {
-    id: 'analysis',
-    label: 'Analyses',
-    icon: <Analytics />,
-    color: '#f59e0b',
+    id: 'pharmacie',
+    label: 'Pharmacie',
+    icon: <Inventory />,
+    color: '#2563eb',
     actions: [
-      {
-        id: 'get_statistics',
-        title: 'Tableau de bord',
-        icon: <BarChart />,
-        prompt: 'Montre-moi les statistiques principales de mon entreprise ce mois-ci.',
-        description: 'Vue d\'ensemble des métriques'
-      },
-      {
-        id: 'product_analysis',
-        title: 'Performance produits',
-        icon: <Inventory />,
-        prompt: 'Analyse la performance de mes produits les plus vendus ce trimestre.',
-        description: 'Analyse des produits'
-      },
-      {
-        id: 'client_analysis',
-        title: 'Analyse clients',
-        icon: <People />,
-        prompt: 'Analyse le comportement de mes clients et leurs habitudes d\'achat.',
-        description: 'Insights clients'
-      },
-    ]
+      { id: 'stock_bas', title: 'Stock pharmacie', icon: <Inventory />, prompt: 'Quels médicaments sont en rupture ou en stock bas ?', description: 'Ruptures et stock bas' },
+      { id: 'peremptions', title: 'Péremptions', icon: <Warning />, prompt: 'Quels lots de médicaments ou de réactifs expirent dans les 30 prochains jours ?', description: 'Lots à surveiller' },
+    ],
+  },
+  {
+    id: 'suivi',
+    label: 'Suivi patients',
+    icon: <People />,
+    color: '#2563eb',
+    actions: [
+      { id: 'relances', title: 'Patients à relancer', icon: <People />, prompt: 'Quels patients faut-il relancer cette semaine (contrôles prévus, vaccins, résultats à remettre) ?', description: 'Relances et rappels' },
+      { id: 'activite', title: 'Activité du mois', icon: <TrendingUp />, prompt: "Résume l'activité du centre ce mois-ci : patients reçus, consultations, examens et chiffre d'affaires par service.", description: 'Synthèse du mois' },
+    ],
   },
 ];
 
@@ -1007,23 +961,7 @@ function AIChat() {
     };
   }, [location]);
 
-  // Effet pour changer automatiquement les widgets
-  useEffect(() => {
-    const allActions = QUICK_ACTIONS_CATEGORIES.flatMap(category => category.actions);
-
-    const changeWidget = () => {
-      setWidgetVisible(false);
-      setTimeout(() => {
-        setCurrentWidgetIndex(Math.floor(Math.random() * allActions.length));
-        setWidgetVisible(true);
-      }, 300);
-    };
-
-    // Changer de widget toutes les 8 secondes
-    const interval = setInterval(changeWidget, 8000);
-
-    return () => clearInterval(interval);
-  }, []);
+  // (Plus de rotation automatique des suggestions : pas d'animation dans l'interface de travail.)
 
   // Polling pour les stats (toutes les 60s)
   useEffect(() => {
@@ -1432,7 +1370,7 @@ function AIChat() {
 
                 {/* Mascotte */}
                 <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
-                  <Mascot pose="excited" animation="wave" size={100} />
+                  <Mascot pose="excited" animation="none" size={100} />
                 </Box>
 
                 <Typography
@@ -1450,155 +1388,33 @@ function AIChat() {
                   {t('aiChat:welcome.description')}
                 </Typography>
 
-                {/* Widget d'action rapide qui change automatiquement */}
-                <Box sx={{ mt: 1, mb: 1 }}>
-                  {(() => {
-                    const allActions = QUICK_ACTIONS_CATEGORIES.flatMap(category =>
-                      category.actions.map(action => ({
-                        ...action,
-                        categoryColor: category.color,
-                        categoryIcon: category.icon,
-                        categoryName: category.label,
-                      }))
-                    );
-                    const currentAction = allActions[currentWidgetIndex];
-
-                    return currentAction ? (
-                      <Box
-                        onClick={() => handleQuickAction(currentAction)}
-                        sx={{
-                          cursor: 'pointer',
-                          bgcolor: alpha(currentAction.categoryColor, 0.08),
-                          border: `1px solid ${alpha(currentAction.categoryColor, 0.2)}`,
-                          borderRadius: 2,
-                          p: 1.5,
-                          mx: 1,
-                          transition: 'all 0.3s ease',
-                          opacity: widgetVisible ? 1 : 0,
-                          transform: widgetVisible ? 'translateY(0)' : 'translateY(-10px)',
-                          '&:hover': {
-                            bgcolor: alpha(currentAction.categoryColor, 0.12),
-                            borderColor: currentAction.categoryColor,
-                            transform: 'translateY(-2px)',
-                          },
-                        }}
-                      >
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                          <Avatar
-                            sx={{
-                              width: 36,
-                              height: 36,
-                              bgcolor: alpha(currentAction.categoryColor, 0.15),
-                              color: currentAction.categoryColor,
-                            }}
-                          >
-                            {currentAction.icon}
-                          </Avatar>
-                          <Box sx={{ flex: 1, minWidth: 0 }}>
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}>
-                              <Lightbulb sx={{ fontSize: 14, color: 'warning.main' }} />
-                              <Typography
-                                variant="body2"
-                                sx={{
-                                  fontWeight: 600,
-                                  fontSize: '0.8rem',
-                                  lineHeight: 1.2,
-                                  color: 'text.primary',
-                                }}
-                              >
-                                {currentAction.title}
-                              </Typography>
-                            </Box>
-                            <Typography
-                              variant="caption"
-                              sx={{
-                                color: currentAction.categoryColor,
-                                fontSize: '0.7rem',
-                                fontWeight: 500,
-                              }}
-                            >
-                              {currentAction.categoryName}
-                            </Typography>
-                          </Box>
-                          <Box sx={{ textAlign: 'right' }}>
-                            <Typography
-                              variant="caption"
-                              sx={{
-                                color: 'text.secondary',
-                                fontSize: '0.65rem',
-                                display: 'block',
-                                mb: 0.5,
-                              }}
-                            >
-                              Cliquez pour remplir
-                            </Typography>
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                              <Typography
-                                variant="caption"
-                                sx={{
-                                  color: 'text.disabled',
-                                  fontSize: '0.6rem',
-                                }}
-                              >
-                                Auto dans 8s
-                              </Typography>
-                              <IconButton
-                                size="small"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  const allActions = QUICK_ACTIONS_CATEGORIES.flatMap(category => category.actions);
-                                  setWidgetVisible(false);
-                                  setTimeout(() => {
-                                    setCurrentWidgetIndex((prev) => (prev + 1) % allActions.length);
-                                    setWidgetVisible(true);
-                                  }, 150);
-                                }}
-                                sx={{
-                                  width: 20,
-                                  height: 20,
-                                  '&:hover': {
-                                    bgcolor: alpha(theme.palette.action.hover, 0.1),
-                                  },
-                                }}
-                              >
-                                <Typography variant="caption" sx={{ fontSize: '0.7rem', color: 'text.secondary' }}>
-                                  ⟳
-                                </Typography>
-                              </IconButton>
-                            </Box>
-                          </Box>
-                        </Box>
+                {/* Suggestions : questions courantes d'un centre de santé (un clic remplit le champ) */}
+                <Box sx={{ mt: 1, mb: 1, display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 1, maxWidth: 640, mx: 'auto', textAlign: 'left' }}>
+                  {QUICK_ACTIONS_CATEGORIES.flatMap((c) => c.actions.map((a) => ({ ...a, categoryName: c.label }))).map((action) => (
+                    <Box
+                      key={action.id}
+                      onClick={() => handleQuickAction(action)}
+                      sx={{
+                        cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 1.25, p: 1.25,
+                        border: '1px solid', borderColor: 'divider', borderRadius: '6px', bgcolor: 'background.paper',
+                        '&:hover': { borderColor: 'primary.main' },
+                      }}
+                    >
+                      <Box sx={{ color: 'text.secondary', display: 'flex', '& svg': { fontSize: 18 } }}>{action.icon}</Box>
+                      <Box sx={{ minWidth: 0 }}>
+                        <Typography variant="body2" fontWeight={600} sx={{ lineHeight: 1.3 }}>{action.title}</Typography>
+                        <Typography variant="caption" color="text.secondary">{action.description}</Typography>
                       </Box>
-                    ) : null;
-                  })()}
-
-                  {/* Indicateur d'actions disponibles (4 points max) */}
-                  <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5, mt: 1 }}>
-                    {Array.from({ length: Math.min(4, QUICK_ACTIONS_CATEGORIES.flatMap(category => category.actions).length) }, (_, i) => (
-                      <Box
-                        key={i}
-                        sx={{
-                          width: 6,
-                          height: 6,
-                          borderRadius: '50%',
-                          bgcolor: i === (currentWidgetIndex % 4)
-                            ? 'primary.main'
-                            : alpha(theme.palette.text.disabled, 0.3),
-                          transition: 'all 0.3s ease',
-                        }}
-                      />
-                    ))}
-                  </Box>
+                    </Box>
+                  ))}
                 </Box>
 
                 {/* Conversations Proactives */}
                 {proactiveConversations.length > 0 && (
                   <Box sx={{ mt: 4, mb: 2, maxWidth: 600, mx: 'auto' }}>
-                    <Typography variant="subtitle2" fontWeight={600} sx={{ mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <Box sx={{ display: 'inline-flex', alignItems: 'center' }}>
-                        <Mascot pose="excited" animation="wave" size={20} />
-                      </Box>
-                      L'IA vous propose de discuter
+                    {/* Pas de seconde mascotte : celle de l'accueil suffit (charte : une par écran) */}
+                    <Typography variant="subtitle2" fontWeight={600} sx={{ mb: 2 }}>
+                      L'assistant vous propose d'en parler
                     </Typography>
                     {proactiveConversations.map((conv) => (
                       <ProactiveConversationCard

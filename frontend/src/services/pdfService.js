@@ -123,7 +123,7 @@ export const generateInvoicePDF = async (invoiceData, selectedTemplate = 'classi
 
         <div class="footer">
           <div>Généré le ${formatDate(new Date())}</div>
-          <div>Centre de Santé Julianna - Gestion hospitalière</div>
+          <div>Procura Santé</div>
         </div>
       </body>
       </html>
@@ -273,7 +273,7 @@ export const generatePurchaseOrderPDF = async (purchaseOrderData, selectedTempla
 
         <div class="footer">
           <div>Généré le ${formatDate(new Date())}</div>
-          <div>Centre de Santé Julianna - Gestion des achats</div>
+          <div>Procura Santé</div>
         </div>
       </body>
       </html>

@@ -3,6 +3,7 @@ import { Box, Grid, Paper, Typography, Container } from '@mui/material';
 import FilterPanel from '../../../components/analytics/FilterPanel';
 import BarChart from '../../../components/analytics/charts/BarChart';
 import PieChart from '../../../components/analytics/charts/PieChart';
+import { formatTooltipDate } from '../../../utils/chartFormat';
 import TableChart from '../../../components/analytics/charts/TableChart';
 import healthcareAnalyticsAPI from '../../../services/healthcareAnalyticsAPI';
 import LoadingState from '../../../components/LoadingState';
@@ -35,29 +36,31 @@ const ExamStatusAnalytics = () => {
     }
   };
 
+  // Mêmes étapes que la liste des demandes du laboratoire
   const statusOptions = [
-    { value: 'pending', label: 'En Attente' },
-    { value: 'sample_collected', label: 'Échantillon Collecté' },
-    { value: 'received', label: 'Reçu' },
-    { value: 'analyzing', label: 'En Analyse' },
-    { value: 'results_entered', label: 'Résultats Saisis' },
-    { value: 'verified', label: 'Vérifié' },
-    { value: 'results_delivered', label: 'Résultats Livrés' }
+    { value: 'pending', label: 'À prélever' },
+    { value: 'sample_collected', label: 'Prélevé' },
+    { value: 'in_progress', label: 'En analyse' },
+    { value: 'completed', label: 'Résultats saisis' },
+    { value: 'results_ready', label: 'Validé' },
+    { value: 'results_delivered', label: 'Remis' },
+    { value: 'cancelled', label: 'Annulé' },
   ];
+  const statusLabel = (s) => statusOptions.find((o) => o.value === s)?.label || s;
 
   // Format data for charts
   const statusChartData = data?.summary?.by_status?.map(item => ({
-    name: item.status,
+    name: statusLabel(item.status),
     value: item.count
   })) || [];
 
   const tableColumns = [
     { field: 'patient_name', header: 'Patient' },
-    { field: 'total_exams', header: 'Total Examens' },
-    { field: 'pending', header: 'En Attente' },
-    { field: 'analyzing', header: 'En Analyse' },
-    { field: 'completed', header: 'Terminé' },
-    { field: 'last_exam_date', header: 'Dernier Examen' }
+    { field: 'total_exams', header: 'Examens' },
+    { field: 'pending', header: 'À prélever' },
+    { field: 'analyzing', header: 'En analyse' },
+    { field: 'completed', header: 'Terminés' },
+    { field: 'last_exam_date', header: 'Dernier examen', render: (v) => (v ? formatTooltipDate(String(v)) : '—') }
   ];
 
   return (
@@ -94,27 +97,27 @@ const ExamStatusAnalytics = () => {
             <Grid container spacing={3} mb={3}>
               <Grid item xs={12} md={4}>
                 <Paper sx={{ p: 3, textAlign: 'center' }}>
-                  <Typography variant="h3" fontWeight="700" color="primary.main">
+                  <Typography sx={{ fontSize: '1.75rem', fontWeight: 700 }}>
                     {data?.summary?.total_orders || 0}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
-                    Total Examens
+                    Examens
                   </Typography>
                 </Paper>
               </Grid>
               <Grid item xs={12} md={4}>
                 <Paper sx={{ p: 3, textAlign: 'center' }}>
-                  <Typography variant="h3" fontWeight="700" color="warning.main">
+                  <Typography sx={{ fontSize: '1.75rem', fontWeight: 700 }}>
                     {data?.by_patient?.reduce((sum, p) => sum + p.pending, 0) || 0}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
-                    En Attente
+                    À prélever
                   </Typography>
                 </Paper>
               </Grid>
               <Grid item xs={12} md={4}>
                 <Paper sx={{ p: 3, textAlign: 'center' }}>
-                  <Typography variant="h3" fontWeight="700" color="success.main">
+                  <Typography sx={{ fontSize: '1.75rem', fontWeight: 700 }}>
                     {data?.by_patient?.reduce((sum, p) => sum + p.completed, 0) || 0}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
@@ -130,7 +133,7 @@ const ExamStatusAnalytics = () => {
                 <Paper sx={{ p: 3 }}>
                   <PieChart
                     data={statusChartData}
-                    title="Répartition par Statut"
+                    title="Répartition par étape"
                     height={350}
                   />
                 </Paper>
@@ -140,8 +143,9 @@ const ExamStatusAnalytics = () => {
                   <BarChart
                     data={statusChartData}
                     dataKey="value"
+                    seriesName="Examens"
                     xAxisKey="name"
-                    title="Examens par Statut"
+                    title="Examens par étape"
                     height={350}
                   />
                 </Paper>
@@ -153,7 +157,7 @@ const ExamStatusAnalytics = () => {
               <TableChart
                 data={data?.by_patient || []}
                 columns={tableColumns}
-                title="Détails par Patient"
+                title="Détail par patient"
               />
             </Paper>
           </>

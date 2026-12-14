@@ -21,18 +21,26 @@ from .serializers import (
 
 # Utilisateurs autorisés à accéder au module comptabilité
 ACCOUNTING_ALLOWED_USERNAMES = {'boris', 'ashley'}
+# Rôles qui ont accès à la comptabilité de leur propre établissement
+# (les données restent filtrées par organisation).
+ACCOUNTING_ALLOWED_ROLES = {'admin', 'accountant'}
+
+
+def can_access_accounting(user):
+    """Même règle que le frontend (AccountingRoute, navConfig)."""
+    if not user or not user.is_authenticated:
+        return False
+    if user.username in ACCOUNTING_ALLOWED_USERNAMES or user.is_superuser:
+        return True
+    return bool(getattr(user, 'organization_id', None)) and getattr(user, 'role', None) in ACCOUNTING_ALLOWED_ROLES
 
 
 class IsAccountingUser(BasePermission):
-    """Restreint l'accès au module comptabilité à Boris et Ashley uniquement."""
+    """Comptabilité : Boris, Ashley, et les administrateurs ou comptables de l'établissement."""
     message = "Accès refusé. Le module comptabilité est réservé aux utilisateurs autorisés."
 
     def has_permission(self, request, view):
-        return (
-            request.user
-            and request.user.is_authenticated
-            and request.user.username in ACCOUNTING_ALLOWED_USERNAMES
-        )
+        return can_access_accounting(request.user)
 
 
 # ─────────────────────────────────────────────

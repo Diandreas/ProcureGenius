@@ -13,10 +13,10 @@ import RichTextEditor from '../../../components/RichTextEditor';
 
 import useCurrentUser from '../../../hooks/useCurrentUser';
 
-const SAMPLE_TYPES = [
+export const SAMPLE_TYPES = [
     { value: 'blood', label: 'Sang' }, { value: 'urine', label: 'Urine' },
     { value: 'stool', label: 'Selles' }, { value: 'csf', label: 'LCR' },
-    { value: 'sputum', label: 'Crachat' }, { value: 'swab', label: 'Ecouvillon' },
+    { value: 'sputum', label: 'Crachat' }, { value: 'swab', label: 'Écouvillon' },
     { value: 'tissue', label: 'Tissu' }, { value: 'other', label: 'Autre' },
 ];
 
@@ -331,7 +331,7 @@ const LabTestFormModal = ({ open, onClose, test, onSaved, initialTab }) => {
     return (
         <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth>
             <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                {test ? 'Modifier le Test' : 'Nouveau Test Laboratoire'}
+                {test ? 'Modifier l\'examen' : 'Nouvel examen de laboratoire'}
                 <IconButton onClick={onClose} size="small"><CloseIcon /></IconButton>
             </DialogTitle>
             <Tabs value={activeTab} onChange={(_, v) => setActiveTab(v)} sx={{ px: 3, borderBottom: 1, borderColor: 'divider' }}>
@@ -379,15 +379,15 @@ const LabTestFormModal = ({ open, onClose, test, onSaved, initialTab }) => {
                         {isAdmin && (
                             <>
                                 <Grid item xs={12} sm={2}>
-                                    <TextField fullWidth label="Prix (XAF)" name="price" value={formData.price} onChange={handleChange} size="small" type="number" />
+                                    <TextField fullWidth label="Prix (FCFA)" name="price" value={formData.price} onChange={handleChange} size="small" type="number" />
                                 </Grid>
                                 <Grid item xs={12} sm={2}>
-                                    <TextField fullWidth label="Reduction (XAF)" name="discount" value={formData.discount} onChange={handleChange} size="small" type="number" />
+                                    <TextField fullWidth label="Reduction (FCFA)" name="discount" value={formData.discount} onChange={handleChange} size="small" type="number" />
                                 </Grid>
                                 <Grid item xs={12} sm={2}>
                                     <TextField
                                         fullWidth
-                                        label="Coût de revient (XAF)"
+                                        label="Coût de revient (FCFA)"
                                         name="operating_cost"
                                         value={formData.operating_cost}
                                         onChange={handleChange}
@@ -402,9 +402,9 @@ const LabTestFormModal = ({ open, onClose, test, onSaved, initialTab }) => {
                         <Grid item xs={12}>
                             <TextField fullWidth multiline rows={2} label="Description" name="description" value={formData.description} onChange={handleChange} size="small" />
                         </Grid>
-                        <Grid item xs={12}><Divider /><Typography variant="subtitle2" color="primary" sx={{ mt: 1 }}>Echantillon</Typography></Grid>
+                        <Grid item xs={12}><Divider /><Typography variant="subtitle2" color="primary" sx={{ mt: 1 }}>Échantillon</Typography></Grid>
                         <Grid item xs={12} sm={4}>
-                            <TextField fullWidth select label="Type echantillon" name="sample_type" value={formData.sample_type} onChange={handleChange} size="small">
+                            <TextField fullWidth select label="Type d’échantillon" name="sample_type" value={formData.sample_type} onChange={handleChange} size="small">
                                 {SAMPLE_TYPES.map(t => <MenuItem key={t.value} value={t.value}>{t.label}</MenuItem>)}
                             </TextField>
                         </Grid>
@@ -416,7 +416,7 @@ const LabTestFormModal = ({ open, onClose, test, onSaved, initialTab }) => {
                         <Grid item xs={12} sm={4}>
                             <TextField fullWidth label="Volume requis" name="sample_volume" value={formData.sample_volume} onChange={handleChange} size="small" placeholder="ex: 5 mL" />
                         </Grid>
-                        <Grid item xs={12}><Divider /><Typography variant="subtitle2" color="primary" sx={{ mt: 1 }}>Valeurs de Reference (test simple)</Typography></Grid>
+                        <Grid item xs={12}><Divider /><Typography variant="subtitle2" color="primary" sx={{ mt: 1 }}>Valeurs de référence (examen simple)</Typography></Grid>
                         <Grid item xs={12} sm={3}>
                             <TextField fullWidth label="General" name="normal_range_general" value={formData.normal_range_general} onChange={handleChange} size="small" placeholder="ex: 4.5-11.0" />
                         </Grid>

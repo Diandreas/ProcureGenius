@@ -37,13 +37,19 @@ import {
   FolderOutlined,
   ManageAccountsOutlined,
   SupportAgentOutlined,
-  ConfirmationNumberOutlined,
   LocalOfferOutlined,
   SettingsOutlined,
   HelpOutlineOutlined,
 } from '@mui/icons-material';
 
 export const ACCOUNTING_USERNAMES = ['boris', 'ashley'];
+export const ACCOUNTING_ROLES = ['admin', 'accountant'];
+
+/** Comptabilité : Boris, Ashley, ou administrateur / comptable de l'établissement. */
+export function canAccessAccounting(user) {
+  if (!user) return false;
+  return ACCOUNTING_USERNAMES.includes(user.username) || ACCOUNTING_ROLES.includes(user.role);
+}
 
 export const NAV_GROUPS = [
   {
@@ -68,7 +74,7 @@ export const NAV_GROUPS = [
       { text: 'Consultations', Icon: MedicalServicesOutlined, iconSrc: '/icon/consultation.svg', path: '/healthcare/consultations', moduleId: 'consultations' },
       { text: 'Hospitalisations', Icon: HotelOutlined, iconSrc: '/icon/hospitalization.svg', path: '/healthcare/hospitalizations', moduleId: 'consultations' },
       { text: 'Maternité', Icon: PregnantWomanOutlined, iconSrc: '/icon/maternity.svg', path: '/healthcare/maternity', moduleId: 'maternity' },
-      { text: 'Vaccination', Icon: VaccinesOutlined, iconSrc: '/icon/vaccination.svg', path: '/healthcare/vaccination/catalog', moduleId: 'vaccination' },
+      { text: 'Vaccination', Icon: VaccinesOutlined, iconSrc: '/icon/vaccination.svg', path: '/healthcare/vaccination', moduleId: 'vaccination' },
       { text: 'Documents médicaux', short: 'Documents', Icon: DescriptionOutlined, iconSrc: '/icon/medical-document.svg', path: '/healthcare/medical-documents', moduleId: 'consultations' },
     ],
   },
@@ -110,11 +116,14 @@ export const NAV_GROUPS = [
     id: 'management',
     label: 'Gestion',
     items: [
-      { text: 'Facturation', Icon: ReceiptLongOutlined, iconSrc: '/icon/bill.png', path: '/invoices', moduleId: 'invoices' },
-      { text: 'Comptes patients', Icon: AccountBalanceWalletOutlined, iconSrc: '/icon/patient-account.svg', path: '/clients', moduleId: 'clients' },
+      {
+        text: 'Facturation', Icon: ReceiptLongOutlined, iconSrc: '/icon/bill.png', path: '/invoices', moduleId: 'invoices',
+        children: [{ text: 'Tarifs des actes', path: '/invoices/service-rates' }],
+      },
+      { text: 'Soldes patients', short: 'Soldes', Icon: AccountBalanceWalletOutlined, iconSrc: '/icon/patient-account.svg', path: '/clients', moduleId: 'clients' },
       { text: 'Suivi patients', Icon: ConnectWithoutContactOutlined, iconSrc: '/icon/patient-followup.svg', path: '/crm', moduleId: 'crm' },
       {
-        text: 'Analyses', Icon: InsightsOutlined, iconSrc: '/icon/analysis.png', path: '/healthcare/analytics/revenue', moduleId: 'dashboard',
+        text: 'Analyses', Icon: InsightsOutlined, iconSrc: '/icon/analysis.png', path: '/healthcare/analytics/revenue', moduleId: 'dashboard', permission: 'can_view_analytics',
         matchPrefixes: ['/healthcare/analytics', '/inventory/analytics'],
         children: [
           { text: "Chiffre d'affaires", path: '/healthcare/analytics/revenue' },
@@ -126,7 +135,7 @@ export const NAV_GROUPS = [
       },
       {
         text: 'Comptabilité', Icon: AccountBalanceOutlined, iconSrc: '/icon/accounting.svg', path: '/accounting', isCore: true,
-        allowedUsernames: ACCOUNTING_USERNAMES, // même règle que AccountingRoute et l'API (apps/accounting/views.py)
+        allowedUsernames: ACCOUNTING_USERNAMES, allowedRoles: ACCOUNTING_ROLES, // même règle que AccountingRoute et l'API (apps/accounting/views.py)
         children: [
           { text: 'Plan comptable', path: '/accounting/chart-of-accounts' },
           { text: 'Écritures', path: '/accounting/entries' },
@@ -148,10 +157,10 @@ export const NAV_GROUPS = [
     id: 'settings',
     label: 'Paramètres',
     items: [
-      { text: 'Centre de documents', Icon: FolderOutlined, iconSrc: '/icon/documents-center.svg', path: '/admin/documents', isCore: true },
+      { text: 'Tarifs et catalogues PDF', short: 'Tarifs PDF', Icon: FolderOutlined, iconSrc: '/icon/documents-center.svg', path: '/admin/documents', isCore: true },
       { text: 'Utilisateurs et rôles', Icon: ManageAccountsOutlined, iconSrc: '/icon/user.png', path: '/settings/users', isCore: true, permission: 'can_manage_users' },
-      { text: 'Tickets support', Icon: SupportAgentOutlined, iconSrc: '/icon/support.png', path: '/settings/support-tickets', isCore: true, permission: 'can_manage_users' },
-      { text: 'Mes tickets', Icon: ConfirmationNumberOutlined, iconSrc: '/icon/ticket.svg', path: '/support/my-tickets', isCore: true },
+      // Une seule entrée : onglets « Mes tickets » / « Tous les tickets » (components/support/SupportTabs)
+      { text: 'Support', Icon: SupportAgentOutlined, iconSrc: '/icon/support.png', path: '/support/my-tickets', isCore: true, matchPrefixes: ['/settings/support-tickets'] },
       { text: 'Coupons de réduction', Icon: LocalOfferOutlined, iconSrc: '/icon/coupon.svg', path: '/admin/coupons', isCore: true, allowedUsernames: ['boris'] },
       { text: 'Paramètres', Icon: SettingsOutlined, iconSrc: '/icon/setting.png', path: '/settings', isCore: true, permission: 'can_manage_settings', exact: true },
       { text: 'Aide', Icon: HelpOutlineOutlined, iconSrc: '/icon/help.svg', path: '/help', isCore: true },
@@ -164,7 +173,7 @@ export function isNavItemVisible(item, { user, userPermissions, hasModule }) {
   if (item.allowedUsernames) {
     if (!user) return false;
     const byName = item.allowedUsernames.includes(user.username);
-    const byRole = item.allowAdminRole && user.role === 'admin';
+    const byRole = (item.allowAdminRole && user.role === 'admin') || (item.allowedRoles || []).includes(user.role);
     if (!byName && !byRole) return false;
   }
   if (item.permission && !userPermissions?.[item.permission]) return false;
@@ -202,15 +211,17 @@ const PAGE_TITLES = [
   ['^/healthcare/patients', 'Patients', 'Accueil & patients'],
 
   ['^/healthcare/consultations/new$', 'Nouvelle consultation', 'Soins'],
-  [`^/healthcare/consultations/${ID}/edit$`, 'Modifier la consultation', 'Soins'],
+  [`^/healthcare/consultations/${ID}/edit$`, 'Consultation en cours', 'Soins'],
   [`^/healthcare/consultations/${ID}$`, 'Consultation', 'Soins'],
   ['^/healthcare/consultations', 'Consultations', 'Soins'],
-  ['^/healthcare/hospitalizations/new$', 'Nouvelle hospitalisation', 'Soins'],
-  [`^/healthcare/hospitalizations/${ID}/edit$`, "Modifier l'hospitalisation", 'Soins'],
+  ['^/healthcare/hospitalizations/new$', 'Nouvelle admission', 'Soins'],
+  [`^/healthcare/hospitalizations/${ID}/edit$`, 'Modifier le séjour', 'Soins'],
+  [`^/healthcare/hospitalizations/${ID}$`, 'Séjour', 'Soins'],
   ['^/healthcare/hospitalizations', 'Hospitalisations', 'Soins'],
   ['^/healthcare/maternity/new$', 'Nouvelle grossesse', 'Soins'],
   [`^/healthcare/maternity/${ID}$`, 'Suivi de grossesse', 'Soins'],
   ['^/healthcare/maternity', 'Maternité', 'Soins'],
+  ['^/healthcare/vaccination/catalog', 'Catalogue des vaccins', 'Soins'],
   ['^/healthcare/vaccination', 'Vaccination', 'Soins'],
   ['^/healthcare/medical-documents/new$', 'Nouveau document médical', 'Soins'],
   [`^/healthcare/medical-documents/${ID}/edit$`, 'Modifier le document', 'Soins'],
@@ -239,24 +250,25 @@ const PAGE_TITLES = [
   ['^/healthcare/pharmacy/dispense/new$', 'Nouvelle dispensation', 'Pharmacie'],
   [`^/healthcare/pharmacy/dispensing/${ID}$`, 'Dispensation', 'Pharmacie'],
   ['^/healthcare/pharmacy', 'Dispensations', 'Pharmacie'],
-  ['^/products/new$', 'Nouvel article', 'Pharmacie'],
+  ['^/products/new$', 'Nouveau produit', 'Pharmacie'],
   ['^/products/inventory', 'Inventaire', 'Pharmacie'],
   ['^/products/reception', 'Réception de stock', 'Pharmacie'],
   ['^/products/labels', 'Étiquettes', 'Pharmacie'],
-  ['^/products/scan', 'Scanner un article', 'Pharmacie'],
+  ['^/products/scan', 'Scanner un produit', 'Pharmacie'],
   [`^/products/${ID}/batches$`, 'Lots et péremptions', 'Pharmacie'],
-  [`^/products/${ID}/edit$`, "Modifier l'article", 'Pharmacie'],
-  [`^/products/${ID}$`, 'Fiche article', 'Pharmacie'],
+  [`^/products/${ID}/edit$`, 'Modifier le produit', 'Pharmacie'],
+  [`^/products/${ID}$`, 'Fiche produit', 'Pharmacie'],
   ['^/products$', 'Stock et lots', 'Pharmacie'],
 
   ['^/invoices/new$', 'Nouvelle facture', 'Gestion'],
+  ['^/invoices/service-rates$', 'Tarifs des actes', 'Facturation'],
   [`^/invoices/${ID}/edit$`, 'Modifier la facture', 'Gestion'],
   [`^/invoices/${ID}$`, 'Facture', 'Gestion'],
   ['^/invoices', 'Facturation', 'Gestion'],
   ['^/clients/new$', 'Nouveau compte patient', 'Gestion'],
   [`^/clients/${ID}/edit$`, 'Modifier le compte patient', 'Gestion'],
   [`^/clients/${ID}$`, 'Compte patient', 'Gestion'],
-  ['^/clients', 'Comptes patients', 'Gestion'],
+  ['^/clients', 'Soldes patients', 'Gestion'],
   ['^/crm', 'Suivi patients', 'Gestion'],
   ['^/healthcare/analytics/revenue', "Chiffre d'affaires", 'Analyses'],
   ['^/healthcare/analytics/exam-status', 'Examens par statut', 'Analyses'],
@@ -280,13 +292,13 @@ const PAGE_TITLES = [
   ['^/purchase-orders', 'Achats', 'Gestion'],
 
   ['^/settings/users', 'Utilisateurs et rôles', 'Paramètres'],
-  ['^/settings/support-tickets', 'Tickets support', 'Paramètres'],
+  ['^/settings/support-tickets', 'Support', 'Paramètres'],
   ['^/settings/import', 'Import de données', 'Paramètres'],
   ['^/settings/reports', 'Rapports hebdomadaires', 'Paramètres'],
   ['^/settings', 'Paramètres', null],
-  ['^/admin/documents', 'Centre de documents', 'Paramètres'],
+  ['^/admin/documents', 'Tarifs et catalogues PDF', 'Paramètres'],
   ['^/admin/coupons', 'Coupons de réduction', 'Paramètres'],
-  ['^/support/my-tickets', 'Mes tickets', 'Paramètres'],
+  ['^/support/my-tickets', 'Support', 'Paramètres'],
   ['^/support', 'Support', 'Paramètres'],
   ['^/help', 'Aide', null],
   ['^/ai-chat', 'Assistant IA', null],

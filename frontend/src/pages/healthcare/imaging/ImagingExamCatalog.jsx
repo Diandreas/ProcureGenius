@@ -10,6 +10,7 @@ import {
 } from '@mui/icons-material';
 import { useSnackbar } from 'notistack';
 import imagingAPI from '../../../services/imagingAPI';
+import { formatCurrency } from '../../../utils/formatters';
 
 const MODALITY_OPTIONS = [
     { value: 'xray', label: 'Radio' },
@@ -129,8 +130,8 @@ const ImagingExamCatalog = () => {
     return (
         <Box sx={{ p: 3 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 3, alignItems: 'center' }}>
-                <Typography variant="h4" fontWeight={700}>Catalogue Examens d'Imagerie</Typography>
-                <Button variant="contained" startIcon={<AddIcon />} onClick={openCreateForm}>Nouvel Examen</Button>
+                <Typography variant="h4" fontWeight={700}>Catalogue des examens d'imagerie</Typography>
+                <Button variant="contained" startIcon={<AddIcon />} onClick={openCreateForm}>Nouvel examen</Button>
             </Box>
 
             <Card sx={{ mb: 3 }}>
@@ -176,7 +177,7 @@ const ImagingExamCatalog = () => {
                                 <TableCell>{exam.exam_code || '—'}</TableCell>
                                 <TableCell><Chip label={exam.modality_display || exam.modality} size="small" variant="outlined" /></TableCell>
                                 <TableCell>{exam.category_name || '—'}</TableCell>
-                                <TableCell>{exam.price} XAF</TableCell>
+                                <TableCell>{formatCurrency(exam.price)}</TableCell>
                                 <TableCell>
                                     <Chip
                                         icon={exam.is_active ? <ActiveIcon /> : <InactiveIcon />}
@@ -234,11 +235,11 @@ const ImagingExamCatalog = () => {
                             </Button>
                         </Grid>
                         <Grid item xs={6}>
-                            <TextField fullWidth type="number" label="Prix (XAF) *" value={formData.price}
+                            <TextField fullWidth type="number" label="Prix (FCFA) *" value={formData.price}
                                 onChange={(e) => setFormData(prev => ({ ...prev, price: e.target.value }))} />
                         </Grid>
                         <Grid item xs={6}>
-                            <TextField fullWidth type="number" label="Réduction (XAF)" value={formData.discount}
+                            <TextField fullWidth type="number" label="Réduction (FCFA)" value={formData.discount}
                                 onChange={(e) => setFormData(prev => ({ ...prev, discount: e.target.value }))} />
                         </Grid>
                         <Grid item xs={12}>

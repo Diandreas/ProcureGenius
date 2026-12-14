@@ -7,11 +7,13 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend,
   ResponsiveContainer
 } from 'recharts';
+import { formatAxisDate, formatTooltipDate } from '../../../utils/chartFormat';
 
-const BarChart = ({ data, dataKey, xAxisKey = 'name', title, color = '#2563eb', height = 300 }) => {
+const SERIES_NAMES = { count: 'Nombre', revenue: "Chiffre d'affaires", total: 'Total', amount: 'Montant' };
+
+const BarChart = ({ data, dataKey, seriesName, xAxisKey = 'name', title, color = '#2563eb', height = 300 }) => {
   if (!data || data.length === 0) {
     return (
       <Box sx={{ textAlign: 'center', py: 4 }}>
@@ -32,11 +34,10 @@ const BarChart = ({ data, dataKey, xAxisKey = 'name', title, color = '#2563eb', 
       <ResponsiveContainer width="100%" height={height}>
         <RechartsBarChart data={data}>
           <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey={xAxisKey} />
+          <XAxis dataKey={xAxisKey} tickFormatter={formatAxisDate} />
           <YAxis />
-          <Tooltip />
-          <Legend />
-          <Bar dataKey={dataKey} fill={color} />
+          <Tooltip labelFormatter={formatTooltipDate} />
+          <Bar dataKey={dataKey} name={seriesName || SERIES_NAMES[dataKey] || dataKey} fill={color} />
         </RechartsBarChart>
       </ResponsiveContainer>
     </Box>

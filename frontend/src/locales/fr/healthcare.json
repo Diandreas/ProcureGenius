@@ -1,45 +1,47 @@
 {
   "patients": {
-    "title": "Gestion des Patients",
-    "new": "Nouveau Patient",
+    "title": "Patients",
+    "new": "Nouveau patient",
     "loading": "Chargement des patients...",
     "search": "Rechercher par nom, ID ou téléphone...",
     "full_name": "Nom complet",
     "first_name": "Prénom",
     "last_name": "Nom",
-    "dob": "Date de Naissance",
+    "dob": "Date de naissance",
     "gender": "Sexe",
     "phone": "Téléphone",
-    "email": "Email",
+    "email": "E-mail",
     "address": "Adresse",
-    "blood_type": "Groupe Sanguin",
-    "allergies": "Allergies Connues",
-    "chronic": "Conditions Chroniques / Antécédents",
+    "blood_type": "Groupe sanguin",
+    "allergies": "Allergies connues",
+    "chronic": "Maladies chroniques / antécédents",
     "create_success": "Patient créé avec succès",
-    "update_success": "Patient mis à jour avec succès"
+    "update_success": "Patient mis à jour avec succès",
+    "edit": "Modifier le patient",
+    "medical_info_optional": "Informations médicales (facultatif)"
   },
   "consultations": {
-    "title": "Consultations Médicales",
-    "new": "Nouvelle Consultation",
+    "title": "Consultations",
+    "new": "Nouvelle consultation",
     "loading": "Chargement des consultations...",
     "search": "Rechercher par patient, motif, médecin..."
   },
   "visits": {
-    "dashboard": "Visites du Jour",
-    "new_checkin": "Nouvelle Visite",
-    "total_today": "Total Aujourd'hui",
-    "waiting": "En Attente",
-    "in_progress": "En Cours",
+    "dashboard": "Visites du jour",
+    "new_checkin": "Nouvelle visite",
+    "total_today": "Total aujourd'hui",
+    "waiting": "En attente",
+    "in_progress": "En cours",
     "completed": "Terminées"
   },
   "pharmacy": {
-    "inventory": "Pharmacie Stock",
-    "dispense": "Nouvelle Dispensation"
+    "inventory": "Stock pharmacie",
+    "dispense": "Nouvelle dispensation"
   },
   "laboratory": {
-    "title": "Ordres de Laboratoire",
-    "orders": "Ordres de Laboratoire",
-    "new_order": "Nouvel Ordre",
+    "title": "Demandes d'analyses",
+    "orders": "Demandes d'analyses",
+    "new_order": "Nouvelle demande",
     "results": "Résultats"
   }
-} 
+}

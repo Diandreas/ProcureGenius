@@ -236,6 +236,7 @@ export const clientsAPI = {
   create: (data) => api.post('/clients/', data),
   update: (id, data) => api.patch(`/clients/${id}/`, data),
   delete: (id) => api.delete(`/clients/${id}/`),
+  balances: () => api.get('/clients/balances/'),
   getStatistics: (id) => api.get(`/clients/${id}/statistics/`),
   exportCSV: () => api.get('/clients/export_csv/', { responseType: 'blob' }),
   quickCreate: (data) => api.post('/quick-create/client/', data),

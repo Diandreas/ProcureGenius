@@ -77,7 +77,7 @@ dayjs.locale('fr');
 import { useTranslation } from 'react-i18next';
 import { useSnackbar } from 'notistack';
 import { fetchProducts } from '../../store/slices/productsSlice';
-import { warehousesAPI, productsAPI } from '../../services/api';
+import { warehousesAPI, productsAPI, productCategoriesAPI } from '../../services/api';
 import { settingsAPI } from '../../services/settingsAPI';
 import useCurrency from '../../hooks/useCurrency';
 import EmptyState from '../../components/EmptyState';
@@ -137,7 +137,12 @@ const StatCard = ({ title, count, subtitle, icon: Icon, color, filterKey, active
 };
 
 // ─── Main Component ───────────────────────────────────────────────────────────
-function Products() {
+/**
+ * mode « stock » (défaut) : médicaments, consommables, réactifs — les produits stockés.
+ * mode « services » : page « Tarifs des actes » (Facturation) — actes, soins, forfaits non stockés.
+ */
+function Products({ mode = 'stock' }) {
+  const isServices = mode === 'services';
   const { t } = useTranslation(['products', 'common']);
   const { format: formatCurrency } = useCurrency();
   const dispatch = useDispatch();
@@ -170,6 +175,8 @@ function Products() {
   const [stockFilter, setStockFilter] = useState(_qp.get('stock') || '');   // quick filter (stat cards)
   const [categoryFilter, setCategoryFilter] = useState(_qp.get('category') || '');
   const [statusFilter, setStatusFilter] = useState(_qp.get('status') || '');
+  // Filtre « Type » (catégories qui contiennent des produits stockés)
+  const [stockCategories, setStockCategories] = useState([]);
   const [warehouseFilter, setWarehouseFilter] = useState(_qp.get('warehouse') || '');
   const [expirationFilter, setExpirationFilter] = useState(_qp.get('expiration') || '');
   const [registeredAfter, setRegisteredAfter] = useState(_qp.get('reg_after') || '');
@@ -193,7 +200,8 @@ function Products() {
     if (expirationBefore) qp.set('exp_before', expirationBefore);
     if (page > 1) qp.set('page', page);
     const qs = qp.toString();
-    window.history.replaceState(null, '', qs ? `/products?${qs}` : '/products');
+    const base = window.location.pathname; // /products ou /invoices/service-rates
+    window.history.replaceState(null, '', qs ? `${base}?${qs}` : base);
   }, [searchTerm, stockFilter, categoryFilter, statusFilter, warehouseFilter, expirationFilter, registeredAfter, registeredBefore, expirationAfter, expirationBefore, page]);
 
   // Report state
@@ -229,7 +237,10 @@ function Products() {
   useEffect(() => {
     fetchWarehousesData();
     fetchStockSummary();
-  }, [fetchWarehousesData, fetchStockSummary]);
+    productCategoriesAPI.list({ product_type: isServices ? 'service' : 'physical', page_size: 100 })
+      .then((r) => setStockCategories(r.data.results || r.data || []))
+      .catch(() => setStockCategories([]));
+  }, [fetchWarehousesData, fetchStockSummary, isServices]);
 
   // Les fonctions stock avancees sont des options par organisation : leurs
   // boutons n'apparaissent que la ou elles ont ete activees dans les parametres.
@@ -280,7 +291,9 @@ function Products() {
     if (categoryFilter) params.category = categoryFilter;
     if (statusFilter) params.status = statusFilter;
     if (warehouseFilter) params.warehouse = warehouseFilter;
-    
+    // Stock : seulement les produits stockés ; Tarifs des actes : seulement les actes et services
+    params.product_type = isServices ? 'service' : 'physical';
+
     // Map frontend stat cards stock filter to backend stock_status
     if (stockFilter === 'out_of_stock') params.stock_status = 'out_of_stock';
     if (stockFilter === 'low_stock') params.stock_status = 'low_stock';
@@ -303,7 +316,7 @@ function Products() {
   }, [
     dispatch, page, pageSize, debouncedSearchTerm, categoryFilter, statusFilter,
     warehouseFilter, stockFilter, expirationFilter, registeredAfter, registeredBefore,
-    expirationAfter, expirationBefore, refreshKey
+    expirationAfter, expirationBefore, refreshKey, isServices
   ]);
 
   // Register report action in top nav
@@ -663,14 +676,16 @@ function Products() {
       <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'stretch', sm: 'center' }} spacing={2} mb={3}>
         <Box>
           <Typography variant="h6" component="h1" sx={{ fontWeight: 600, fontSize: '1rem', mb: 0.25 }}>
-            {t('products:title', 'Stock')}
+            {isServices ? 'Tarifs des actes' : t('products:title', 'Stock')}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Gestion des produits, stocks et péremptions
+            {isServices
+              ? 'Actes, soins et forfaits facturés aux patients. Ils ne sont pas stockés.'
+              : 'Médicaments, consommables et réactifs : stock, lots et péremptions'}
           </Typography>
         </Box>
         <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
-          {codesBarresActifs && (
+          {!isServices && codesBarresActifs && (
             <>
               <Button
                 variant="outlined"
@@ -690,7 +705,7 @@ function Products() {
               </Button>
             </>
           )}
-          {receptionActive && (
+          {!isServices && receptionActive && (
             <Button
               variant="outlined"
               startIcon={<LocalShippingIcon />}
@@ -700,7 +715,7 @@ function Products() {
               Réception
             </Button>
           )}
-          {inventaireActif && (
+          {!isServices && inventaireActif && (
             <Button
               variant="outlined"
               startIcon={<FactCheckIcon />}
@@ -721,19 +736,20 @@ function Products() {
           <Button
             variant="contained"
             startIcon={<AddIcon />}
-            onClick={() => navigate('/products/new')}
+            onClick={() => navigate(isServices ? '/products/new?type=service' : '/products/new')}
           >
-            {t('products:newProduct')}
+            {isServices ? 'Nouvel acte' : t('products:newProduct')}
           </Button>
         </Stack>
       </Stack>
 
       {/* 6 Stat Cards — données globales indépendantes des filtres */}
+      {!isServices && (
       <Grid container spacing={1.5} mb={2}>
         <Grid item xs={6} sm={4} md={2}>
           <StatCard
             title="Total"
-            count={stockSummary ? stockSummary.total : undefined}
+            count={stockSummary ? stockSummary.total_physical : undefined}
             icon={InventoryIcon}
             color={theme.palette.primary.main}
             filterKey=""
@@ -799,6 +815,19 @@ function Products() {
           />
         </Grid>
       </Grid>
+      )}
+
+      {/* Filtre Type : une puce par catégorie (Médicaments, Consommables, Réactifs...) */}
+      {stockCategories.length > 1 && (
+        <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" alignItems="center" sx={{ mb: 1.5 }}>
+          <Typography variant="body2" color="text.secondary" sx={{ mr: 0.5 }}>Type :</Typography>
+          <Chip label="Tous" size="small" color={!categoryFilter ? 'primary' : 'default'} variant={!categoryFilter ? 'filled' : 'outlined'} onClick={() => setCategoryFilter('')} />
+          {stockCategories.map((c) => (
+            <Chip key={c.id} label={c.name} size="small" color={categoryFilter === c.id ? 'primary' : 'default'}
+              variant={categoryFilter === c.id ? 'filled' : 'outlined'} onClick={() => setCategoryFilter(categoryFilter === c.id ? '' : c.id)} />
+          ))}
+        </Stack>
+      )}
 
       {/* Search & Filters Bar */}
       <Paper
@@ -822,7 +851,7 @@ function Products() {
           id="manual-input-search-products"
           fullWidth
           variant="standard"
-          placeholder={t('products:search.placeholder') + " (min. 2 caractères)"}
+          placeholder={isServices ? 'Rechercher un acte (min. 2 caractères)' : t('products:search.placeholder') + ' (min. 2 caractères)'}
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           InputProps={{ disableUnderline: true }}
@@ -997,7 +1026,7 @@ function Products() {
             <Chip label={`Statut: ${statusFilter === 'available' ? 'Actif' : 'Inactif'}`} onDelete={() => setStatusFilter('')} size="small" />
           )}
           {warehouseFilter && (
-            <Chip label={`Entrepôt: ${warehouses.find(w => w.id === warehouseFilter)?.code || warehouseFilter}`} onDelete={() => setWarehouseFilter('')} size="small" />
+            <Chip label={`Dépôt : ${warehouses.find(w => w.id === warehouseFilter)?.code || warehouseFilter}`} onDelete={() => setWarehouseFilter('')} size="small" />
           )}
           {expirationAfter && <Chip label={`Exp. après: ${expirationAfter}`} onDelete={() => setExpirationAfter('')} size="small" />}
           {expirationBefore && <Chip label={`Exp. avant: ${expirationBefore}`} onDelete={() => setExpirationBefore('')} size="small" />}
@@ -1028,7 +1057,7 @@ function Products() {
           title={t('products:messages.noProducts')}
           description={t('products:messages.noProductsDescription')}
           actionLabel={t('products:newProduct')}
-          onAction={() => navigate('/products/new')}
+          onAction={() => navigate(isServices ? '/products/new?type=service' : '/products/new')}
         />
       ) : (
         <AnimatePresence mode="popLayout">
@@ -1046,7 +1075,7 @@ function Products() {
       {totalPages > 1 && (
         <Box sx={{ mt: 4, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
           <Typography variant="caption" color="text.secondary">
-            Page {page} sur {totalPages} — {totalCount} produit{totalCount !== 1 ? 's' : ''}
+            Page {page} sur {totalPages} — {totalCount} {isServices ? 'acte' : 'produit'}{totalCount !== 1 ? 's' : ''}
           </Typography>
           <Pagination
             count={totalPages}

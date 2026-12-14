@@ -34,7 +34,7 @@ const canEditOrDelete = (createdAt) => {
 const SERVICE_LABELS = {
     consultation: 'Consultation',
     laboratory: 'Laboratoire',
-    pharmacy: 'Pro-pharmacie',
+    pharmacy: 'Pharmacie',
     nursing_care: 'Soin infirmier',
     imaging: 'Imagerie',
     procedure: 'Procédure',

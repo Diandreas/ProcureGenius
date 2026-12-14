@@ -30,223 +30,71 @@ const FAQ = () => {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [expanded, setExpanded] = useState(false);
 
-  // Données FAQ organisées par catégorie
+  // Données FAQ organisées par catégorie (centre de santé)
   const faqData = [
     {
-      category: 'general',
-      categoryTitle: 'Général',
+      category: "general",
+      categoryTitle: "Général",
       questions: [
-        {
-          id: 'faq-1',
-          question: 'Qu\'est-ce que le Centre de Santé Julianna (CSJ) ?',
-          answer:
-            'Le Centre de Santé Julianna (CSJ) est un système complet de gestion hospitalière intégré. Il vous permet de gérer les patients, consultations, laboratoire, pharmacie, factures et analyses dans une interface unique et intuitive.',
-        },
-        {
-          id: 'faq-2',
-          question: 'Comment créer un compte ?',
-          answer:
-            'Vous pouvez créer un compte en cliquant sur "S\'inscrire" sur la page d\'accueil. Remplissez le formulaire avec vos informations professionnelles. Vous recevrez un email de confirmation pour activer votre compte.',
-        },
-        {
-          id: 'faq-3',
-          question: 'Combien coûte le système CSJ ?',
-          answer:
-            'Le système CSJ propose plusieurs formules adaptées à vos besoins. Consultez notre page Tarifs pour voir les différentes options. Nous offrons également une période d\'essai gratuite pour tester la plateforme.',
-        },
-        {
-          id: 'faq-4',
-          question: 'Puis-je importer mes données existantes ?',
-          answer:
-            'Oui, le système CSJ propose plusieurs options d\'import : import Excel pour les données en masse, import de documents PDF via l\'IA, et une API pour des intégrations personnalisées. Notre équipe peut vous accompagner dans la migration de vos données.',
-        },
+        { id: 'faq-1', question: "Qu'est-ce que Procura Santé ?", answer: "Procura Santé est le logiciel de gestion de votre centre de santé : accueil et file d'attente, dossiers patients, consultations, laboratoire, imagerie, pharmacie, facturation, suivi des patients et comptabilité, dans une seule interface." },
+        { id: 'faq-2', question: "Pourquoi je ne vois pas tous les modules dans le menu ?", answer: "Le menu dépend de votre rôle. Un médecin voit les soins et le plateau technique, l'accueil voit les patients et la facturation, un pharmacien voit la pharmacie et le stock. Si un module vous manque, demandez à un administrateur de l'ajouter à votre compte dans Utilisateurs et rôles." },
+        { id: 'faq-3', question: "Puis-je utiliser Procura Santé sur téléphone ?", answer: "Oui. L'interface s'adapte au téléphone et peut être installée comme une application depuis le navigateur. Les actions courantes (nouvelle visite, encaisser) sont accessibles d'un pouce." },
       ],
     },
     {
-      category: 'suppliers',
-      categoryTitle: 'Fournisseurs',
+      category: "patients",
+      categoryTitle: "Patients et soins",
       questions: [
-        {
-          id: 'faq-5',
-          question: 'Comment ajouter un fournisseur ?',
-          answer:
-            'Allez dans le module Fournisseurs, cliquez sur "Nouveau fournisseur", remplissez les informations obligatoires (nom, email) et les informations complémentaires. Vous pouvez également créer un fournisseur rapidement lors de la création d\'un bon de commande.',
-        },
-        {
-          id: 'faq-6',
-          question: 'Peut-on gérer plusieurs contacts par fournisseur ?',
-          answer:
-            'Oui, vous pouvez ajouter autant de contacts que nécessaire pour chaque fournisseur. Dans la fiche fournisseur, section "Contacts", vous pouvez ajouter des personnes de contact avec leurs coordonnées et définir un contact principal.',
-        },
-        {
-          id: 'faq-7',
-          question: 'Comment désactiver un fournisseur ?',
-          answer:
-            'Ouvrez la fiche du fournisseur et cliquez sur "Désactiver". Le fournisseur reste dans votre base mais n\'apparaît plus dans les listes actives. Vous pouvez le réactiver à tout moment. La suppression définitive n\'est possible que si aucune transaction n\'existe.',
-        },
+        { id: 'faq-4', question: "Comment éviter de créer un patient en double ?", answer: "Avant de créer un patient, recherchez-le par nom ou par numéro de téléphone dans Patients. S'il existe déjà, créez simplement une nouvelle visite à partir de son dossier." },
+        { id: 'faq-5', question: "Comment un examen prescrit arrive-t-il au laboratoire ?", answer: "Quand le médecin prescrit un examen dans la consultation, la demande apparaît automatiquement dans Laboratoire > Demandes. Le laboratoire saisit les résultats, qui reviennent dans le dossier du patient." },
+        { id: 'faq-6', question: "Où trouver les rappels de vaccins et les contrôles prévus ?", answer: "Dans Suivi patients : la liste des patients à recontacter, avec le motif (rappel de vaccin, contrôle, résultat à remettre)." },
       ],
     },
     {
-      category: 'purchase-orders',
-      categoryTitle: 'Bons de commande',
+      category: "pharmacy",
+      categoryTitle: "Pharmacie et stock",
       questions: [
-        {
-          id: 'faq-8',
-          question: 'Comment créer un bon de commande ?',
-          answer:
-            'Allez dans Bons de commande > Nouveau. Sélectionnez le fournisseur, ajoutez les produits depuis le catalogue ou créez-en de nouveaux, indiquez les quantités et validez. Le numéro de commande est généré automatiquement.',
-        },
-        {
-          id: 'faq-9',
-          question: 'Peut-on modifier un bon de commande après envoi ?',
-          answer:
-            'Un bon de commande envoyé ne peut pas être modifié directement. Vous devez l\'annuler et en créer un nouveau, ou créer un bon de commande complémentaire. Seuls les brouillons sont modifiables librement.',
-        },
-        {
-          id: 'faq-10',
-          question: 'Comment réceptionner une commande ?',
-          answer:
-            'Ouvrez le bon de commande et cliquez sur "Réceptionner". Vous pouvez faire une réception complète (toutes les quantités) ou partielle. Les stocks sont mis à jour automatiquement si la gestion de stock est activée pour les produits.',
-        },
-        {
-          id: 'faq-11',
-          question: 'Peut-on envoyer le bon de commande par email au fournisseur ?',
-          answer:
-            'Oui, lors de l\'enregistrement du bon de commande, vous pouvez choisir "Enregistrer et envoyer". Un email avec le PDF du bon de commande sera envoyé automatiquement au fournisseur.',
-        },
+        { id: 'faq-7', question: "Comment sont gérées les dates de péremption ?", answer: "Chaque entrée en stock est un lot avec sa date de péremption. À la dispensation, le lot qui expire en premier est proposé. Les lots proches de la péremption sont signalés dans Stock et lots." },
+        { id: 'faq-8', question: "Où modifier le prix d'une consultation ?", answer: "Les prix des consultations et des actes ne sont pas du stock : ils se trouvent dans Facturation > Tarifs des actes." },
       ],
     },
     {
-      category: 'invoices',
-      categoryTitle: 'Factures',
+      category: "billing",
+      categoryTitle: "Facturation et caisse",
       questions: [
-        {
-          id: 'faq-12',
-          question: 'Comment créer une facture ?',
-          answer:
-            'Vous pouvez créer une facture depuis un bon de commande reçu (méthode recommandée) ou manuellement depuis le module Factures. L\'assistant IA permet également d\'importer automatiquement des factures PDF.',
-        },
-        {
-          id: 'faq-13',
-          question: 'Comment importer des factures avec l\'IA ?',
-          answer:
-            'Allez dans l\'Assistant IA, glissez-déposez vos PDFs de factures. L\'IA extrait automatiquement toutes les informations (numéro, dates, fournisseur, lignes, montants). Vérifiez les données et validez pour créer les factures.',
-        },
-        {
-          id: 'faq-14',
-          question: 'Comment enregistrer un paiement ?',
-          answer:
-            'Ouvrez la facture, cliquez sur "Enregistrer un paiement", indiquez la date, le montant, le mode de paiement et la référence. Vous pouvez faire des paiements partiels. Le solde restant est calculé automatiquement.',
-        },
-        {
-          id: 'faq-15',
-          question: 'Peut-on gérer les relances de paiement ?',
-          answer:
-            'Oui, les factures en retard apparaissent en rouge dans la liste. Vous pouvez envoyer des emails de relance directement depuis la fiche facture. L\'historique des relances est conservé.',
-        },
+        { id: 'faq-9', question: "Comment encaisser un paiement Mobile Money ?", answer: "Ouvrez la facture, cliquez sur Encaisser, choisissez Mobile Money, puis l'opérateur (MTN MoMo ou Orange Money) et saisissez le numéro de transaction reçu par SMS. Ce numéro est obligatoire et figure sur le reçu." },
+        { id: 'faq-10', question: "Un patient ne peut payer qu'une partie : que faire ?", answer: "Enregistrez le montant reçu comme acompte. La facture passe à « Acompte versé » et le reste dû apparaît dans À encaisser et dans Soldes patients." },
+        { id: 'faq-11', question: "Comment faire la clôture de caisse ?", answer: "L'onglet Caisse du jour de la page Facturation donne le total des espèces, du Mobile Money et le total encaissé de la journée." },
+        { id: 'faq-12', question: "Pourquoi les montants n'ont pas de centimes ?", answer: "Le franc CFA (FCFA) ne s'utilise pas avec des centimes : tous les montants sont arrondis au franc." },
       ],
     },
     {
-      category: 'products',
-      categoryTitle: 'Produits',
+      category: "settings",
+      categoryTitle: "Paramètres et comptes",
       questions: [
-        {
-          id: 'faq-16',
-          question: 'Comment ajouter un produit au catalogue ?',
-          answer:
-            'Module Produits > Nouveau produit. Remplissez les informations de base (nom, référence, prix), choisissez la catégorie, ajoutez une image et les fournisseurs. Vous pouvez activer la gestion de stock si c\'est un produit physique.',
-        },
-        {
-          id: 'faq-17',
-          question: 'Comment gérer les stocks ?',
-          answer:
-            'Activez la gestion de stock dans la fiche produit. Définissez un stock minimum pour recevoir des alertes. Les stocks se mettent à jour automatiquement lors des réceptions et ventes. Vous pouvez faire des ajustements manuels et des inventaires.',
-        },
-        {
-          id: 'faq-18',
-          question: 'Peut-on avoir plusieurs fournisseurs pour un même produit ?',
-          answer:
-            'Oui, dans la fiche produit, section "Fournisseurs", vous pouvez ajouter plusieurs fournisseurs avec un prix différent pour chacun. Cela vous permet de comparer et choisir le meilleur prix lors de la création d\'un bon de commande.',
-        },
-        {
-          id: 'faq-19',
-          question: 'Comment importer un catalogue de produits ?',
-          answer:
-            'Module Produits > Importer. Téléchargez le modèle Excel fourni, remplissez-le avec vos données (nom, référence, prix, catégorie, etc.) et importez le fichier. Le système vérifie les données avant import.',
-        },
+        { id: 'faq-13', question: "Comment ajouter un membre du personnel ?", answer: "Un administrateur ouvre Utilisateurs et rôles, clique sur Nouvel utilisateur, saisit le nom et l'e-mail et choisit le rôle : les modules adaptés au rôle sont sélectionnés automatiquement." },
+        { id: 'faq-14', question: "Qui peut voir le chiffre d'affaires et la comptabilité ?", answer: "Le chiffre d'affaires et les analyses sont réservés aux comptes autorisés (administrateurs, comptables). La comptabilité est réservée aux administrateurs et aux comptables." },
+        { id: 'faq-15', question: "Comment signaler un problème ?", answer: "Cliquez sur Signaler un problème dans la barre d'en-tête. Vous suivez ensuite votre demande dans Support." },
       ],
     },
     {
-      category: 'settings',
-      categoryTitle: 'Paramètres',
+      category: "technical",
+      categoryTitle: "Technique",
       questions: [
-        {
-          id: 'faq-20',
-          question: 'Comment ajouter un utilisateur ?',
-          answer:
-            'Paramètres > Utilisateurs > Inviter un utilisateur. Entrez l\'email, le nom et choisissez le rôle (Administrateur, Manager, Utilisateur, Lecture seule). L\'utilisateur reçoit un email d\'invitation pour créer son compte.',
-        },
-        {
-          id: 'faq-21',
-          question: 'Quels sont les différents rôles ?',
-          answer:
-            'Administrateur : accès complet. Manager : gestion des données sans accès aux paramètres. Utilisateur : consultation et création limitée. Lecture seule : consultation uniquement. Vous pouvez aussi créer des rôles personnalisés.',
-        },
-        {
-          id: 'faq-22',
-          question: 'Comment personnaliser la numérotation ?',
-          answer:
-            'Paramètres > Entreprise > Numérotation. Définissez le format pour les factures, devis, bons de commande, etc. Utilisez les variables {YYYY}, {MM}, {N} pour créer votre format personnalisé (ex: FAC-2024-0001).',
-        },
-        {
-          id: 'faq-23',
-          question: 'Comment activer/désactiver un module ?',
-          answer:
-            'Paramètres > Modules. Activez ou désactivez les modules selon vos besoins (Fournisseurs, Clients, E-Sourcing, etc.). L\'activation dépend de votre formule d\'abonnement.',
-        },
-      ],
-    },
-    {
-      category: 'technical',
-      categoryTitle: 'Technique',
-      questions: [
-        {
-          id: 'faq-24',
-          question: 'Est-ce que mes données sont sécurisées ?',
-          answer:
-            'Oui, vos données sont hébergées sur des serveurs sécurisés avec chiffrement. Nous effectuons des sauvegardes quotidiennes automatiques. L\'accès est protégé par authentification forte et vous pouvez activer la 2FA.',
-        },
-        {
-          id: 'faq-25',
-          question: 'Puis-je exporter mes données ?',
-          answer:
-            'Oui, vous pouvez exporter vos données à tout moment en Excel ou CSV depuis chaque module. Les factures et bons de commande peuvent être exportés en PDF. Une exportation complète est disponible dans les paramètres.',
-        },
-        {
-          id: 'faq-26',
-          question: 'Y a-t-il une application mobile ?',
-          answer:
-            'Le système CSJ est une application web responsive qui fonctionne parfaitement sur mobile et tablette. Vous pouvez l\'installer comme application (PWA) sur votre téléphone pour un accès rapide.',
-        },
-        {
-          id: 'faq-27',
-          question: 'Puis-je intégrer le système CSJ avec d\'autres outils ?',
-          answer:
-            'Oui, le système CSJ propose une API REST pour des intégrations personnalisées. Nous proposons également des connecteurs pour les logiciels comptables populaires. Contactez le support pour plus d\'informations.',
-        },
+        { id: 'faq-16', question: "Mes données sont-elles sécurisées ?", answer: "Chaque compte est personnel et protégé par mot de passe ; chaque utilisateur n'accède qu'aux modules de son rôle. Les données de l'établissement sont séparées de celles des autres établissements." },
+        { id: 'faq-17', question: "Puis-je exporter mes données ?", answer: "Oui : les listes s'exportent depuis leurs pages, et Paramètres propose un export comptable (patients, factures, paiements, produits)." },
       ],
     },
   ];
 
   const categories = [
     { id: 'all', label: 'Toutes' },
-    { id: 'general', label: 'Général' },
-    { id: 'suppliers', label: 'Fournisseurs' },
-    { id: 'purchase-orders', label: 'Bons de commande' },
-    { id: 'invoices', label: 'Factures' },
-    { id: 'products', label: 'Produits' },
-    { id: 'settings', label: 'Paramètres' },
-    { id: 'technical', label: 'Technique' },
+    { id: 'general', label: "Général" },
+    { id: 'patients', label: "Patients et soins" },
+    { id: 'pharmacy', label: "Pharmacie et stock" },
+    { id: 'billing', label: "Facturation et caisse" },
+    { id: 'settings', label: "Paramètres et comptes" },
+    { id: 'technical', label: "Technique" },
   ];
 
   // Filtrer les questions
@@ -439,7 +287,7 @@ const FAQ = () => {
         </Typography>
         <Button
           variant="contained"
-          onClick={() => window.open('mailto:support@procuregenius.com', '_blank')}
+          onClick={() => navigate('/support/my-tickets')}
         >
           {t('help:faq.contactSupport', 'Contacter le support')}
         </Button>

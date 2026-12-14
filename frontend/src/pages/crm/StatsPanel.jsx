@@ -8,6 +8,8 @@ import ProfilDepensesPanel from './ProfilDepensesPanel';
 import ParcoursPanel from './ParcoursPanel';
 import ApercuPanel from './ApercuPanel';
 import ComparaisonEquipes from './ComparaisonEquipes';
+import { formatPersonName } from '../../utils/formatters';
+import { formatCurrency } from '../../utils/currency';
 
 // Date locale au format AAAA-MM-JJ (toISOString passerait en UTC et décalerait d'un jour).
 const isoLocal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -57,7 +59,7 @@ const AVEC_STATS = ['equipe', 'patients', 'ventes', 'relances'];
 // Meilleure valeur d'une colonne : simple teinte bleue, pas de vert vif.
 const MEILLEUR = { bgcolor: 'rgba(37, 99, 235, 0.08)', color: 'primary.main', fontWeight: 700 };
 const nombre = (n) => Math.round(n || 0).toLocaleString('fr-FR');
-const fmt = (n) => (n === null || n === undefined ? '—' : `${nombre(n)} F`);
+const fmt = (n) => (n === null || n === undefined ? '—' : formatCurrency(n));
 const pc = (n) => (n === null || n === undefined ? '—' : `${n} %`);
 
 // Carte chiffre sobre : libellé, valeur ; la couleur n'est utilisée que pour un signal (vert / orange).
@@ -330,7 +332,7 @@ export default function StatsPanel({ peutVoirMontants, sections = SECTIONS_STATS
             <TableBody>
               {donnees.to_follow.map((p, i) => (
                 <TableRow key={`${p.patient_id}-${i}`}>
-                  <TableCell>{(p.name || '').toLowerCase().replace(/(^|\s)(\S)/g, (_, a, b) => a + b.toUpperCase())}</TableCell>
+                  <TableCell>{formatPersonName(p.name)}</TableCell>
                   <TableCell>{p.reason || '—'}{p.campaign ? ` · ${p.campaign}` : ''}</TableCell>
                   <TableCell align="right">il y a {p.days} j</TableCell>
                   <TableCell align="right">
@@ -401,7 +403,7 @@ export default function StatsPanel({ peutVoirMontants, sections = SECTIONS_STATS
             <TableBody>
               {donnees.referrers.map((p) => (
                 <TableRow key={p.patient_id}>
-                  <TableCell>{(p.name || '').toLowerCase().replace(/(^|\s)(\S)/g, (_, a, b) => a + b.toUpperCase())}</TableCell>
+                  <TableCell>{formatPersonName(p.name)}</TableCell>
                   <TableCell align="right"><strong>{p.referrals}</strong> patient{p.referrals > 1 ? 's' : ''} envoyé{p.referrals > 1 ? 's' : ''}</TableCell>
                   {montants && <TableCell align="right">{fmt(p.revenue_referred)} payés par eux</TableCell>}
                 </TableRow>

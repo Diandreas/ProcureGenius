@@ -14,6 +14,20 @@ import accountingAPI from '../../services/accountingAPI';
 import useCurrency from '../../hooks/useCurrency';
 import AccountingNav from './AccountingNav';
 
+// Axe des mois : « 2026-11 » -> « nov. 26 » ; axe des montants compact (« 250 k »).
+const MOIS_COURTS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const libelleMois = (m) => {
+  const r = /^(\d{4})-(\d{2})/.exec(String(m || ''));
+  return r ? `${MOIS_COURTS[Number(r[2]) - 1]} ${r[1].slice(2)}` : m;
+};
+const axeMontant = (v) => {
+  const n = Number(v) || 0;
+  if (Math.abs(n) >= 1e6) return `${(n / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} M`;
+  if (Math.abs(n) >= 1e3) return `${Math.round(n / 1e3).toLocaleString('fr-FR')} k`;
+  return n.toLocaleString('fr-FR');
+};
+
+
 const KpiCard = ({ label, value, icon, color, subtitle }) => (
   <Card elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderTop: 3, borderTopColor: color, height: '100%' }}>
     <CardContent>
@@ -124,19 +138,19 @@ export default function AccountingDashboard() {
       <Grid container spacing={2} mt={0.5} mb={3}>
         <Grid item xs={12} sm={4}>
           <Box sx={{ p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
-            <Typography variant="caption" color="text.secondary">Total Recettes</Typography>
+            <Typography variant="caption" color="text.secondary">Total des recettes</Typography>
             <Typography variant="h6" color="success.main" fontWeight={700}>{format(parseFloat(y.revenue))}</Typography>
           </Box>
         </Grid>
         <Grid item xs={12} sm={4}>
           <Box sx={{ p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
-            <Typography variant="caption" color="text.secondary">Total Charges</Typography>
+            <Typography variant="caption" color="text.secondary">Total des charges</Typography>
             <Typography variant="h6" color="error.main" fontWeight={700}>{format(parseFloat(y.expenses))}</Typography>
           </Box>
         </Grid>
         <Grid item xs={12} sm={4}>
           <Box sx={{ p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
-            <Typography variant="caption" color="text.secondary">Résultat Annuel</Typography>
+            <Typography variant="caption" color="text.secondary">Résultat annuel</Typography>
             <Typography variant="h6" fontWeight={700} color={parseFloat(y.result) >= 0 ? 'success.main' : 'error.main'}>
               {format(Math.abs(parseFloat(y.result)))}
               <Typography component="span" variant="caption" ml={1} color="text.secondary">
@@ -152,23 +166,13 @@ export default function AccountingDashboard() {
         <Typography variant="subtitle1" fontWeight={600} mb={2}>Évolution mensuelle — 12 derniers mois</Typography>
         <ResponsiveContainer width="100%" height={280}>
           <AreaChart data={chartData}>
-            <defs>
-              <linearGradient id="gradRev" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#10b981" stopOpacity={0.2} />
-                <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
-              </linearGradient>
-              <linearGradient id="gradExp" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#ef4444" stopOpacity={0.2} />
-                <stop offset="95%" stopColor="#ef4444" stopOpacity={0} />
-              </linearGradient>
-            </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-            <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-            <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => format(v)} />
+            <XAxis dataKey="month" tick={{ fontSize: 11 }} tickFormatter={libelleMois} />
+            <YAxis tick={{ fontSize: 11 }} width={64} tickFormatter={axeMontant} />
             <Tooltip content={<CustomTooltip fmt={format} />} />
             <Legend />
-            <Area type="monotone" dataKey="Recettes" stroke="#10b981" fill="url(#gradRev)" strokeWidth={2} />
-            <Area type="monotone" dataKey="Charges" stroke="#ef4444" fill="url(#gradExp)" strokeWidth={2} />
+            <Area type="monotone" dataKey="Recettes" stroke="#10b981" fill="#10b981" fillOpacity={0.08} strokeWidth={2} isAnimationActive={false} />
+            <Area type="monotone" dataKey="Charges" stroke="#ef4444" fill="#ef4444" fillOpacity={0.08} strokeWidth={2} isAnimationActive={false} />
           </AreaChart>
         </ResponsiveContainer>
       </Card>

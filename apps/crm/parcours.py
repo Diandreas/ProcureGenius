@@ -2,9 +2,9 @@
 
 Chaque facture (ni brouillon, ni annulée, ni avoir) est une ÉTAPE, datée de `created_at` comme
 le reste du logiciel. Deux niveaux de lecture :
-- « service » : le type de facture (Consultation, Laboratoire, Pro-pharmacie, Imagerie...) ;
+- « service » : le type de facture (Consultation, Laboratoire, Pharmacie, Imagerie...) ;
 - « acte »    : ce qui a été fait — le bilan (« Bilan tropical »), l'examen, le type de
-                consultation, le vaccin, l'acte de maternité. Pro-pharmacie et ventes restent groupées
+                consultation, le vaccin, l'acte de maternité. Pharmacie et ventes restent groupées
                 (les produits un à un rendraient la lecture illisible).
 
 On compte des PATIENTS, pas des factures : un patient qui enchaîne dix fois consultation -> bilan
@@ -26,7 +26,7 @@ import unicodedata
 # Service d'une facture « typée » (créée par son module).
 # Libelle unique : il sert d'etiquette ET de cle de comparaison dans les parcours.
 # Les deux doivent bouger ensemble, sinon le filtre « sans pharmacie » cesse de filtrer.
-PRO_PHARMACIE = 'Pro-pharmacie'
+PRO_PHARMACIE = 'Pharmacie'
 
 SERVICE_PAR_TYPE = {
     'healthcare_consultation': 'Consultation',

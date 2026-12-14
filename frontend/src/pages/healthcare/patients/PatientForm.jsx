@@ -22,7 +22,7 @@ import {
     Add as AddIcon,
     ExpandMore as ExpandMoreIcon
 } from '@mui/icons-material';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useSnackbar } from 'notistack';
 import patientAPI from '../../../services/patientAPI';
@@ -43,6 +43,7 @@ const PatientForm = () => {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const { id } = useParams();
+    const [searchParams] = useSearchParams();
     const { enqueueSnackbar } = useSnackbar();
 
     const isEdit = Boolean(id);
@@ -151,7 +152,9 @@ const PatientForm = () => {
                 await crmAPI.saveProvenanceAfterCreate(response.id, provenance, campagne,
                     { quartier, referred_by_id: parrain ? parrain.id : '' });
                 enqueueSnackbar(t('patients.create_success', 'Patient créé avec succès'), { variant: 'success' });
-                navigate(`/healthcare/patients/${response.id}`);
+                // Créé depuis le guichet (Nouvelle visite) : on y revient, patient pré-sélectionné
+                if (searchParams.get('next') === 'visit') navigate(`/healthcare/visits/new?patientId=${response.id}`, { replace: true });
+                else navigate(`/healthcare/patients/${response.id}`);
             }
         } catch (error) {
             console.error('Error saving patient:', error);
@@ -180,7 +183,7 @@ const PatientForm = () => {
                         {t('common.back', 'Retour')}
                     </Button>
                     <Typography variant="h4" component="h1" sx={{ fontWeight: 600 }}>
-                        {isEdit ? t('patients.edit', 'Modifier Patient') : t('patients.new', 'Nouveau Patient')}
+                        {isEdit ? t('patients.edit', 'Modifier le patient') : t('patients.new', 'Nouveau patient')}
                     </Typography>
                     {!isEdit && (
                         <Typography variant="body2" color="text.secondary">
@@ -203,7 +206,7 @@ const PatientForm = () => {
 
             <Card sx={{ borderRadius: 1.5, mb: 3 }}>
                 <CardContent sx={{ p: 4 }}>
-                    <Typography variant="h6" gutterBottom color="primary">Information Personnelle</Typography>
+                    <Typography variant="h6" gutterBottom color="primary">Informations personnelles</Typography>
                     <Divider sx={{ mb: 3 }} />
 
                     <Grid container spacing={3}>
@@ -222,7 +225,7 @@ const PatientForm = () => {
                         <Grid item xs={12} sm={6}>
                             <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="fr">
                                 <DatePicker
-                                    label={t('patients.dob', 'Date de Naissance')}
+                                    label={t('patients.dob', 'Date de naissance')}
                                     value={formData.date_of_birth ? dayjs(formData.date_of_birth) : null}
                                     onChange={handleDateChange}
                                     slotProps={{
@@ -254,7 +257,7 @@ const PatientForm = () => {
                             <TextField
                                 select
                                 fullWidth
-                                label="Situation Matrimoniale"
+                                label="Situation matrimoniale"
                                 name="marital_status"
                                 value={formData.marital_status}
                                 onChange={handleChange}
@@ -332,7 +335,7 @@ const PatientForm = () => {
                                         onChange={(e) => setFormData(prev => ({ ...prev, has_privilege_card: e.target.checked }))}
                                     />
                                 }
-                                label="Carte Privilège"
+                                label="Carte privilège"
                             />
                         </Grid>
                         {formData.has_privilege_card && (
@@ -385,7 +388,7 @@ const PatientForm = () => {
                             sx={{ px: 0 }}
                         >
                             <Typography variant="h6" color="primary">
-                                {t('patients.medical_info_optional', 'Information Médicale (Optionnel)')}
+                                {t('patients.medical_info_optional', 'Informations médicales (facultatif)')}
                             </Typography>
                         </AccordionSummary>
                         <AccordionDetails sx={{ px: 0, pb: 2 }}>
@@ -394,7 +397,7 @@ const PatientForm = () => {
                                     <TextField
                                         select
                                         fullWidth
-                                        label={t('patients.blood_type', 'Groupe Sanguin')}
+                                        label={t('patients.blood_type', 'Groupe sanguin')}
                                         name="blood_type"
                                         value={formData.blood_type}
                                         onChange={handleChange}

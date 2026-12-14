@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 import React, { useState, useEffect } from 'react';
 import {
     Box, Button, Card, CardContent, Grid, TextField, Typography, Table, TableBody,
@@ -11,6 +12,7 @@ import {
 import { useSnackbar } from 'notistack';
 import vaccinationAPI from '../../../services/vaccinationAPI';
 import { StatusChip, EmptyState } from '../../../components/healthcare/HealthUI';
+import { formatCurrency } from '../../../utils/formatters';
 
 const TARGET_POPULATION_OPTIONS = [
     { value: 'child', label: 'Enfant (PEV)' },
@@ -28,6 +30,7 @@ const EMPTY_VACCINE = {
 
 const VaccineTypeCatalog = () => {
     const { enqueueSnackbar } = useSnackbar();
+    const navigate = useNavigate();
 
     const [loading, setLoading] = useState(false);
     const [vaccineTypes, setVaccineTypes] = useState([]);
@@ -146,9 +149,13 @@ const VaccineTypeCatalog = () => {
 
     return (
         <Box sx={{ p: 3 }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 3, alignItems: 'center' }}>
-                <Typography variant="h5" fontWeight={600}>Catalogue des vaccins</Typography>
-                <Button variant="contained" startIcon={<AddIcon />} onClick={openCreateForm}>Nouveau Vaccin</Button>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 3, alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                <Box>
+                    <Button size="small" onClick={() => navigate('/healthcare/vaccination')} sx={{ mb: 0.5, px: 0 }}>← Vaccination</Button>
+                    <Typography variant="h5" fontWeight={600}>Catalogue des vaccins</Typography>
+                    <Typography variant="body2" color="text.secondary">Paramétrage : vaccins proposés, prix et schémas de doses</Typography>
+                </Box>
+                <Button variant="contained" startIcon={<AddIcon />} onClick={openCreateForm}>Nouveau vaccin</Button>
             </Box>
 
             <Card sx={{ mb: 3 }}>
@@ -192,7 +199,7 @@ const VaccineTypeCatalog = () => {
                                 <TableCell>{vaccine.name}</TableCell>
                                 <TableCell><Chip label={vaccine.target_population_display} size="small" variant="outlined" /></TableCell>
                                 <TableCell>{vaccine.category_name || '—'}</TableCell>
-                                <TableCell>{vaccine.is_billable ? `${vaccine.price} FCFA` : 'Gratuit'}</TableCell>
+                                <TableCell>{vaccine.is_billable ? `${formatCurrency(vaccine.price)}` : 'Gratuit'}</TableCell>
                                 <TableCell>
                                     <StatusChip label={vaccine.is_active ? 'Actif' : 'Inactif'} tone={vaccine.is_active ? 'success' : 'neutral'} dot />
                                 </TableCell>
@@ -257,7 +264,7 @@ const VaccineTypeCatalog = () => {
                         </Grid>
                         {formData.is_billable && (
                             <Grid item xs={6}>
-                                <TextField fullWidth type="number" label="Prix (XAF) *" value={formData.price}
+                                <TextField fullWidth type="number" label="Prix (FCFA) *" value={formData.price}
                                     onChange={(e) => setFormData(prev => ({ ...prev, price: e.target.value }))} />
                             </Grid>
                         )}

@@ -206,6 +206,38 @@ class PatientVisitDetailView(generics.RetrieveUpdateDestroyAPIView):
             organization=self.request.user.organization
         ).select_related('patient', 'assigned_doctor', 'registered_by')
 
+    # Constantes prises à l'accueil (vitals_*) -> champs de la consultation liée
+    VITALS_VERS_CONSULTATION = {
+        'vitals_weight': 'weight', 'vitals_height': 'height',
+        'vitals_temperature': 'temperature', 'vitals_systolic': 'blood_pressure_systolic',
+        'vitals_diastolic': 'blood_pressure_diastolic', 'vitals_blood_glucose': 'blood_glucose',
+        'vitals_spo2': 'oxygen_saturation', 'vitals_heart_rate': 'heart_rate',
+        'vitals_respiratory_rate': 'respiratory_rate',
+    }
+
+    def perform_update(self, serializer):
+        visit = serializer.save()
+        # Une seule étape pour le patient : la consultation liée suit la visite
+        if visit.status == 'waiting_consultation' and Consultation:
+            valeurs = {}
+            for cle, champ in self.VITALS_VERS_CONSULTATION.items():
+                v = self.request.data.get(cle)
+                if v not in (None, ''):
+                    valeurs[champ] = v
+            for consultation in Consultation.objects.filter(visit=visit, status__in=['waiting', 'vitals_pending']):
+                for champ, v in valeurs.items():
+                    setattr(consultation, champ, v)
+                consultation.status = 'ready_for_doctor'
+                consultation.vitals_taken_by = self.request.user
+                consultation.vitals_taken_at = timezone.now()
+                try:
+                    consultation.save()
+                except Exception:
+                    # valeur de constante invalide : on fait au moins avancer l'étape
+                    Consultation.objects.filter(pk=consultation.pk).update(
+                        status='ready_for_doctor', vitals_taken_by=self.request.user,
+                        vitals_taken_at=timezone.now())
+
 
 class CheckInView(APIView):
     """
@@ -259,10 +291,24 @@ class CheckInView(APIView):
             status='registered'
         )
 
-        # If consultation, move to waiting_consultation
-        if visit.visit_type == 'consultation':
-            visit.status = 'waiting_consultation'
-            visit.save()
+        # Visite médicale : une consultation liée est ouverte tout de suite, pour que le
+        # patient apparaisse dans la salle d'attente du médecin. La visite reste
+        # « Enregistré » jusqu'à la prise des constantes (puis « Attente médecin »).
+        if visit.visit_type in ['consultation', 'emergency'] and Consultation:
+            try:
+                Consultation.objects.create(
+                    organization=request.user.organization,
+                    patient=patient,
+                    visit=visit,
+                    doctor=assigned_doctor,
+                    created_by=request.user,
+                    status='waiting',
+                    consultation_date=timezone.now(),
+                    chief_complaint=visit.chief_complaint,
+                )
+            except Exception as e:
+                import logging
+                logging.getLogger(__name__).error(f"Error creating consultation for visit: {e}")
 
         # Auto-create consultation for follow-up visits
         if visit.visit_type in ['follow_up', 'follow_up_exam']:
@@ -282,7 +328,6 @@ class CheckInView(APIView):
 
                     # Add note indicating this is an auto-created follow-up consultation
                     visit.notes = f"{visit.notes}\n[Consultation de suivi créée automatiquement - {consultation.consultation_number}]".strip()
-                    visit.status = 'waiting_consultation'
                     visit.save()
                 except Exception as e:
                     # Log error but don't fail the visit creation
@@ -345,7 +390,7 @@ class TodayVisitsView(APIView):
     permission_classes = [IsAuthenticated]
     
     def get(self, request):
-        today = timezone.now().date()
+        today = timezone.localdate()
         visits = PatientVisit.objects.filter(
             organization=request.user.organization,
             arrived_at__date=today
@@ -363,8 +408,16 @@ class TodayVisitsView(APIView):
         }
         
         # Get active visits list
-        active_visits = visits.exclude(status__in=['completed', 'cancelled', 'no_show'])
+        # File d'attente : urgences d'abord, puis par ordre d'arrivée
+        from django.db.models import Case, When, IntegerField
+        rang_priorite = Case(
+            When(priority='emergency', then=0), When(priority='urgent', then=1),
+            default=2, output_field=IntegerField())
+        active_visits = visits.exclude(status__in=['completed', 'cancelled', 'no_show']) \
+            .annotate(rang_priorite=rang_priorite).order_by('rang_priorite', 'arrived_at')
         result['active_visits'] = PatientVisitListSerializer(active_visits, many=True).data
+        finished = visits.filter(status__in=['completed', 'cancelled', 'no_show']).order_by('-arrived_at')
+        result['completed_visits'] = PatientVisitListSerializer(finished, many=True).data
         
         return Response(result)
 

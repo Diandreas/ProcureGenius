@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Box, Chip, Stack, Typography, useTheme } from '@mui/material';
+import { formatCurrency } from '../../utils/currency';
 
 /**
  * Schéma du circuit des actions : colonne 1 = 1re action du patient, colonne 2 = la suivante, etc.
@@ -17,7 +18,7 @@ const court = (n) => {
   if (n >= 1e3) return `${Math.round(n / 1e3)} k F`;
   return `${Math.round(n)} F`;
 };
-const plein = (n) => `${Math.round(n || 0).toLocaleString('fr-FR')} F`;
+const plein = (n) => formatCurrency(n || 0);
 
 const L = 980;          // largeur logique (viewBox)
 const HAUT = 340;       // hauteur de la colonne la plus pleine

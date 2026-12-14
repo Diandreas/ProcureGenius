@@ -37,33 +37,44 @@ export const getCurrencySymbol = (currencyCode) => {
   return CURRENCY_SYMBOLS[currencyCode] || currencyCode;
 };
 
+// Devises sans centimes : le FCFA s'affiche toujours sans décimales.
+export const ZERO_DECIMAL_CURRENCIES = ['XAF', 'XOF', 'JPY', 'KRW', 'GNF', 'RWF'];
+const NBSP = '\u00A0'; // espace insécable entre le montant et le symbole
+
 /**
- * Formate un montant avec le symbole de la devise
- * @param {number} amount - Montant à formater
- * @param {string} currencyCode - Code de la devise
- * @param {number} decimals - Nombre de décimales (défaut: 2)
- * @returns {string} Montant formaté avec symbole
+ * Format de nombre unique de l'application : séparateur de milliers = espace
+ * insécable, virgule décimale (fr-FR). Ex. formatNumber(70.1, 1) → « 70,1 ».
  */
-export const formatCurrency = (amount, currencyCode = 'CAD', decimals = 2) => {
-  if (amount === null || amount === undefined || isNaN(amount)) {
-    return '-';
-  }
-
-  const symbol = getCurrencySymbol(currencyCode);
-  const position = CURRENCY_POSITION[currencyCode] || 'before';
-
-  // Formater le nombre avec séparateurs de milliers
-  const formattedAmount = Number(amount).toLocaleString('fr-CA', {
-    minimumFractionDigits: decimals,
+export const formatNumber = (value, decimals = 0, { minDecimals } = {}) => {
+  if (value === null || value === undefined || value === '') return '-';
+  const n = typeof value === 'string' ? parseFloat(value) : Number(value);
+  if (Number.isNaN(n)) return '-';
+  // fr-FR sépare les milliers par une espace fine (U+202F), presque invisible avec
+  // la police de l'application : on la remplace par une espace insécable normale.
+  return n.toLocaleString('fr-FR', {
+    minimumFractionDigits: minDecimals ?? decimals,
     maximumFractionDigits: decimals,
-  });
+  }).replace(/\u202F/g, NBSP);
+};
 
-  // Placer le symbole avant ou après
-  if (position === 'after') {
-    return `${formattedAmount} ${symbol}`;
-  } else {
-    return `${symbol} ${formattedAmount}`;
-  }
+/**
+ * Formate un montant avec le symbole de la devise.
+ * Une seule règle pour toute l'application : « 1 500 FCFA » (0 décimale pour
+ * le FCFA, espace insécable avant le symbole).
+ * @param {number} amount - Montant à formater
+ * @param {string} currencyCode - Code de la devise (XAF par défaut)
+ * @param {number} decimals - Décimales pour les devises à centimes (défaut : 2)
+ */
+export const formatCurrency = (amount, currencyCode = 'XAF', decimals = 2) => {
+  if (amount === null || amount === undefined || amount === '') amount = 0;
+  const n = typeof amount === 'string' ? parseFloat(amount) : Number(amount);
+  if (Number.isNaN(n)) return '-';
+  const code = (currencyCode || 'XAF').toUpperCase();
+  const digits = ZERO_DECIMAL_CURRENCIES.includes(code) ? 0 : decimals;
+  const symbol = getCurrencySymbol(code);
+  const position = CURRENCY_POSITION[code] || 'before';
+  const formattedAmount = formatNumber(n, digits);
+  return position === 'after' ? `${formattedAmount}${NBSP}${symbol}` : `${symbol}${NBSP}${formattedAmount}`;
 };
 
 /**
@@ -72,7 +83,7 @@ export const formatCurrency = (amount, currencyCode = 'CAD', decimals = 2) => {
  * @param {string} currencyCode - Code de la devise
  * @returns {string} Montant formaté de manière compacte
  */
-export const formatCurrencyCompact = (amount, currencyCode = 'CAD') => {
+export const formatCurrencyCompact = (amount, currencyCode = 'XAF') => {
   if (amount === null || amount === undefined || isNaN(amount)) {
     return '-';
   }
@@ -82,17 +93,17 @@ export const formatCurrencyCompact = (amount, currencyCode = 'CAD') => {
 
   let formattedAmount;
   if (amount >= 1000000) {
-    formattedAmount = (amount / 1000000).toFixed(1) + 'M';
+    formattedAmount = formatNumber(amount / 1000000, 1) + '\u00A0M';
   } else if (amount >= 1000) {
-    formattedAmount = (amount / 1000).toFixed(1) + 'K';
+    formattedAmount = formatNumber(amount / 1000, 1) + '\u00A0k';
   } else {
-    formattedAmount = amount.toFixed(0);
+    formattedAmount = formatNumber(amount, 0);
   }
 
   if (position === 'after') {
-    return `${formattedAmount} ${symbol}`;
+    return `${formattedAmount}${NBSP}${symbol}`;
   } else {
-    return `${symbol} ${formattedAmount}`;
+    return `${symbol}${NBSP}${formattedAmount}`;
   }
 };
 

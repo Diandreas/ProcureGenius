@@ -31,6 +31,8 @@ import {
   DialogContent,
   DialogActions,
   Divider,
+  Tabs,
+  Tab,
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import {
@@ -38,6 +40,7 @@ import {
   FilterList,
   Receipt,
   Business,
+  PersonOutline,
   Person,
   AttachMoney,
   TrendingUp,
@@ -55,11 +58,17 @@ import { useSnackbar } from 'notistack';
 import { fetchInvoices } from '../../store/slices/invoicesSlice';
 import { formatDate, formatTime } from '../../utils/formatters';
 import useCurrency from '../../hooks/useCurrency';
+import useCurrentUser from '../../hooks/useCurrentUser';
+import { joursImpayee, getInvoiceStatusLabel, getInvoiceStatusColor } from '../../utils/formatters';
 import AnniversairesDuJour from '../../components/crm/AnniversairesDuJour';
 import EmptyState from '../../components/EmptyState';
 import LoadingState from '../../components/LoadingState';
 import ErrorState from '../../components/ErrorState';
 import { generateInvoicesBulkReport, downloadPDF, openPDFInNewTab } from '../../services/pdfReportService';
+
+// Reste dû d'une facture ; une facture à 0 FCFA (ex. dispensation gratuite) n'est pas « à encaisser ».
+const resteDu = (i) => parseFloat(i.balance_due ?? i.total_amount) || 0;
+const estAEncaisser = (i) => !['paid', 'cancelled', 'draft'].includes(i.status) && resteDu(i) > 0;
 
 function Invoices() {
   const { t } = useTranslation(['invoices', 'common']);
@@ -88,6 +97,10 @@ function Invoices() {
   const parseLocalDate = (str) => { const [y, m, d] = str.split('-').map(Number); return new Date(y, m - 1, d); };
   const getTodayStr = () => toLocalDateStr(new Date());
 
+  const { user: currentUser } = useCurrentUser();
+  // Deux onglets : « À encaisser » (par défaut pour l'accueil et la caisse) et « Caisse du jour ».
+  const vueParDefaut = ['receptionist', 'accountant'].includes(currentUser?.role) ? 'a-encaisser' : 'jour';
+  const vue = searchParams.get('vue') || vueParDefaut;
   const searchTerm = searchParams.get('search') || '';
   const statusFilter = searchParams.get('status') || '';
   const startDate = searchParams.get('startDate') || getTodayStr();
@@ -216,6 +229,8 @@ function Invoices() {
 
     const matchesStatus = !statusFilter || invoice.status === statusFilter;
 
+    const matchesVue = vue !== 'a-encaisser' || estAEncaisser(invoice);
+
     const matchesQuick = !quickFilter || (() => {
       if (quickFilter === 'paid') return invoice.status === 'paid';
       if (quickFilter === 'cancelled') return invoice.status === 'cancelled';
@@ -227,7 +242,7 @@ function Invoices() {
       // Les factures impayées peuvent dater de n'importe quel jour : la liste les
       // affiche toutes, indépendamment de la plage de date sélectionnée (qui ne
       // sert plus qu'aux statistiques du jour dans ce mode).
-      if (quickFilter === 'unpaid') return true;
+      if (quickFilter === 'unpaid' || vue === 'a-encaisser') return true;
       const createdAt = invoice.created_at ? invoice.created_at.split('T')[0] : null;
       if (!createdAt) return true;
       if (startDate && createdAt < startDate) return false;
@@ -235,29 +250,22 @@ function Invoices() {
       return true;
     })();
 
-    return matchesSearch && matchesStatus && matchesQuick && matchesDate;
-  });
+    return matchesSearch && matchesStatus && matchesQuick && matchesDate && matchesVue;
+  }).sort((a, b) => (vue === 'a-encaisser'
+    // À encaisser : les plus anciennes d'abord (ce sont elles qu'il faut relancer)
+    ? (a.created_at || '').localeCompare(b.created_at || '')
+    : 0));
 
-  const getStatusColor = (status) => {
-    const colors = {
-      draft: 'default',
-      sent: 'info',
-      paid: 'success',
-      overdue: 'error',
-      cancelled: 'error'
-    };
-    return colors[status] || 'default';
-  };
-
-  const getStatusLabel = (status) => {
-    const labels = {
-      draft: t('invoices:status.draft'),
-      sent: t('invoices:status.sent'),
-      paid: t('invoices:status.paid'),
-      overdue: t('invoices:status.overdue'),
-      cancelled: t('invoices:status.cancelled')
-    };
-    return labels[status] || status;
+  const getStatusColor = (status, invoice) => (invoice && status !== 'paid' && status !== 'cancelled' && resteDu(invoice) <= 0 ? 'default' : getInvoiceStatusColor(status));
+  // Facture patient au comptant : pas d'échéance à 30 jours, on compte depuis quand elle est impayée.
+  const getStatusLabel = (status, invoice) => {
+    if (invoice && ['sent', 'overdue', 'partially_paid'].includes(status) && resteDu(invoice) <= 0) return 'Rien à encaisser';
+    if (invoice && (status === 'sent' || status === 'overdue' || status === 'partially_paid')) {
+      const j = joursImpayee(invoice);
+      const base = status === 'partially_paid' || (invoice.payments || []).some((p) => p.status === 'success') ? 'Acompte versé' : 'Impayée';
+      return j > 0 ? `${base} depuis ${j} j` : `${base} aujourd'hui`;
+    }
+    return getInvoiceStatusLabel(status);
   };
 
   // Statistiques
@@ -314,7 +322,7 @@ function Invoices() {
     .reduce((sum, c) => sum + c.amount, 0);
 
   // Factures non soldées (impayées ou partiellement payées), toutes périodes confondues
-  const unpaidInvoices = invoices.filter(i => i.status !== 'paid' && i.status !== 'cancelled');
+  const unpaidInvoices = invoices.filter(estAEncaisser);
   const unpaidCount = unpaidInvoices.length;
   const unpaidTotal = unpaidInvoices.reduce(
     (sum, i) => sum + (parseFloat(i.balance_due ?? i.total_amount) || 0), 0
@@ -330,12 +338,7 @@ function Invoices() {
     // ── VUE MOBILE : ligne compacte ──────────────────────────────────────────
     if (isMobile) {
       return (
-        <motion.div
-          initial={{ opacity: 0, x: -12 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.25, delay: Math.min(index * 0.03, 0.3) }}
-        >
+        <motion.div initial={false}>
           <Box
             onClick={() => navigate(`/invoices/${invoice.id}`)}
             sx={{
@@ -344,11 +347,11 @@ function Invoices() {
               gap: 1.5,
               px: 1.5,
               py: 1.25,
-              borderRadius: 2.5,
+              borderRadius: 1.5,
               mb: 1,
               cursor: 'pointer',
-              background: theme => theme.palette.background.paper,
-              boxShadow: '0 1px 6px rgba(0,0,0,0.07)',
+              bgcolor: 'background.paper',
+              border: '1px solid', borderColor: 'divider',
               borderLeft: `4px solid ${statusColor}`,
               transition: 'all 0.2s',
               '&:active': { transform: 'scale(0.98)', opacity: 0.9 },
@@ -375,16 +378,17 @@ function Invoices() {
                 {invoice.title}
               </Typography>
               <Chip
-                label={getStatusLabel(invoice.status)}
+                // Carte étroite : « Impayée · 55 j » (sinon le nombre de jours est coupé)
+                label={getStatusLabel(invoice.status, invoice).replace(' depuis ', ' · ')}
                 size="small"
-                color={getStatusColor(invoice.status)}
+                color={getStatusColor(invoice.status, invoice)}
                 sx={{ fontSize: '0.6rem', height: 16, mt: 0.3, '& .MuiChip-label': { px: 0.75 } }}
               />
             </Box>
 
             {/* Colonne droite : montant */}
             <Box sx={{ flex: '0 0 auto', textAlign: 'right' }}>
-              <Typography variant="body2" fontWeight={800} color="success.main" sx={{ fontSize: '0.85rem', whiteSpace: 'nowrap' }}>
+              <Typography variant="body2" fontWeight={600} sx={{ fontSize: '0.85rem', whiteSpace: 'nowrap' }}>
                 {formatCurrency(invoice.total_amount)}
               </Typography>
               {invoice.payment_method === 'mobile_money' && (
@@ -401,58 +405,13 @@ function Invoices() {
 
     // ── VUE DESKTOP : card existante ─────────────────────────────────────────
     return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.9 }}
-        transition={{
-          duration: 0.4,
-          delay: index * 0.05,
-          ease: [0.6, 0.05, 0.01, 0.9]
-        }}
-        whileHover={{
-          boxShadow: `0 20px 60px ${alpha(statusColor, 0.2)}`
-        }}
-        style={{ height: '100%' }}
-      >
+      <motion.div initial={false} style={{ height: '100%' }}>
         <Card
           onClick={() => navigate(`/invoices/${invoice.id}`)}
-          sx={{
-            cursor: 'pointer',
-            height: '100%',
-            borderRadius: 3,
-            background: theme => `linear-gradient(145deg,
-              ${alpha(theme.palette.background.paper, 0.95)} 0%,
-              ${alpha(statusColor, 0.03)} 50%,
-              ${alpha(theme.palette.background.paper, 0.95)} 100%)`,
-            boxShadow: theme => `0 4px 20px ${alpha(statusColor, 0.08)}, 0 2px 8px ${alpha(theme.palette.common.black, 0.04)}`,
-            backdropFilter: 'blur(20px)',
-            position: 'relative',
-            overflow: 'hidden',
-            transition: 'box-shadow 0.3s ease',
-            '&::before': {
-              content: '""',
-              position: 'absolute',
-              top: 0, left: 0, right: 0,
-              height: 4,
-              background: `linear-gradient(90deg, ${statusColor}, ${alpha(statusColor, 0.5)})`,
-              borderRadius: '3px 3px 0 0',
-              boxShadow: `0 2px 8px ${alpha(statusColor, 0.3)}`
-            },
-            '&::after': {
-              content: '""',
-              position: 'absolute',
-              top: 0, left: 0, right: 0, bottom: 0,
-              background: `radial-gradient(circle at top right, ${alpha(statusColor, 0.05)} 0%, transparent 70%)`,
-              pointerEvents: 'none'
-            }
-          }}
+          sx={{ cursor: 'pointer', height: '100%', borderLeft: `3px solid ${statusColor}`, '&:hover': { borderColor: 'primary.main' } }}
         >
           <CardContent sx={{ p: 2 }}>
             <Box sx={{ display: 'flex', gap: 1.5, mb: 1.5 }}>
-              <Avatar sx={{ width: 56, height: 56, bgcolor: 'primary.main', borderRadius: 2, boxShadow: 2 }}>
-                <Receipt />
-              </Avatar>
               <Box sx={{ flex: 1, minWidth: 0 }}>
                 <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 0.5, color: 'primary.main', fontSize: '0.95rem' }}>
                   {invoice.invoice_number}
@@ -463,8 +422,8 @@ function Invoices() {
               </Box>
             </Box>
 
-            <Box sx={{ bgcolor: theme => theme.palette.mode === 'dark' ? 'rgba(52,211,153,0.1)' : 'rgba(16,185,129,0.08)', borderRadius: 1, p: 1, mb: 1.5, textAlign: 'center' }}>
-              <Typography variant="h6" color="success.main" sx={{ fontWeight: 700, fontSize: '1.25rem' }}>
+            <Box sx={{ mb: 1.5 }}>
+              <Typography sx={{ fontWeight: 600, fontSize: '1.25rem' }}>
                 {formatCurrency(invoice.total_amount)}
               </Typography>
             </Box>
@@ -472,7 +431,7 @@ function Invoices() {
             <Stack spacing={0.75}>
               {invoice.client_name && (
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                  <Business sx={{ fontSize: 16, color: 'text.secondary' }} />
+                  <PersonOutline sx={{ fontSize: 16, color: 'text.secondary' }} />
                   <Typography variant="body2" sx={{ fontSize: '0.8rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {invoice.client_name}
                   </Typography>
@@ -485,7 +444,7 @@ function Invoices() {
             </Stack>
 
             <Box sx={{ mt: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Chip label={getStatusLabel(invoice.status)} size="small" color={getStatusColor(invoice.status)} sx={{ fontSize: '0.7rem', height: 20 }} />
+              <Chip label={getStatusLabel(invoice.status, invoice)} size="small" color={getStatusColor(invoice.status, invoice)} sx={{ fontSize: '0.7rem', height: 20 }} />
             </Box>
           </CardContent>
         </Card>
@@ -513,182 +472,91 @@ function Invoices() {
       {/* Rappel : anniversaires du jour à souhaiter (Suivi patients) */}
       <AnniversairesDuJour />
 
-      {/* Header avec stats */}
+      {/* Onglets : ce qu'il reste à encaisser / la caisse du jour */}
+      <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 2 }}>
+        <Tabs value={vue} onChange={(_, v) => updateParam('vue', v)} variant={isMobile ? 'fullWidth' : 'standard'}
+          sx={{ minHeight: 40, '& .MuiTab-root': { minHeight: 40, textTransform: 'none', fontWeight: 600 } }}>
+          <Tab value="a-encaisser" label={`À encaisser (${unpaidCount})`} />
+          <Tab value="jour" label="Caisse du jour" />
+        </Tabs>
+      </Box>
+
+      {vue === 'a-encaisser' ? (
+        <Card sx={{ mb: 2 }}>
+          <CardContent sx={{ p: isMobile ? 1.5 : 2, '&:last-child': { pb: isMobile ? 1.5 : 2 } }}>
+            <Typography variant="body2" color="text.secondary">Reste à encaisser</Typography>
+            <Typography sx={{ fontSize: '1.375rem', fontWeight: 600 }}>{formatCurrency(unpaidTotal)}</Typography>
+            <Typography variant="caption" color="text.secondary">
+              {unpaidCount} facture{unpaidCount > 1 ? 's' : ''} non soldée{unpaidCount > 1 ? 's' : ''}, toutes dates confondues, de la plus ancienne à la plus récente.
+            </Typography>
+          </CardContent>
+        </Card>
+      ) : (
       <Box sx={{ mb: 3 }}>
-        <Box sx={{ mb: 2, display: 'flex', justifyContent: 'flex-end' }}>
-          <Button
-            variant={quickFilter === 'unpaid' ? 'contained' : 'outlined'}
-            color="warning"
-            startIcon={<Receipt />}
-            onClick={() => handleQuickFilterClick('unpaid')}
-            sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
-          >
-            Factures impayées {unpaidCount > 0 ? `(${unpaidCount} — ${formatCurrency(unpaidTotal)})` : ''}
-          </Button>
-        </Box>
         <Grid container spacing={isMobile ? 1.5 : 2}>
-          {/* Encaisse Card */}
+          {/* Caisse du jour */}
           <Grid item xs={12} md={8}>
-            <Card
-              sx={{
-                borderRadius: 2.5,
-                background: theme => `linear-gradient(135deg, ${alpha(theme.palette.success.main, 0.08)} 0%, ${alpha(theme.palette.success.main, 0.03)} 100%)`,
-                border: '1.5px solid',
-                borderColor: theme => alpha(theme.palette.success.main, 0.2),
-                transition: 'all 0.3s ease',
-                '&:hover': {
-                  boxShadow: theme => `0 8px 24px ${alpha(theme.palette.success.main, 0.15)}`,
-                }
-              }}
-            >
-              <CardContent sx={{ p: isMobile ? 2 : 2.5 }}>
-                <Stack spacing={2}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <AttachMoney sx={{ fontSize: 24, color: 'success.main' }} />
-                    <Typography variant="h6" fontWeight="600" color="text.primary">
-                      Encaisse
-                    </Typography>
-                  </Box>
-
-                  <Grid container spacing={2}>
-                    <Grid item xs={12} sm={4}>
-                      <Box sx={{
-                        p: 1.5,
-                        borderRadius: 1.5,
-                        bgcolor: theme => alpha(theme.palette.success.main, 0.08),
-                        border: '1px solid',
-                        borderColor: theme => alpha(theme.palette.success.main, 0.15)
-                      }}>
-                        <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.7rem', fontWeight: 500 }}>
-                          Cash
-                        </Typography>
-                        <Typography variant="h6" fontWeight="700" color="success.main" sx={{ mt: 0.5 }}>
-                          {formatCurrency(cashAmount)}
-                        </Typography>
+            <Card sx={{ height: '100%' }}>
+              <CardContent sx={{ p: isMobile ? 1.5 : 2 }}>
+                <Typography component="h3" sx={{ fontSize: '0.9375rem', fontWeight: 600, mb: 1.5 }}>
+                  Caisse {startDate === endDate ? 'du jour' : 'de la période'}
+                </Typography>
+                <Grid container spacing={1.5}>
+                  {[
+                    ['Espèces', cashAmount],
+                    ['Mobile Money', mobileAmount],
+                    ['Total encaissé', filteredPaidTotal],
+                  ].map(([libelle, montant]) => (
+                    <Grid item xs={12} sm={4} key={libelle}>
+                      <Box sx={{ p: 1.5, borderRadius: 1, border: '1px solid', borderColor: 'divider' }}>
+                        <Typography variant="body2" color="text.secondary">{libelle}</Typography>
+                        <Typography sx={{ fontSize: '1.25rem', fontWeight: 600, mt: 0.25 }}>{formatCurrency(montant)}</Typography>
                       </Box>
                     </Grid>
-
-                    <Grid item xs={12} sm={4}>
-                      <Box sx={{
-                        p: 1.5,
-                        borderRadius: 1.5,
-                        bgcolor: theme => alpha(theme.palette.info.main, 0.08),
-                        border: '1px solid',
-                        borderColor: theme => alpha(theme.palette.info.main, 0.15)
-                      }}>
-                        <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.7rem', fontWeight: 500 }}>
-                          Mobile Money
-                        </Typography>
-                        <Typography variant="h6" fontWeight="700" color="info.main" sx={{ mt: 0.5 }}>
-                          {formatCurrency(mobileAmount)}
-                        </Typography>
-                      </Box>
-                    </Grid>
-
-                    <Grid item xs={12} sm={4}>
-                      <Box sx={{
-                        p: 1.5,
-                        borderRadius: 1.5,
-                        bgcolor: theme => alpha(theme.palette.primary.main, 0.08),
-                        border: '1px solid',
-                        borderColor: theme => alpha(theme.palette.primary.main, 0.15)
-                      }}>
-                        <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.7rem', fontWeight: 500 }}>
-                          Total Payé
-                        </Typography>
-                        <Typography variant="h6" fontWeight="700" color="primary.main" sx={{ mt: 0.5 }}>
-                          {formatCurrency(filteredPaidTotal)}
-                        </Typography>
-                      </Box>
-                    </Grid>
-                  </Grid>
-                </Stack>
+                  ))}
+                </Grid>
               </CardContent>
             </Card>
           </Grid>
 
-          {/* Invoice Count & Date Navigation */}
+          {/* Nombre de factures et navigation par jour */}
           <Grid item xs={12} md={4}>
-            <Card
-              sx={{
-                borderRadius: 2.5,
-                background: theme => `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.08)} 0%, ${alpha(theme.palette.primary.main, 0.03)} 100%)`,
-                border: '1.5px solid',
-                borderColor: theme => alpha(theme.palette.primary.main, 0.2),
-                height: '100%',
-                display: 'flex',
-                flexDirection: 'column'
-              }}
-            >
-              <CardContent sx={{ p: isMobile ? 2 : 2.5, flex: 1, display: 'flex', flexDirection: 'column' }}>
-                <Stack spacing={2} sx={{ flex: 1 }}>
-                  {/* Invoice Count */}
-                  <Box sx={{ textAlign: 'center', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                    <Receipt sx={{ fontSize: 32, color: 'primary.main', mb: 1, mx: 'auto' }} />
-                    <Typography variant="h3" fontWeight="700" color="primary.main">
-                      {filteredInvoices.length}
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.75rem', fontWeight: 500, mt: 0.5 }}>
-                      {startDate === endDate ? 'Factures du jour' : 'Factures de la période'}
-                    </Typography>
-                  </Box>
-
-                  {/* Date Navigation */}
-                  <Box>
-                    <Stack direction="row" spacing={1} justifyContent="center">
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        onClick={() => {
-                          const d = parseLocalDate(startDate);
-                          d.setDate(d.getDate() - 1);
-                          const s = toLocalDateStr(d);
-                          setDateRange(s, s);
-                        }}
-                        sx={{ minWidth: 'auto', px: 1, fontSize: '0.7rem', textTransform: 'none' }}
-                      >
-                        ‹ Préc.
-                      </Button>
-                      <Button
-                        size="small"
-                        variant={startDate === getTodayStr() && endDate === getTodayStr() ? 'contained' : 'outlined'}
-                        onClick={() => { const t = getTodayStr(); setDateRange(t, t); }}
-                        sx={{ minWidth: 'auto', px: 1.5, fontSize: '0.7rem', textTransform: 'none' }}
-                      >
-                        Aujourd'hui
-                      </Button>
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        onClick={() => {
-                          const d = parseLocalDate(endDate);
-                          d.setDate(d.getDate() + 1);
-                          const s = toLocalDateStr(d);
-                          setDateRange(s, s);
-                        }}
-                        sx={{ minWidth: 'auto', px: 1, fontSize: '0.7rem', textTransform: 'none' }}
-                      >
-                        Suiv. ›
-                      </Button>
-                    </Stack>
-                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', textAlign: 'center', mt: 1, fontSize: '0.7rem' }}>
-                      {startDate === endDate ? formatDate(startDate) : `${formatDate(startDate)} → ${formatDate(endDate)}`}
-                    </Typography>
-                  </Box>
+            <Card sx={{ height: '100%' }}>
+              <CardContent sx={{ p: isMobile ? 1.5 : 2, textAlign: 'center' }}>
+                <Typography sx={{ fontSize: '1.375rem', fontWeight: 600 }}>{filteredInvoices.length}</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {startDate === endDate ? 'Factures émises ce jour' : 'Factures émises sur la période'}
+                </Typography>
+                <Stack direction="row" spacing={1} justifyContent="center" sx={{ mt: 1.5 }}>
+                  <Button size="small" variant="outlined" onClick={() => {
+                    const d = parseLocalDate(startDate); d.setDate(d.getDate() - 1);
+                    const s2 = toLocalDateStr(d); setDateRange(s2, s2);
+                  }} sx={{ minWidth: 'auto', px: 1, textTransform: 'none' }}>‹ Préc.</Button>
+                  <Button size="small"
+                    variant={startDate === getTodayStr() && endDate === getTodayStr() ? 'contained' : 'outlined'}
+                    onClick={() => { const td = getTodayStr(); setDateRange(td, td); }}
+                    sx={{ minWidth: 'auto', px: 1.5, textTransform: 'none' }}>Aujourd'hui</Button>
+                  <Button size="small" variant="outlined" onClick={() => {
+                    const d = parseLocalDate(endDate); d.setDate(d.getDate() + 1);
+                    const s2 = toLocalDateStr(d); setDateRange(s2, s2);
+                  }} sx={{ minWidth: 'auto', px: 1, textTransform: 'none' }}>Suiv. ›</Button>
                 </Stack>
+                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
+                  {startDate === endDate ? formatDate(startDate) : `${formatDate(startDate)} → ${formatDate(endDate)}`}
+                </Typography>
               </CardContent>
             </Card>
           </Grid>
         </Grid>
 
-        {/* Récap des encaissements de la période (avec lien vers chaque facture) */}
+        {/* Encaissements de la période (avec lien vers chaque facture) */}
         {collectionsInRange.length > 0 && (
-          <Card sx={{ mt: 2, borderRadius: 2.5, border: '1px solid', borderColor: 'divider' }}>
+          <Card sx={{ mt: 2 }}>
             <CardContent sx={{ p: isMobile ? 1.5 : 2 }}>
-              <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 1.5 }}>
+              <Typography component="h3" sx={{ fontSize: '0.9375rem', fontWeight: 600, mb: 1 }}>
                 Encaissements {startDate === endDate ? 'du jour' : 'de la période'} ({collectionsInRange.length})
               </Typography>
-              <Stack spacing={0.5}>
+              <Stack spacing={0.25}>
                 {collectionsInRange
                   .slice()
                   .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
@@ -697,75 +565,38 @@ function Invoices() {
                       key={idx}
                       onClick={() => c.invoiceId && navigate(`/invoices/${c.invoiceId}`)}
                       sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 1,
-                        p: 1,
-                        borderRadius: 1.5,
-                        cursor: c.invoiceId ? 'pointer' : 'default',
-                        '&:hover': c.invoiceId ? { bgcolor: theme => alpha(theme.palette.primary.main, 0.06) } : {},
+                        display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1,
+                        px: 1, py: 0.75, borderRadius: 1, cursor: c.invoiceId ? 'pointer' : 'default',
+                        '&:hover': c.invoiceId ? { bgcolor: 'action.hover' } : {},
                       }}
                     >
                       <Stack direction="row" spacing={1} alignItems="center">
-                        <Receipt fontSize="small" color="action" />
-                        <Typography variant="body2" fontWeight={600}>
-                          {c.invoiceNumber || '—'}
-                        </Typography>
+                        <Typography variant="body2" fontWeight={600}>{c.invoiceNumber || '—'}</Typography>
                         {startDate !== endDate && (
-                          <Typography variant="caption" color="text.secondary">
-                            {formatDate(c.date)}
-                          </Typography>
+                          <Typography variant="caption" color="text.secondary">{formatDate(c.date)}</Typography>
                         )}
                         <Chip
-                          label={c.method === 'mobile_money' ? 'Mobile Money' : c.method === 'cash' || !c.method ? 'Cash' : c.method}
-                          size="small"
-                          variant="outlined"
+                          label={c.method === 'mobile_money' ? 'Mobile Money' : c.method === 'cash' || !c.method ? 'Espèces' : c.method}
+                          size="small" variant="outlined"
                         />
                       </Stack>
-                      <Typography variant="body2" fontWeight={700} color="success.main">
-                        {formatCurrency(c.amount)}
-                      </Typography>
+                      <Typography variant="body2" fontWeight={600}>{formatCurrency(c.amount)}</Typography>
                     </Box>
                   ))}
               </Stack>
             </CardContent>
           </Card>
         )}
-
-        {/* Filter Indicator */}
-        {quickFilter && (
-          <Box sx={{ mt: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Typography variant="body2" color="text.secondary">{t('invoices:filters.activeFilter')}</Typography>
-            <Chip
-              label={
-                quickFilter === 'paid' ? t('invoices:filters.paid') :
-                  quickFilter === 'unpaid' ? 'Impayées' :
-                    quickFilter === 'cancelled' ? 'Annulées' : ''
-              }
-              onDelete={() => setQuickFilter('')}
-              color={
-                quickFilter === 'paid' ? 'success' :
-                  quickFilter === 'unpaid' ? 'warning' :
-                    quickFilter === 'cancelled' ? 'error' : 'primary'
-              }
-              size="small"
-            />
-          </Box>
+        {filteredInvoices.length > 0 && (
+          <Typography component="h3" sx={{ fontSize: '0.9375rem', fontWeight: 600, mt: 3 }}>
+            Factures émises {startDate === endDate ? 'ce jour' : 'sur la période'}
+          </Typography>
         )}
       </Box>
+      )}
 
-      {/* Search & Filters - Design Neumorphique Amélioré */}
-      <Card
-        sx={{
-          mb: 3,
-          borderRadius: 3,
-          boxShadow: theme => theme.palette.mode === 'dark'
-            ? '4px 4px 12px rgba(0,0,0,0.4), -2px -2px 10px rgba(255,255,255,0.05)'
-            : '6px 6px 16px rgba(0,0,0,0.1), -4px -4px 12px rgba(255,255,255,0.9)',
-          border: theme => `1px solid ${alpha(theme.palette.divider, 0.08)}`,
-        }}
-      >
+      {/* Recherche et filtres */}
+      <Card sx={{ mb: 2 }}>
         <CardContent sx={{ p: isMobile ? 1.5 : 2 }}>
           <Stack spacing={2}>
             <Box sx={{
@@ -905,22 +736,18 @@ function Invoices() {
       ) : isMobile ? (
         /* Mobile : liste compacte sans grid */
         <Box sx={{ mt: 1 }}>
-          <AnimatePresence mode="popLayout">
             {filteredInvoices.map((invoice, index) => (
               <InvoiceCard key={invoice.id} invoice={invoice} index={index} />
             ))}
-          </AnimatePresence>
         </Box>
       ) : (
         /* Desktop : grille de cards */
         <Grid container spacing={3}>
-          <AnimatePresence mode="popLayout">
             {filteredInvoices.map((invoice, index) => (
               <Grid item xs={12} sm={6} md={4} lg={3} key={invoice.id}>
                 <InvoiceCard invoice={invoice} index={index} />
               </Grid>
             ))}
-          </AnimatePresence>
         </Grid>
       )}
 

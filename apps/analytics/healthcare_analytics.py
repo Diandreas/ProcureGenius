@@ -15,6 +15,21 @@ from apps.accounts.models import Client
 from apps.invoicing.models import Invoice, InvoiceItem
 
 
+
+class CanViewRevenue(IsAuthenticated):
+    """Chiffre d'affaires et prescripteurs : réservé aux comptes autorisés à voir les analyses
+    (permission can_view_analytics, administrateurs et superutilisateurs)."""
+    message = "Les analyses financières sont réservées aux comptes autorisés."
+
+    def has_permission(self, request, view):
+        if not super().has_permission(request, view):
+            return False
+        u = request.user
+        if u.is_superuser or getattr(u, 'role', None) == 'admin':
+            return True
+        perms = getattr(u, 'permissions', None)
+        return bool(getattr(perms, 'can_view_analytics', False))
+
 class ExamStatusByPatientView(APIView):
     """
     Get exam status analytics grouped by patient
@@ -339,7 +354,7 @@ class RevenueAnalyticsView(APIView):
     Get revenue analytics (by module, service, product)
     Query params: start_date, end_date, group_by
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [CanViewRevenue]
 
     def get(self, request):
         organization = request.user.organization
@@ -1057,7 +1072,7 @@ class EnhancedRevenueAnalyticsView(APIView):
     Filters: period (day/week/month), start_date, end_date, invoice_type
     IMPORTANT: Only counts PAID invoices (status='paid')
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [CanViewRevenue]
 
     def get(self, request):
         organization = request.user.organization
@@ -1256,7 +1271,7 @@ class EnhancedRevenueAnalyticsView(APIView):
             'healthcare_imaging':      'Imagerie médicale',
             'healthcare_maternity':    'Maternité',
             'healthcare_vaccination':  'Vaccination',
-            'healthcare_pharmacy':     'Pro-pharmacie / Médicaments',
+            'healthcare_pharmacy':     'Pharmacie / médicaments',
             'healthcare_services':     'Soins / Petite chirurgie / Hospitalisation',
             'standard':                'Vente comptoir / Divers',
             'subcontracting':          'Sous-traitance Labo',
@@ -1300,7 +1315,7 @@ class ServiceRevenueAnalyticsView(APIView):
     Analyze revenue by service/product category with time-based evolution
     Query params: start_date, end_date, period (day/week/month), service_id, category_id
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [CanViewRevenue]
 
     def _lab_revenue_by_category(self, organization, start_date, end_date, period):
         """
@@ -1840,7 +1855,7 @@ class PrescriberAnalyticsView(APIView):
     Query params: start_date, end_date, period (day/week/month), prescriber_id
     Returns per-prescriber stats: patient count, revenue, % share, commission amount
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [CanViewRevenue]
 
     def get(self, request):
         from decimal import Decimal

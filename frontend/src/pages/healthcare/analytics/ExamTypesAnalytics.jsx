@@ -51,7 +51,7 @@ const ExamTypesAnalytics = () => {
   };
 
   const testTableColumns = [
-    { field: 'test_name', header: 'Nom du Test' },
+    { field: 'test_name', header: 'Examen' },
     { field: 'test_code', header: 'Code' },
     { field: 'count', header: 'Nombre' },
     {
@@ -98,7 +98,7 @@ const ExamTypesAnalytics = () => {
           <TimeRangeSelector
             value={period}
             onChange={setPeriod}
-            label="Période d'Agrégation"
+            label="Regroupement"
           />
         </Paper>
 
@@ -148,7 +148,7 @@ const ExamTypesAnalytics = () => {
                 data={data?.timeline || []}
                 dataKey="count"
                 xAxisKey="date"
-                title={`Évolution des Examens (${period})`}
+                title={`Évolution des examens (${({ day: "par jour", week: "par semaine", month: "par mois", year: "par année" })[period] || period})`}
                 height={350}
               />
             </Paper>
@@ -161,7 +161,7 @@ const ExamTypesAnalytics = () => {
                     data={data?.by_test_type?.slice(0, 10) || []}
                     dataKey="count"
                     xAxisKey="test_name"
-                    title="Top 10 Tests"
+                    title="Examens les plus demandés"
                     height={350}
                   />
                 </Paper>
@@ -172,7 +172,7 @@ const ExamTypesAnalytics = () => {
                     data={data?.by_category || []}
                     dataKey="count"
                     xAxisKey="category"
-                    title="Examens par Catégorie"
+                    title="Examens par catégorie"
                     height={350}
                   />
                 </Paper>
@@ -186,7 +186,7 @@ const ExamTypesAnalytics = () => {
                   <TableChart
                     data={data?.by_test_type || []}
                     columns={testTableColumns}
-                    title="Tests Détaillés"
+                    title="Détail par examen"
                   />
                 </Paper>
               </Grid>
@@ -195,7 +195,7 @@ const ExamTypesAnalytics = () => {
                   <TableChart
                     data={data?.by_category || []}
                     columns={categoryTableColumns}
-                    title="Catégories Détaillées"
+                    title="Détail par catégorie"
                   />
                 </Paper>
               </Grid>

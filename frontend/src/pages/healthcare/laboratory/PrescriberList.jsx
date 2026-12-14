@@ -147,7 +147,7 @@ export default function PrescriberList() {
                                                         <Chip label="Prix libre" size="small" color="secondary" variant="outlined" />
                                                     ) : (
                                                         <Chip
-                                                            label={`${p.commission_rate} %`}
+                                                            label={`${Number(p.commission_rate).toLocaleString("fr-FR")} %`}
                                                             size="small"
                                                             color="primary"
                                                             variant="outlined"

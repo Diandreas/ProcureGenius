@@ -195,7 +195,7 @@ const PatientRow = ({ row, index, patients, testsWithPrices, onUpdate, onRemove,
                                     label={t.test_code}
                                     size="small"
                                     {...tagProps}
-                                    title={`${t.name} — ${fmt(getEffectivePrice(t))} XAF`}
+                                    title={`${t.name} — ${fmt(getEffectivePrice(t))} FCFA`}
                                 />
                             );
                         })
@@ -228,7 +228,7 @@ const PatientRow = ({ row, index, patients, testsWithPrices, onUpdate, onRemove,
 
             {/* Total */}
             <TableCell width={120} align="right">
-                <Typography variant="body2" fontWeight="700">{fmt(rowTotal)} XAF</Typography>
+                <Typography variant="body2" fontWeight="700">{fmt(rowTotal)} FCFA</Typography>
                 <Typography variant="caption" color="text.secondary">{row.tests.length} examen(s)</Typography>
             </TableCell>
 
@@ -384,7 +384,7 @@ const SubcontractorOrderBatch = () => {
                         <Box>
                             <Typography fontWeight="700">Facture globale sous-traitance</Typography>
                             <Typography variant="body2" color="text.secondary">
-                                Total : {fmt(results.batch_total)} XAF — {results.success?.length} patient(s)
+                                Total : {fmt(results.batch_total)} FCFA — {results.success?.length} patient(s)
                             </Typography>
                             {paymentMode === 'deferred' && (
                                 <Chip label="Crédit différé — à encaisser" color="warning" size="small" sx={{ mt: 0.5 }} />
@@ -436,7 +436,7 @@ const SubcontractorOrderBatch = () => {
                                             <TableCell><Typography variant="body2" fontWeight="600">{r.patient}</Typography></TableCell>
                                             <TableCell><Chip label={r.order_number} size="small" color="success" /></TableCell>
                                             <TableCell align="right">
-                                                <Typography variant="body2">{fmt(r.total)} XAF</Typography>
+                                                <Typography variant="body2">{fmt(r.total)} FCFA</Typography>
                                             </TableCell>
                                             <TableCell align="right">
                                                 <Button
@@ -665,7 +665,7 @@ const SubcontractorOrderBatch = () => {
                         </Stack>
                         <Box textAlign="right">
                             <Typography variant="caption" color="text.secondary">Montant total estimé</Typography>
-                            <Typography variant="h6" fontWeight="700" color="primary.main">{fmt(grandTotal)} XAF</Typography>
+                            <Typography variant="h6" fontWeight="700" color="primary.main">{fmt(grandTotal)} FCFA</Typography>
                         </Box>
                     </Box>
                 </>

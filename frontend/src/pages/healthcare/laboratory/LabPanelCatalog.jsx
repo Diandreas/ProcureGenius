@@ -75,7 +75,7 @@ export default function LabPanelCatalog() {
     return (
         <Box p={3}>
             <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
-                <Typography variant="h5">Catalogue des Bilans</Typography>
+                <Typography variant="h5">Catalogue des bilans</Typography>
                 {isAdmin && (
                     <Button id="manual-btn-nouveau-bilan" variant="contained" startIcon={<AddIcon />} onClick={handleNew}>
                         Nouveau bilan
@@ -145,16 +145,16 @@ export default function LabPanelCatalog() {
                                                     </Box>
                                                 </TableCell>
                                                 <TableCell align="right">
-                                                    {parseFloat(panel.price).toLocaleString()} XAF
+                                                    {parseFloat(panel.price).toLocaleString('fr-FR')} FCFA
                                                 </TableCell>
                                                 <TableCell align="right">
                                                     {parseFloat(panel.discount || 0) > 0
-                                                        ? `${parseFloat(panel.discount).toLocaleString()} XAF`
+                                                        ? `${parseFloat(panel.discount).toLocaleString('fr-FR')} FCFA`
                                                         : '—'}
                                                 </TableCell>
                                                 <TableCell align="right">
                                                     <Typography fontWeight={600} color="primary">
-                                                        {netPrice.toLocaleString()} XAF
+                                                        {netPrice.toLocaleString('fr-FR')} FCFA
                                                     </Typography>
                                                 </TableCell>
                                                 <TableCell>

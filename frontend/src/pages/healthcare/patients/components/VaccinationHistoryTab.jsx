@@ -7,6 +7,7 @@ import { Add as AddIcon, Vaccines as VaccinesIcon } from '@mui/icons-material';
 import { useSnackbar } from 'notistack';
 import dayjs from 'dayjs';
 import vaccinationAPI from '../../../../services/vaccinationAPI';
+import { formatCurrency } from '../../../../utils/formatters';
 
 const emptyForm = {
     vaccine_type: '', dose_number: '', administered_date: dayjs().format('YYYY-MM-DDTHH:mm'),
@@ -39,7 +40,7 @@ const VaccinationHistoryTab = ({ patientId }) => {
 
     const handleSave = async () => {
         if (!form.vaccine_type) {
-            enqueueSnackbar('Sélectionne un vaccin', { variant: 'warning' });
+            enqueueSnackbar('Sélectionnez un vaccin', { variant: 'warning' });
             return;
         }
         setSaving(true);
@@ -108,7 +109,7 @@ const VaccinationHistoryTab = ({ patientId }) => {
                                         <TableCell>{r.next_dose_due_date ? dayjs(r.next_dose_due_date).format('DD/MM/YYYY') : '-'}</TableCell>
                                         <TableCell>
                                             {r.invoice_detail ? (
-                                                <Chip size="small" color="success" label={`Facturé — ${r.invoice_detail.total_amount} XAF`} />
+                                                <Chip size="small" color="success" label={`Facturé — ${r.invoice_detail.total_amount} FCFA`} />
                                             ) : (
                                                 <Chip size="small" variant="outlined" label="Gratuit" />
                                             )}
@@ -133,7 +134,7 @@ const VaccinationHistoryTab = ({ patientId }) => {
                                 onChange={e => setForm(p => ({ ...p, vaccine_type: e.target.value }))}>
                                 {vaccineTypes.map(v => (
                                     <MenuItem key={v.id} value={v.id}>
-                                        {v.name} {v.is_billable ? `(${v.price} XAF)` : '(Gratuit)'}
+                                        {v.name} {v.is_billable ? `(${formatCurrency(v.price)})` : '(Gratuit)'}
                                     </MenuItem>
                                 ))}
                             </TextField>

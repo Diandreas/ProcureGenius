@@ -177,7 +177,7 @@ const TutorialButton = ({
 
           <Divider />
 
-          <MenuItem onClick={() => window.open('mailto:contact@centrejulianna.com', '_blank')}>
+          <MenuItem onClick={() => { handleCloseMenu(); navigate('/support/my-tickets'); }}>
             <ListItemIcon>
               <Support fontSize="small" />
             </ListItemIcon>
@@ -296,7 +296,7 @@ const TutorialButton = ({
 
         <Divider sx={{ my: 1 }} />
 
-        <MenuItem onClick={() => { handleCloseMenu(); window.open('mailto:contact@centrejulianna.com', '_blank'); }}>
+        <MenuItem onClick={() => { handleCloseMenu(); navigate('/support/my-tickets'); }}>
           <ListItemIcon>
             <Support fontSize="small" />
           </ListItemIcon>

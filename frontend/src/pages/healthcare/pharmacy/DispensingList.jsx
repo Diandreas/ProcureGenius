@@ -47,9 +47,10 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import pharmacyAPI from '../../../services/pharmacyAPI';
+import consultationAPI from '../../../services/consultationAPI';
 import { formatDate as formatDisplayDate, formatTime } from '../../../utils/formatters';
 import PageHeader from '../../../components/common/PageHeader';
-import { StatusChip, StatTile, StatStrip, FilterBar, EmptyState } from '../../../components/healthcare/HealthUI';
+import { StatusChip, StatTile, StatStrip, FilterBar, EmptyState, SectionCard } from '../../../components/healthcare/HealthUI';
 
 const DispensingList = () => {
     const { t } = useTranslation();
@@ -64,6 +65,14 @@ const DispensingList = () => {
     const [startDate, setStartDate] = useState('');
     const [endDate, setEndDate] = useState('');
     const [page, setPage] = useState(1);
+    const [toDeliver, setToDeliver] = useState([]);
+
+    // Ordonnances du médecin à délivrer (du jour, non encore délivrées)
+    useEffect(() => {
+        consultationAPI.getPrescriptions({ status: 'pending', today: true, page_size: 50 })
+            .then((d) => setToDeliver(Array.isArray(d) ? d : d.results || []))
+            .catch(() => setToDeliver([]));
+    }, []);
 
     // Helper functions for date navigation
     const formatDate = (date) => {
@@ -173,6 +182,8 @@ const DispensingList = () => {
     const fmtXAF = (v) => `${new Intl.NumberFormat('fr-FR').format(isNaN(parseFloat(v)) ? 0 : parseFloat(v))} FCFA`;
     const isToday = startDate && startDate === formatDate(new Date()) && endDate === formatDate(new Date());
     const STATUS_TONE = { dispensed: 'success', pending: 'warning', cancelled: 'error', returned: 'neutral' };
+    // Même verbe que le bouton « Délivrer »
+    const STATUS_LABEL = { dispensed: 'Délivré', partial: 'Partiellement délivré', pending: 'En attente', cancelled: 'Annulé', returned: 'Retourné' };
 
     return (
         <Box>
@@ -185,6 +196,31 @@ const DispensingList = () => {
                     </Button>
                 )}
             />
+
+            <SectionCard
+                title={`Ordonnances à délivrer (${toDeliver.length})`}
+                subtitle={toDeliver.length ? 'Prescrites aujourd\'hui par les médecins, pas encore délivrées' : null}
+                noPadding
+                sx={{ mb: 2.5 }}
+            >
+                {toDeliver.length === 0 ? (
+                    <EmptyState title="Aucune ordonnance en attente" description="Les ordonnances des consultations du jour apparaîtront ici." mascot={null} compact />
+                ) : toDeliver.map((rx, i) => (
+                    <Box key={rx.id} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 2, py: 1.25, borderTop: i ? '1px solid' : 'none', borderColor: 'divider', flexWrap: { xs: 'wrap', sm: 'nowrap' } }}>
+                        <Box sx={{ flex: 1, minWidth: 0 }}>
+                            <Typography variant="body2" fontWeight={600} noWrap>{rx.patient_name}</Typography>
+                            <Typography variant="caption" color="text.secondary" component="div" noWrap title={rx.items_summary || ''}>
+                                {formatTime(rx.prescribed_date)}{rx.prescriber_name ? ` · Dr ${rx.prescriber_name}` : ''} · {rx.items_summary || `${rx.items_count || 0} médicament(s)`}
+                            </Typography>
+                        </Box>
+                        <Typography variant="caption" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>{rx.prescription_number}</Typography>
+                        <Button size="small" variant={i === 0 ? 'contained' : 'outlined'} sx={{ flexShrink: 0 }}
+                            onClick={() => navigate(`/healthcare/pharmacy/dispense/new?prescription=${rx.id}`)}>
+                            Délivrer
+                        </Button>
+                    </Box>
+                ))}
+            </SectionCard>
 
             <StatStrip>
                 <StatTile label="Toutes" value={stats.all} active={statusFilter === 'all' && !startDate && !endDate} onClick={() => { setStartDate(''); setEndDate(''); setStatusFilter('all'); setPage(1); }} />
@@ -269,7 +305,7 @@ const DispensingList = () => {
                                         <TableCell sx={{ color: 'text.secondary' }}>{tx.prescriber_name ? `Dr ${tx.prescriber_name}` : '—'}</TableCell>
                                         <TableCell align="right" sx={{ fontVariantNumeric: 'tabular-nums' }}>{tx.items_count || tx.items?.length || 0}</TableCell>
                                         <TableCell align="right" sx={{ fontWeight: 600, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{fmtXAF(tx.total_amount)}</TableCell>
-                                        <TableCell><StatusChip label={tx.status_display || 'Dispensé'} tone={STATUS_TONE[tx.status] || 'neutral'} dot /></TableCell>
+                                        <TableCell><StatusChip label={STATUS_LABEL[tx.status] || tx.status_display || 'Délivré'} tone={STATUS_TONE[tx.status] || 'neutral'} dot /></TableCell>
                                     </TableRow>
                                 ))}
                             </TableBody>

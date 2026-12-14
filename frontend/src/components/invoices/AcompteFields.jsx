@@ -2,13 +2,49 @@ import React from 'react';
 import {
   Box, FormControlLabel, Switch, TextField, MenuItem, Typography, Stack,
 } from '@mui/material';
+import { formatCurrency } from '../../utils/currency';
 
 export const ACOMPTE_VIDE = {
   actif: false,
   montant: '',
   date: new Date().toISOString().slice(0, 10),
   mode: 'cash',
+  operateur: 'mtn',
+  reference: '',
 };
+
+// Opérateurs Mobile Money au Cameroun : l'opérateur et le n° de transaction
+// permettent de rapprocher la caisse des relevés de l'opérateur.
+export const OPERATEURS_MOBILE_MONEY = [
+  { value: 'mtn', label: 'MTN MoMo' },
+  { value: 'orange', label: 'Orange Money' },
+];
+
+/** Valeur stockée dans Payment.reference_number : « MTN MoMo 123456789 ». */
+export const referenceMobileMoney = (operateur, reference) => {
+  const op = OPERATEURS_MOBILE_MONEY.find((o) => o.value === operateur)?.label || '';
+  return `${op} ${(reference || '').trim()}`.trim();
+};
+
+/** Champs Opérateur + N° de transaction, affichés quand le mode est Mobile Money. */
+export function MobileMoneyFields({ operateur, reference, onChange, size = 'small', showError = false }) {
+  const manque = showError && !(reference || '').trim();
+  return (
+    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
+      <TextField
+        select size={size} label="Opérateur" value={operateur || 'mtn'} sx={{ minWidth: 160 }}
+        onChange={(e) => onChange({ operateur: e.target.value, reference })}
+      >
+        {OPERATEURS_MOBILE_MONEY.map((o) => <MenuItem key={o.value} value={o.value}>{o.label}</MenuItem>)}
+      </TextField>
+      <TextField
+        fullWidth required size={size} label="N° de transaction" value={reference || ''}
+        onChange={(e) => onChange({ operateur, reference: e.target.value })}
+        error={manque} helperText={manque ? 'Obligatoire pour rapprocher la caisse des relevés' : 'Figure sur le SMS de confirmation'}
+      />
+    </Stack>
+  );
+}
 
 const MODES = [
   { value: 'cash', label: 'Espèces' },
@@ -18,7 +54,6 @@ const MODES = [
   { value: 'other', label: 'Autre' },
 ];
 
-const fmt = (n) => new Intl.NumberFormat('fr-FR').format(Math.round(n || 0));
 
 /**
  * Acompte versé à la création d'une facture patient : montant, date réelle du versement, mode.
@@ -26,6 +61,7 @@ const fmt = (n) => new Intl.NumberFormat('fr-FR').format(Math.round(n || 0));
  * le reste s'encaisse plus tard depuis la facture (bouton « Encaisser »).
  */
 export default function AcompteFields({ value, onChange, total, devise = 'XAF' }) {
+  const fmt = (n) => formatCurrency(n, devise);
   const v = value || ACOMPTE_VIDE;
   const maj = (champ, val) => onChange({ ...v, [champ]: val });
   const montant = parseFloat(v.montant) || 0;
@@ -47,7 +83,7 @@ export default function AcompteFields({ value, onChange, total, devise = 'XAF' }
             error={trop}
             helperText={trop
               ? "Ce montant couvre toute la facture : désactivez l'acompte, la facture sera payée."
-              : montant > 0 ? `Reste à payer : ${fmt(reste)} ${devise}` : 'La facture restera « à régler » pour le reste.'}
+              : montant > 0 ? `Reste à payer : ${fmt(reste)}` : 'La facture restera « à régler » pour le reste.'}
           />
           <TextField
             fullWidth size="small" type="date" label="Date du versement"
@@ -61,6 +97,13 @@ export default function AcompteFields({ value, onChange, total, devise = 'XAF' }
           >
             {MODES.map((m) => <MenuItem key={m.value} value={m.value}>{m.label}</MenuItem>)}
           </TextField>
+          {v.mode === 'mobile_money' && (
+            <MobileMoneyFields
+              operateur={v.operateur} reference={v.reference}
+              onChange={({ operateur, reference }) => onChange({ ...v, operateur, reference })}
+              showError={montant > 0}
+            />
+          )}
           <Typography variant="caption" color="text.secondary">
             L'acompte et sa date figurent sur la facture et le reçu imprimés.
           </Typography>

@@ -1,3 +1,4 @@
+import { formatCurrency as formatCurrencyUnified } from '../utils/currency';
 /**
  * Currency Service - Frontend
  * Handles currency formatting and conversions
@@ -199,5 +200,6 @@ const currencyService = {
 
 export default currencyService;
 
-// Also export formatCurrency as named export for convenience
+// Une seule règle de format dans l'application : utils/currency.js
+currencyService.formatCurrency = (amount, currencyCode = 'XAF') => formatCurrencyUnified(amount, currencyCode);
 export const formatCurrency = currencyService.formatCurrency;

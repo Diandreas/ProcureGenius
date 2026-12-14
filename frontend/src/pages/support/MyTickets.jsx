@@ -10,6 +10,9 @@ import relativeTime from 'dayjs/plugin/relativeTime';
 import 'dayjs/locale/fr';
 import supportAPI from '../../services/supportAPI';
 import LoadingState from '../../components/LoadingState';
+import SupportTabs from '../../components/support/SupportTabs';
+import EmptyState from '../../components/EmptyState';
+import SupportDialog from '../../components/support/SupportDialog';
 
 dayjs.extend(relativeTime);
 dayjs.locale('fr');
@@ -22,14 +25,17 @@ export default function MyTickets() {
     const [tickets, setTickets] = useState([]);
     const [loading, setLoading] = useState(true);
     const [selected, setSelected] = useState(null);
+    const [reportOpen, setReportOpen] = useState(false);
 
-    useEffect(() => {
+    const load = React.useCallback(() => {
         supportAPI.getMyTickets().then(data => {
             setTickets(Array.isArray(data) ? data : data.results || []);
         }).catch(() => {
-            enqueueSnackbar('Erreur lors du chargement de tes tickets', { variant: 'error' });
+            enqueueSnackbar('Erreur lors du chargement de vos tickets', { variant: 'error' });
         }).finally(() => setLoading(false));
     }, [enqueueSnackbar]);
+
+    useEffect(() => { load(); }, [load]);
 
     if (loading) return <LoadingState />;
 
@@ -45,7 +51,7 @@ export default function MyTickets() {
 
     return (
         <Box sx={{ p: { xs: 2, md: 3 } }}>
-            <Typography variant="h5" fontWeight="700" sx={{ mb: 0.5 }}>Mes Tickets Support</Typography>
+            <SupportTabs />
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
                 {tickets.length} ticket{tickets.length > 1 ? 's' : ''} envoyé{tickets.length > 1 ? 's' : ''}
             </Typography>
@@ -80,10 +86,15 @@ export default function MyTickets() {
                     </Card>
                 ))}
                 {tickets.length === 0 && (
-                    <Typography color="text.secondary" sx={{ py: 4, textAlign: 'center' }}>
-                        Tu n'as encore envoyé aucun ticket — utilise le bouton support en bas de l'écran pour signaler un problème.
-                    </Typography>
+                    <EmptyState
+                        title="Aucun ticket envoyé"
+                        description="Un souci ou une question ? Décrivez-le à l'équipe Procura Santé, vous suivrez la réponse ici."
+                        mascotPose="main"
+                        actionLabel="Signaler un problème"
+                        onAction={() => setReportOpen(true)}
+                    />
                 )}
+                <SupportDialog open={reportOpen} onClose={() => { setReportOpen(false); load(); }} />
             </Stack>
 
             <Dialog open={!!selected} onClose={() => setSelected(null)} maxWidth="sm" fullWidth>

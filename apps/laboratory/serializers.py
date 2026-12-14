@@ -445,6 +445,7 @@ class LabOrderSerializer(serializers.ModelSerializer):
     patient_number = serializers.CharField(source='patient.patient_number', read_only=True)
     patient_gender = serializers.CharField(source='patient.gender', read_only=True)
     patient_age = serializers.SerializerMethodField()
+    patient_date_of_birth = serializers.DateField(source='patient.date_of_birth', read_only=True, default=None)
     ordered_by_name = serializers.SerializerMethodField()
     sample_collected_by_name = serializers.CharField(source='sample_collected_by.get_full_name', read_only=True, default=None)
     # Mêmes noms que sur le PDF : l'équipe réglée dans Paramètres > Laboratoire, sinon le compte.
@@ -478,6 +479,7 @@ class LabOrderSerializer(serializers.ModelSerializer):
             'patient_number',
             'patient_gender',
             'patient_age',
+            'patient_date_of_birth',
             'visit',
             'order_date',
             'status',

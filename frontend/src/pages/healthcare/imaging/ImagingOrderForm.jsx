@@ -13,6 +13,7 @@ import patientAPI from '../../../services/patientAPI';
 import api from '../../../services/api';
 import PatientQuickViewButton from '../../../components/patients/PatientQuickView';
 import QuickClientCreateModal from '../laboratory/components/QuickClientCreateModal';
+import { formatCurrency } from '../../../utils/formatters';
 
 const ImagingOrderForm = () => {
     const navigate = useNavigate();
@@ -258,7 +259,7 @@ const ImagingOrderForm = () => {
             if (res.data.valid) {
                 setCouponStatus('valid');
                 setCouponInfo(res.data);
-                enqueueSnackbar(`Coupon validé : -${res.data.discount_amount} FCFA`, { variant: 'success' });
+                enqueueSnackbar(`Coupon validé : -${formatCurrency(res.data.discount_amount)}`, { variant: 'success' });
             } else {
                 setCouponStatus('invalid');
                 setCouponInfo({ error: res.data.error });
@@ -389,7 +390,7 @@ const ImagingOrderForm = () => {
                                     getOptionLabel={(option) => `${option.name} (${option.patient_number})`}
                                     value={formData.patient}
                                     onChange={(e, v) => setFormData(prev => ({ ...prev, patient: v }))}
-                                    renderInput={(params) => <TextField {...params} label="Rechercher Patient" required />}
+                                    renderInput={(params) => <TextField {...params} label="Patient" required />}
                                 />
                                 <Button
                                     variant="outlined"
@@ -514,7 +515,7 @@ const ImagingOrderForm = () => {
 
                             <Divider sx={{ my: 2 }} />
 
-                            <Typography variant="h6" gutterBottom>Méthode de Paiement</Typography>
+                            <Typography variant="h6" gutterBottom>Mode de paiement</Typography>
                             <TextField
                                 fullWidth select
                                 value={formData.payment_method}
@@ -546,7 +547,7 @@ const ImagingOrderForm = () => {
                             <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1, mt: 1 }}>
                                 <Typography variant="body2">Sous-total:</Typography>
                                 <Typography variant="body2" fontWeight="bold">
-                                    {new Intl.NumberFormat('fr-FR').format(calculateSubtotal())} XAF
+                                    {new Intl.NumberFormat('fr-FR').format(calculateSubtotal())} FCFA
                                 </Typography>
                             </Box>
 
@@ -574,7 +575,7 @@ const ImagingOrderForm = () => {
                                             couponStatus === 'invalid'
                                                 ? (couponInfo?.error || 'Coupon invalide')
                                                 : couponStatus === 'valid'
-                                                ? `${couponInfo?.label || ''} — ${new Intl.NumberFormat('fr-FR').format(couponInfo?.discount_amount || 0)} FCFA`
+                                                ? `${couponInfo?.label || ''} — ${formatCurrency(couponInfo?.discount_amount || 0)}`
                                                 : ''
                                         }
                                     />
@@ -601,7 +602,7 @@ const ImagingOrderForm = () => {
                                         {couponDiscount() < 0 ? 'Majoration coupon:' : 'Remise coupon:'}
                                     </Typography>
                                     <Typography variant="body2" color={couponDiscount() < 0 ? 'warning.main' : 'error.main'} fontWeight="bold">
-                                        {couponDiscount() < 0 ? '+' : '−'}{new Intl.NumberFormat('fr-FR').format(Math.abs(couponDiscount()))} XAF
+                                        {couponDiscount() < 0 ? '+' : '−'}{new Intl.NumberFormat('fr-FR').format(Math.abs(couponDiscount()))} FCFA
                                     </Typography>
                                 </Box>
                             )}
@@ -610,7 +611,7 @@ const ImagingOrderForm = () => {
                             <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 2 }}>
                                 <Typography variant="h6">Total:</Typography>
                                 <Typography variant="h6" color="primary" fontWeight="bold">
-                                    {new Intl.NumberFormat('fr-FR').format(calculateTotal())} XAF
+                                    {new Intl.NumberFormat('fr-FR').format(calculateTotal())} FCFA
                                 </Typography>
                             </Box>
                         </CardContent>
@@ -694,7 +695,7 @@ const ImagingOrderForm = () => {
                                                         <TableCell>
                                                             <Chip label={exam.modality_display || exam.modality} size="small" variant="outlined" />
                                                         </TableCell>
-                                                        <TableCell>{exam.price} XAF</TableCell>
+                                                        <TableCell>{formatCurrency(exam.price)}</TableCell>
                                                         <TableCell align="center">
                                                             {isSelected ? <Chip label="✓" color="primary" size="small" /> : <Chip label="+" variant="outlined" size="small" />}
                                                         </TableCell>
@@ -708,7 +709,7 @@ const ImagingOrderForm = () => {
                                     <Box sx={{ textAlign: 'center', py: 4 }}>
                                         <Typography color="text.secondary">
                                             {examTypes.length === 0
-                                                ? "Aucun examen disponible. Créez-en dans le Catalogue Examens Imagerie."
+                                                ? "Aucun examen disponible. Créez-en dans le catalogue des examens d’imagerie."
                                                 : "Aucun examen ne correspond aux critères."}
                                         </Typography>
                                     </Box>
@@ -773,9 +774,9 @@ const ImagingOrderForm = () => {
                                                             )}
                                                         </TableCell>
                                                         <TableCell>
-                                                            <Chip label={test.category_name || 'N/A'} size="small" variant="outlined" />
+                                                            <Chip label={test.category_name || '—'} size="small" variant="outlined" />
                                                         </TableCell>
-                                                        <TableCell>{test.price} XAF</TableCell>
+                                                        <TableCell>{formatCurrency(test.price)}</TableCell>
                                                         <TableCell align="center">
                                                             {isSelected ? <Chip label="✓" color="primary" size="small" /> : <Chip label="+" variant="outlined" size="small" />}
                                                         </TableCell>
@@ -837,7 +838,7 @@ const ImagingOrderForm = () => {
                                                         </TableCell>
                                                         <TableCell align="right">
                                                             <Typography fontWeight={600} color="primary">
-                                                                {netPrice.toLocaleString()} XAF
+                                                                {netPrice.toLocaleString('fr-FR')} FCFA
                                                             </Typography>
                                                         </TableCell>
                                                         <TableCell align="center">

@@ -23,6 +23,7 @@ import { settingsAPI } from '../../../services/settingsAPI';
 import { StatTile, StatStrip } from '../../../components/healthcare/HealthUI';
 import { motion } from 'framer-motion';
 import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { formatAxisDate, formatTooltipDate } from '../../../utils/chartFormat';
 import DateNavigator from '../../../components/common/DateNavigator';
 import useCurrency from '../../../hooks/useCurrency';
 import api from '../../../services/api';
@@ -89,6 +90,17 @@ const RevenueAnalyticsDashboard = () => {
 
     const handlePeriodChange = (event, newValue) => {
         setPeriod(newValue);
+    };
+
+    // Illustrations de la charte (une par service), à la place des pastilles colorées.
+    const ACTIVITY_ICON_SRC = {
+        healthcare_consultation: '/icon/consultation.svg',
+        healthcare_laboratory: '/icon/laboratory.svg',
+        healthcare_imaging: '/icon/imaging.svg',
+        healthcare_maternity: '/icon/maternity.svg',
+        healthcare_vaccination: '/icon/vaccination.svg',
+        healthcare_pharmacy: '/icon/pharmacy.svg',
+        healthcare_services: '/icon/hospitalization.svg',
     };
 
     const getActivityIcon = (activityType) => {
@@ -237,25 +249,12 @@ const RevenueAnalyticsDashboard = () => {
                     <Grid container spacing={1.5} sx={{ mb: 2 }}>
                         {data.by_activity.map((activity, index) => (
                             <Grid item xs={12} sm={6} md={3} key={activity.activity_type}>
-                                <motion.div
-                                    initial={{ opacity: 0, scale: 0.9 }}
-                                    animate={{ opacity: 1, scale: 1 }}
-                                    transition={{ duration: 0.3, delay: index * 0.1 }}
-                                >
+                                <motion.div initial={false}>
                                     <Card variant="outlined" sx={{ height: '100%' }}>
                                         <CardContent sx={{ p: 2.5 }}>
                                             <Box sx={{ display: 'flex', alignItems: 'center', mb: 1.5 }}>
-                                                <Avatar
-                                                    sx={{
-                                                        width: 40,
-                                                        height: 40,
-                                                        bgcolor: alpha(getActivityColor(activity.activity_type), 0.15),
-                                                        color: getActivityColor(activity.activity_type),
-                                                        mr: 1.5,
-                                                    }}
-                                                >
-                                                    {getActivityIcon(activity.activity_type)}
-                                                </Avatar>
+                                                <Box component="img" src={ACTIVITY_ICON_SRC[activity.activity_type] || '/icon/bill.png'} alt=""
+                                                    sx={{ width: 32, height: 32, objectFit: 'contain', mr: 1.5 }} />
                                                 <Box sx={{ flex: 1 }}>
                                                     <Typography variant="body2" fontWeight={700} noWrap>
                                                         {activity.activity_label}
@@ -299,14 +298,14 @@ const RevenueAnalyticsDashboard = () => {
                                 <CardContent sx={{ p: 3 }}>
                                     <Typography variant="h6" fontWeight={700} gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                         <ChartIcon />
-                                        Évolution du Chiffre d'Affaires
+                                        Évolution du chiffre d'affaires
                                     </Typography>
                                     <Divider sx={{ my: 2 }} />
                                     <ResponsiveContainer width="100%" height={300}>
                                         <LineChart data={data.timeline}>
                                             <CartesianGrid strokeDasharray="3 3" stroke={alpha(theme.palette.divider, 0.5)} />
-                                            <XAxis dataKey="date" tick={{ fontSize: 12 }} />
-                                            <YAxis tick={{ fontSize: 12 }} />
+                                            <XAxis dataKey="date" tick={{ fontSize: 12 }} tickFormatter={formatAxisDate} />
+                                            <YAxis tick={{ fontSize: 12 }} tickFormatter={(v) => (v >= 1000 ? `${Math.round(v / 1000)} k` : v)} />
                                             <Tooltip
                                                 contentStyle={{
                                                     backgroundColor: theme.palette.background.paper,
@@ -314,8 +313,8 @@ const RevenueAnalyticsDashboard = () => {
                                                     borderRadius: 8,
                                                 }}
                                                 formatter={(value) => formatCurrency(value)}
+                                                labelFormatter={formatTooltipDate}
                                             />
-                                            <Legend />
                                             <Line
                                                 type="monotone"
                                                 dataKey="revenue"
@@ -323,7 +322,7 @@ const RevenueAnalyticsDashboard = () => {
                                                 strokeWidth={3}
                                                 dot={{ fill: theme.palette.primary.main, r: 5 }}
                                                 activeDot={{ r: 7 }}
-                                                name="Chiffre d'Affaires"
+                                                name="Chiffre d'affaires"
                                             />
                                         </LineChart>
                                     </ResponsiveContainer>
@@ -336,7 +335,7 @@ const RevenueAnalyticsDashboard = () => {
                             <Card variant="outlined">
                                 <CardContent sx={{ p: 3 }}>
                                     <Typography variant="h6" fontWeight={700} gutterBottom>
-                                        Répartition par Activité
+                                        Répartition par activité
                                     </Typography>
                                     <Divider sx={{ my: 2 }} />
                                     <ResponsiveContainer width="100%" height={300}>

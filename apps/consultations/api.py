@@ -50,17 +50,24 @@ class ConsultationListCreateView(generics.ListCreateAPIView):
     def get_queryset(self):
         queryset = Consultation.objects.filter(
             organization=self.request.user.organization
-        ).select_related('patient', 'doctor')
+        ).select_related('patient', 'doctor', 'visit')
         
         # Filter by date
         date = self.request.query_params.get('date')
         if date:
             queryset = queryset.filter(consultation_date__date=date)
         
+        start_date = self.request.query_params.get('start_date')
+        end_date = self.request.query_params.get('end_date')
+        if start_date:
+            queryset = queryset.filter(consultation_date__date__gte=start_date)
+        if end_date:
+            queryset = queryset.filter(consultation_date__date__lte=end_date)
+
         # Today only
         today_only = self.request.query_params.get('today', 'false')
         if today_only.lower() == 'true':
-            queryset = queryset.filter(consultation_date__date=timezone.now().date())
+            queryset = queryset.filter(consultation_date__date=timezone.localdate())
         
         return queryset
     
@@ -110,6 +117,91 @@ class ConsultationDetailView(generics.RetrieveUpdateDestroyAPIView):
         if update_data:
             from apps.accounts.models import Client
             Client.objects.filter(pk=instance.patient_id).update(**update_data)
+
+
+# =============================================================================
+# Fin de consultation : demandes d'examens et orientation de la visite
+# =============================================================================
+
+def creer_demandes_prescrites(consultation, user):
+    """Crée la demande de labo et la demande d'imagerie à partir des examens
+    cochés pendant la consultation (prescribed_lab_tests / prescribed_imaging_exam_types).
+    Les examens déjà couverts par une demande existante ne sont pas recréés."""
+    from decimal import Decimal
+    visit = consultation.visit
+    org = consultation.organization
+
+    # Laboratoire
+    deja = set(
+        LabOrderItem.objects.filter(lab_order__in=consultation.lab_orders.exclude(status='cancelled'))
+        .values_list('lab_test_id', flat=True)
+    )
+    a_creer = [t for t in consultation.prescribed_lab_tests.all() if t.id not in deja]
+    if a_creer:
+        commande = LabOrder.objects.create(
+            organization=org, patient=consultation.patient, visit=visit,
+            ordered_by=consultation.doctor or user, priority='routine',
+            clinical_notes=(consultation.diagnosis or consultation.chief_complaint or '')[:500],
+        )
+        total = Decimal('0')
+        remise = Decimal('0')
+        for test in a_creer:
+            prix = test.price or Decimal('0')
+            r = getattr(test, 'discount', None) or Decimal('0')
+            LabOrderItem.objects.create(lab_order=commande, lab_test=test, price=prix, discount=r)
+            total += prix
+            remise += r
+        commande.total_price = total
+        commande.discount = remise
+        commande.save(update_fields=['total_price', 'discount'])
+        consultation.lab_orders.add(commande)
+
+    # Imagerie
+    try:
+        from apps.imaging.models import ImagingOrder, ImagingOrderItem
+    except ImportError:  # module imagerie absent
+        return
+    examens = list(consultation.prescribed_imaging_exam_types.all())
+    if examens:
+        filtre = ImagingOrder.objects.filter(organization=org, patient=consultation.patient).exclude(status='cancelled')
+        filtre = filtre.filter(visit=visit) if visit else filtre.filter(order_date__date=timezone.localdate())
+        deja_img = set(ImagingOrderItem.objects.filter(imaging_order__in=filtre).values_list('exam_type_id', flat=True))
+        examens = [e for e in examens if e.id not in deja_img]
+    if examens:
+        commande = ImagingOrder.objects.create(
+            organization=org, patient=consultation.patient, visit=visit,
+            ordered_by=consultation.doctor or user, priority='routine',
+            clinical_notes=(consultation.diagnosis or consultation.chief_complaint or '')[:500],
+        )
+        total = Decimal('0')
+        remise = Decimal('0')
+        for ex in examens:
+            prix = ex.price or Decimal('0')
+            r = getattr(ex, 'discount', None) or Decimal('0')
+            ImagingOrderItem.objects.create(imaging_order=commande, exam_type=ex, price=prix, discount=r)
+            total += prix
+            remise += r
+        commande.total_price = total
+        commande.discount = remise
+        commande.save(update_fields=['total_price', 'discount'])
+
+
+def orienter_visite(consultation):
+    """Fait avancer la visite liée : labo, pharmacie ou visite terminée."""
+    visit = consultation.visit
+    if not visit or visit.status in ('completed', 'cancelled', 'no_show'):
+        return
+    visit.end_consultation()
+    a_labo = consultation.lab_orders.exclude(status__in=['results_ready', 'results_delivered', 'cancelled']).exists()
+    a_imagerie = visit.imaging_orders.exclude(status__in=['results_ready', 'results_delivered', 'cancelled']).exists() \
+        if hasattr(visit, 'imaging_orders') else False
+    a_ordonnance = consultation.prescriptions.filter(status__in=['pending', 'partially_filled']).exists()
+    if a_labo or a_imagerie:
+        visit.send_to_lab()
+    elif a_ordonnance:
+        visit.send_to_pharmacy()
+    else:
+        visit.complete_visit()
 
 
 class UpdateVitalSignsView(APIView):
@@ -224,24 +316,10 @@ class EndConsultationView(APIView):
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
-        # Update visit if linked
-        if consultation.visit:
-            consultation.visit.end_consultation()
-            
-            # Determine next step based on prescriptions and lab orders
-            has_prescriptions = consultation.prescriptions.filter(status='pending').exists()
-            # On vérifie si il y a des examens PRESCRITS (même si pas encore de LabOrder)
-            has_lab_orders = consultation.prescribed_lab_tests.exists() or consultation.lab_orders.exclude(
-                status__in=['results_delivered', 'cancelled']
-            ).exists()
-            
-            if has_lab_orders:
-                consultation.visit.send_to_lab()
-            elif has_prescriptions:
-                consultation.visit.send_to_pharmacy()
-            else:
-                consultation.visit.complete_visit()
-        
+        # Demandes d'examens prescrites + orientation de la visite
+        creer_demandes_prescrites(consultation, request.user)
+        orienter_visite(consultation)
+
         # Marquer comme terminé si pas déjà fait
         if consultation.status != 'completed':
             consultation.complete_consultation(user=request.user)
@@ -398,14 +476,16 @@ class StartConsultationWorkflowView(APIView):
             )
 
         # Validate user role
-        if request.user.role != 'doctor':
+        if request.user.role not in ('doctor', 'admin') and not request.user.is_superuser:
             return Response(
                 {'error': 'Seuls les médecins peuvent démarrer une consultation'},
                 status=status.HTTP_403_FORBIDDEN
             )
 
-        # Start consultation
-        consultation.start_consultation(doctor_user=request.user)
+        # Démarre la consultation (heure de début) et passe la visite « En consultation »
+        if consultation.status != 'completed':
+            consultation.start_consultation(
+                doctor_user=request.user if request.user.role == 'doctor' else None)
 
         return Response(
             ConsultationSerializer(consultation).data,
@@ -432,8 +512,14 @@ class CompleteConsultationWorkflowView(APIView):
                 status=status.HTTP_404_NOT_FOUND
             )
 
-        # Complete consultation
+        # Terminer la consultation, créer les demandes d'examens prescrites
+        # et faire avancer la visite (labo, pharmacie ou visite terminée)
         consultation.complete_consultation(user=request.user)
+        try:
+            creer_demandes_prescrites(consultation, request.user)
+        except Exception as e:  # la consultation reste terminée
+            logger.error(f"Création des demandes d'examens impossible : {e}", exc_info=True)
+        orienter_visite(consultation)
 
         return Response(
             ConsultationSerializer(consultation).data,
@@ -518,13 +604,17 @@ class PrescriptionListView(generics.ListAPIView):
     def get_queryset(self):
         queryset = Prescription.objects.filter(
             organization=self.request.user.organization
-        ).select_related('patient', 'prescriber').prefetch_related('items')
+        ).select_related('patient', 'prescriber').prefetch_related('items__medication')
         
         # Pending prescriptions only (for pharmacy view)
         pending_only = self.request.query_params.get('pending', 'false')
         if pending_only.lower() == 'true':
             queryset = queryset.filter(status__in=['pending', 'partially_filled'])
         
+        # Prescriptions du jour (ordonnances à délivrer)
+        if self.request.query_params.get('today', 'false').lower() == 'true':
+            queryset = queryset.filter(prescribed_date__date=timezone.localdate())
+
         # Not expired
         valid_only = self.request.query_params.get('valid', 'false')
         if valid_only.lower() == 'true':
@@ -1202,3 +1292,17 @@ class ConsultationPrescriptionClearView(APIView):
                 p.delete()
                 supprimees += 1
         return Response({'supprimees': supprimees})
+
+
+class DoctorListView(APIView):
+    """Médecins de l'établissement (choix facultatif du médecin à l'accueil)."""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        from apps.accounts.models import CustomUser
+        medecins = CustomUser.objects.filter(
+            organization=request.user.organization, role='doctor', is_active=True
+        ).order_by('last_name', 'first_name')
+        return Response([
+            {'id': str(u.id), 'name': u.get_full_name() or u.username} for u in medecins
+        ])

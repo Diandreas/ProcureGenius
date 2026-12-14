@@ -198,7 +198,7 @@ const SubcontractorDefaultPrices = () => {
                                                 type="number"
                                                 value={e.price}
                                                 onChange={ev => setEdit(row.id, 'price', ev.target.value)}
-                                                InputProps={{ endAdornment: <InputAdornment position="end">XAF</InputAdornment> }}
+                                                InputProps={{ endAdornment: <InputAdornment position="end">FCFA</InputAdornment> }}
                                                 sx={{ width: 140 }}
                                                 inputProps={{ min: 0 }}
                                             />

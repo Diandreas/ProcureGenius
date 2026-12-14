@@ -160,7 +160,7 @@ const PatientRow = ({ row, index, patients, examTypes, onUpdate, onRemove, onCop
                     onChange={(_, v) => onUpdate(index, 'exams', v)}
                     renderTags={(value, getTagProps) => value.map((e, i) => {
                         const { key, ...tagProps } = getTagProps({ index: i });
-                        return <Chip key={key} label={e.short_name || e.name} size="small" {...tagProps} title={`${e.name} — ${fmt(e.price)} XAF`} />;
+                        return <Chip key={key} label={e.short_name || e.name} size="small" {...tagProps} title={`${e.name} — ${fmt(e.price)} FCFA`} />;
                     })}
                     renderInput={params => <TextField {...params} placeholder="Ajouter des examens..." size="small" />}
                     isOptionEqualToValue={(a, b) => a.id === b.id}
@@ -182,7 +182,7 @@ const PatientRow = ({ row, index, patients, examTypes, onUpdate, onRemove, onCop
             </TableCell>
 
             <TableCell width={120} align="right">
-                <Typography variant="body2" fontWeight="700">{fmt(rowTotal)} XAF</Typography>
+                <Typography variant="body2" fontWeight="700">{fmt(rowTotal)} FCFA</Typography>
                 <Typography variant="caption" color="text.secondary">{row.exams.length} examen(s)</Typography>
             </TableCell>
 
@@ -320,7 +320,7 @@ const ImagingSubcontractorBatchOrder = () => {
                         <Box>
                             <Typography fontWeight="700">Facture globale sous-traitance</Typography>
                             <Typography variant="body2" color="text.secondary">
-                                Total : {fmt(results.batch_total)} XAF — {results.success?.length} patient(s)
+                                Total : {fmt(results.batch_total)} FCFA — {results.success?.length} patient(s)
                             </Typography>
                             {paymentMode === 'deferred' && (
                                 <Chip label="Crédit différé — à encaisser" color="warning" size="small" sx={{ mt: 0.5 }} />
@@ -351,7 +351,7 @@ const ImagingSubcontractorBatchOrder = () => {
                                         <TableRow key={i}>
                                             <TableCell><Typography variant="body2" fontWeight="600">{r.patient}</Typography></TableCell>
                                             <TableCell><Chip label={r.order_number} size="small" color="success" /></TableCell>
-                                            <TableCell align="right"><Typography variant="body2">{fmt(r.total)} XAF</Typography></TableCell>
+                                            <TableCell align="right"><Typography variant="body2">{fmt(r.total)} FCFA</Typography></TableCell>
                                             <TableCell align="right">
                                                 <Button size="small" variant="outlined" onClick={() => navigate(`/healthcare/imaging/${r.order_id}`)}>Détail</Button>
                                             </TableCell>
@@ -514,7 +514,7 @@ const ImagingSubcontractorBatchOrder = () => {
                         </Stack>
                         <Box textAlign="right">
                             <Typography variant="caption" color="text.secondary">Montant total estimé</Typography>
-                            <Typography variant="h6" fontWeight="700" color="primary.main">{fmt(grandTotal)} XAF</Typography>
+                            <Typography variant="h6" fontWeight="700" color="primary.main">{fmt(grandTotal)} FCFA</Typography>
                         </Box>
                     </Box>
                 </>

@@ -137,7 +137,8 @@ function ProductForm() {
         name: '',
         reference: '',
         description: '',
-        product_type: 'physical',
+        // « Nouvel acte » depuis Tarifs des actes : /products/new?type=service
+        product_type: new URLSearchParams(window.location.search).get('type') === 'service' ? 'service' : 'physical',
         source_type: 'purchased',
         category_id: '',
         price: '',
@@ -371,7 +372,7 @@ function ProductForm() {
             setWarehouses(prev => [...prev, res.data]);
             formikRef.current.setFieldValue('warehouse_id', res.data.id);
             setWarehouseModalOpen(false);
-            enqueueSnackbar('Entrepôt créé', { variant: 'success' });
+            enqueueSnackbar('Dépôt créé', { variant: 'success' });
         } catch (err) {
             enqueueSnackbar('Erreur', { variant: 'error' });
         }
@@ -676,11 +677,11 @@ function ProductForm() {
                                                         
                                                         {values.product_type === 'physical' && (
                                                             <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-start' }}>
-                                                                <TextField select fullWidth label="Entrepôt par défaut" name="warehouse_id" value={values.warehouse_id} onChange={handleChange} size="small">
+                                                                <TextField select fullWidth label="Dépôt par défaut" name="warehouse_id" value={values.warehouse_id} onChange={handleChange} size="small">
                                                                     <MenuItem value="">Aucun spécifique</MenuItem>
                                                                     {warehouses.map(w => <MenuItem key={w.id} value={w.id}>{w.name}</MenuItem>)}
                                                                 </TextField>
-                                                                <Tooltip title="Nouvel entrepôt">
+                                                                <Tooltip title="Nouveau dépôt">
                                                                     <IconButton onClick={() => setWarehouseModalOpen(true)} color="primary" sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2 }}><Add /></IconButton>
                                                                 </Tooltip>
                                                             </Box>
@@ -793,7 +794,7 @@ function ProductForm() {
                                                 onClick={handleOpenNewBatchDialog}
                                                 sx={{ borderRadius: 2, fontWeight: 700 }}
                                             >
-                                                Nouveau Lot
+                                                Nouveau lot
                                             </Button>
                                         </CardContent>
                                     </Card>
@@ -954,7 +955,7 @@ function ProductForm() {
 
             {/* Modal de création de lot (inchangé mais stylisé) */}
             <Dialog open={batchDialogOpen} onClose={() => setBatchDialogOpen(false)} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 3 } }}>
-                <DialogTitle sx={{ fontWeight: 800, bgcolor: 'primary.main', color: 'white' }}>Nouveau Lot / Réception</DialogTitle>
+                <DialogTitle sx={{ fontWeight: 800, bgcolor: 'primary.main', color: 'white' }}>Nouveau lot / réception</DialogTitle>
                 <DialogContent sx={{ pt: 3 }}>
                     <Grid container spacing={2.5} sx={{ mt: 0.5 }}>
                         <Grid item xs={6}>
@@ -1057,7 +1058,7 @@ function ProductForm() {
 
             {/* Warehouse Modal */}
             <Dialog open={warehouseModalOpen} onClose={() => setWarehouseModalOpen(false)} PaperProps={{ sx: { borderRadius: 3 } }}>
-                <DialogTitle sx={{ fontWeight: 700 }}>Nouvel entrepôt</DialogTitle>
+                <DialogTitle sx={{ fontWeight: 700 }}>Nouveau dépôt</DialogTitle>
                 <DialogContent>
                     <Stack spacing={2} sx={{ mt: 2 }}>
                         <TextField fullWidth label="Nom" value={warehouseFormData.name} onChange={e => setWarehouseFormData({ ...warehouseFormData, name: e.target.value })} />

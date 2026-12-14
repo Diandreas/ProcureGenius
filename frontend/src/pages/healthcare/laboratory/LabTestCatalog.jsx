@@ -41,7 +41,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useSnackbar } from 'notistack';
 import laboratoryAPI from '../../../services/laboratoryAPI';
-import LabTestFormModal from './LabTestFormModal';
+import LabTestFormModal, { SAMPLE_TYPES } from './LabTestFormModal';
 import useCurrentUser from '../../../hooks/useCurrentUser';
 
 const LabTestCatalog = () => {
@@ -173,7 +173,7 @@ const LabTestCatalog = () => {
         <Box>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: isMobile ? 2 : 3, alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
                 <Typography variant={isMobile ? 'h5' : 'h4'} component="h1" sx={{ fontWeight: 600 }}>
-                    Catalogue des Examens
+                    Catalogue des examens
                 </Typography>
                 <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
                     <Button
@@ -184,7 +184,7 @@ const LabTestCatalog = () => {
                         sx={{ borderRadius: 1.5, fontSize: isMobile ? '0.75rem' : undefined }}
                         size={isMobile ? 'small' : 'medium'}
                     >
-                        {downloadingCatalog ? 'Génération...' : isMobile ? 'PDF Ref.' : 'Valeurs de Référence PDF'}
+                        {downloadingCatalog ? 'Génération...' : isMobile ? 'PDF Ref.' : 'Valeurs de référence (PDF)'}
                     </Button>
                     {isAdmin && (
                         <Button
@@ -195,7 +195,7 @@ const LabTestCatalog = () => {
                             sx={{ borderRadius: 1.5 }}
                             size={isMobile ? 'small' : 'medium'}
                         >
-                            {isMobile ? 'Nouveau' : 'Nouveau Test'}
+                            {isMobile ? 'Nouveau' : 'Nouvel examen'}
                         </Button>
                     )}
                 </Box>
@@ -269,7 +269,7 @@ const LabTestCatalog = () => {
                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mb: 0.5 }}>
                                         <Chip label={test.category_name} size="small" sx={{ height: 20, fontSize: '0.65rem' }} />
                                         <Typography variant="body2" fontWeight="700" color="primary.main">
-                                            {test.price ? new Intl.NumberFormat('fr-FR').format(test.price) : '-'} XAF
+                                            {test.price ? new Intl.NumberFormat('fr-FR').format(test.price) : '-'} FCFA
                                         </Typography>
                                         {test.discount > 0 && (
                                             <Typography variant="caption" color="success.main">
@@ -328,7 +328,7 @@ const LabTestCatalog = () => {
                                 <TableCell>Code</TableCell>
                                 <TableCell>Nom</TableCell>
                                 <TableCell>Catégorie</TableCell>
-                                <TableCell>Prix (XAF)</TableCell>
+                                <TableCell>Prix (FCFA)</TableCell>
                                 <TableCell>Réduction</TableCell>
                                 <TableCell>Échantillon</TableCell>
                                 <TableCell align="center">Jeûne</TableCell>
@@ -367,7 +367,7 @@ const LabTestCatalog = () => {
                                             </Typography>
                                         </TableCell>
                                         <TableCell>
-                                            <Typography variant="body2">{test.sample_type || '-'}</Typography>
+                                            <Typography variant="body2">{SAMPLE_TYPES.find((s) => s.value === test.sample_type)?.label || test.sample_type || '—'}</Typography>
                                         </TableCell>
                                         <TableCell align="center">
                                             {test.fasting_required && (

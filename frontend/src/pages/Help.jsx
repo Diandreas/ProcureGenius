@@ -92,7 +92,7 @@ const Help = () => {
         navigate('/help/shortcuts');
         break;
       case 'support':
-        window.open('mailto:support@procuregenius.com', '_blank');
+        navigate('/support/my-tickets');
         break;
       default:
         break;
@@ -108,19 +108,8 @@ const Help = () => {
     <Container maxWidth="lg" sx={{ py: 4 }}>
       {/* En-tête */}
       <Box sx={{ mb: 4, textAlign: 'center' }}>
-        <Typography
-          variant="h3"
-          component="h1"
-          fontWeight={700}
-          gutterBottom
-          sx={{
-            background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.main} 100%)`,
-            backgroundClip: 'text',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-          }}
-        >
-          {t('help:title', 'Centre d\'aide - Centre de Santé Julianna')}
+        <Typography variant="h4" component="h1" fontWeight={700} gutterBottom>
+          {t('help:title', "Centre d'aide Procura Santé")}
         </Typography>
         <Typography variant="h6" color="text.secondary" sx={{ mb: 4 }}>
           {t('help:subtitle', 'Trouvez rapidement les réponses à vos questions')}
@@ -181,7 +170,7 @@ const Help = () => {
         <Box sx={{ mb: 3 }}>
           <Chip
             label={
-              documentationCategories.find((c) => c.id === selectedCategory)?.title ||
+              documentationCategories().find((c) => c.id === selectedCategory)?.title ||
               selectedCategory
             }
             onDelete={() => setSelectedCategory(null)}
@@ -198,46 +187,28 @@ const Help = () => {
 
           return (
             <Box key={category.id} sx={{ mb: 4 }}>
-              {/* En-tête de catégorie */}
+              {/* En-tête de catégorie : illustration de la charte, style plat */}
               <Card
                 elevation={0}
                 sx={{
                   mb: 2,
-                  border: 2,
-                  borderColor: alpha(category.color, 0.3),
-                  background: `linear-gradient(135deg, ${alpha(
-                    category.color,
-                    0.05
-                  )} 0%, ${alpha(category.color, 0.02)} 100%)`,
+                  border: 1,
+                  borderColor: 'divider',
+                  borderRadius: '6px',
                   cursor: selectedCategory ? 'default' : 'pointer',
-                  transition: 'all 0.3s',
-                  '&:hover': selectedCategory
-                    ? {}
-                    : {
-                        borderColor: category.color,
-                        transform: 'translateY(-2px)',
-                        boxShadow: 3,
-                      },
+                  '&:hover': selectedCategory ? {} : { borderColor: 'primary.main' },
                 }}
                 onClick={() => !selectedCategory && handleCategoryClick(category.id)}
               >
-                <CardContent>
+                <CardContent sx={{ py: 1.5, '&:last-child': { pb: 1.5 } }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                    <Box
-                      sx={{
-                        width: 48,
-                        height: 48,
-                        borderRadius: 2,
-                        backgroundColor: alpha(category.color, 0.15),
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <IconComponent sx={{ fontSize: 28, color: category.color }} />
-                    </Box>
+                    {category.iconSrc ? (
+                      <Box component="img" src={category.iconSrc} alt="" sx={{ width: 36, height: 36, objectFit: 'contain' }} />
+                    ) : (
+                      <IconComponent sx={{ fontSize: 28, color: 'text.secondary' }} />
+                    )}
                     <Box sx={{ flex: 1 }}>
-                      <Typography variant="h6" fontWeight={600} color={category.color}>
+                      <Typography variant="subtitle1" fontWeight={700}>
                         {category.title}
                       </Typography>
                       <Typography variant="body2" color="text.secondary">
@@ -247,11 +218,7 @@ const Help = () => {
                     <Chip
                       label={`${articles.length} ${articles.length > 1 ? 'articles' : 'article'}`}
                       size="small"
-                      sx={{
-                        backgroundColor: alpha(category.color, 0.15),
-                        color: category.color,
-                        fontWeight: 500,
-                      }}
+                      variant="outlined"
                     />
                   </Box>
                 </CardContent>
@@ -267,12 +234,8 @@ const Help = () => {
                         height: '100%',
                         border: 1,
                         borderColor: 'divider',
-                        transition: 'all 0.2s',
-                        '&:hover': {
-                          borderColor: category.color,
-                          boxShadow: 2,
-                          transform: 'translateY(-2px)',
-                        },
+                        borderRadius: '6px',
+                        '&:hover': { borderColor: 'primary.main' },
                       }}
                     >
                       <CardActionArea
@@ -284,7 +247,6 @@ const Help = () => {
                             variant="subtitle1"
                             fontWeight={600}
                             gutterBottom
-                            sx={{ color: category.color }}
                           >
                             {article.title}
                           </Typography>
@@ -300,10 +262,11 @@ const Help = () => {
                             }}
                           >
                             {article.content
-                              .substring(0, 120)
-                              .replace(/[#*\n]/g, '')
-                              .trim()}
-                            ...
+                              .replace(/^\s*#[^\n]*\n/, '')
+                              .replace(/[#*\n]+/g, ' ')
+                              .trim()
+                              .substring(0, 140)}
+                            …
                           </Typography>
                         </CardContent>
                       </CardActionArea>
@@ -323,10 +286,7 @@ const Help = () => {
           mt: 6,
           p: 4,
           textAlign: 'center',
-          background: `linear-gradient(135deg, ${alpha(
-            theme.palette.primary.main,
-            0.05
-          )} 0%, ${alpha(theme.palette.secondary.main, 0.05)} 100%)`,
+          borderRadius: '6px',
           border: 1,
           borderColor: 'divider',
         }}
@@ -345,7 +305,7 @@ const Help = () => {
             variant="contained"
             size="large"
             startIcon={<Support />}
-            onClick={() => window.open('mailto:support@procuregenius.com', '_blank')}
+            onClick={() => navigate('/support/my-tickets')}
           >
             {t('help:needMoreHelp.contact', 'Contacter le support')}
           </Button>

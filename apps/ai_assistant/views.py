@@ -1366,20 +1366,34 @@ class ProactiveSuggestionsView(APIView):
             # Récupérer suggestions pour l'utilisateur
             suggestions = suggestion_matcher.get_suggestions_for_user(request.user)
 
-            # Marquer comme affichées
+            # Les suggestions « intelligentes » sont des dictionnaires calculés à la volée
+            # (pas d'objet en base) : on ne peut pas les marquer comme affichées. Les
+            # passer à mark_suggestion_displayed provoquait une erreur 500
+            # (« Field 'id' expected a number but got a dict »).
+            suggestions_data = []
             for suggestion in suggestions:
+                if isinstance(suggestion, dict):
+                    suggestions_data.append({
+                        'id': suggestion.get('id') or f"insight-{abs(hash(suggestion.get('title', ''))) % 10**8}",
+                        'type': suggestion.get('suggestion_type', 'suggestion'),
+                        'title': suggestion.get('title', ''),
+                        'message': suggestion.get('message', ''),
+                        'action_label': suggestion.get('action_label', ''),
+                        'action_url': suggestion.get('action_url', ''),
+                        'priority': suggestion.get('priority', 5),
+                        'is_intelligent': True,
+                    })
+                    continue
                 suggestion_matcher.mark_suggestion_displayed(request.user, suggestion)
-
-            # Sérialiser
-            suggestions_data = [{
-                'id': str(suggestion.id),
-                'type': suggestion.suggestion_type,
-                'title': suggestion.title,
-                'message': suggestion.message,
-                'action_label': suggestion.action_label,
-                'action_url': suggestion.action_url,
-                'priority': suggestion.priority
-            } for suggestion in suggestions]
+                suggestions_data.append({
+                    'id': str(suggestion.id),
+                    'type': suggestion.suggestion_type,
+                    'title': suggestion.title,
+                    'message': suggestion.message,
+                    'action_label': suggestion.action_label,
+                    'action_url': suggestion.action_url,
+                    'priority': suggestion.priority
+                })
 
             # Ajouter les ProactiveConversations avec actions d'envoi d'email
             email_conversations = ProactiveConversation.objects.filter(

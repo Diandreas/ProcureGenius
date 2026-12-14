@@ -164,6 +164,11 @@ class Command(BaseCommand):
         """Datetime locale (Africa/Douala) pour un jour donne."""
         return timezone.make_aware(datetime.combine(day, time(hour, minute)))
 
+    def passe(self, when, marge=timedelta(minutes=10)):
+        """Jamais d'horodatage dans le futur : ramene `when` a (maintenant - marge) au plus tard."""
+        limite = timezone.localtime() - marge
+        return when if when <= limite else limite
+
     def number(self, prefix, day):
         key = (prefix, day)
         self._counters[key] = self._counters.get(key, 0) + 1
@@ -359,6 +364,19 @@ class Command(BaseCommand):
             self.users[login] = u
         UserPreferences.objects.filter(user__organization=self.org).update(
             onboarding_completed=True, preferred_currency='XAF', preferred_language='fr')
+        # Chaque rôle n'ouvre que ses modules : la page Utilisateurs et le menu
+        # disent la même chose (module_access vide = aucune restriction).
+        from apps.accounts.models import UserPermissions
+        from apps.core.modules import get_default_modules_for_role
+        for login, u in self.users.items():
+            if u.role == 'admin':
+                continue
+            modules = get_default_modules_for_role(u.role, self.org)
+            UserPermissions.objects.filter(user=u).update(
+                module_access=modules,
+                can_view_analytics=u.role == 'accountant',
+                can_manage_settings=False, can_manage_users=False)
+            UserPreferences.objects.filter(user=u).update(enabled_modules=modules)
         # Les signaux d'audit du laboratoire lisent l'utilisateur courant (thread-local).
         from apps.laboratory.signals import set_current_user
         set_current_user(demo)
@@ -622,7 +640,7 @@ class Command(BaseCommand):
         inv = Invoice(
             organization=self.org, client=patient, created_by=user, invoice_type=itype,
             title=title or {'healthcare_consultation': 'Consultation', 'healthcare_laboratory': 'Analyses laboratoire',
-                            'healthcare_imaging': 'Imagerie', 'healthcare_pharmacy': 'Pro-pharmacie',
+                            'healthcare_imaging': 'Imagerie', 'healthcare_pharmacy': 'Pharmacie',
                             'healthcare_maternity': 'Maternité', 'healthcare_vaccination': 'Vaccination'}.get(itype, 'Soins'),
             invoice_date=when.date(), due_date=when.date() + timedelta(days=7), subtotal=0, total_amount=0,
             status='draft', currency='XAF', payment_method=method,
@@ -795,7 +813,9 @@ class Command(BaseCommand):
         if not lines:
             PharmacyDispensing.objects.filter(pk=d.pk).update(status='cancelled')
             return None
-        inv = self._invoice(patient, when, 'healthcare_pharmacy', lines, pharma, paid=self.rng.random() < 0.92,
+        # Vente au comptoir (sans patient) : toujours payée sur place (même tirage aléatoire conservé)
+        paye = self.rng.random() < 0.92 or patient is None
+        inv = self._invoice(patient, when, 'healthcare_pharmacy', lines, pharma, paid=paye,
                             method=self._method())
         PharmacyDispensing.objects.filter(pk=d.pk).update(status='dispensed', pharmacy_invoice=inv)
         self.backdate(PharmacyDispensing, d.pk, created_at=when)
@@ -1072,9 +1092,14 @@ class Command(BaseCommand):
         now = timezone.localtime()
         # Les heures d'arrivée suivent l'heure réelle de génération : la file
         # d'attente reste crédible quelle que soit l'heure de la démo.
+        # Aucun horodatage (arrivée, consultation, labo, pharmacie) ne doit dépasser
+        # l'heure de génération : la plage fait au moins 2 h 30, quitte à commencer
+        # avant 07:00 si la démo est réinitialisée tôt le matin.
         span_end = now - timedelta(minutes=5)
         span_start = max(self.dt(self.today, 7, 0), span_end - timedelta(minutes=25 * (12 - 1)))
-        step = (span_end - span_start) / 11 if span_end > span_start else timedelta(minutes=2)
+        if span_end - span_start < timedelta(minutes=150):
+            span_start = span_end - timedelta(minutes=150)
+        step = (span_end - span_start) / 11
         scenario = [
             ('completed', 'consultation', 'completed'),
             ('completed', 'consultation', 'completed'),
@@ -1085,7 +1110,7 @@ class Command(BaseCommand):
             ('waiting_lab', 'consultation', 'completed'),
             ('in_consultation', 'consultation', 'in_consultation'),
             ('waiting_consultation', 'consultation', 'ready_for_doctor'),
-            ('waiting_consultation', 'consultation', 'vitals_pending'),
+            ('registered', 'consultation', 'vitals_pending'),
             ('registered', 'consultation', 'waiting'),
             ('registered', 'vaccination', None),
         ]
@@ -1093,7 +1118,7 @@ class Command(BaseCommand):
         chosen = rng.sample(pool, len(scenario) - 1) + [self.children[0]]
         for i, ((vstatus, vtype, cstatus), patient) in enumerate(zip(scenario, chosen)):
             when = span_start + step * i
-            priority = 'urgent' if i == 7 else 'routine'
+            priority = 'urgent' if i in (7, 9) else 'routine'
             visit = self._visit(patient, when, vtype, status=vstatus, priority=priority,
                                 complaint='Fièvre et céphalées' if vtype == 'consultation' else '')
             if cstatus:
@@ -1232,7 +1257,7 @@ class Command(BaseCommand):
         # 2 patients actuellement hospitalises
         self._hospitalize(self.patients[35], self.dt(self.today - timedelta(days=1), 18),
                           'Fièvre persistante, altération de l\'état général', 'Paludisme grave (en cours)', bed='B-05')
-        self._hospitalize(self.children[2], self.dt(self.today, 7, 30), 'Déshydratation modérée',
+        self._hospitalize(self.children[2], self.passe(self.dt(self.today, 7, 30), timedelta(hours=2)), 'Déshydratation modérée',
                           'Gastro-entérite aiguë', bed='PED-01')
         self.log('Hospitalisations créées')
 
@@ -1331,7 +1356,7 @@ class Command(BaseCommand):
         for k in range(46):
             p = rng.choice(self.patients)
             days_ago = rng.randint(0, 45)
-            when = self.dt(self.today - timedelta(days=days_ago), rng.randint(9, 17), rng.choice([0, 15, 30, 45]))
+            when = self.passe(self.dt(self.today - timedelta(days=days_ago), rng.randint(9, 17), rng.choice([0, 15, 30, 45])))
             outcome = rng.choices(['sent', 'agreed', 'callback', 'no_answer', 'declined'], weights=[25, 30, 15, 20, 10])[0]
             reason = rng.choice(reasons)
             camp = self.campaigns[2] if reason.label == 'Dépistage hépatite B' and rng.random() < 0.6 else None
@@ -1359,7 +1384,7 @@ class Command(BaseCommand):
         lost = 0
         for k in range(30):
             days_ago = rng.randint(0, 40)
-            when = self.dt(self.today - timedelta(days=days_ago), rng.randint(8, 18), rng.choice([5, 25, 45]))
+            when = self.passe(self.dt(self.today - timedelta(days=days_ago), rng.randint(8, 18), rng.choice([5, 25, 45])))
             reason = rng.choice(['information', 'information', 'results', 'appointment', 'payment', 'medication', 'complaint'])
             known = rng.random() < 0.6
             lost_reason = ''
@@ -1378,7 +1403,7 @@ class Command(BaseCommand):
             self.backdate(PatientInteraction, pi.pk, created_at=when)
         for k in range(6):
             p = rng.choice(self.patients)
-            when = self.dt(self.today - timedelta(days=rng.randint(0, 30)), 15)
+            when = self.passe(self.dt(self.today - timedelta(days=rng.randint(0, 30)), 15))
             pi = PatientInteraction.objects.create(organization=self.org, patient=p, kind='note',
                                                    text='Préfère être contacté(e) sur WhatsApp en fin de journée.',
                                                    occurred_at=when, created_by=self.users['admin'])

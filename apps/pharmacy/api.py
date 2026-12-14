@@ -103,6 +103,19 @@ class DispensingCreateView(APIView):
             except PatientVisit.DoesNotExist:
                 pass
         
+        # Ordonnance du médecin délivrée (facultatif)
+        prescription = None
+        if data.get('prescription_id'):
+            from apps.consultations.models import Prescription
+            prescription = Prescription.objects.filter(
+                id=data['prescription_id'], organization=request.user.organization
+            ).select_related('consultation__visit').first()
+            if prescription:
+                if patient is None:
+                    patient = prescription.patient
+                if visit is None and prescription.consultation and prescription.consultation.visit:
+                    visit = prescription.consultation.visit
+
         # Check stock availability for all items
         stock_issues = []
         for item_data in data['items']:
@@ -192,8 +205,14 @@ class DispensingCreateView(APIView):
                 notes=item_data.get('notes', ''),
             )
         
-        # Update visit status if linked
-        if visit:
+        # L'ordonnance est délivrée : on la relie à la dispensation
+        if prescription:
+            prescription.pharmacy_dispensing = dispensing
+            prescription.status = 'filled'
+            prescription.save(update_fields=['pharmacy_dispensing', 'status'])
+
+        # Update visit status if linked (médicaments délivrés, reste à encaisser)
+        if visit and visit.status not in ('completed', 'cancelled'):
             visit.status = 'at_pharmacy'
             visit.save()
         

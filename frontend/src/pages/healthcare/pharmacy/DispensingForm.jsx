@@ -32,9 +32,15 @@ import { useTranslation } from 'react-i18next';
 import { useSnackbar } from 'notistack';
 import pharmacyAPI from '../../../services/pharmacyAPI';
 import patientAPI from '../../../services/patientAPI';
+import consultationAPI from '../../../services/consultationAPI';
 import batchAPI from '../../../services/batchAPI';
 import { settingsAPI } from '../../../services/settingsAPI';
 import dayjs from 'dayjs';
+
+// Unités saisies en anglais dans le catalogue (box, tablet…) : affichées en français
+const UNIT_FR = { box: 'boîte', boxes: 'boîtes', unit: 'unité', units: 'unités', tablet: 'comprimé', tablets: 'comprimés', bottle: 'flacon', vial: 'flacon', ampoule: 'ampoule', sachet: 'sachet', tube: 'tube', piece: 'pièce', strip: 'plaquette' };
+const uniteFr = (u, defaut) => (u ? (UNIT_FR[String(u).toLowerCase()] || u) : defaut);
+const nombreFr = (n) => Number(n || 0).toLocaleString('fr-FR', { maximumFractionDigits: 1 });
 
 // Reflète MEDICATION_CATEGORY_NAMES côté backend (apps/accounts/privilege_card.py) —
 // seuls les produits de cette catégorie donnent droit à la réduction carte privilège.
@@ -55,6 +61,8 @@ const DispensingForm = () => {
     const [medicationBatches, setMedicationBatches] = useState({}); // { medicationId: [batches] }
     const [privilegeCardSettings, setPrivilegeCardSettings] = useState({ enabled: false, pharmacyDiscountPercent: 0 });
 
+    const [prescription, setPrescription] = useState(null);
+    const [externalItems, setExternalItems] = useState([]);
     const [formData, setFormData] = useState({
         patient: null,
         items: [], // { medication, quantity, price, batch }
@@ -81,6 +89,45 @@ const DispensingForm = () => {
         };
 
         initializeForm();
+    }, []);
+
+    // Ordonnance du médecin : patient, lignes et prescripteur pré-remplis
+    useEffect(() => {
+        const rxId = searchParams.get('prescription');
+        if (!rxId) return;
+        (async () => {
+            try {
+                const rx = await consultationAPI.getPrescription(rxId);
+                setPrescription(rx);
+                const patientData = await patientAPI.getPatient(rx.patient).catch(() => ({ id: rx.patient, name: rx.patient_name }));
+                const lignes = [];
+                const externes = [];
+                for (const it of rx.items || []) {
+                    if (!it.medication) { externes.push(it); continue; }
+                    let med = null;
+                    try { med = await pharmacyAPI.getMedication(it.medication); } catch { med = null; }
+                    if (!med) { externes.push(it); continue; }
+                    let batches = [];
+                    try {
+                        batches = (await batchAPI.getProductBatches(med.id))
+                            .filter(b => b.status !== 'depleted' && b.quantity_remaining > 0)
+                            .sort((a, b) => dayjs(a.expiry_date).diff(dayjs(b.expiry_date)));
+                        setMedicationBatches(prev => ({ ...prev, [med.id]: batches }));
+                    } catch { /* lots facultatifs */ }
+                    lignes.push({
+                        medication: med, quantity: it.remaining_quantity || it.quantity_prescribed || 1, unit: 'sell',
+                        price: parseFloat(med.price ?? med.unit_price) || 0, batch: batches[0] || null,
+                        posologie: [it.dosage, it.frequency, it.duration].filter(Boolean).join(' · '),
+                    });
+                }
+                setExternalItems(externes);
+                setFormData(prev => ({ ...prev, patient: patientData, items: lignes }));
+            } catch (error) {
+                console.error('Error loading prescription:', error);
+                enqueueSnackbar("L'ordonnance n'a pas pu être chargée", { variant: 'error' });
+            }
+        })();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const fetchOptions = async () => {
@@ -198,30 +245,35 @@ const DispensingForm = () => {
         try {
             const payload = {
                 patient_id: formData.patient?.id || null,
+                prescription_id: prescription?.id || null,
                 items: formData.items.map(item => ({
                     medication_id: item.medication.id,
                     batch_id: item.batch?.id || null,
                     quantity: item.quantity,
                     unit: item.unit,
-                    price: item.price
+                    price: item.price,
+                    dosage_instructions: item.posologie || ''
                 })),
                 notes: formData.notes
             };
 
             const response = await pharmacyAPI.createDispensing(payload);
-            enqueueSnackbar('Dispensation enregistrée avec succès', { variant: 'success' });
-
-            // Redirect to the automatically generated invoice if it exists
-            if (response.pharmacy_invoice && response.pharmacy_invoice.id) {
-                enqueueSnackbar('Redirection vers la facture...', { variant: 'info' });
-                navigate(`/invoices/${response.pharmacy_invoice.id}`);
-            } else {
-                navigate('/healthcare/pharmacy/dispensing');
-            }
+            // La facture est générée automatiquement et part à la caisse :
+            // la pharmacie reste dans son module (elle n'a pas toujours accès aux factures).
+            enqueueSnackbar(
+                !response.pharmacy_invoice?.id
+                    ? 'Médicaments délivrés.'
+                    : (payload.patient_id
+                        ? 'Médicaments délivrés. La facture est transmise à la caisse.'
+                        : 'Médicaments délivrés. Vente au comptant enregistrée comme payée.'),
+                { variant: 'success' }
+            );
+            navigate(response.id ? `/healthcare/pharmacy/dispensing/${response.id}` : '/healthcare/pharmacy/dispensing');
 
         } catch (error) {
             console.error('Error dispensing:', error);
-            enqueueSnackbar('Erreur lors de la dispensation', { variant: 'error' });
+            const d = error.response?.data;
+            enqueueSnackbar(d?.error ? `${d.error}${d.details ? ` : ${d.details.map(x => x.medication).join(', ')}` : ''}` : 'Erreur lors de la dispensation', { variant: 'error' });
         } finally {
             setLoading(false);
         }
@@ -235,7 +287,7 @@ const DispensingForm = () => {
                         Retour
                     </Button>
                     <Typography variant="h4" component="h1" sx={{ fontWeight: 600 }}>
-                        Nouvelle Dispensation
+                        {prescription ? 'Délivrer l\'ordonnance' : 'Nouvelle dispensation'}
                     </Typography>
                 </Stack>
                 <Button
@@ -246,15 +298,27 @@ const DispensingForm = () => {
                     sx={{ borderRadius: 1.5 }}
                     size="large"
                 >
-                    Valider Dispensation
+                    Valider la dispensation
                 </Button>
             </Box>
+
+            {prescription && (
+                <Alert severity="info" sx={{ mb: 2 }}>
+                    Ordonnance {prescription.prescription_number}{prescription.prescriber_name ? ` du Dr ${prescription.prescriber_name}` : ''}, {new Date(prescription.prescribed_date).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}.
+                    {' '}Vérifiez les quantités et les lots, puis validez : l'ordonnance sera marquée délivrée.
+                    {externalItems.length > 0 && (
+                        <Box component="span" sx={{ display: 'block', mt: 0.5 }}>
+                            Hors stock (à acheter en officine) : {externalItems.map(it => it.medication_name || it.medication_display).join(', ')}.
+                        </Box>
+                    )}
+                </Alert>
+            )}
 
             <Grid container spacing={3}>
                 <Grid item xs={12} md={4}>
                     <Card sx={{ mb: 3 }}>
                         <CardContent>
-                            <Typography variant="h6" gutterBottom>Patient (Optionnel)</Typography>
+                            <Typography variant="h6" gutterBottom>Patient (facultatif)</Typography>
                             <Typography variant="caption" color="text.secondary" gutterBottom display="block" sx={{ mb: 1 }}>
                                 Laisser vide pour une vente directe sans patient
                             </Typography>
@@ -269,14 +333,14 @@ const DispensingForm = () => {
                                 )}
                                 value={formData.patient}
                                 onChange={(e, v) => setFormData(prev => ({ ...prev, patient: v }))}
-                                renderInput={(params) => <TextField {...params} label="Rechercher Patient" />}
+                                renderInput={(params) => <TextField {...params} label="Patient" />}
                             />
 
                             {formData.patient && (
                                 <Box sx={{ mt: 2, p: 2, bgcolor: 'background.default', borderRadius: 1.5 }}>
-                                    <Typography variant="body2"><strong>Âge:</strong> {formData.patient.age} ans</Typography>
-                                    <Typography variant="body2"><strong>Sexe:</strong> {formData.patient.gender}</Typography>
-                                    <Typography variant="body2" color="error"><strong>Allergies:</strong> {formData.patient.allergies || 'Aucune'}</Typography>
+                                    <Typography variant="body2"><strong>Âge :</strong> {formData.patient.age} ans</Typography>
+                                    <Typography variant="body2"><strong>Sexe :</strong> {({ M: 'Homme', F: 'Femme' })[formData.patient.gender] || formData.patient.gender}</Typography>
+                                    <Typography variant="body2" color={formData.patient.allergies ? 'error' : 'text.primary'}><strong>Allergies :</strong> {formData.patient.allergies || 'Aucune connue'}</Typography>
                                 </Box>
                             )}
 
@@ -292,12 +356,12 @@ const DispensingForm = () => {
                         <CardContent>
                             <Typography variant="h6" gutterBottom>Résumé</Typography>
                             <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                                <Typography>Total Articles:</Typography>
+                                <Typography>Articles</Typography>
                                 <Typography fontWeight="bold">{formData.items.length}</Typography>
                             </Box>
                             <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                                <Typography>Sous-total:</Typography>
-                                <Typography fontWeight="bold">{new Intl.NumberFormat('fr-FR').format(calculateSubtotal())} XAF</Typography>
+                                <Typography>Sous-total</Typography>
+                                <Typography fontWeight="bold">{new Intl.NumberFormat('fr-FR').format(calculateSubtotal())} FCFA</Typography>
                             </Box>
                             {privilegeCardDiscount() > 0 && (
                                 <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
@@ -305,15 +369,15 @@ const DispensingForm = () => {
                                         Réduction Carte Privilège ({privilegeCardSettings.pharmacyDiscountPercent}%) :
                                     </Typography>
                                     <Typography variant="body2" color="success.main" fontWeight="bold">
-                                        −{new Intl.NumberFormat('fr-FR').format(privilegeCardDiscount())} XAF
+                                        −{new Intl.NumberFormat('fr-FR').format(privilegeCardDiscount())} FCFA
                                     </Typography>
                                 </Box>
                             )}
                             <Divider sx={{ my: 1 }} />
                             <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 2 }}>
-                                <Typography variant="h5">Total à Payer:</Typography>
+                                <Typography variant="h5">Total à payer</Typography>
                                 <Typography variant="h5" color="primary" fontWeight="bold">
-                                    {new Intl.NumberFormat('fr-FR').format(calculateTotal())} XAF
+                                    {new Intl.NumberFormat('fr-FR').format(calculateTotal())} FCFA
                                 </Typography>
                             </Box>
                         </CardContent>
@@ -326,20 +390,20 @@ const DispensingForm = () => {
                             <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
                                 <Typography variant="h6">Médicaments</Typography>
                                 <Button startIcon={<AddIcon />} onClick={addItem} variant="outlined">
-                                    Ajouter Ligne
+                                    Ajouter une ligne
                                 </Button>
                             </Box>
 
                             <TableContainer>
-                                <Table>
+                                <Table size="small">
                                     <TableHead>
                                         <TableRow>
-                                            <TableCell width="25%">Médicament</TableCell>
-                                            <TableCell width="20%">Lot / Péremption</TableCell>
+                                            <TableCell width="25%" sx={{ minWidth: 200 }}>Médicament</TableCell>
+                                            <TableCell width="20%" sx={{ minWidth: 150 }}>Lot / péremption</TableCell>
                                             <TableCell width="12%">Stock</TableCell>
                                             <TableCell width="12%">Unité</TableCell>
-                                            <TableCell width="10%">Qté</TableCell>
-                                            <TableCell width="12%">Prix Unitaire</TableCell>
+                                            <TableCell width="10%" sx={{ minWidth: 80 }}>Qté</TableCell>
+                                            <TableCell width="12%">Prix unitaire</TableCell>
                                             <TableCell width="10%">Total</TableCell>
                                             <TableCell></TableCell>
                                         </TableRow>
@@ -409,12 +473,12 @@ const DispensingForm = () => {
                                                                 fontWeight="bold"
                                                             >
                                                                 {item.unit === 'sell' 
-                                                                    ? `${((item.batch?.quantity_remaining || item.medication.current_stock) / item.medication.conversion_factor).toFixed(1)} ${item.medication.sell_unit || 'Box'}`
-                                                                    : `${(item.batch?.quantity_remaining || item.medication.current_stock)} ${item.medication.base_unit || 'Unit'}`
+                                                                    ? `${nombreFr((item.batch?.quantity_remaining || item.medication.current_stock) / item.medication.conversion_factor)} ${uniteFr(item.medication.sell_unit, 'boîte')}`
+                                                                    : `${nombreFr(item.batch?.quantity_remaining || item.medication.current_stock)} ${uniteFr(item.medication.base_unit, 'unité')}`
                                                                 }
                                                             </Typography>
                                                             <Typography variant="caption" color="text.secondary">
-                                                                {item.batch ? 'Stock Lot' : 'Stock Global'}
+                                                                {item.batch ? 'dans le lot' : 'en stock'}
                                                             </Typography>
                                                         </Box>
                                                     ) : '-'}
@@ -428,8 +492,8 @@ const DispensingForm = () => {
                                                         onChange={(e) => handleItemChange(index, 'unit', e.target.value)}
                                                         disabled={!item.medication}
                                                     >
-                                                        <MenuItem value="sell">{item.medication?.sell_unit || 'Vente'}</MenuItem>
-                                                        <MenuItem value="base">{item.medication?.base_unit || 'Base'}</MenuItem>
+                                                        <MenuItem value="sell">{uniteFr(item.medication?.sell_unit, 'Vente')}</MenuItem>
+                                                        <MenuItem value="base">{uniteFr(item.medication?.base_unit, 'Base')}</MenuItem>
                                                     </TextField>
                                                 </TableCell>
                                                 <TableCell>
@@ -437,6 +501,7 @@ const DispensingForm = () => {
                                                         type="number"
                                                         size="small"
                                                         value={item.quantity}
+                                                        sx={{ minWidth: 72 }}
                                                         onChange={(e) => handleItemChange(index, 'quantity', e.target.value)}
                                                         InputProps={{ inputProps: { min: 0.0001, step: "any" } }}
                                                     />
@@ -446,7 +511,7 @@ const DispensingForm = () => {
                                                         {new Intl.NumberFormat('fr-FR').format(item.price)}
                                                     </Typography>
                                                     <Typography variant="caption" color="text.secondary">
-                                                        XAF / {item.unit === 'sell' ? item.medication?.sell_unit : item.medication?.base_unit}
+                                                        FCFA / {uniteFr(item.unit === 'sell' ? item.medication?.sell_unit : item.medication?.base_unit, '')}
                                                     </Typography>
                                                 </TableCell>
                                                 <TableCell sx={{ fontWeight: 'bold' }}>

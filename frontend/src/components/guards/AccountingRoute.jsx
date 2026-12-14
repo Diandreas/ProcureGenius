@@ -3,12 +3,11 @@ import { Navigate } from 'react-router-dom';
 import { Box, Typography, CircularProgress } from '@mui/material';
 import LockIcon from '@mui/icons-material/Lock';
 import useCurrentUser from '../../hooks/useCurrentUser';
-
-const ACCOUNTING_ALLOWED = ['boris', 'ashley'];
+import { canAccessAccounting } from '../../layouts/navConfig';
 
 /**
- * Guard pour le module comptabilité.
- * Seuls Boris et Ashley ont accès.
+ * Guard pour le module comptabilité : Boris, Ashley, et les administrateurs
+ * ou comptables de l'établissement (même règle que l'API, apps/accounting/views.py).
  */
 const AccountingRoute = ({ children }) => {
     const { user, loading } = useCurrentUser();
@@ -21,7 +20,7 @@ const AccountingRoute = ({ children }) => {
         );
     }
 
-    if (!user || !ACCOUNTING_ALLOWED.includes(user.username)) {
+    if (!canAccessAccounting(user)) {
         return (
             <Box
                 display="flex"
@@ -36,7 +35,7 @@ const AccountingRoute = ({ children }) => {
                     Accès restreint
                 </Typography>
                 <Typography variant="body2" color="text.disabled">
-                    Le module comptabilité est réservé aux utilisateurs autorisés.
+                    La comptabilité est réservée aux administrateurs et aux comptables de l'établissement.
                 </Typography>
             </Box>
         );

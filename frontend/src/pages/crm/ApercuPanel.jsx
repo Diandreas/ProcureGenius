@@ -6,6 +6,7 @@ import {
 import { Close as CloseIcon } from '@mui/icons-material';
 import crmAPI from '../../services/crmAPI';
 import CircuitSchema from './CircuitSchema';
+import { formatCurrency } from '../../utils/currency';
 
 // Date locale AAAA-MM-JJ (toISOString passerait en UTC et décalerait d'un jour).
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -24,7 +25,7 @@ const CHOIX = [
 ];
 
 const nombre = (n) => (n === null || n === undefined ? '—' : Math.round(n).toLocaleString('fr-FR'));
-const franc = (n) => (n === null || n === undefined ? '—' : `${nombre(n)} F`);
+const franc = (n) => (n === null || n === undefined ? '—' : formatCurrency(n));
 const court = (s) => s.split('-').reverse().slice(0, 2).join('/');
 
 // Lignes du tableau : [clé, libellé, format, montant ?, aide]

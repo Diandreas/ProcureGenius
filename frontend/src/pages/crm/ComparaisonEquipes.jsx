@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { Box, Chip, Paper, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
+import { formatCurrency } from '../../utils/currency';
 
 const nombre = (n) => Math.round(n || 0).toLocaleString('fr-FR');
-const franc = (n) => (n === null || n === undefined ? '—' : `${nombre(n)} F`);
+const franc = (n) => (n === null || n === undefined ? '—' : formatCurrency(n));
 const pc = (n) => (n === null || n === undefined ? '—' : `${n} %`);
 const brut = (n) => (n === null || n === undefined ? '—' : String(n));
 

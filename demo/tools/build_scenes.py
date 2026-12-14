@@ -11,10 +11,17 @@ scène et signale les textes trop longs ou trop courts pour leur durée
 (rythme visé : 2,4 mots par seconde, voix française ElevenLabs).
 """
 import json
+import os
 import re
 from pathlib import Path
 
 DEMO = Path(__file__).resolve().parent.parent
+
+# Coordonnées du carton de conclusion (scène 18) : à fournir par variables d'environnement.
+# Aucune définie : le carton n'affiche que l'appel « Demandez votre démonstration »,
+# le logo et la mascotte. record_demo.js relit aussi ces variables au moment du tournage.
+CONTACT = [v.strip() for v in (os.environ.get("DEMO_CONTACT_EMAIL", ""), os.environ.get("DEMO_CONTACT_PHONE", ""),
+                               os.environ.get("DEMO_CONTACT_WEB", "")) if v.strip()]
 WPS = 2.4  # mots par seconde visés
 VIEWPORT = {"width": 1440, "height": 810}  # 16:9, rendu x4/3 = 1920 x 1080
 DSF = round(1920 / 1440, 4)
@@ -37,6 +44,7 @@ VIDEO = {"width": 1920, "height": 1080}
 #   login {email, password}            connexion filmée
 #   title_card {variant, title, ...}   carton plein écran : problem, intro (mascotte), outro (fond bleu marine)
 #   phone {route, title, points}       maquette de téléphone 390 x 844 (vue mobile réelle dans un cadre)
+#   phone_preload {route}              charge à l'avance, caché, l'écran d'un téléphone à venir
 #   phone_scroll {y}  phone_hide       défilement dans le téléphone, retour au bureau
 # Une scène peut aussi porter "icon" (icône illustrée du module, affichée dans le bandeau
 # de titre) et "lower_third": False (pas de bandeau, pour les cartons).
@@ -55,7 +63,7 @@ SCENES = [
                 {"icon": "/icon/laboratory.svg", "text": "Des résultats d'analyses difficiles à retrouver"},
                 {"icon": "/icon/bill.png", "text": "Une caisse qui ne correspond jamais tout à fait au stock"},
             ], "first_line_ms": 800, "line_ms": 2200, "ms": 10500},
-            {"type": "title_card", "variant": "intro", "mascot": "Procura_happy", "title": "Tout votre centre de santé, dans un seul outil", "subtitle": "Le logiciel de gestion des cliniques et centres de santé d'Afrique francophone.", "foot": "Démonstration : Centre Médical Les Palmiers, Douala (données fictives)", "ms": 7000},
+            {"type": "title_card", "variant": "intro", "mascot": "Procura_happy", "title": "Tout votre centre de santé, dans un seul outil", "subtitle": "Le logiciel de gestion des cliniques et centres de santé d'Afrique francophone.", "foot": "Démonstration : Centre Médical Les Palmiers, Douala (données fictives)", "ms": 6500},
             {"type": "login", "email": "demo@procura-sante.example", "password": "Demo-Sante-2026!"},
             {"type": "wait", "ms": 1500},
         ],
@@ -76,7 +84,8 @@ SCENES = [
             {"type": "highlight", "text": "Activité de la période", "ms": 2500},
             {"type": "highlight", "text": "Patients uniques", "closest": ".MuiCard-root, .MuiPaper-root", "ms": 2800},
             {"type": "highlight", "text": "Chiffre d'affaires", "exact": True, "closest": ".MuiCard-root, .MuiPaper-root", "ms": 3000},
-            {"type": "highlight", "text": "CA Laboratoire", "closest": ".MuiCard-root, .MuiPaper-root", "ms": 2500},
+            {"type": "highlight", "text": "CA Consultations", "closest": ".MuiCard-root, .MuiPaper-root", "ms": 1300},
+            {"type": "highlight", "text": "CA Pharmacie", "closest": ".MuiCard-root, .MuiPaper-root", "ms": 1200},
             {"type": "hover", "text": "Accueil et file d'attente", "scope": "nav", "point": "left", "ms": 1300},
             {"type": "hover", "text": "Consultations", "scope": "nav", "point": "left", "ms": 1200},
             {"type": "hover", "text": "Laboratoire", "scope": "nav", "point": "left", "ms": 1200},
@@ -102,25 +111,29 @@ SCENES = [
         "routes": ["/healthcare/visits", "/healthcare/visits/new"],
         "actions": [
             {"type": "nav", "text": "Accueil et file d'attente", "route": "/healthcare/visits"},
-            {"type": "highlight", "text": "Nouvelle visite", "closest": "button, a", "ms": 1600},
+            {"type": "highlight", "text": "Nouvelle visite", "closest": "button, a", "ms": 1200},
             {"type": "goto", "route": "/healthcare/visits/new"},
-            {"type": "type", "selector": "main input", "value": "MANGA", "delay": 110, "ms": 1800},
-            {"type": "highlight", "text": "Type de Visite", "closest": ".MuiFormControl-root", "ms": 1800},
+            {"type": "type", "selector": "main input", "value": "MANGA", "delay": 100, "ms": 900},
+            {"type": "press", "key": "Escape", "ms": 200},
+            {"type": "highlight", "text": "Motif de venue", "nth": 0, "closest": ".MuiFormControl-root", "ms": 1300},
+            {"type": "highlight", "text": "Urgence vitale", "closest": ".MuiToggleButtonGroup-root, [role=group], [role=radiogroup], .MuiFormControl-root", "ms": 1500},
             {"type": "goto", "route": "/healthcare/visits"},
-            {"type": "highlight", "text": "File d'attente", "closest": ".MuiPaper-root, .MuiCard-root", "ms": 3500},
-            {"type": "highlight", "text": "Étape", "exact": True, "closest": "th", "ms": 2000},
-            {"type": "highlight", "text": "Attente", "exact": True, "closest": "th", "ms": 2000},
-            {"type": "click", "text": "Constantes", "closest": "button", "ms": 5500},
-            {"type": "press", "key": "Escape", "ms": 600},
-            {"type": "highlight", "text": "En attente", "closest": ".MuiCard-root, .MuiPaper-root", "ms": 2500},
+            {"type": "highlight", "text": "Urgences d'abord, puis par ordre d'arrivée", "closest": ".MuiPaper-root, .MuiCard-root", "ms": 2600},
+            {"type": "highlight", "text": "Étape", "exact": True, "closest": "th", "ms": 1300},
+            {"type": "click", "text": "Constantes", "exact": True, "closest": "button", "ms": 700},
+            {"type": "type", "selector": "[role=dialog] input", "nth": 0, "value": "64", "delay": 120, "ms": 150},
+            {"type": "type", "selector": "[role=dialog] input", "nth": 2, "value": "38.6", "delay": 120, "ms": 150},
+            {"type": "type", "selector": "[role=dialog] input", "nth": 4, "value": "125", "delay": 120, "ms": 150},
+            {"type": "type", "selector": "[role=dialog] input", "nth": 5, "value": "80", "delay": 120, "ms": 300},
+            {"type": "click", "text": "Enregistrer et envoyer au médecin", "closest": "button", "ms": 1200},
+            {"type": "highlight", "text": "Constantes enregistrées", "scope": "any", "closest": ".MuiAlert-root, .MuiSnackbarContent-root, [role=alert]", "ms": 2400},
         ],
         "narration": (
             "Commençons par l'accueil. L'arrivée d'un patient s'enregistre en quelques secondes, avec le "
-            "motif de sa visite. La file d'attente affiche chaque patient, l'étape où il se trouve, "
-            "enregistrement, constantes, consultation, laboratoire ou pharmacie, et depuis combien de temps "
-            "il attend. L'infirmière saisit les constantes au triage : la tension, la température, le poids. "
-            "Ainsi, toute l'équipe sait qui attend, où, et depuis quand. Les patients passent dans le bon "
-            "ordre, et l'accueil reste calme, même aux heures de pointe."
+            "motif de sa visite et sa priorité. La file d'attente affiche les urgences d'abord, puis les "
+            "patients par ordre d'arrivée, avec l'étape où chacun se trouve et un seul bouton pour l'étape "
+            "suivante. L'infirmière saisit les constantes au triage : le poids, la température, la tension. "
+            "Le patient passe alors en attente du médecin. Toute l'équipe sait qui attend, où, et depuis quand."
         ),
     },
     {
@@ -156,24 +169,24 @@ SCENES = [
         "routes": ["/healthcare/consultations", "/healthcare/consultations/:id"],
         "actions": [
             {"type": "nav", "text": "Consultations", "route": "/healthcare/consultations"},
-            {"type": "highlight", "text": "Salle d'attente", "closest": ".MuiPaper-root, .MuiCard-root", "ms": 4000},
+            {"type": "highlight", "text": "Salle d'attente", "closest": ".MuiPaper-root, .MuiCard-root", "ms": 3000},
+            {"type": "highlight", "text": "Prendre en charge", "closest": "button", "ms": 2200},
             {"type": "open", "route": "/healthcare/consultations/{ids.consultation}"},
-            {"type": "highlight", "text": "TA:", "closest": ".MuiStack-root, div", "ms": 4500},
-            {"type": "highlight", "text": "Examen physique", "closest": ".MuiPaper-root, .MuiCard-root, div", "ms": 3500},
-            {"type": "highlight", "text": "Diagnostic", "exact": True, "closest": "div", "ms": 4000},
+            {"type": "highlight", "text": "TA:", "closest": ".MuiStack-root, div", "ms": 3500},
+            {"type": "highlight", "text": "Examen physique", "closest": ".MuiPaper-root, .MuiCard-root, div", "ms": 3000},
+            {"type": "highlight", "text": "Diagnostic", "exact": True, "closest": "div", "ms": 3500},
             {"type": "scroll", "to": "Ordonnance", "ms": 600},
-            {"type": "highlight", "text": "Ordonnance N°", "closest": ".MuiPaper-root, .MuiCard-root, div", "ms": 6000},
+            {"type": "highlight", "text": "Ordonnance N°", "closest": ".MuiPaper-root, .MuiCard-root, div", "ms": 5500},
             {"type": "scroll_top"},
-            {"type": "highlight", "text": "Rapport", "exact": True, "closest": "button", "ms": 3500},
+            {"type": "highlight", "text": "Rapport", "exact": True, "closest": "button", "ms": 3000},
         ],
         "narration": (
-            "Passons en consultation. Le médecin retrouve directement les constantes prises au triage. Il "
-            "note les symptômes, l'examen clinique et son diagnostic, puis rédige l'ordonnance à partir de "
-            "la liste des médicaments réellement disponibles en stock, ce qui évite d'envoyer le patient "
-            "chercher ailleurs un produit que vous avez. S'il a besoin d'analyses ou d'une échographie, il "
-            "les demande depuis la consultation : la demande part au laboratoire ou à l'imagerie, et la "
-            "facture se prépare automatiquement. L'ordonnance s'imprime proprement, avec l'en-tête de votre "
-            "centre."
+            "Passons en consultation. Dans la salle d'attente, le médecin prend en charge le patient suivant "
+            "et retrouve directement les constantes prises au triage. Il note les symptômes, l'examen clinique "
+            "et son diagnostic, puis rédige l'ordonnance à partir des médicaments réellement disponibles en "
+            "stock. S'il prescrit des analyses ou une échographie, il lui suffit de terminer la consultation : "
+            "les demandes partent au laboratoire ou à l'imagerie, et le patient est orienté vers le labo, la "
+            "pharmacie ou la caisse. L'ordonnance s'imprime avec l'en-tête de votre centre."
         ),
     },
     {
@@ -215,7 +228,7 @@ SCENES = [
         "routes": ["/healthcare/laboratory/catalog", "/healthcare/laboratory/prescribers", "/healthcare/laboratory/subcontractors", "/healthcare/laboratory/opened-reagents"],
         "actions": [
             {"type": "goto", "route": "/healthcare/laboratory/catalog"},
-            {"type": "highlight", "text": "Prix (XAF)", "closest": "th", "ms": 4000},
+            {"type": "highlight", "text": "Prix (FCFA)", "closest": "th", "ms": 4000},
             {"type": "goto", "route": "/healthcare/laboratory/prescribers"},
             {"type": "highlight", "text": "Taux (%)", "closest": "th", "ms": 4000},
             {"type": "goto", "route": "/healthcare/laboratory/subcontractors"},
@@ -240,10 +253,10 @@ SCENES = [
             {"type": "nav", "text": "Imagerie", "route": "/healthcare/imaging"},
             {"type": "highlight", "text": "partage des honoraires", "ms": 3500},
             {"type": "open", "text": "{label.imaging}", "route": "/healthcare/imaging/{ids.imaging}"},
-            {"type": "highlight", "text": "Prescripteur :", "ms": 3000},
+            {"type": "highlight", "text": "Radiographie", "nth": 0, "closest": ".MuiPaper-root, .MuiCard-root", "ms": 3000},
             {"type": "highlight", "text": "Compte rendu", "exact": True, "closest": ".MuiFormControl-root, div", "ms": 4500},
-            {"type": "highlight", "text": "Imprimer le rapport", "closest": "button", "ms": 3500},
-            {"type": "scroll", "y": 450, "ms": 2000},
+            {"type": "highlight", "text": "Imprimer le compte rendu", "closest": "button", "ms": 3000},
+            {"type": "highlight", "text": "Prescrire à nouveau", "closest": "button", "ms": 2500},
         ],
         "narration": (
             "Pour l'imagerie, échographie ou radiographie, la demande arrive du médecin avec le contexte "
@@ -253,119 +266,135 @@ SCENES = [
         ),
     },
     {
-        "id": "09", "title": "Pro-pharmacie : stock, lots et péremptions", "duration": 35,
+        "id": "09", "title": "Pharmacie : stock, lots et péremptions", "duration": 35,
         "icon": "/icon/product.png",
         "routes": ["/products", "/products/:id/batches", "/products/reception", "/products/inventory"],
         "actions": [
             {"type": "nav", "text": "Stock et lots", "route": "/products"},
-            {"type": "highlight", "text": "Stock bas", "exact": True, "closest": ".MuiCard-root, .MuiPaper-root", "ms": 3000},
-            {"type": "highlight", "text": "Expire < 30j", "closest": ".MuiCard-root, .MuiPaper-root", "ms": 3000},
+            {"type": "highlight", "text": "Type :", "exact": True, "closest": ".MuiStack-root", "ms": 1800},
+            {"type": "click", "text": "Médicaments", "exact": True, "closest": ".MuiChip-root", "ms": 1500},
+            {"type": "highlight", "text": "Stock bas", "exact": True, "closest": ".MuiCard-root, .MuiPaper-root", "ms": 2200},
+            {"type": "highlight", "text": "Expire < 30j", "closest": ".MuiCard-root, .MuiPaper-root", "ms": 2200},
             {"type": "open", "text": "{label.product}", "route": "/products/{ids.product}/batches"},
-            {"type": "highlight", "text": "Péremption", "exact": True, "closest": "th", "ms": 3500},
-            {"type": "highlight", "text": "Jours restants", "closest": "th", "ms": 3000},
+            {"type": "highlight", "text": "Péremption", "exact": True, "closest": "th", "ms": 3000},
+            {"type": "highlight", "text": "Jours restants", "closest": "th", "ms": 2500},
             {"type": "goto", "route": "/products/reception"},
-            {"type": "highlight", "text": "N° de lot", "exact": True, "closest": "th", "ms": 3500},
+            {"type": "highlight", "text": "N° de lot", "exact": True, "closest": "th", "ms": 3000},
             {"type": "goto", "route": "/products/inventory"},
-            {"type": "highlight", "text": "Écart", "exact": True, "closest": "th", "ms": 3500},
+            {"type": "highlight", "text": "Écart", "exact": True, "closest": "th", "ms": 3000},
         ],
         "narration": (
-            "Votre pharmacie devient une véritable pro-pharmacie. Chaque médicament est suivi par lot, avec "
-            "sa date de péremption. Les produits en stock bas et les lots qui vont bientôt expirer sont "
-            "signalés à temps, avant la rupture ou la perte. La réception d'une livraison se fait à l'écran, "
-            "lot par lot, tout comme l'inventaire. Chaque entrée et chaque sortie sont tracées : vous savez "
-            "à tout moment ce que vous avez, où cela se trouve, et ce que cela vaut."
+            "Le stock de la pharmacie est suivi avec précision : médicaments, consommables et réactifs, "
+            "filtrés par type. Chaque produit est suivi par lot, avec sa date de péremption. Les produits en "
+            "stock bas et les lots qui vont bientôt expirer sont signalés à temps. "
+            "La réception d'une livraison se fait lot par lot, tout comme l'inventaire. Chaque "
+            "entrée et chaque sortie sont tracées : vous savez à tout moment ce que vous avez, dans quel "
+            "dépôt, et ce que cela vaut."
         ),
     },
     {
-        "id": "10", "title": "Pro-pharmacie : dispensation et vente au comptoir", "duration": 31,
+        "id": "10", "title": "Pharmacie : ordonnances et vente au comptoir", "duration": 31,
         "icon": "/icon/dispensing.svg",
-        "routes": ["/healthcare/pharmacy/dispensing", "/healthcare/pharmacy/dispensing/:id", "/healthcare/pharmacy/dispense/new"],
+        "routes": ["/healthcare/pharmacy/dispensing", "/healthcare/pharmacy/dispense/new?prescription=…", "/healthcare/pharmacy/dispensing/:id"],
         "actions": [
             {"type": "nav", "text": "Dispensation", "route": "/healthcare/pharmacy/dispensing"},
-            {"type": "highlight", "text": "Client comptoir", "closest": "tr", "ms": 3500},
-            {"type": "open", "text": "{label.dispensing}", "route": "/healthcare/pharmacy/dispensing/{ids.dispensing}"},
-            {"type": "highlight", "text": "Médicaments dispensés", "closest": ".MuiPaper-root, .MuiCard-root", "ms": 5000},
-            {"type": "highlight", "text": "Voir la facture", "closest": "button, a", "ms": 2500},
-            {"type": "goto", "route": "/healthcare/pharmacy/dispense/new"},
-            {"type": "highlight", "text": "Laisser vide pour une vente directe", "closest": ".MuiPaper-root, .MuiCard-root", "ms": 4000},
-            {"type": "highlight", "text": "Lot / Péremption", "closest": "th", "ms": 3500},
+            {"type": "highlight", "text": "Ordonnances à délivrer", "closest": ".MuiPaper-root, .MuiCard-root", "ms": 3000},
+            {"type": "click", "text": "Délivrer", "exact": True, "closest": "button", "navigates": True, "ms": 300},
+            {"type": "highlight", "text": "Ordonnance RX-", "closest": ".MuiAlert-root, .MuiPaper-root", "ms": 2800},
+            {"type": "highlight", "text": "Lot / péremption", "closest": "th", "ms": 2400},
+            {"type": "highlight", "text": "Laisser vide pour une vente directe", "closest": ".MuiPaper-root, .MuiCard-root", "ms": 2400},
+            {"type": "click", "text": "Valider la dispensation", "closest": "button", "navigates": True, "ms": 200},
+            {"type": "highlight", "text": "La facture est transmise à la caisse", "scope": "any", "closest": ".MuiAlert-root, .MuiSnackbarContent-root, [role=alert]", "optional": True, "ms": 2200},
+            {"type": "highlight", "text": "Médicaments délivrés", "exact": True, "closest": ".MuiPaper-root, .MuiCard-root", "ms": 3000},
         ],
         "narration": (
-            "Au comptoir, le pharmacien délivre l'ordonnance prescrite par le médecin, ou fait une vente "
-            "directe à un patient de passage. Le stock sort automatiquement, en commençant par les lots qui "
-            "expirent le plus tôt, et la facture est créée au même moment. Résultat : la caisse et le stock "
-            "restent d'accord, et les écarts de fin de mois disparaissent. Chaque dispensation reste "
-            "consultable, avec ses lots et son montant."
+            "Au comptoir, le pharmacien retrouve les ordonnances du jour à délivrer. Un clic, et la "
+            "dispensation est pré-remplie : le patient, les médicaments, et les lots qui expirent le plus "
+            "tôt. Il peut aussi faire une vente directe à un client de passage. À la validation, le stock sort "
+            "automatiquement et la facture part à la caisse. Résultat : la caisse et le stock restent d'accord, "
+            "et les écarts de fin de mois disparaissent."
         ),
     },
     {
         "id": "11", "title": "Maternité et vaccination", "duration": 36,
         "icon": "/icon/maternity.svg",
-        "routes": ["/healthcare/maternity", "/healthcare/maternity/:id", "/healthcare/vaccination/catalog"],
+        "routes": ["/healthcare/maternity", "/healthcare/maternity/:id", "/healthcare/vaccination", "/healthcare/vaccination/catalog"],
         "actions": [
             {"type": "nav", "text": "Maternité", "route": "/healthcare/maternity"},
+            {"type": "highlight", "text": "Prochaine CPN", "nth": 0, "closest": ".MuiCard-root, .MuiPaper-root", "ms": 2600},
             {"type": "open", "text": "{label.maternity}", "route": "/healthcare/maternity/{ids.maternity}"},
-            {"type": "highlight", "text": "Suivi prénatal (CPN)", "closest": ".MuiPaper-root, .MuiCard-root", "ms": 4500},
-            {"type": "highlight", "text": "Accouchement", "exact": True, "closest": ".MuiPaper-root, .MuiCard-root", "ms": 3500},
-            {"type": "highlight", "text": "Nouveau-né(s)", "closest": "div", "ms": 3500},
-            {"type": "highlight", "text": "Suivi post-natal", "closest": ".MuiPaper-root, .MuiCard-root", "ms": 3500},
-            {"type": "nav", "text": "Vaccination", "route": "/healthcare/vaccination/catalog"},
-            {"type": "highlight", "text": "Population", "exact": True, "closest": "th", "ms": 3000},
-            {"type": "highlight", "text": "Pentavalent", "closest": "tr", "ms": 3500},
+            {"type": "highlight", "text": "Suivi prénatal (CPN)", "closest": ".MuiPaper-root, .MuiCard-root", "ms": 3000},
+            {"type": "highlight", "text": "Accouchement", "exact": True, "closest": ".MuiPaper-root, .MuiCard-root", "ms": 2500},
+            {"type": "highlight", "text": "Nouveau-né(s)", "closest": "div", "ms": 2500},
+            {"type": "nav", "text": "Vaccination", "route": "/healthcare/vaccination"},
+            {"type": "highlight", "text": "Rappels dus", "closest": ".MuiPaper-root, .MuiCard-root", "ms": 2800},
+            {"type": "highlight", "text": "Relancer", "exact": True, "closest": "button", "ms": 1800},
+            {"type": "highlight", "text": "Vacciner", "exact": True, "nth": 1, "closest": "button", "ms": 1500},
+            {"type": "click", "text": "Catalogue des vaccins", "closest": "button, a", "navigates": True, "ms": 300},
+            {"type": "highlight", "text": "Pentavalent", "closest": "tr", "ms": 2800},
         ],
         "narration": (
-            "La maternité suit chaque grossesse, du début à la fin : les consultations prénatales, "
-            "l'accouchement, le suivi post-natal, et le nouveau-né, avec son poids de naissance et ses "
-            "premiers vaccins. Côté vaccination, le catalogue définit chaque vaccin et le calendrier de ses "
-            "rappels. Les doses à venir remontent ensuite dans le suivi des patients, pour que les mamans "
-            "soient prévenues et que personne n'oublie son rappel. Vous savez quelles futures mamans doivent "
-            "revenir pour leur prochaine consultation."
+            "La maternité suit chaque grossesse, du début à la fin : le terme en semaines, les consultations "
+            "prénatales et la prochaine CPN, l'accouchement, le suivi post-natal, et le nouveau-né, avec son "
+            "poids de naissance et ses premiers vaccins. Côté vaccination, la page d'accueil liste les rappels "
+            "en retard ou dus dans la semaine : un clic pour relancer la famille par WhatsApp, un autre pour "
+            "vacciner. Le catalogue définit chaque vaccin et le calendrier de ses rappels."
         ),
     },
     {
         "id": "12", "title": "Hospitalisation et documents médicaux", "duration": 30,
         "icon": "/icon/hospitalization.svg",
-        "routes": ["/healthcare/hospitalizations", "/healthcare/medical-documents", "/healthcare/medical-documents/new"],
+        "routes": ["/healthcare/hospitalizations", "/healthcare/hospitalizations/:id", "/healthcare/medical-documents"],
         "actions": [
             {"type": "nav", "text": "Hospitalisations", "route": "/healthcare/hospitalizations"},
-            {"type": "highlight", "text": "Lit", "exact": True, "closest": "th", "ms": 3000},
-            {"type": "highlight", "text": "Admis", "exact": True, "nth": 1, "closest": "tr", "ms": 3500},
+            {"type": "highlight", "text": "Lit", "exact": True, "closest": "th", "ms": 1800},
+            {"type": "open", "text": "{label.hospitalization}", "route": "/healthcare/hospitalizations/{ids.hospitalization}"},
+            {"type": "highlight", "text": "Séjour", "exact": True, "closest": ".MuiPaper-root, .MuiCard-root", "ms": 2400},
+            {"type": "click", "text": "Faire sortir le patient", "closest": "button", "ms": 900},
+            {"type": "highlight", "text": "Ordonnance de sortie", "scope": "dialog", "closest": ".MuiDialog-paper, .MuiPaper-root", "ms": 3200},
+            {"type": "press", "key": "Escape", "ms": 500},
             {"type": "nav", "text": "Documents médicaux", "route": "/healthcare/medical-documents"},
-            {"type": "highlight", "text": "Référence & contre-référence", "nth": 0, "ms": 2000},
-            {"type": "highlight", "text": "Repos médical", "nth": 0, "ms": 1800},
-            {"type": "highlight", "text": "Soins infirmiers", "nth": 0, "ms": 1800},
-            {"type": "goto", "route": "/healthcare/medical-documents/new"},
-            {"type": "click", "selector": "main [role=combobox]", "ms": 5000},
-            {"type": "press", "key": "Escape", "ms": 600},
+            {"type": "highlight", "text": "Référence & contre-référence", "nth": 0, "ms": 1800},
+            {"type": "highlight", "text": "Repos médical", "nth": 0, "ms": 1600},
+            {"type": "highlight", "text": "Soins infirmiers", "nth": 0, "ms": 1600},
         ],
         "narration": (
-            "Les hospitalisations sont suivies de l'admission jusqu'à la sortie, avec le lit, le motif, le "
-            "traitement et le résumé de sortie. Et les documents médicaux sont prêts en un clic : fiche de "
-            "référence et de contre-référence, fiche de repos médical, fiche de soins infirmiers. Ils se "
-            "remplissent à partir du dossier du patient et s'impriment avec l'en-tête du centre. Le patient "
-            "repart avec un document clair et propre."
+            "Les hospitalisations sont suivies de l'admission jusqu'à la sortie, avec le lit, le motif et le "
+            "traitement. Le jour de la sortie, un clic suffit : résumé, ordonnance, consignes et prochain "
+            "rendez-vous, et le bon de sortie est prêt en PDF. Les documents médicaux sont prêts en un clic : "
+            "référence et contre-référence, repos médical, soins infirmiers. Ils se remplissent à partir du "
+            "dossier et s'impriment avec l'en-tête du centre."
         ),
     },
     {
-        "id": "13", "title": "Facturation, paiements et carte privilège", "duration": 33,
+        "id": "13", "title": "Facturation, caisse et soldes patients", "duration": 38,
         "icon": "/icon/bill.png",
-        "routes": ["/invoices", "/invoices/:id"],
+        "routes": ["/invoices", "/invoices?vue=a-encaisser", "/invoices/:id", "/clients"],
         "actions": [
             {"type": "nav", "text": "Facturation", "route": "/invoices"},
-            {"type": "highlight", "text": "Cash", "exact": True, "closest": ".MuiPaper-root, .MuiCard-root, div", "ms": 2000},
-            {"type": "highlight", "text": "Mobile Money", "exact": True, "closest": ".MuiPaper-root, .MuiCard-root, div", "ms": 2500},
-            {"type": "highlight", "text": "Factures impayées", "ms": 2500},
-            {"type": "open", "route": "/invoices/{ids.invoice}"},
-            {"type": "highlight", "text": "Articles facturés", "closest": ".MuiPaper-root, .MuiCard-root", "ms": 3000},
-            {"type": "highlight", "text": "Carte Privilège utilisée", "closest": ".MuiPaper-root, .MuiCard-root", "ms": 4500},
-            {"type": "highlight", "text": "Informations de paiement", "closest": ".MuiPaper-root, .MuiCard-root", "ms": 3000},
+            {"type": "highlight", "text": "Espèces", "exact": True, "closest": ".MuiCard-root, .MuiPaper-root", "ms": 1600},
+            {"type": "highlight", "text": "Mobile Money", "exact": True, "closest": ".MuiCard-root, .MuiPaper-root", "ms": 1600},
+            {"type": "click", "text": "À encaisser", "closest": "[role=tab], button", "ms": 500},
+            {"type": "highlight", "text": "Reste à encaisser", "closest": ".MuiCard-root, .MuiPaper-root", "ms": 2000},
+            {"type": "highlight", "text": "Impayée depuis", "nth": 0, "closest": ".MuiChip-root", "ms": 1800},
+            {"type": "open", "route": "/invoices/{ids.invoice_due}"},
+            {"type": "click", "text": "Encaisser", "exact": True, "closest": "button", "ms": 600},
+            {"type": "click", "text": "Espèces", "exact": True, "scope": "dialog", "ms": 300},
+            {"type": "click", "text": "Mobile Money", "exact": True, "scope": "any", "closest": "li", "ms": 300},
+            {"type": "type", "selector": "[role=dialog] input[type=text]", "nth": -1, "value": "MP261214.0931", "delay": 75, "ms": 200},
+            {"type": "highlight", "text": "Opérateur", "nth": 0, "scope": "dialog", "closest": ".MuiGrid-container, .MuiStack-root, .MuiBox-root", "ms": 2400},
+            {"type": "press", "key": "Escape", "ms": 400},
+            {"type": "nav", "text": "Soldes patients", "route": "/clients"},
+            {"type": "highlight", "text": "Plus ancienne impayée", "closest": "th", "ms": 2000},
+            {"type": "highlight", "text": "Reste dû", "exact": True, "closest": "th", "ms": 2000},
         ],
         "narration": (
-            "Consultations, analyses, imagerie et médicaments arrivent tous sur la facture du patient. Vous "
-            "encaissez en espèces ou par mobile money, en une ou plusieurs fois, et le reste à payer est "
-            "toujours à jour. Pour vos patients fidèles, la carte privilège applique automatiquement leurs "
-            "remises, et chaque utilisation est enregistrée. Fini les oublis de facturation : ce qui a été "
-            "fait est facturé. Les soldes restant dus sont visibles patient par patient."
+            "Consultations, analyses, imagerie et médicaments arrivent tous sur la facture du patient. La caisse "
+            "du jour sépare les espèces et le mobile money. L'onglet « À encaisser » donne le reste à encaisser, "
+            "les factures les plus anciennes d'abord, et depuis combien de jours chacune attend. Vous encaissez "
+            "en une ou plusieurs fois ; en mobile money, l'opérateur et le numéro de transaction sont "
+            "obligatoires, et imprimés sur le reçu. Enfin, les soldes patients montrent qui doit combien, et "
+            "depuis quand."
         ),
     },
     {
@@ -403,19 +432,21 @@ SCENES = [
     {
         "id": "15", "title": "Analyses et comptabilité", "duration": 36,
         "icon": "/icon/analysis.png",
-        "routes": ["/healthcare/analytics/revenue", "/healthcare/analytics/exam-types", "/healthcare/analytics/prescribers", "/inventory/analytics"],
+        "routes": ["/healthcare/analytics/revenue", "/healthcare/analytics/prescribers", "/accounting", "/accounting/entries", "/accounting/reports/income-statement"],
         "actions": [
             {"type": "goto", "route": "/healthcare/analytics/revenue"},
-            {"type": "highlight", "text": "Chiffre d'affaires total", "closest": ".MuiCard-root, .MuiPaper-root", "ms": 3500},
-            {"type": "scroll", "y": 380, "ms": 3500},
-            {"type": "goto", "route": "/healthcare/analytics/exam-types"},
-            {"type": "wait", "ms": 4500},
+            {"type": "highlight", "text": "Chiffre d'affaires total", "closest": ".MuiCard-root, .MuiPaper-root", "ms": 2800},
+            {"type": "scroll", "y": 380, "ms": 2200},
             {"type": "goto", "route": "/healthcare/analytics/prescribers"},
-            {"type": "highlight", "text": "Commissions à payer", "closest": ".MuiCard-root, .MuiPaper-root", "ms": 3500},
-            {"type": "highlight", "text": "Détail par prescripteur", "closest": ".MuiCard-root, .MuiPaper-root", "ms": 2500},
-            {"type": "goto", "route": "/inventory/analytics"},
-            {"type": "highlight", "text": "Marge potentielle", "closest": ".MuiCard-root, .MuiPaper-root", "ms": 3500},
-            {"type": "highlight", "text": "Repartition par categorie", "closest": ".MuiCard-root, .MuiPaper-root", "ms": 3500},
+            {"type": "highlight", "text": "Commissions à payer", "closest": ".MuiCard-root, .MuiPaper-root", "ms": 2600},
+            {"type": "nav", "text": "Comptabilité", "route": "/accounting"},
+            {"type": "highlight", "text": "Total des recettes", "closest": "div", "ms": 2400},
+            {"type": "goto", "route": "/accounting/entries"},
+            {"type": "highlight", "text": "Vente —", "nth": 0, "closest": "tr", "ms": 2600},
+            {"type": "highlight", "text": "Encaissement —", "nth": 0, "closest": "tr", "ms": 2400},
+            {"type": "highlight", "text": "Source", "exact": True, "closest": "th", "ms": 1600},
+            {"type": "goto", "route": "/accounting/reports/income-statement"},
+            {"type": "wait", "ms": 2500},
         ],
         "narration": (
             "Pour piloter le centre, les analyses présentent le chiffre d'affaires par service et par "
@@ -432,9 +463,10 @@ SCENES = [
         "routes": ["/ai-chat"],
         "actions": [
             {"type": "goto", "route": "/ai-chat"},
-            {"type": "highlight", "text": "Importer un document", "closest": "button", "ms": 3000},
-            {"type": "type", "selector": "main textarea, main input[type=text]", "value": "Quels produits sont en stock bas cette semaine ?", "delay": 60, "ms": 2500},
-            {"type": "highlight", "selector": "main textarea, main input[type=text]", "closest": ".MuiPaper-root, form, div", "ms": 5000},
+            {"type": "highlight", "text": "Importer un document", "closest": "button", "ms": 2200},
+            {"type": "highlight", "text": "Stock pharmacie", "closest": ".MuiCard-root, .MuiPaper-root, button", "ms": 2200},
+            {"type": "type", "selector": "main textarea, main input[type=text]", "value": "Quels produits sont en stock bas cette semaine ?", "delay": 55, "ms": 2000},
+            {"type": "highlight", "selector": "main textarea, main input[type=text]", "closest": ".MuiPaper-root, form, div", "ms": 4000},
         ],
         "narration": (
             "Un assistant intelligent répond à vos questions en français : vos chiffres du mois, les "
@@ -446,8 +478,10 @@ SCENES = [
     {
         "id": "17", "title": "Sur mobile, hors ligne et en sécurité", "duration": 31,
         "icon": "/icon/user.png",
-        "routes": ["/settings/users", "/healthcare/laboratory/audit-log", "/healthcare/visits (mobile)", "/crm (mobile)"],
+        "routes": ["/settings/users", "/healthcare/laboratory/audit-log", "/healthcare/visits (mobile)", "/invoices/:id (mobile)"],
         "actions": [
+            {"type": "phone_preload", "route": "/healthcare/visits"},
+            {"type": "phone_preload", "route": "/invoices/{ids.invoice_due}"},
             {"type": "goto", "route": "/settings/users"},
             {"type": "highlight", "text": "Rôle", "exact": True, "closest": "th", "ms": 3500},
             {"type": "goto", "route": "/healthcare/laboratory/audit-log"},
@@ -456,9 +490,9 @@ SCENES = [
                 {"text": "S'installe comme une application"},
                 {"text": "Continue de fonctionner sans connexion"},
                 {"text": "Envoie les saisies dès que le réseau revient"},
-            ], "ms": 4500},
-            {"type": "phone_scroll", "y": 420, "ms": 3000},
-            {"type": "phone", "route": "/crm", "ms": 5000},
+            ], "ms": 5500},
+            {"type": "phone_scroll", "y": 420, "ms": 3500},
+            {"type": "phone", "route": "/invoices/{ids.invoice_due}", "ms": 8000},
             {"type": "phone_hide", "always": True},
         ],
         "narration": (
@@ -476,7 +510,7 @@ SCENES = [
         "actions": [
             {"type": "goto", "route": "/dashboard"},
             {"type": "wait", "ms": 2500},
-            {"type": "title_card", "variant": "outro", "navy": True, "mascot": "Procura_happy", "title": "Demandez votre démonstration", "subtitle": "De l'accueil au suivi des patients, Procura Santé fait gagner du temps à toute votre équipe.", "contact": ["contact@procura-sante.example", "+237 6XX XX XX XX", "www.procura-sante.example"], "foot": "Données de démonstration fictives", "ms": 17000, "keep": True},
+            {"type": "title_card", "variant": "outro", "navy": True, "mascot": "Procura_happy", "title": "Demandez votre démonstration", "subtitle": "De l'accueil au suivi des patients, Procura Santé fait gagner du temps à toute votre équipe.", "contact": CONTACT, "foot": "Données de démonstration fictives", "ms": 17000, "keep": True},
         ],
         "narration": (
             "De l'accueil au suivi des patients, Procura Santé vous fait gagner du temps, sécurise vos "
@@ -558,6 +592,8 @@ def describe(a):
         return f"Touche {a['key']}"
     if t == "phone":
         return f"Téléphone 390 x 844 : `{a['route']}`{ms}"
+    if t == "phone_preload":
+        return f"Préparer hors champ l'écran de téléphone `{a['route']}`"
     if t == "phone_scroll":
         return "Défiler dans le téléphone"
     if t == "phone_hide":

@@ -208,7 +208,9 @@ class PatientVisitListSerializer(serializers.ModelSerializer):
     status_display = serializers.CharField(source='get_status_display', read_only=True)
     visit_type_display = serializers.CharField(source='get_visit_type_display', read_only=True)
     wait_time = serializers.IntegerField(source='wait_time_minutes', read_only=True)
-    
+    assigned_doctor_name = serializers.SerializerMethodField()
+    next_step = serializers.SerializerMethodField()
+
     class Meta:
         model = PatientVisit
         fields = [
@@ -221,9 +223,43 @@ class PatientVisitListSerializer(serializers.ModelSerializer):
             'status',
             'status_display',
             'priority',
+            'chief_complaint',
+            'assigned_doctor_name',
             'arrived_at',
             'wait_time',
+            'next_step',
         ]
+
+    def get_assigned_doctor_name(self, obj):
+        d = obj.assigned_doctor
+        return (d.get_full_name() or d.username) if d else None
+
+    def get_next_step(self, obj):
+        """Identifiants utiles pour l'action principale de la file d'attente."""
+        out = {}
+        try:
+            c = obj.consultations.order_by('-consultation_date').first()
+            if c:
+                out['consultation_id'] = str(c.id)
+                out['consultation_status'] = c.status
+                p = c.prescriptions.filter(status__in=['pending', 'partially_filled']).order_by('-prescribed_date').first()
+                if p:
+                    out['prescription_id'] = str(p.id)
+        except Exception:
+            pass
+        try:
+            lo = obj.lab_orders.exclude(status='cancelled').order_by('-order_date').first()
+            if lo:
+                out['lab_order_id'] = str(lo.id)
+        except Exception:
+            pass
+        try:
+            io = obj.imaging_orders.exclude(status='cancelled').order_by('-order_date').first()
+            if io:
+                out['imaging_order_id'] = str(io.id)
+        except Exception:
+            pass
+        return out
 
 
 class CheckInSerializer(serializers.Serializer):

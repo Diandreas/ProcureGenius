@@ -24,13 +24,14 @@ class VaccineTypeSerializer(serializers.ModelSerializer):
 class VaccinationRecordSerializer(serializers.ModelSerializer):
     vaccine_type_detail = VaccineTypeSerializer(source='vaccine_type', read_only=True)
     patient_name = serializers.CharField(source='patient.name', read_only=True)
+    patient_phone = serializers.CharField(source='patient.phone', read_only=True, default='')
     administered_by_name = serializers.CharField(source='administered_by.get_full_name', read_only=True, default=None)
     invoice_detail = serializers.SerializerMethodField()
 
     class Meta:
         model = VaccinationRecord
         fields = [
-            'id', 'patient', 'patient_name', 'vaccine_type', 'vaccine_type_detail',
+            'id', 'patient', 'patient_name', 'patient_phone', 'vaccine_type', 'vaccine_type_detail',
             'pregnancy', 'dose_number', 'administered_date', 'administered_by', 'administered_by_name',
             'batch_number', 'next_dose_due_date', 'notes', 'invoice', 'invoice_detail',
             'created_at', 'updated_at',

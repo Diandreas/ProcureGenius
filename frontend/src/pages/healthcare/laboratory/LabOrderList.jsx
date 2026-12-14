@@ -110,16 +110,22 @@ const LabOrderList = () => {
 
             // Map quickFilter to API params (only if no custom date range)
             if (!startDate && !endDate) {
-                if (quickFilter === 'pending') params.status_in = 'pending,sample_collected';
-                else if (quickFilter === 'processing') params.status = 'in_progress';
+                // « À prélever » = demandes sans prélèvement (même règle que le badge du menu)
+                if (quickFilter === 'pending') params.status_in = 'pending';
+                else if (quickFilter === 'processing') params.status_in = 'sample_collected,in_progress';
                 else if (quickFilter === 'completed') params.status_in = 'completed,results_ready,results_delivered';
                 else if (quickFilter === 'urgent') params.priority = 'urgent';
                 else if (quickFilter === 'subcontracted') params.is_subcontracted = 'true';
             }
 
             const data = await laboratoryAPI.getOrders(params);
-            setOrders(Array.isArray(data) ? data : data.results || []);
-            setTotalCount((Array.isArray(data) ? data : data.results || []).length);
+            let rows = Array.isArray(data) ? data : data.results || [];
+            // « À prélever » : seulement les demandes où il reste un test à prélever
+            if (!startDate && !endDate && quickFilter === 'pending') {
+                rows = rows.filter(o => !o.progress_state || ['not_started', 'partially_collected'].includes(o.progress_state));
+            }
+            setOrders(rows);
+            setTotalCount(rows.length);
         } catch (error) {
             console.error('Error fetching orders:', error);
         } finally {
@@ -175,9 +181,9 @@ const LabOrderList = () => {
             // Build params based on current filter
             let params = {};
             if (quickFilter === 'pending') {
-                params.status = 'pending,sample_collected';
+                params.status = 'pending';
             } else if (quickFilter === 'processing') {
-                params.status = 'in_progress';
+                params.status = 'sample_collected,in_progress';
             } else if (quickFilter === 'urgent') {
                 params.priority = 'urgent';
             }

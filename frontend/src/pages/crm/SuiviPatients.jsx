@@ -34,6 +34,8 @@ import RelanceDialog from '../../components/crm/RelanceDialog';
 import Etiquettes from '../../components/crm/Etiquettes';
 import { chargerMotifs, ilYa, jourCourt } from '../../components/crm/crmData';
 import { useModules } from '../../contexts/ModuleContext';
+import { formatPersonName } from '../../utils/formatters';
+import { formatCurrency } from '../../utils/currency';
 
 const TAILLE_PAGE = 30;
 
@@ -124,8 +126,8 @@ const TRIS = [
   { value: '-created_at', label: 'Nouveaux d\'abord' },
 ];
 
-const titre = (nom) => (nom || '')
-  .toLowerCase().replace(/(^|\s|-)(\S)/g, (_, a, b) => a + b.toUpperCase());
+// Une seule règle d'affichage des noms dans l'application : « Prénom NOM »
+const titre = (nom) => formatPersonName(nom);
 
 const depuis = (jours) => {
   if (jours === null || jours === undefined) return 'Jamais facturé';
@@ -137,7 +139,7 @@ const depuis = (jours) => {
   return `il y a ${ans} an${ans > 1 ? 's' : ''}`;
 };
 
-const fmt = (n) => `${Number(n || 0).toLocaleString('fr-FR')} F`;
+const fmt = (n) => formatCurrency(n || 0);
 
 // « 699721804 / 677 00 11 22 » -> « 699 72 18 04 / 677 00 11 22 » : lisible et facile à dicter.
 const telephoneLisible = (brut) => (brut || '').split('/').map((morceau) => {
@@ -382,7 +384,7 @@ export default function SuiviPatients() {
   );
 
   const services = (p) => {
-    const liste = (p.services || []).map((s) => s.label.replace('Pro-pharmacie / Médicaments', 'Pro-pharmacie').replace('Consultation médicale', 'Consultation').replace('Imagerie médicale', 'Imagerie'));
+    const liste = (p.services || []).map((s) => s.label.replace('Pharmacie / médicaments', 'Pharmacie').replace('Consultation médicale', 'Consultation').replace('Imagerie médicale', 'Imagerie'));
     if (!liste.length) return <Typography variant="caption" color="text.secondary">—</Typography>;
     return (
       <Typography variant="caption" color="text.secondary">

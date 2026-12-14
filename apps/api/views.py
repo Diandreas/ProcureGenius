@@ -588,7 +588,7 @@ class ProductViewSet(OrganizationFilterMixin, viewsets.ModelViewSet):
         # Sous-titre
         ws_sum.merge_cells('B3:N3')
         st = ws_sum['B3']
-        st.value = "Centre Julianna  |  Vue manager  |  30 derniers jours"
+        st.value = f"{getattr(getattr(request.user, 'organization', None), 'name', None) or 'Procura Santé'}  |  Vue manager  |  30 derniers jours"
         st.font = Font(italic=True, size=10, color=C['text_lt'])
         st.alignment = Alignment(horizontal='center')
         ws_sum.row_dimensions[3].height = 16
@@ -1163,8 +1163,8 @@ class ProductViewSet(OrganizationFilterMixin, viewsets.ModelViewSet):
         ws_g.merge_cells(start_row=2, start_column=1,
                          end_row=2, end_column=max_col)
         sc = ws_g.cell(2, 1,
-            f"Centre Julianna  |  Exporté le {today.strftime('%d/%m/%Y')}  "
-            f"|  {len(physical)} produits physiques  |  {len(services)} services")
+            f"{getattr(getattr(request.user, 'organization', None), 'name', None) or 'Procura Santé'}  |  Exporté le {today.strftime('%d/%m/%Y')}  "
+            f"|  {len(physical)} produits stockés  |  {len(services)} actes")
         sc.font      = Font(italic=True, size=10, color=C['text_lt'])
         sc.alignment = Alignment(horizontal='center', vertical='center')
         ws_g.row_dimensions[2].height = 20
@@ -2677,7 +2677,54 @@ class ClientViewSet(OrganizationFilterMixin, viewsets.ModelViewSet):
     search_fields = ['name', 'email', 'contact_person', 'phone']
     ordering_fields = ['name', 'created_at']
     ordering = ['name']
-    
+
+    @action(detail=False, methods=['get'])
+    def balances(self, request):
+        """Soldes patients : patients qui doivent encore quelque chose, du plus gros solde au plus petit.
+
+        Reste dû = total des factures « à régler » (envoyée / en retard) moins les acomptes reçus
+        (même règle que apps/invoicing/balances.py).
+        """
+        from decimal import Decimal
+        from collections import defaultdict
+        from django.db.models import Sum
+        from apps.invoicing.models import Invoice, Payment
+        from apps.invoicing.balances import STATUTS_A_REGLER
+
+        org = getattr(request.user, 'organization', None)
+        if not org:
+            return Response({'results': [], 'total_due': 0, 'count': 0})
+        factures = list(Invoice.objects.filter(organization=org, status__in=STATUTS_A_REGLER, client__isnull=False)
+                        .values('id', 'client_id', 'total_amount', 'invoice_date', 'created_at'))
+        recu = {r['invoice']: r['total'] or Decimal('0') for r in Payment.objects.filter(
+            invoice_id__in=[f['id'] for f in factures], status='success').values('invoice').annotate(total=Sum('amount'))}
+        par_client = defaultdict(lambda: {'due': Decimal('0'), 'invoices': 0, 'oldest': None})
+        for f in factures:
+            total = Decimal(str(f['total_amount'] or 0))
+            reste = total - min(recu.get(f['id'], Decimal('0')), total)
+            if reste <= 0:
+                continue
+            g = par_client[f['client_id']]
+            g['due'] += reste
+            g['invoices'] += 1
+            d = f['invoice_date'] or (f['created_at'].date() if f['created_at'] else None)
+            if d and (g['oldest'] is None or d < g['oldest']):
+                g['oldest'] = d
+        clients = {c.id: c for c in Client.objects.filter(id__in=par_client.keys())}
+        lignes = []
+        for cid, g in par_client.items():
+            c = clients.get(cid)
+            if not c:
+                continue
+            lignes.append({
+                'id': str(c.id), 'name': c.name, 'phone': c.phone or '',
+                'balance_due': float(g['due']), 'unpaid_invoices': g['invoices'],
+                'oldest_unpaid_date': g['oldest'].isoformat() if g['oldest'] else None,
+            })
+        lignes.sort(key=lambda x: -x['balance_due'])
+        return Response({'results': lignes, 'count': len(lignes),
+                         'total_due': float(sum(Decimal(str(x['balance_due'])) for x in lignes))})
+
     @action(detail=True, methods=['get'])
     def statistics(self, request, pk=None):
         """Statistiques complètes pour un client"""
@@ -3332,7 +3379,9 @@ class InvoiceViewSet(OrganizationFilterMixin, viewsets.ModelViewSet):
     def get_queryset(self):
         # First apply organization filter (+ prefetch items/payments pour eviter le
         # N+1 maintenant que payments est serialise sur chaque facture de la liste)
-        queryset = super().get_queryset().prefetch_related('items', 'payments')
+        queryset = super().get_queryset().select_related(
+            'client', 'created_by', 'subcontractor', 'purchase_order', 'organization',
+        ).prefetch_related('items', 'items__product', 'items__batch', 'payments', 'payments__created_by')
 
         # Filtre par dates
         date_from = self.request.query_params.get('date_from')
@@ -4406,6 +4455,12 @@ class ProductCategoryViewSet(viewsets.ModelViewSet):
         # Filtre par organization de l'utilisateur
         if self.request.user.is_authenticated and hasattr(self.request.user, 'organization') and self.request.user.organization:
             queryset = queryset.filter(organization=self.request.user.organization)
+
+        # ?product_type=physical : seulement les catégories qui contiennent des produits
+        # de ce type (filtre « Type » de la page Stock : médicaments, réactifs...).
+        product_type = self.request.query_params.get('product_type')
+        if product_type:
+            queryset = queryset.filter(products__product_type=product_type, products__is_active=True).distinct()
 
         return queryset
 

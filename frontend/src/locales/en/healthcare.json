@@ -16,7 +16,9 @@
     "allergies": "Known Allergies",
     "chronic": "Chronic Conditions / Medical History",
     "create_success": "Patient created successfully",
-    "update_success": "Patient updated successfully"
+    "update_success": "Patient updated successfully",
+    "edit": "Edit patient",
+    "medical_info_optional": "Medical information (optional)"
   },
   "consultations": {
     "title": "Medical Consultations",
@@ -41,4 +43,4 @@
     "new_order": "New Order",
     "results": "Results"
   }
-} 
+}

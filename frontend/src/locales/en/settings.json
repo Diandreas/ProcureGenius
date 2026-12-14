@@ -23,11 +23,11 @@
     "backup": "Backup"
   },
   "general": {
-    "title": "Company Information",
+    "title": "Facility",
     "preview": "Document header preview",
     "previewHelper": "This preview reflects exactly what will appear on your invoices and documents (with your brand color)",
-    "companyNameLabel": "Company Name",
-    "companyNamePlaceholder": "Your company name",
+    "companyNameLabel": "Health centre name",
+    "companyNamePlaceholder": "e.g. Les Palmiers medical centre",
     "organizationName": "Organization Name",
     "organizationNamePlaceholder": "Your company name",
     "language": "Language",
@@ -53,7 +53,8 @@
     "title": "Taxation and Billing",
     "gstHstRate": "GST/HST Rate (%)",
     "qstRate": "QST Rate (%)",
-    "defaultTaxRate": "Default Tax Rate (%)",
+    "defaultTaxRate": "VAT rate (%)",
+    "defaultTaxRateHelper": "Healthcare services are usually exempt: 0 %",
     "enableTaxCalculation": "Enable automatic tax calculation",
     "paymentTerms": "Payment Terms (days)",
     "paymentTermsHelper": "Number of days before due date",
@@ -248,7 +249,8 @@
       "manager": "Manager",
       "buyer": "Buyer",
       "accountant": "Accountant",
-      "viewer": "Viewer"
+      "viewer": "Viewer",
+      "biologist": "Biologist"
     },
     "modules": {
       "dashboard": "Dashboard",
@@ -267,7 +269,9 @@
       "modules": "Modules",
       "modulesCount": "modules",
       "status": "Status",
-      "actions": "Actions"
+      "actions": "Actions",
+      "modulesCountN_one": "{{count}} module",
+      "modulesCountN_other": "{{count}} modules"
     },
     "status": {
       "active": "Active",
@@ -311,6 +315,13 @@
       "deactivate": "Deactivate",
       "deleteSuccess": "User deactivated successfully",
       "deleteError": "Error deactivating user"
+    },
+    "subtitle": "Staff accounts, roles and module access",
+    "adminsLabel": "Administrators",
+    "kpi": {
+      "total": "Accounts",
+      "active": "Active",
+      "inactive": "Deactivated"
     }
   },
   "moduleSettings": {

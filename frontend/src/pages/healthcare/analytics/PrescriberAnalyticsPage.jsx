@@ -11,31 +11,22 @@ import {
     AccountBalance as CommissionIcon,
 } from '@mui/icons-material';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { formatAxisDate, formatTooltipDate } from '../../../utils/chartFormat';
 import DateNavigator from '../../../components/common/DateNavigator';
 import useCurrency from '../../../hooks/useCurrency';
 import healthcareAnalyticsAPI from '../../../services/healthcareAnalyticsAPI';
 import laboratoryAPI from '../../../services/laboratoryAPI';
 import BackButton from '../../../components/navigation/BackButton';
 
-const KpiCard = ({ icon, label, value, color = 'primary' }) => (
+// Carte indicateur sobre (charte : pas de pastille colorée, icône de ligne discrète)
+const KpiCard = ({ icon, label, value }) => (
     <Card variant="outlined">
-        <CardContent sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-            <Box
-                sx={{
-                    bgcolor: `${color}.light`,
-                    borderRadius: 1.5,
-                    p: 1.5,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                }}
-            >
-                {React.cloneElement(icon, { sx: { color: `${color}.main`, fontSize: 28 } })}
-            </Box>
-            <Box>
+        <CardContent sx={{ py: 1.75, '&:last-child': { pb: 1.75 } }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, color: 'text.secondary' }}>
+                {React.cloneElement(icon, { sx: { fontSize: 16 } })}
                 <Typography variant="body2" color="text.secondary">{label}</Typography>
-                <Typography variant="h6" fontWeight={700}>{value}</Typography>
             </Box>
+            <Typography sx={{ fontSize: '1.375rem', fontWeight: 700, mt: 0.5 }}>{value}</Typography>
         </CardContent>
     </Card>
 );
@@ -93,7 +84,7 @@ export default function PrescriberAnalyticsPage() {
         <Box sx={{ p: 3 }}>
             <BackButton />
             <Typography variant="h5" fontWeight={700} sx={{ mb: 3 }}>
-                Analyse Prescripteurs
+                Analyse des prescripteurs
             </Typography>
 
             {/* Filters */}
@@ -165,7 +156,7 @@ export default function PrescriberAnalyticsPage() {
                         <Grid item xs={12} sm={6} md={3}>
                             <KpiCard
                                 icon={<LabIcon />}
-                                label="Ordres de labo"
+                                label="Demandes d'analyses"
                                 value={totalOrders.toLocaleString()}
                                 color="info"
                             />
@@ -182,9 +173,9 @@ export default function PrescriberAnalyticsPage() {
                                 <ResponsiveContainer width="100%" height={240}>
                                     <LineChart data={data.timeline} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
                                         <CartesianGrid strokeDasharray="3 3" />
-                                        <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                                        <YAxis tick={{ fontSize: 11 }} />
-                                        <Tooltip formatter={v => formatCurrency(v)} />
+                                        <XAxis dataKey="date" tick={{ fontSize: 11 }} tickFormatter={formatAxisDate} />
+                                        <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => (v >= 1000 ? `${Math.round(v / 1000)} k` : v)} />
+                                        <Tooltip formatter={v => formatCurrency(v)} labelFormatter={formatTooltipDate} />
                                         <Line type="monotone" dataKey="revenue" name="Revenu" stroke="#1976d2" strokeWidth={2} dot={false} />
                                     </LineChart>
                                 </ResponsiveContainer>

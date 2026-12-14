@@ -10,7 +10,7 @@ import { useSnackbar } from 'notistack';
 import dayjs from 'dayjs';
 import supportAPI from '../../services/supportAPI';
 import LoadingState from '../../components/LoadingState';
-import BackButton from '../../components/navigation/BackButton';
+import SupportTabs from '../../components/support/SupportTabs';
 
 const STATUS_COLORS = { open: 'error', in_progress: 'warning', resolved: 'success', closed: 'default' };
 const PRIORITY_COLORS = { low: 'default', normal: 'info', high: 'error' };
@@ -75,8 +75,7 @@ export default function SupportTicketsAdmin() {
 
     return (
         <Box sx={{ p: { xs: 2, md: 3 } }}>
-            <BackButton />
-            <Typography variant="h5" fontWeight="700" sx={{ mb: 2, mt: 1 }}>Tickets Support (SAV)</Typography>
+            <SupportTabs />
 
             <Stack direction="row" spacing={2} sx={{ mb: 2 }}>
                 <TextField select size="small" label="Statut" value={statusFilter}

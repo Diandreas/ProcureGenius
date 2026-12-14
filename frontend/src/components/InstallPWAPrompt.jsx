@@ -149,7 +149,7 @@ const InstallPWAPrompt = () => {
             <Box
               component="img"
               src="/icon-192.png"
-              alt="CSJ"
+              alt="Procura Santé"
               sx={{
                 width: 48,
                 height: 48,
@@ -167,7 +167,7 @@ const InstallPWAPrompt = () => {
               fontSize: '1.1rem',
             }}
           >
-            {t('pwa.install.title', 'Installer CSJ - Julianna')}
+            {t('pwa.install.title', 'Installer Procura Santé')}
           </Typography>
 
           {/* Description */}

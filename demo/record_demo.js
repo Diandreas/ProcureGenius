@@ -28,6 +28,11 @@
  *   DEMO_OUT       dossier de sortie      (défaut : demo/out)
  *   DEMO_IDS       JSON produit par tools/demo_ids.py (sinon le script le lance
  *                  avec DEMO_PYTHON, défaut ../venv-sante/bin/python ou python3)
+ *   DEMO_CONTACT_EMAIL, DEMO_CONTACT_PHONE, DEMO_CONTACT_WEB
+ *                  coordonnées du carton de conclusion (scène 18). Si aucune n'est
+ *                  définie, celles de scenes.json sont utilisées ; vides par défaut :
+ *                  le carton n'affiche alors que l'appel « Demandez votre démonstration ».
+ *   DEMO_NO_WARMUP=1  ne pas préparer les écrans avant le tournage
  *
  * Sorties (dans DEMO_OUT) : frames/ + frames.json (screencast) ou demo_raw.webm
  * (recordvideo), timeline.json, record.log
@@ -103,6 +108,29 @@ function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 
 // (survit aux rechargements), uniquement dans le cadre principal.
 function overlayInit() {
   if (window.top !== window || window.__demo) return;
+  // Voile : image figée de l'écran précédent, posée pendant un chargement (navigation,
+  // connexion) puis retirée en fondu quand la page est prête. Conservé dans
+  // sessionStorage pour survivre au rechargement complet qui suit la connexion.
+  const VEIL_KEY = 'demoVeil';
+  function veilEl(url) {
+    let v = document.getElementById('demo-veil');
+    if (!v) {
+      v = document.createElement('img'); v.id = 'demo-veil';
+      v.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:2147483590;pointer-events:none;opacity:1;transition:opacity .35s ease';
+      document.documentElement.appendChild(v);
+    }
+    v.style.opacity = '1';
+    v.src = url;
+    return v;
+  }
+  // Au tout début du document, <html> n'existe pas encore : on attend sa création
+  // (observateur synchrone, avant le premier affichage).
+  function whenRoot(cb) {
+    if (document.documentElement) return cb();
+    const mo = new MutationObserver(() => { if (document.documentElement) { mo.disconnect(); cb(); } });
+    mo.observe(document, { childList: true });
+  }
+  try { const u = sessionStorage.getItem(VEIL_KEY); if (u) whenRoot(() => veilEl(u)); } catch (e) { /* stockage indisponible */ }
   const BLUE = '#2563eb', NAVY = '#063472', PALE = '#d2e8fe', TEXT = '#0f172a', MUTED = '#64748b', BORDER = '#e2e8f0';
   const FONT = "Inter, -apple-system, 'Segoe UI', Roboto, sans-serif";
   const css = `
@@ -168,9 +196,11 @@ function overlayInit() {
     #demo-phone-stage .txt .row span{width:40px;height:40px;border-radius:6px;background:${PALE};border:1px solid #bcdcfd;
       display:flex;align-items:center;justify-content:center;flex:none}
     #demo-phone-stage .txt .row img{width:28px;height:28px;object-fit:contain}
-    #demo-phone{width:390px;height:844px;border:12px solid #0f172a;border-radius:44px;overflow:hidden;background:#fff;
+    #demo-phone-stage.pre{opacity:0 !important;visibility:hidden}
+    #demo-phone{position:relative;width:390px;height:844px;border:12px solid #0f172a;border-radius:44px;overflow:hidden;background:#fff;
       transform:scale(.84);transform-origin:center;box-shadow:0 10px 30px rgba(15,23,42,.18);flex:none}
-    #demo-phone iframe{width:390px;height:844px;border:0;display:block}
+    #demo-phone iframe{position:absolute;left:0;top:0;width:390px;height:844px;border:0;display:block;opacity:0;transition:opacity .35s ease}
+    #demo-phone iframe.ready{opacity:1}
   `;
   const st = document.createElement('style'); st.textContent = css;
   const layer = document.createElement('div'); layer.id = 'demo-layer';
@@ -250,12 +280,24 @@ function overlayInit() {
     mark(selector, opts) {
       opts = opts || {};
       const list = [...document.querySelectorAll(selector)].filter((e) => visible(e) && !e.closest('#demo-layer'));
-      let el = list[opts.nth || 0];
+      const n = opts.nth || 0;
+      let el = n < 0 ? list[list.length + n] : list[n];
       if (!el) return null;
       if (opts.closest) { const c = el.closest(opts.closest); if (c && visible(c)) el = c; }
       const id = String(++ctr);
       el.setAttribute('data-demo-t', id);
       return id;
+    },
+    veil(url) {
+      let kept = true;
+      try { sessionStorage.setItem(VEIL_KEY, url); } catch (e) { kept = false; }
+      veilEl(url);
+      return kept;
+    },
+    veilOff() {
+      try { sessionStorage.removeItem(VEIL_KEY); } catch (e) { /* rien */ }
+      const v = document.getElementById('demo-veil');
+      if (v) { v.style.opacity = '0'; setTimeout(() => v.remove(), 400); }
     },
     cursorShow(on) { cursor.style.opacity = on ? '1' : '0'; },
     cursorTo(x, y, ms) {
@@ -308,6 +350,23 @@ function overlayInit() {
       if (c) c.remove();
       c = document.createElement('div'); c.id = 'demo-card'; if (navy) c.classList.add('navy');
       c.innerHTML = html; layer.appendChild(c);
+      // Sur fond bleu marine, les pixels presque transparents du détourage de la
+      // mascotte dessinent un léger cadre : on les rend totalement transparents.
+      if (navy) {
+        c.querySelectorAll('img.mascot').forEach((img) => {
+          const clean = () => {
+            if (img.dataset.clean) return;
+            try {
+              const cv = document.createElement('canvas'); cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+              const g = cv.getContext('2d'); g.drawImage(img, 0, 0);
+              const d = g.getImageData(0, 0, cv.width, cv.height);
+              for (let i = 3; i < d.data.length; i += 4) if (d.data[i] < 48) d.data[i] = 0;
+              g.putImageData(d, 0, 0); img.dataset.clean = '1'; img.src = cv.toDataURL('image/png');
+            } catch (e) { /* image d'une autre origine : laissée telle quelle */ }
+          };
+          if (img.complete && img.naturalWidth) clean(); else img.addEventListener('load', clean, { once: true });
+        });
+      }
       requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add('on')));
     },
     cardStep(i) { const l = document.querySelectorAll('#demo-card .line')[i]; if (l) l.classList.add('on'); },
@@ -317,15 +376,38 @@ function overlayInit() {
       if (on && !b) { b = document.createElement('div'); b.id = 'demo-black'; layer.appendChild(b); }
       if (!on && b) b.remove();
     },
-    phone(src, html) {
+    // Une iframe par écran de téléphone : phonePreload la charge en avance, cachée,
+    // pour que l'écran soit prêt quand le téléphone apparaît.
+    phoneStage(html) {
       let s = document.getElementById('demo-phone-stage');
       if (!s) {
-        s = document.createElement('div'); s.id = 'demo-phone-stage';
-        s.innerHTML = '<div class="txt">' + html + '</div><div id="demo-phone"><iframe></iframe></div>';
+        s = document.createElement('div'); s.id = 'demo-phone-stage'; s.className = 'pre';
+        s.innerHTML = '<div class="txt"></div><div id="demo-phone"></div>';
         layer.appendChild(s);
+      }
+      if (html) s.querySelector('.txt').innerHTML = html;
+      return s;
+    },
+    phoneFrameEl(src) {
+      const s = this.phoneStage();
+      let f = [...s.querySelectorAll('iframe')].find((x) => x.dataset.src === src);
+      if (!f) { f = document.createElement('iframe'); f.dataset.src = src; f.src = src; s.querySelector('#demo-phone').appendChild(f); }
+      return f;
+    },
+    phonePreload(src) { this.phoneFrameEl(src); },
+    phone(src, html) {
+      const s = this.phoneStage(html);
+      this.phoneFrameEl(src);
+      this.phoneCurrent = src;
+    },
+    // Le téléphone n'apparaît qu'une fois son écran chargé : jamais de cadre blanc.
+    phoneReady() {
+      document.querySelectorAll('#demo-phone iframe').forEach((f) => f.classList.toggle('ready', f.dataset.src === this.phoneCurrent));
+      const s = document.getElementById('demo-phone-stage');
+      if (s && s.classList.contains('pre')) {
+        s.classList.remove('pre');
         requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('on')));
       }
-      s.querySelector('iframe').src = src;
     },
     phoneHide() { const s = document.getElementById('demo-phone-stage'); if (s) { s.classList.remove('on'); setTimeout(() => s.remove(), 550); } },
   };
@@ -340,6 +422,9 @@ class Recorder {
     this.deadline = Infinity;
     this.skipped = [];
     this.scene = null;
+    this.cuts = [];
+    this.cutTotal = 0;
+    this.cutting = false;
     page.on('request', (r) => { if (this.track(r)) { this.inflight++; this.lastNet = Date.now(); } });
     const done = (r) => { if (this.track(r)) { this.inflight = Math.max(0, this.inflight - 1); this.lastNet = Date.now(); } };
     page.on('requestfinished', done);
@@ -384,10 +469,44 @@ class Recorder {
     log('  PASSÉE', s);
   }
 
+  // Fige l'image courante (sans cadre de mise en évidence ni onde de clic) pendant le
+  // chargement de l'écran suivant : ni page blanche ni squelette à l'image.
+  async veilOn() {
+    try {
+      const buf = await this.page.screenshot({
+        type: 'jpeg', quality: 82, timeout: 4000,
+        style: '.demo-ripple,.demo-hl,#demo-veil{visibility:hidden !important}',
+      });
+      const kept = await this.ev((u) => window.__demo && window.__demo.veil(u), 'data:image/jpeg;base64,' + buf.toString('base64'));
+      if (!kept) log('  voile non conservé (sessionStorage), taille', buf.length);
+      this.veiled = true;
+      this.veilT0 = Date.now();
+    } catch (e) { log('  voile impossible :', String(e.message).slice(0, 80)); }
+  }
+
+  async veilOff() {
+    if (!this.veiled) return;
+    this.veiled = false;
+    // Chargement long : on garde 0,4 s d'image figée et on coupe le reste au montage
+    // (assemble.sh). L'horloge des scènes est décalée d'autant : le minutage reste exact.
+    const now = Date.now();
+    if (this.cutting && now - this.veilT0 > 900) {
+      const a = this.veilT0 + 400, len = now - a;
+      this.cuts.push([a / 1000, now / 1000]);
+      this.cutTotal += len;
+      this.deadline += len;
+    }
+    await this.page.waitForTimeout(150);
+    await this.ev(() => window.__demo && window.__demo.veilOff());
+    await this.page.waitForTimeout(300);
+  }
+
   async navigate(route, opts = {}) {
     route = tpl(route);
     const p = this.page;
     const cur = new URL(p.url());
+    this.navT0 = Date.now();
+    if (cur.href.startsWith(BASE) && !opts.hard && !opts.noVeil && !this.veiled) await this.veilOn();
     if (!cur.href.startsWith(BASE) || opts.hard) {
       await p.goto(BASE + route, { waitUntil: 'domcontentloaded' }).catch(() => {});
     } else {
@@ -411,6 +530,8 @@ class Recorder {
       ok = await this.settle(9000);
       if (!ok) log('  ATTENTION page toujours vide :', route);
     }
+    if (Date.now() - this.navT0 > 2500) log(`  chargement long (${Date.now() - this.navT0} ms) : ${route}`);
+    await this.veilOff();
     await this.ev(() => window.__demo && window.__demo.cursorShow(true));
     return ok;
   }
@@ -482,10 +603,14 @@ class Recorder {
       await this.sleep(400);
       const btn = p.locator('button[type=submit]').first();
       const pt = await this.pointAt(btn);
+      await this.veilOn();
       if (pt) await this.clickAt(pt.x, pt.y); else await btn.click();
     }
     await p.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 25000 }).catch(() => log('  ATTENTION connexion non confirmée'));
-    await this.settle(9000);
+    const t = Date.now();
+    await this.settle(12000);
+    if (!silent) log(`  tableau de bord prêt en ${Date.now() - t} ms après la connexion`);
+    await this.veilOff();
   }
 
   async typeInto(loc, value, base = 85) {
@@ -536,8 +661,9 @@ class Recorder {
         if (!pt) return this.skip(a, 'élément hors écran');
         if (a.type === 'click') {
           await this.sleep(200);
+          if (a.navigates) await this.veilOn();
           await this.clickAt(pt.x, pt.y);
-          if (a.navigates) await this.settle(); else await p.waitForTimeout(400);
+          if (a.navigates) { await this.settle(); await this.veilOff(); } else await p.waitForTimeout(400);
           if (a.ms) await this.sleep(a.ms);
           return;
         }
@@ -601,16 +727,23 @@ class Recorder {
         await this.ev(() => window.__demo && window.__demo.cursorShow(false));
         await this.ev(([src, html]) => window.__demo.phone(src, html), [BASE + tpl(a.route), html]);
         await p.waitForTimeout(400);
+        this.phoneRoute = tpl(a.route);
         const frame = await this.phoneFrame(tpl(a.route));
         if (frame) {
           await frame.waitForFunction(() => (document.querySelector('main') || document.body).innerText.trim().length > 60, null, { timeout: 12000 }).catch(() => log('  téléphone : contenu non chargé', a.route));
-          await frame.waitForTimeout(600);
+          await frame.waitForFunction(() => !document.querySelector('.MuiSkeleton-root, .MuiCircularProgress-root'), null, { timeout: 6000 }).catch(() => {});
+          await frame.waitForTimeout(300);
         }
+        await this.ev(() => window.__demo && window.__demo.phoneReady());
         return this.sleep(a.ms || 1500);
       }
 
+      case 'phone_preload':
+        await this.ev((src) => window.__demo && window.__demo.phonePreload(src), BASE + tpl(a.route));
+        return;
+
       case 'phone_scroll': {
-        const frame = this.page.frames().find((f) => f !== this.page.mainFrame() && f.url().startsWith(BASE));
+        const frame = this.phoneRoute ? await this.phoneFrame(this.phoneRoute) : null;
         if (frame) await frame.evaluate((y) => { const s = document.scrollingElement; s.scrollBy({ top: y, behavior: 'smooth' }); }, a.y || 400).catch(() => {});
         return this.sleep(a.ms || 1500);
       }
@@ -657,6 +790,10 @@ class Recorder {
   }
 }
 
+// Coordonnées du carton final : variables d'environnement, sinon scenes.json (vide par défaut).
+const ENV_CONTACT = ['DEMO_CONTACT_EMAIL', 'DEMO_CONTACT_PHONE', 'DEMO_CONTACT_WEB']
+  .map((k) => (process.env[k] || '').trim()).filter(Boolean);
+
 const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const ICON_ROW = ['reception', 'patient', 'consultation', 'laboratory', 'imaging', 'dispensing', 'maternity', 'vaccination', 'hospitalization', 'medical-document', 'patient-followup']
   .map((n) => `<span><img src="/icon/${n}.svg"></span>`).join('') + '<span><img src="/icon/bill.png"></span><span><img src="/icon/analysis.png"></span>';
@@ -669,9 +806,10 @@ function cardHtml(a) {
     return `<div class="wrap"><div><h1>${esc(a.title)}</h1><p class="sub">${esc(a.subtitle)}</p><div class="lines">${lines}</div></div></div>`;
   }
   if (a.variant === 'outro') {
-    const contact = (a.contact || []).map((c) => `<div>${esc(c)}</div>`).join('');
+    const list = ENV_CONTACT.length ? ENV_CONTACT : (a.contact || []).filter(Boolean);
+    const contact = list.length ? `<div class="contact">${list.map((c) => `<div>${esc(c)}</div>`).join('')}</div>` : '';
     return `<div class="wrap">${mascot}<div>${BRAND}<h1>${esc(a.title)}</h1><p class="sub">${esc(a.subtitle)}</p>` +
-      `<div class="contact">${contact}</div></div></div><div class="foot">${esc(a.foot || '')}</div>`;
+      `${contact}</div></div><div class="foot">${esc(a.foot || '')}</div>`;
   }
   return `<div class="wrap">${mascot}<div>${BRAND}<h1>${esc(a.title)}</h1><p class="sub">${esc(a.subtitle)}</p>` +
     `<div class="icons">${ICON_ROW}</div></div></div><div class="foot">${esc(a.foot || '')}</div>`;
@@ -683,13 +821,44 @@ function phoneHtml(a) {
   return `<h2>${esc(a.title || '')}</h2>${rows}`;
 }
 
+// ---------------------------------------------------------------- préparation
+// Avant le tournage, un onglet hors champ se connecte et ouvre une fois chaque écran
+// filmé : le serveur Vite a déjà transformé les modules et le backend a chauffé ses
+// requêtes. Puis il se déconnecte, pour que la connexion de la scène 01 soit filmée.
+async function warmUp(ctx, scenes) {
+  const t = Date.now();
+  const routes = [];
+  for (const s of scenes) {
+    for (const a of s.actions) {
+      if (['goto', 'nav', 'open', 'phone'].includes(a.type) && a.route) {
+        const r = tpl(a.route);
+        if (!unresolved(r) && !routes.includes(r)) routes.push(r);
+      }
+    }
+  }
+  const page = await ctx.newPage();
+  const R = new Recorder(page);
+  R.scene = { id: 'prep' };
+  try {
+    await page.goto(BASE + '/login', { waitUntil: 'domcontentloaded' });
+    await R.settle();
+    await R.login(SPEC.login, true);
+    for (const r of routes) await R.navigate(r, { noVeil: true });
+    await R.navigate('/dashboard', { noVeil: true });
+  } catch (e) { log('  préparation incomplète :', String(e.message).slice(0, 120)); }
+  await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }).catch(() => {});
+  await page.close();
+  log(`Préparation : ${routes.length} écrans ouverts hors champ en ${Math.round((Date.now() - t) / 1000)} s`);
+}
+
 // ---------------------------------------------------------------- programme principal
 (async () => {
   const scenes = SPEC.scenes;
   log(`Procura Santé : ${scenes.length} scènes, ${SPEC.total_duration} s, ${BASE}, fenêtre ${VIEW.width}x${VIEW.height} x${DSF.toFixed(3)}`);
   log('Identifiants :', Object.keys(IDS).join(', ') || 'aucun');
 
-  const browser = await chromium.launch();
+  // LANG/LANGUAGE : les champs date natifs de Chromium s'affichent en JJ/MM/AAAA.
+  const browser = await chromium.launch({ env: { ...process.env, LANG: 'fr_FR.UTF-8', LANGUAGE: 'fr', LC_ALL: 'fr_FR.UTF-8' } });
   const ctxOpts = {
     viewport: VIEW, deviceScaleFactor: DSF, locale: 'fr-FR', timezoneId: 'Africa/Douala',
   };
@@ -704,6 +873,7 @@ function phoneHtml(a) {
       localStorage.setItem('pwa-install-dismissed', String(Date.now()));
     } catch (e) { /* stockage indisponible */ }
   });
+  if (!process.env.DEMO_NO_WARMUP) await warmUp(ctx, scenes.filter((s) => !ONLY || ONLY.includes(s.id)));
   const page = await ctx.newPage();
   const tVideo = Date.now();
   const R = new Recorder(page);
@@ -750,9 +920,10 @@ function phoneHtml(a) {
   await page.waitForTimeout(Math.max(0, t0 - Date.now()));
   await page.evaluate(() => window.__demo && window.__demo.black(false)).catch(() => {});
 
+  R.cutting = !NO_VIDEO && ENGINE === 'screencast';
   for (const s of selected) {
-    const target = t0 + (s.start - offset0) * 1000;
-    const end = target + s.duration * 1000;
+    const target = t0 + R.cutTotal + (s.start - offset0) * 1000;
+    let end = target + s.duration * 1000;
     if (Date.now() < target) await page.waitForTimeout(target - Date.now());
     const real = Date.now();
     log(`Scène ${s.id} (${s.start}s, ${s.duration}s) ${s.title}  décalage ${(real - target)} ms`);
@@ -765,6 +936,7 @@ function phoneHtml(a) {
     }
     let ltHidden = false;
     const ltTimer = setTimeout(() => { ltHidden = true; R.ev(() => window.__demo && window.__demo.lowerThirdHide()); }, s.lower_third_ms || 5500);
+    const cut0 = R.cutTotal;
     for (const a of s.actions) {
       if (R.left() < 250 && !a.always) { R.skip(a, 'durée de scène atteinte'); continue; }
       const t = Date.now();
@@ -776,9 +948,10 @@ function phoneHtml(a) {
       if (Date.now() - t > 9000) log(`  action lente ${a.type} : ${Date.now() - t} ms`);
     }
     clearTimeout(ltTimer);
+    end += R.cutTotal - cut0;
     if (!ltHidden) await R.ev(() => window.__demo && window.__demo.lowerThirdHide());
     const slack = end - Date.now();
-    timeline.scenes.push({ id: s.id, title: s.title, start: s.start, duration: s.duration, real_start: (real - t0) / 1000 + offset0, hold_seconds: Math.round(slack) / 1000 });
+    timeline.scenes.push({ id: s.id, title: s.title, start: s.start, duration: s.duration, real_start: (real - t0 - cut0) / 1000 + offset0, cut_seconds: (R.cutTotal - cut0) / 1000, hold_seconds: Math.round(slack) / 1000 });
     log(`  fin de scène, maintien ${Math.round(slack)} ms`);
     if (slack > 0) await page.waitForTimeout(slack);
   }
@@ -787,7 +960,8 @@ function phoneHtml(a) {
   if (cdp) {
     await cdp.send('Page.stopScreencast').catch(() => {});
     await page.waitForTimeout(300);
-    const meta = { t0: t0 / 1000, end: t0 / 1000 + timeline.end_seconds, fps: 30, size: VIDEO, frames };
+    const meta = { t0: t0 / 1000, end: t0 / 1000 + timeline.end_seconds, fps: 30, size: VIDEO, cuts: R.cuts, frames };
+    log(`Coupes de chargement : ${R.cuts.length}, ${(R.cutTotal / 1000).toFixed(1)} s retirées au montage`);
     fs.writeFileSync(path.join(OUT, 'frames.json'), JSON.stringify(meta));
     timeline.frames = path.join(OUT, 'frames.json');
     log(`Images capturées : ${frames.length} (${(frames.length / Math.max(1, timeline.end_seconds)).toFixed(1)} i/s en moyenne)`);

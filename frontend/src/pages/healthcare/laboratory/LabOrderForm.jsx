@@ -49,6 +49,7 @@ import ProvenanceChips from '../../../components/crm/ProvenanceChips';
 import RelancesEnAttente from '../../../components/crm/RelancesEnAttente';
 import InvoiceCrmPanel, { INFO_VIDE } from '../../../components/crm/InvoiceCrmPanel';
 import crmAPI from '../../../services/crmAPI';
+import { formatCurrency } from '../../../utils/formatters';
 import AcompteFields, { ACOMPTE_VIDE } from '../../../components/invoices/AcompteFields';
 
 const LabOrderForm = () => {
@@ -421,11 +422,11 @@ const LabOrderForm = () => {
                         });
                         enqueueSnackbar(`Coupon ${couponCode} appliqué sur la facture`, { variant: 'success' });
                     } else {
-                        enqueueSnackbar('Ordre créé mais facture introuvable pour appliquer le coupon', { variant: 'warning' });
+                        enqueueSnackbar('Demande enregistrée, mais facture introuvable pour appliquer le coupon', { variant: 'warning' });
                     }
                 } catch (couponErr) {
                     const msg = couponErr.response?.data?.error || 'Erreur application coupon';
-                    enqueueSnackbar(`Ordre créé, mais coupon non appliqué : ${msg}`, { variant: 'warning' });
+                    enqueueSnackbar(`Demande enregistrée, mais coupon non appliqué : ${msg}`, { variant: 'warning' });
                 }
             }
 
@@ -450,8 +451,8 @@ const LabOrderForm = () => {
             }
 
             enqueueSnackbar(payload.acompte
-                ? `Ordre créé : acompte de ${new Intl.NumberFormat('fr-FR').format(payload.acompte.montant)} XAF enregistré, le reste est à encaisser sur la facture`
-                : 'Ordre créé avec succès', { variant: 'success' });
+                ? `Demande enregistrée : acompte de ${formatCurrency(payload.acompte.montant)} encaissé, le reste est à payer sur la facture`
+                : 'Demande d\'analyses enregistrée', { variant: 'success' });
 
             // Commande sans aucun test labo (uniquement des examens d'imagerie) :
             // la LabOrder créée est vide (pas de facture), la redirection vers son
@@ -467,13 +468,13 @@ const LabOrderForm = () => {
             if (isOfflineError(error)) {
                 const group = buildLabOrderGroup({ payload });
                 await enqueueGroup(group);
-                enqueueSnackbar('Ordre enregistré hors ligne. Synchronisation automatique dès reconnexion.', { variant: 'info' });
+                enqueueSnackbar('Demande enregistrée hors ligne. Synchronisation automatique dès reconnexion.', { variant: 'info' });
                 navigate('/healthcare/laboratory');
                 return;
             }
             console.error('Error creating lab order:', error);
             const errorMessage = error?.response?.data?.detail || error?.response?.data?.message ||
-                error?.response?.data?.error || 'Erreur lors de la création de l\'ordre de laboratoire';
+                error?.response?.data?.error || 'La demande d\'analyses n\'a pas pu être enregistrée';
             enqueueSnackbar(errorMessage, { variant: 'error' });
         } finally {
             setLoading(false);
@@ -488,7 +489,7 @@ const LabOrderForm = () => {
                         Retour
                     </Button>
                     <Typography variant="h4" component="h1" sx={{ fontWeight: 600 }}>
-                        Nouvel Ordre de Laboratoire
+                        Nouvelle demande d'analyses
                     </Typography>
                     {formData.patient?.id && (
                         <PatientQuickViewButton patientId={formData.patient.id} patientName={formData.patient.name} size="small" />
@@ -504,7 +505,7 @@ const LabOrderForm = () => {
                     sx={{ borderRadius: 1.5 }}
                     size="large"
                 >
-                    Créer l'Ordre
+                    Enregistrer la demande
                 </Button>
             </Box>
 
@@ -520,7 +521,7 @@ const LabOrderForm = () => {
                                     getOptionLabel={(option) => `${option.name} (${option.patient_number})`}
                                     value={formData.patient}
                                     onChange={(e, v) => setFormData(prev => ({ ...prev, patient: v }))}
-                                    renderInput={(params) => <TextField {...params} id="manual-input-lab-patient" label="Rechercher Patient" required inputProps={{...params.inputProps, 'data-testid': 'lab-input-patient'}} />}
+                                    renderInput={(params) => <TextField {...params} id="manual-input-lab-patient" label="Patient" required inputProps={{...params.inputProps, 'data-testid': 'lab-input-patient'}} />}
                                 />
                                 <Button
                                     variant="outlined"
@@ -691,7 +692,7 @@ const LabOrderForm = () => {
 
                             <Divider sx={{ my: 2 }} />
 
-                            <Typography variant="h6" gutterBottom>Méthode de Paiement</Typography>
+                            <Typography variant="h6" gutterBottom>Mode de paiement</Typography>
                             <TextField
                                 fullWidth
                                 select
@@ -730,7 +731,7 @@ const LabOrderForm = () => {
                             <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1, mt: 1 }}>
                                 <Typography variant="body2">Sous-total:</Typography>
                                 <Typography variant="body2" fontWeight="bold">
-                                    {new Intl.NumberFormat('fr-FR').format(calculateSubtotal())} XAF
+                                    {formatCurrency(calculateSubtotal())}
                                 </Typography>
                             </Box>
 
@@ -790,7 +791,7 @@ const LabOrderForm = () => {
                                         {couponDiscount() < 0 ? 'Majoration coupon:' : 'Remise coupon:'}
                                     </Typography>
                                     <Typography variant="body2" color={couponDiscount() < 0 ? 'warning.main' : 'error.main'} fontWeight="bold">
-                                        {couponDiscount() < 0 ? '+' : '−'}{new Intl.NumberFormat('fr-FR').format(Math.abs(couponDiscount()))} XAF
+                                        {couponDiscount() < 0 ? '+' : '−'}{formatCurrency(Math.abs(couponDiscount()))}
                                     </Typography>
                                 </Box>
                             )}
@@ -801,7 +802,7 @@ const LabOrderForm = () => {
                                         Réduction Carte Privilège ({privilegeCardSettings.laboratoryDiscountPercent}% sur les examens, hors bilans) :
                                     </Typography>
                                     <Typography variant="body2" color="success.main" fontWeight="bold">
-                                        −{new Intl.NumberFormat('fr-FR').format(privilegeCardDiscount())} XAF
+                                        −{formatCurrency(privilegeCardDiscount())}
                                     </Typography>
                                 </Box>
                             )}
@@ -810,7 +811,7 @@ const LabOrderForm = () => {
                             <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 2 }}>
                                 <Typography variant="h6">Total:</Typography>
                                 <Typography variant="h6" color="primary" fontWeight="bold">
-                                    {new Intl.NumberFormat('fr-FR').format(calculateTotal())} XAF
+                                    {formatCurrency(calculateTotal())}
                                 </Typography>
                             </Box>
                         </CardContent>
@@ -820,7 +821,7 @@ const LabOrderForm = () => {
                 <Grid item xs={12} md={8}>
                     <Card sx={{ mb: 3 }}>
                         <CardContent>
-                            <Typography variant="h6" gutterBottom>Notes Cliniques</Typography>
+                            <Typography variant="h6" gutterBottom>Renseignements cliniques</Typography>
                             <TextField
                                 fullWidth
                                 multiline
@@ -878,7 +879,7 @@ const LabOrderForm = () => {
                                     <Table stickyHeader size="small">
                                         <TableHead>
                                             <TableRow>
-                                                <TableCell>Nom du Test</TableCell>
+                                                <TableCell>Examen</TableCell>
                                                 <TableCell>Catégorie</TableCell>
                                                 <TableCell>Prix</TableCell>
                                                 <TableCell>Réduction</TableCell>
@@ -902,10 +903,10 @@ const LabOrderForm = () => {
                                                             )}
                                                         </TableCell>
                                                         <TableCell>
-                                                            <Chip label={test.category_name || 'N/A'} size="small" variant="outlined" />
+                                                            <Chip label={test.category_name || '—'} size="small" variant="outlined" />
                                                         </TableCell>
                                                         <TableCell>
-                                            {getEffectivePrice(test)} XAF
+                                            {formatCurrency(getEffectivePrice(test))}
                                             {subcontractorPrices[test.id] !== undefined && (
                                                 <Typography variant="caption" color="text.secondary" display="block">
                                                     (catalogue: {test.price || 0})
@@ -920,10 +921,10 @@ const LabOrderForm = () => {
                                                                     value={formData.tests.find(t => t.id === test.id).discount || 0}
                                                                     onChange={(e) => handleDiscountChange(test.id, e.target.value)}
                                                                     sx={{ width: 100 }}
-                                                                    InputProps={{ endAdornment: <InputAdornment position="end">XAF</InputAdornment> }}
+                                                                    InputProps={{ endAdornment: <InputAdornment position="end">FCFA</InputAdornment> }}
                                                                 />
                                                             ) : (
-                                                                <Typography variant="body2" color="text.secondary">{test.discount || 0} XAF</Typography>
+                                                                <Typography variant="body2" color="text.secondary">{formatCurrency(test.discount || 0)}</Typography>
                                                             )}
                                                         </TableCell>
                                                         <TableCell align="center">
@@ -1009,7 +1010,7 @@ const LabOrderForm = () => {
                                                         <TableCell>
                                                             <Chip label={exam.modality_display || exam.modality} size="small" variant="outlined" />
                                                         </TableCell>
-                                                        <TableCell>{exam.price} XAF</TableCell>
+                                                        <TableCell>{formatCurrency(exam.price)}</TableCell>
                                                         <TableCell align="center">
                                                             {isSelected ? <Chip label="✓" color="primary" size="small" /> : <Chip label="+" variant="outlined" size="small" />}
                                                         </TableCell>
@@ -1075,7 +1076,7 @@ const LabOrderForm = () => {
                                                         </TableCell>
                                                         <TableCell align="right">
                                                             <Typography fontWeight={600} color="primary">
-                                                                {netPrice.toLocaleString()} XAF
+                                                                {formatCurrency(netPrice)}
                                                             </Typography>
                                                         </TableCell>
                                                         <TableCell align="center">

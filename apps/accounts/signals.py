@@ -52,59 +52,9 @@ def create_user_preferences_and_permissions(sender, instance, created, **kwargs)
 
 
 def _get_default_modules_for_role(role, organization=None):
-    """Retourne les modules par défaut selon le rôle"""
-    from apps.core.modules import Modules
-
-    # If organization is provided, limit to org's modules
-    if organization:
-        org_modules = organization.get_available_modules()
-    else:
-        org_modules = None
-
-    role_modules = {
-        'admin': [
-            Modules.DASHBOARD, Modules.SUPPLIERS, Modules.PURCHASE_ORDERS,
-            Modules.INVOICES, Modules.PRODUCTS, Modules.CLIENTS,
-            Modules.ANALYTICS
-        ],
-        'manager': [
-            Modules.DASHBOARD, Modules.SUPPLIERS, Modules.PURCHASE_ORDERS,
-            Modules.INVOICES, Modules.PRODUCTS, Modules.CLIENTS
-        ],
-        'buyer': [
-            Modules.DASHBOARD, Modules.SUPPLIERS, Modules.PURCHASE_ORDERS,
-            Modules.PRODUCTS
-        ],
-        'accountant': [
-            Modules.DASHBOARD, Modules.INVOICES, Modules.CLIENTS, Modules.PRODUCTS
-        ],
-        'viewer': [Modules.DASHBOARD],
-        # Healthcare roles
-        'doctor': [
-            Modules.DASHBOARD, Modules.PATIENTS, Modules.CONSULTATIONS,
-            Modules.LABORATORY, Modules.PHARMACY
-        ],
-        'nurse': [
-            Modules.DASHBOARD, Modules.PATIENTS, Modules.CONSULTATIONS
-        ],
-        'lab_tech': [
-            Modules.DASHBOARD, Modules.PATIENTS, Modules.LABORATORY
-        ],
-        'pharmacist': [
-            Modules.DASHBOARD, Modules.PATIENTS, Modules.PHARMACY
-        ],
-        'receptionist': [
-            Modules.DASHBOARD, Modules.PATIENTS
-        ],
-    }
-
-    modules = role_modules.get(role, [Modules.DASHBOARD])
-
-    # Intersect with org modules if provided
-    if org_modules:
-        modules = [m for m in modules if m in org_modules]
-
-    return modules
+    """Retourne les modules par défaut selon le rôle (source : apps.core.modules)."""
+    from apps.core.modules import get_default_modules_for_role
+    return get_default_modules_for_role(role, organization)
 
 
 def _get_default_permissions_for_role(role):

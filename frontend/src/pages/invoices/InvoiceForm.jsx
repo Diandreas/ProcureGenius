@@ -64,7 +64,7 @@ import ProvenanceChips from '../../components/crm/ProvenanceChips';
 import RelancesEnAttente from '../../components/crm/RelancesEnAttente';
 import InvoiceCrmPanel, { INFO_VIDE } from '../../components/crm/InvoiceCrmPanel';
 import crmAPI from '../../services/crmAPI';
-import AcompteFields, { ACOMPTE_VIDE } from '../../components/invoices/AcompteFields';
+import AcompteFields, { ACOMPTE_VIDE, referenceMobileMoney } from '../../components/invoices/AcompteFields';
 import dayjs from 'dayjs';
 
 const UNIT_LABELS = {
@@ -485,6 +485,10 @@ function InvoiceForm() {
         enqueueSnackbar("L'acompte couvre toute la facture : désactivez l'acompte, la facture sera payée.", { variant: 'warning' });
         return;
       }
+      if (acompte.mode === 'mobile_money' && !(acompte.reference || '').trim()) {
+        enqueueSnackbar('Indiquez le n° de transaction Mobile Money de l\'acompte', { variant: 'warning' });
+        return;
+      }
       if (!acompte.date) {
         enqueueSnackbar("Indiquez la date du versement de l'acompte", { variant: 'warning' });
         return;
@@ -492,6 +496,7 @@ function InvoiceForm() {
     }
 
     setLoading(true);
+    let payload; // visible dans le catch (enregistrement hors ligne)
     try {
       const subtotal = calculateSubtotal();
       const taxAmount = calculateTaxAmount();
@@ -499,7 +504,7 @@ function InvoiceForm() {
 
       const discountAmount = calculateDiscountAmount();
 
-      const payload = {
+      payload = {
         ...formData,
         client: formData.client ? formData.client.id : null,
         items: items.map(item => ({
@@ -535,6 +540,7 @@ function InvoiceForm() {
           try {
             await invoicesAPI.markPaid(invoiceId, {
               amount: montantAcompte, payment_date: acompte.date, payment_method: acompte.mode,
+              ...(acompte.mode === 'mobile_money' ? { reference_number: referenceMobileMoney(acompte.operateur, acompte.reference) } : {}),
               notes: 'Acompte',
             });
           } catch (e) {
@@ -1293,7 +1299,7 @@ function InvoiceForm() {
                             {formatCurrency(calculateTotal())}
                           </Typography>
                           <Typography variant="body2" color="text.secondary">
-                            Total TTC
+                            Total
                           </Typography>
                         </Box>
                       </Grid>

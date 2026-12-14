@@ -5,6 +5,7 @@ import { useSnackbar } from 'notistack';
 import crmAPI from '../../services/crmAPI';
 import useCrmDisponible from './useCrmDisponible';
 import { dansJours, jourCourt } from './crmData';
+import { formatCurrency } from '../../utils/currency';
 
 export const INFO_VIDE = { upsold: false, came_for: '', planned_amount: '', note: '', revisit_date: '' };
 
@@ -15,7 +16,7 @@ const REVOIR = [
   { label: '1 mois', jours: 30 },
 ];
 
-const fmt = (n) => `${Math.round(n || 0).toLocaleString('fr-FR')} F`;
+const fmt = (n) => formatCurrency(n || 0);
 
 /**
  * Un petit espace sur la facture pour ce qui compte au suivi : « il venait pour un bilan à

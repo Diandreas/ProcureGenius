@@ -43,6 +43,8 @@ import PageHeader from '../components/common/PageHeader';
 import useCurrentUser from '../hooks/useCurrentUser';
 import DateRangeSelector from '../components/analytics/DateRangeSelector';
 import BatchAlertCard from '../components/inventory/BatchAlertCard';
+import { canViewRevenue } from '../components/guards/AnalyticsRoute';
+import { useModules } from '../contexts/ModuleContext';
 import AnniversairesDuJour from '../components/crm/AnniversairesDuJour';
 import { LabOrdersStatusWidget, LabTurnaroundWidget } from '../components/widgets/healthcare';
 import healthcareAnalyticsAPI from '../services/healthcareAnalyticsAPI';
@@ -51,14 +53,17 @@ import api from '../services/api';
 import { settingsAPI } from '../services/settingsAPI';
 import dayjs from 'dayjs';
 import NavIcon from '../components/NavIcon';
+import { formatCurrency as formatMoney, formatNumber } from '../utils/currency';
 
-const formatCurrency = (value) =>
-  new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'XAF', minimumFractionDigits: 0 }).format(value || 0);
+const formatCurrency = (value) => formatMoney(value || 0, 'XAF');
+// Axes des graphiques : « 14/11 » ; info-bulle : « 14/11/2026 »
+const formatAxisDate = (d) => (d && dayjs(d).isValid() ? dayjs(d).format('DD/MM') : d);
+const formatTooltipDate = (d) => (d && dayjs(d).isValid() ? dayjs(d).format('DD/MM/YYYY') : d);
 
 const formatHours = (h) => {
   if (h === null || h === undefined) return '—';
   if (h < 1) return `${Math.round(h * 60)} min`;
-  return `${h.toFixed(1)} h`;
+  return `${formatNumber(h, 1)} h`;
 };
 
 // Palette sobre : nuances du bleu d'action puis gris ardoise (catégories des graphiques)
@@ -71,9 +76,9 @@ const ACTIVITY_LABELS = {
   healthcare_imaging: 'Imagerie médicale',
   healthcare_maternity: 'Maternité',
   healthcare_vaccination: 'Vaccination',
-  healthcare_pharmacy: 'Pro-pharmacie & Médicaments',
+  healthcare_pharmacy: 'Pharmacie & médicaments',
   healthcare_services: 'Soins / Chirurgie / Hosp.',
-  standard: 'Pro-pharmacie & Médicaments',
+  standard: 'Pharmacie & médicaments',
   subcontracting: 'Sous-traitance Labo',
 };
 
@@ -197,8 +202,12 @@ const Dashboard = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { user } = useCurrentUser();
+  const { hasModule } = useModules();
+  // Chiffre d'affaires et onglet Revenus : réservés à qui a la permission « Voir les analyses ».
+  const canSeeRevenue = canViewRevenue(user);
   const [searchParams, setSearchParams] = useSearchParams();
-  const tabValue = parseInt(searchParams.get('tab') || '0', 10);
+  const requestedTab = parseInt(searchParams.get('tab') || '0', 10);
+  const tabValue = requestedTab === 1 && user && !canSeeRevenue ? 0 : requestedTab;
   const handleTabChange = (e, v) => setSearchParams({ tab: v });
 
   const [loading, setLoading] = useState(true);
@@ -237,17 +246,18 @@ const Dashboard = () => {
       .catch(() => setPartage(PARTAGE_VIDE));
   }, []);
 
-  useEffect(() => { fetchStats(); }, [dateRange]);
+  useEffect(() => { fetchStats(); }, [dateRange, canSeeRevenue]);
 
   const fetchStats = async () => {
     setLoading(true);
     try {
       const [activity, revenue, labService, pharmacyService, servicesSale, labStage, demographics, patientActivity, inventory, unified] = await Promise.all([
         healthcareAnalyticsAPI.getActivityIndicators(dateRange).catch(() => null),
-        healthcareAnalyticsAPI.getEnhancedRevenue({ ...dateRange, period: 'month' }).catch(() => null),
-        healthcareAnalyticsAPI.getServiceRevenue({ ...dateRange, invoice_type: 'healthcare_laboratory' }).catch(() => null),
-        healthcareAnalyticsAPI.getServiceRevenue({ ...dateRange, invoice_type: 'healthcare_pharmacy', include_standard: true }).catch(() => null),
-        healthcareAnalyticsAPI.getServiceRevenue({ ...dateRange, invoice_type: 'healthcare_services', include_standard: true }).catch(() => null),
+        // Endpoints financiers : appelés seulement pour les comptes autorisés (sinon 403).
+        canSeeRevenue ? healthcareAnalyticsAPI.getEnhancedRevenue({ ...dateRange, period: 'month' }).catch(() => null) : null,
+        canSeeRevenue ? healthcareAnalyticsAPI.getServiceRevenue({ ...dateRange, invoice_type: 'healthcare_laboratory' }).catch(() => null) : null,
+        canSeeRevenue ? healthcareAnalyticsAPI.getServiceRevenue({ ...dateRange, invoice_type: 'healthcare_pharmacy', include_standard: true }).catch(() => null) : null,
+        canSeeRevenue ? healthcareAnalyticsAPI.getServiceRevenue({ ...dateRange, invoice_type: 'healthcare_services', include_standard: true }).catch(() => null) : null,
         healthcareAnalyticsAPI.getLabStageTiming(dateRange).catch(() => null),
         healthcareAnalyticsAPI.getDemographics(dateRange).catch(() => null),
         healthcareAnalyticsAPI.getPatientActivity(dateRange).catch(() => null),
@@ -284,7 +294,7 @@ const Dashboard = () => {
   // Catégories labo — déjà filtrées par invoice_type=healthcare_laboratory côté backend
   const labCategories = (labServiceData?.by_category || []);
 
-  // Pro-pharmacie & Médicaments : catégories (depuis pharmacyServiceData = healthcare_pharmacy + standard)
+  // Pharmacie & médicaments : catégories (depuis pharmacyServiceData = healthcare_pharmacy + standard)
   const pharmacyCategories = (pharmacyServiceData?.by_category || []).slice(0, 10);
   const pharmacyTotalRevenue = pharmacyServiceData?.total_revenue || 0;
 
@@ -292,7 +302,7 @@ const Dashboard = () => {
   const subcontractingInfo = revenueData?.subcontracting_info || { revenue: 0, count: 0 };
 
   // KPIs par type d'activité
-  // Pro-pharmacie = healthcare_pharmacy + standard (propharmacie comptoir) fusionnés
+  // Pharmacie = healthcare_pharmacy + standard (pharmacie comptoir) fusionnés
   const pharmacyRevenue = (byActivity.find(a => a.activity_type === 'healthcare_pharmacy')?.revenue || 0)
     + (byActivity.find(a => a.activity_type === 'standard')?.revenue || 0);
   const labRevenue = byActivity.find(a => a.activity_type === 'healthcare_laboratory')?.revenue || 0;
@@ -327,7 +337,7 @@ const Dashboard = () => {
   // servicesRevenue (EnhancedRevenueAnalyticsView, corrigé). On remet donc Chirurgie/
   // Hospitalisation à l'échelle du total corrigé avant de calculer Soins par différence,
   // pour que les 3 lignes du tableau "CA par Activité" s'additionnent toujours exactement
-  // au vrai total (voir la même correction déjà appliquée côté backend pour Labo/Pro-pharmacie).
+  // au vrai total (voir la même correction déjà appliquée côté backend pour Labo/Pharmacie).
   const rawServiceScale = servicesTotalRevenue > 0 ? servicesRevenue / servicesTotalRevenue : 1;
   const chirurgieRevenue = sumCatMatching('chirurgie') * rawServiceScale;
   const hospitalisationRevenue = sumCatMatching('hospitalisation') * rawServiceScale;
@@ -336,7 +346,7 @@ const Dashboard = () => {
   const hospitalisationCount = sumCountMatching('hospitalisation');
   const soinsCount = Math.max(0, (byActivity.find(a => a.activity_type === 'healthcare_services')?.count || 0) - chirurgieCount - hospitalisationCount);
 
-  // Merge entries with same display label (ex: healthcare_pharmacy + standard → Pro-pharmacie & Médicaments).
+  // Merge entries with same display label (ex: healthcare_pharmacy + standard → Pharmacie & médicaments).
   // "healthcare_services" est éclaté en 3 lignes (Soins / Chirurgie / Hospitalisation) au lieu d'un
   // seul total combiné — sinon la carte "CA Soins" isolée plus haut ne représente qu'un sous-ensemble
   // de ce que montre ce tableau, ce qui prête à confusion en lecture rapide.
@@ -385,7 +395,7 @@ const Dashboard = () => {
     <Box>
       <Box>
         {/* Rappel : anniversaires du jour à souhaiter (Suivi patients) */}
-        <AnniversairesDuJour />
+        {hasModule('crm') && <AnniversairesDuJour />}
         {/* En-tête : salutation, centre et période analysée, sélecteur à droite */}
         <PageHeader
           title={user?.first_name ? `Bonjour, ${user.first_name}` : 'Tableau de bord'}
@@ -406,19 +416,21 @@ const Dashboard = () => {
         <Paper elevation={0} sx={{ mb: 2, border: '1px solid', borderColor: 'divider', borderRadius: 1.5 }}>
           <Tabs value={tabValue} onChange={handleTabChange} variant="scrollable" scrollButtons="auto"
             sx={{ px: { xs: 0.5, sm: 2 }, minHeight: { xs: 44, sm: 48 } }}>
-            <SafeTab icon={<AssessmentIcon />} iconPosition="start"
+            <SafeTab value={0} icon={<AssessmentIcon />} iconPosition="start"
               label={<Box sx={{ display: { xs: 'none', sm: 'block' } }}>Activité</Box>}
               sx={{ minHeight: { xs: 44, sm: 48 }, minWidth: { xs: 44, sm: 'auto' }, px: { xs: 1, sm: 2 } }} />
-            <SafeTab icon={<MoneyIcon />} iconPosition="start"
+            {canSeeRevenue && (
+            <SafeTab value={1} icon={<MoneyIcon />} iconPosition="start"
               label={<Box sx={{ display: { xs: 'none', sm: 'block' } }}>Revenus</Box>}
               sx={{ minHeight: { xs: 44, sm: 48 }, minWidth: { xs: 44, sm: 'auto' }, px: { xs: 1, sm: 2 } }} />
-            <SafeTab icon={<ScienceIcon />} iconPosition="start"
+            )}
+            <SafeTab value={2} icon={<ScienceIcon />} iconPosition="start"
               label={<Box sx={{ display: { xs: 'none', sm: 'block' } }}>Laboratoire</Box>}
               sx={{ minHeight: { xs: 44, sm: 48 }, minWidth: { xs: 44, sm: 'auto' }, px: { xs: 1, sm: 2 } }} />
-            <SafeTab icon={<PeopleIcon />} iconPosition="start"
+            <SafeTab value={3} icon={<PeopleIcon />} iconPosition="start"
               label={<Box sx={{ display: { xs: 'none', sm: 'block' } }}>Patients</Box>}
               sx={{ minHeight: { xs: 44, sm: 48 }, minWidth: { xs: 44, sm: 'auto' }, px: { xs: 1, sm: 2 } }} />
-            <SafeTab icon={<InventoryIcon />} iconPosition="start"
+            <SafeTab value={4} icon={<InventoryIcon />} iconPosition="start"
               label={<Box sx={{ display: { xs: 'none', sm: 'block' } }}>Stock & Alertes</Box>}
               sx={{ minHeight: { xs: 44, sm: 48 }, minWidth: { xs: 44, sm: 'auto' }, px: { xs: 1, sm: 2 } }} />
           </Tabs>
@@ -429,10 +441,17 @@ const Dashboard = () => {
           <>
             <SectionTitle>Activité de la période</SectionTitle>
             <Grid container spacing={{ xs: 1.5, md: 2 }} mb={1.5}>
-              <Grid item xs={6} md={3}>
-                <StatCard title="Chiffre d'affaires" value={formatCurrency(financial.total_revenue)}
-                  icon={<MoneyIcon />} color="#2563eb" loading={loading} />
-              </Grid>
+              {canSeeRevenue ? (
+                <Grid item xs={6} md={3}>
+                  <StatCard title="Chiffre d'affaires" value={formatCurrency(financial.total_revenue)}
+                    icon={<MoneyIcon />} loading={loading} />
+                </Grid>
+              ) : (
+                <Grid item xs={6} md={3}>
+                  <StatCard title="Actes et dispensations" value={actVol?.medical_acts?.total ?? 0}
+                    icon={<AssessmentIcon />} loading={loading} subtitle="Sur la période sélectionnée" />
+                </Grid>
+              )}
               <Grid item xs={6} md={3}>
                 <StatCard title="Consultations" iconSrc="/icon/consultation.svg" value={actVol?.consultations?.total ?? 0}
                   icon={<MedicalIcon />} color="#10b981" loading={loading}
@@ -454,58 +473,75 @@ const Dashboard = () => {
                   icon={<HospitalIcon />} color="#14b8a6" loading={loading} />
               </Grid>
               <Grid item xs={6} md={3}>
-                <StatCard title="Patients récurrents" value={patients?.recurring ?? 0}
-                  icon={<PeopleIcon />} color="#f97316" loading={loading}
-                  subtitle="≥ 2 jours d'activité sur la période" />
+                <StatCard title="Patients revenus au moins 2 fois" value={patients?.recurring ?? 0}
+                  icon={<PeopleIcon />} loading={loading}
+                  subtitle="Sur la période sélectionnée" />
               </Grid>
-              <Grid item xs={6} md={3}>
-                <StatCard title="Panier moyen par patient" value={formatCurrency(financial.avg_cost_per_patient)}
-                  icon={<MoneyIcon />} color="#f59e0b" loading={loading} />
-              </Grid>
+              {canSeeRevenue && (
+                <Grid item xs={6} md={3}>
+                  <StatCard title="Panier moyen par patient" value={formatCurrency(financial.avg_cost_per_patient)}
+                    icon={<MoneyIcon />} loading={loading} />
+                </Grid>
+              )}
               <Grid item xs={6} md={3}>
                 <StatCard title="Durée moyenne de consultation" value={`${Math.round(perf.avg_consultation_duration_minutes ?? 0)} min`}
                   icon={<ScheduleIcon />} color="#ec4899" loading={loading} />
               </Grid>
             </Grid>
 
+            {canSeeRevenue && (<>
             <SectionTitle>Chiffre d'affaires par service</SectionTitle>
-            <Grid container spacing={{ xs: 1.5, md: 2 }} mb={3}>
-              <Grid item xs={12} sm={6} md={4} lg={2.4}>
+            {/* Une carte par service facturé : leur somme est égale au chiffre d'affaires de la période. */}
+            <Grid container spacing={{ xs: 1.5, md: 2 }} mb={1}>
+              <Grid item xs={12} sm={6} md={3}>
+                <StatCard title="CA Consultations" iconSrc="/icon/consultation.svg"
+                  value={formatCurrency(consultationRevenue)} loading={loading}
+                  subtitle={loading ? '' : `${consultationCount} facture${consultationCount > 1 ? 's' : ''}`} />
+              </Grid>
+              <Grid item xs={12} sm={6} md={3}>
                 <NestedStatCard title="CA Laboratoire" iconSrc="/icon/laboratory.svg"
-                  value={formatCurrency((financial.lab_exams_revenue || 0) + (financial.lab_kit_revenue || 0))}
-                  icon={<ScienceIcon />} color="#ef4444" loading={loading}
+                  value={formatCurrency(labRevenue)}
+                  loading={loading}
                   breakdownItems={[
-                    { label: 'Examens', value: formatCurrency(financial.lab_exams_revenue) },
-                    { label: `dont sous-traitance (${financial.subcontract_count ?? 0})`, value: formatCurrency(financial.subcontract_revenue), indent: true },
-                    { label: 'Kits', value: formatCurrency(financial.lab_kit_revenue) },
+                    ...(financial.subcontract_revenue > 0 ? [{ label: `dont sous-traitance (${financial.subcontract_count ?? 0})`, value: formatCurrency(financial.subcontract_revenue), indent: true }] : []),
+                    ...(financial.lab_kit_revenue > 0 ? [{ label: 'dont kits', value: formatCurrency(financial.lab_kit_revenue), indent: true }] : []),
                   ]}
                   footnote={loading || !partage.soustraitanceCentre ? '' : `Net centre sur sous-traitance (${partage.soustraitanceCentre} %) : ${formatCurrency((financial.subcontract_revenue || 0) * (partage.soustraitanceCentre / 100))}`} />
               </Grid>
-              <Grid item xs={12} sm={6} md={4} lg={2.4}>
+              <Grid item xs={12} sm={6} md={3}>
                 <StatCard title="CA Imagerie" iconSrc="/icon/imaging.svg"
                   value={formatCurrency(imagingRevenue)}
-                  icon={<BiotechIcon />} color="#8b5cf6" loading={loading}
+                  loading={loading}
                   subtitle={loading || !partage.imagerieCentre ? '' : `Net centre (${partage.imagerieCentre} %) : ${formatCurrency(imagingCenterNet)}${partage.imagerieMedecin ? ` · Médecin (${partage.imagerieMedecin} %) : ${formatCurrency(imagingDoctorShare)}` : ''}`} />
               </Grid>
-              <Grid item xs={12} sm={6} md={4} lg={2.4}>
+              <Grid item xs={12} sm={6} md={3}>
+                <StatCard title="CA Pharmacie" iconSrc="/icon/pharmacy.svg"
+                  value={formatCurrency(pharmacyRevenue)} loading={loading}
+                  subtitle="Ordonnances et vente au comptoir" />
+              </Grid>
+              <Grid item xs={12} sm={6} md={3}>
                 <StatCard title="CA Maternité" iconSrc="/icon/maternity.svg"
-                  value={formatCurrency(maternityRevenue)}
-                  icon={<MaternityIcon />} color="#ec4899" loading={loading} />
+                  value={formatCurrency(maternityRevenue)} loading={loading} />
               </Grid>
-              <Grid item xs={12} sm={6} md={4} lg={2.4}>
+              <Grid item xs={12} sm={6} md={3}>
                 <StatCard title="CA Vaccination" iconSrc="/icon/vaccination.svg"
-                  value={formatCurrency(vaccinationRevenue)}
-                  icon={<VaccinesIcon />} color="#0ea5e9" loading={loading} />
+                  value={formatCurrency(vaccinationRevenue)} loading={loading} />
               </Grid>
-              <Grid item xs={12} sm={6} md={4} lg={2.4}>
-                <StatCard title="Actes médicaux" iconSrc="/icon/dispensing.svg" value={actVol?.medical_acts?.total ?? 0}
-                  icon={<AssessmentIcon />} color="#6366f1" loading={loading}
-                  subtitle="Pro-pharmacie ordonnance + Soins divers" />
-              </Grid>
+              {(loading || servicesRevenue > 0) && (
+                <Grid item xs={12} sm={6} md={3}>
+                  <StatCard title="CA Soins et actes" iconSrc="/icon/hospitalization.svg"
+                    value={formatCurrency(servicesRevenue)} loading={loading}
+                    subtitle="Soins infirmiers, petite chirurgie, hospitalisation" />
+                </Grid>
+              )}
             </Grid>
+            <Typography variant="caption" color="text.secondary" display="block" mb={3}>
+              {loading ? '' : `Total des services : ${formatCurrency(byActivity.reduce((t, a) => t + parseFloat(a.revenue || 0), 0))}, soit le chiffre d'affaires de la période (factures payées).`}
+            </Typography>
+            </>)}
 
             {/* Tableau sous-traitance par laboratoire */}
-            {(financial.subcontract_by_lab?.length > 0) && (
+            {canSeeRevenue && (financial.subcontract_by_lab?.length > 0) && (
               <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 1.5, mb: 3 }}>
                 <SectionTitle>Sous-traitance par laboratoire</SectionTitle>
                 <TableContainer>
@@ -532,15 +568,15 @@ const Dashboard = () => {
             )}
 
             {/* Timeline CA */}
-            {revenueTimeline.length > 0 && (
+            {canSeeRevenue && revenueTimeline.length > 0 && (
               <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 1.5, mb: 3 }}>
                 <SectionTitle>Évolution du chiffre d'affaires</SectionTitle>
                 <ResponsiveContainer width="100%" height={200}>
                   <LineChart data={revenueTimeline}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                    <XAxis dataKey="date" tick={{ fontSize: 11 }} />
+                    <XAxis dataKey="date" tick={{ fontSize: 11 }} tickFormatter={formatAxisDate} />
                     <YAxis tick={{ fontSize: 11 }} tickFormatter={v => `${(v / 1000).toFixed(0)}k`} />
-                    <Tooltip formatter={(v) => formatCurrency(v)} />
+                    <Tooltip formatter={(v) => formatCurrency(v)} labelFormatter={formatTooltipDate} />
                     <Line isAnimationActive={false} type="monotone" dataKey="revenue" stroke="#2563eb" strokeWidth={2} dot={false} name="CA" />
                   </LineChart>
                 </ResponsiveContainer>
@@ -554,9 +590,9 @@ const Dashboard = () => {
                 <ResponsiveContainer width="100%" height={200}>
                   <BarChart data={actVol.consultations.timeline}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                    <XAxis dataKey="date" tick={{ fontSize: 11 }} />
+                    <XAxis dataKey="date" tick={{ fontSize: 11 }} tickFormatter={formatAxisDate} />
                     <YAxis tick={{ fontSize: 11 }} />
-                    <Tooltip />
+                    <Tooltip labelFormatter={formatTooltipDate} />
                     <Bar isAnimationActive={false} dataKey="count" fill={ACCENT} name="Consultations" radius={[3, 3, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
@@ -573,9 +609,9 @@ const Dashboard = () => {
                 <ResponsiveContainer width="100%" height={220}>
                   <LineChart data={patientsTimeline}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                    <XAxis dataKey="date" tick={{ fontSize: 11 }} />
+                    <XAxis dataKey="date" tick={{ fontSize: 11 }} tickFormatter={formatAxisDate} />
                     <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
-                    <Tooltip />
+                    <Tooltip labelFormatter={formatTooltipDate} />
                     <Legend />
                     <Line isAnimationActive={false} type="monotone" dataKey="count" stroke={ACCENT} strokeWidth={2} dot={false} name="Patients / jour" />
                   </LineChart>
@@ -677,7 +713,7 @@ const Dashboard = () => {
                   icon={<VaccinesIcon />} color="#0ea5e9" loading={loading} />
               </Grid>
               <Grid item xs={12} sm={6} md={3}>
-                <NestedStatCard title="CA Pro-pharmacie & Médicaments" iconSrc="/icon/pharmacy.svg"
+                <NestedStatCard title="CA Pharmacie & médicaments" iconSrc="/icon/pharmacy.svg"
                   value={formatCurrency(pharmacyRevenue)}
                   icon={<HospitalIcon />} color="#10b981" loading={loading}
                   breakdownItems={[
@@ -845,13 +881,13 @@ const Dashboard = () => {
               </Grid>
             </Grid>
 
-            {/* CA Pro-pharmacie & Médicaments par catégorie */}
+            {/* CA Pharmacie & médicaments par catégorie */}
             {(loading || pharmacyRevenue > 0) && (
               <Grid container spacing={3} mt={1}>
                 <Grid item xs={12}>
                   <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 1.5 }}>
                     <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
-                      <SectionTitle>CA Pro-pharmacie & Médicaments — par Catégorie</SectionTitle>
+                      <SectionTitle>CA Pharmacie & médicaments — par Catégorie</SectionTitle>
                       <Chip label={formatCurrency(pharmacyTotalRevenue || pharmacyRevenue)} variant="outlined" size="small" />
                     </Box>
                     {loading ? <CircularProgress size={32} /> : pharmacyCategories.length > 0 ? (
@@ -1022,7 +1058,7 @@ const Dashboard = () => {
           const ACT_CONFIG = [
             { key: 'consultation', label: 'Consultation', color: '#2563eb', icon: <MedicalIcon sx={{ fontSize: 14 }} /> },
             { key: 'labo', label: 'Laboratoire', color: '#10b981', icon: <BiotechIcon sx={{ fontSize: 14 }} /> },
-            { key: 'pharmacie', label: 'Pro-pharmacie', color: '#f59e0b', icon: <PharmacyIcon sx={{ fontSize: 14 }} /> },
+            { key: 'pharmacie', label: 'Pharmacie', color: '#f59e0b', icon: <PharmacyIcon sx={{ fontSize: 14 }} /> },
             { key: 'soins', label: 'Soins', color: '#8b5cf6', icon: <SoinsIcon sx={{ fontSize: 14 }} /> },
             { key: 'sous_traitance', label: 'Sous-traitance', color: '#ef4444', icon: <SubcontractIcon sx={{ fontSize: 14 }} /> },
           ];
@@ -1048,40 +1084,23 @@ const Dashboard = () => {
 
           return (
             <>
-              {/* ── KPI : coût moyen / patient ── */}
+              {/* ── KPI : patients et coût moyen (montants réservés à qui voit les analyses) ── */}
               <Grid container spacing={2} mb={3}>
                 <Grid item xs={12} sm={4}>
-                  <Paper elevation={0} sx={{ p: 2.5, border: '1px solid', borderColor: 'divider', borderRadius: 1.5 }}>
-                    <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                      Patients uniques
-                    </Typography>
-                    <Typography variant="h4" fontWeight="800" color="primary.main" mt={0.5}>
-                      {loading ? '…' : totalUnique}
-                    </Typography>
-                  </Paper>
+                  <StatCard title="Patients uniques" value={totalUnique} icon={<PeopleIcon />} loading={loading} />
                 </Grid>
-                <Grid item xs={12} sm={4}>
-                  <Paper elevation={0} sx={{ p: 2.5, border: '1px solid', borderColor: 'divider', borderRadius: 1.5 }}>
-                    <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                      CA hors sous-traitance
-                    </Typography>
-                    <Typography variant="h4" fontWeight="800" color="success.main" mt={0.5}>
-                      {loading ? '…' : formatCurrency(totalRevExclSub)}
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary">{billedPatients} patients facturés</Typography>
-                  </Paper>
-                </Grid>
-                <Grid item xs={12} sm={4}>
-                  <Paper elevation={0} sx={{ p: 2.5, border: '2px solid', borderColor: 'warning.main', borderRadius: 1.5, bgcolor: t => alpha(t.palette.warning.main, 0.04) }}>
-                    <Typography variant="caption" color="warning.dark" sx={{ textTransform: 'uppercase', letterSpacing: 0.5, fontWeight: 700 }}>
-                      Coût moyen / patient
-                    </Typography>
-                    <Typography variant="h4" fontWeight="800" color="warning.dark" mt={0.5}>
-                      {loading ? '…' : formatCurrency(avgCost)}
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary">Hors sous-traitance labo</Typography>
-                  </Paper>
-                </Grid>
+                {canSeeRevenue && (
+                  <Grid item xs={12} sm={4}>
+                    <StatCard title="CA hors sous-traitance" value={formatCurrency(totalRevExclSub)} icon={<MoneyIcon />}
+                      loading={loading} subtitle={`${billedPatients} patients facturés`} />
+                  </Grid>
+                )}
+                {canSeeRevenue && (
+                  <Grid item xs={12} sm={4}>
+                    <StatCard title="Coût moyen par patient" value={formatCurrency(avgCost)} icon={<MoneyIcon />}
+                      loading={loading} subtitle="Hors sous-traitance labo" />
+                  </Grid>
+                )}
               </Grid>
 
               {/* ── Info sous-traitance reçue ── */}
@@ -1115,7 +1134,7 @@ const Dashboard = () => {
                       onClick={handleChartClick} style={{ cursor: 'pointer' }}
                       barCategoryGap="20%">
                       <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" vertical={false} />
-                      <XAxis dataKey="date" tick={{ fontSize: 10 }} />
+                      <XAxis dataKey="date" tick={{ fontSize: 10 }} tickFormatter={formatAxisDate} />
                       <YAxis tick={{ fontSize: 11 }} allowDecimals={false} width={28} />
                       <Tooltip
                         formatter={(value, name) => value > 0 ? [value, ACT_CONFIG.find(a => a.key === name)?.label || (name === 'total' ? 'Total' : name)] : null}

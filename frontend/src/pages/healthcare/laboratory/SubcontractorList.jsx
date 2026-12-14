@@ -170,14 +170,14 @@ const SubcontractorList = () => {
                 <Box display="flex" alignItems="center" gap={2}>
                     <BackButton to="/healthcare/laboratory/catalog" />
                     <Box>
-                        <Typography variant="h5" fontWeight="700">Laboratoires Sous-traitants</Typography>
+                        <Typography variant="h5" fontWeight="700">Laboratoires sous-traitants</Typography>
                         <Typography variant="body2" color="text.secondary">
                             Gérez vos partenaires externes et leurs tarifs d'analyses
                         </Typography>
                     </Box>
                 </Box>
                 <Button id="manual-btn-nouveau-soustraitant" variant="contained" startIcon={<AddIcon />} onClick={openCreate}>
-                    Nouveau Sous-traitant
+                    Nouveau sous-traitant
                 </Button>
             </Box>
 

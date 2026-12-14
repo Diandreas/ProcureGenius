@@ -129,7 +129,7 @@ MODULE_METADATA = {
         'always_enabled': False,
     },
     Modules.PHARMACY: {
-        'name': _('Pro-pharmacie'),
+        'name': _('Pharmacie'),
         'description': _('Dispensation de médicaments'),
         'icon': 'local_pharmacy',
         'always_enabled': False,
@@ -283,11 +283,11 @@ PROFILE_METADATA = {
     },
     ProfileTypes.HEALTHCARE: {
         'name': _('Santé'),
-        'description': _('Solution LIMS + HMS + Pro-pharmacie'),
+        'description': _('Solution LIMS + HMS + Pharmacie'),
         'features': [
             _('Gestion des patients'),
             _('Laboratoire (LIMS)'),
-            _('Pro-pharmacie'),
+            _('Pharmacie'),
             _('Consultations médicales'),
             _('Facturation patients'),
         ],
@@ -302,6 +302,39 @@ MODULE_DEPENDENCIES = {
     # Modules.E_SOURCING: [Modules.SUPPLIERS],
     # Modules.CONTRACTS: [Modules.SUPPLIERS],
 }
+
+
+# Modules proposés par défaut pour chaque rôle (point de départ, modifiable
+# utilisateur par utilisateur dans Paramètres > Utilisateurs et rôles).
+# Sert à la création d'un compte (signals) et au jeu de démonstration.
+_CLINIQUE = [Modules.DASHBOARD, 'visits', Modules.PATIENTS]
+ROLE_DEFAULT_MODULES = {
+    'admin': None,  # None = tous les modules de l'organisation
+    'manager': None,
+    'buyer': [Modules.DASHBOARD, Modules.SUPPLIERS, Modules.PURCHASE_ORDERS, Modules.PRODUCTS],
+    'accountant': [Modules.DASHBOARD, Modules.PATIENTS, Modules.INVOICES, Modules.CLIENTS,
+                   Modules.ANALYTICS],
+    'viewer': [Modules.DASHBOARD],
+    'doctor': _CLINIQUE + [Modules.CONSULTATIONS, Modules.LABORATORY, Modules.IMAGING,
+                           Modules.MATERNITY, Modules.VACCINATION],
+    'nurse': _CLINIQUE + [Modules.CONSULTATIONS, Modules.MATERNITY, Modules.VACCINATION,
+                          Modules.LABORATORY],
+    'lab_tech': [Modules.DASHBOARD, Modules.PATIENTS, Modules.LABORATORY],
+    'biologist': [Modules.DASHBOARD, Modules.PATIENTS, Modules.LABORATORY, Modules.IMAGING],
+    'pharmacist': [Modules.DASHBOARD, Modules.PATIENTS, Modules.PHARMACY, Modules.PRODUCTS],
+    'receptionist': _CLINIQUE + [Modules.INVOICES, Modules.CLIENTS, Modules.CRM],
+}
+
+
+def get_default_modules_for_role(role, organization=None):
+    """Modules par défaut d'un rôle, limités aux modules actifs de l'organisation."""
+    org_modules = organization.get_available_modules() if organization else None
+    modules = ROLE_DEFAULT_MODULES.get(role, [Modules.DASHBOARD])
+    if modules is None:
+        return list(org_modules or get_all_controllable_modules())
+    if org_modules:
+        modules = [m for m in modules if m in org_modules]
+    return list(modules)
 
 
 def get_modules_for_profile(profile_type):

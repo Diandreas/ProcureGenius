@@ -90,7 +90,7 @@ function UserManagement() {
         { id: 'healthcare', name: 'Santé & Médical', icon: <MedicalServices fontSize="small" /> },
     ];
 
-    // Rôles avec modules suggérés
+    // Rôles avec modules suggérés (même liste que apps/core/modules.py → ROLE_DEFAULT_MODULES)
     const ROLES_CONFIG = {
         admin: {
             label: t('settings:userManagement.roles.admin'),
@@ -124,7 +124,7 @@ function UserManagement() {
         },
         accountant: {
             label: t('settings:userManagement.roles.accountant'),
-            modules: ['dashboard', 'invoices', 'clients'],
+            modules: ['dashboard', 'patients', 'invoices', 'clients', 'analytics'],
             permissions: {
                 can_manage_users: false,
                 can_manage_settings: false,
@@ -144,21 +144,21 @@ function UserManagement() {
         },
         doctor: {
             label: t('settings:userManagement.roles.doctor'),
-            modules: ['dashboard', 'patients', 'consultations', 'laboratory', 'pharmacy'],
+            modules: ['dashboard', 'visits', 'patients', 'consultations', 'laboratory', 'imaging', 'maternity', 'vaccination'],
             permissions: {
                 can_manage_users: false,
                 can_manage_settings: false,
-                can_view_analytics: true,
+                can_view_analytics: false,
                 can_approve_purchases: false,
             },
         },
         nurse: {
             label: t('settings:userManagement.roles.nurse'),
-            modules: ['dashboard', 'patients', 'consultations'],
+            modules: ['dashboard', 'visits', 'patients', 'consultations', 'maternity', 'vaccination', 'laboratory'],
             permissions: {
                 can_manage_users: false,
                 can_manage_settings: false,
-                can_view_analytics: true,
+                can_view_analytics: false,
                 can_approve_purchases: false,
             },
         },
@@ -168,23 +168,33 @@ function UserManagement() {
             permissions: {
                 can_manage_users: false,
                 can_manage_settings: false,
-                can_view_analytics: true,
+                can_view_analytics: false,
                 can_approve_purchases: false,
             },
         },
         pharmacist: {
             label: t('settings:userManagement.roles.pharmacist'),
-            modules: ['dashboard', 'patients', 'pharmacy'],
+            modules: ['dashboard', 'patients', 'pharmacy', 'products'],
             permissions: {
                 can_manage_users: false,
                 can_manage_settings: false,
-                can_view_analytics: true,
+                can_view_analytics: false,
+                can_approve_purchases: false,
+            },
+        },
+        biologist: {
+            label: t('settings:userManagement.roles.biologist', 'Biologiste'),
+            modules: ['dashboard', 'patients', 'laboratory', 'imaging'],
+            permissions: {
+                can_manage_users: false,
+                can_manage_settings: false,
+                can_view_analytics: false,
                 can_approve_purchases: false,
             },
         },
         receptionist: {
             label: t('settings:userManagement.roles.receptionist'),
-            modules: ['dashboard', 'patients'],
+            modules: ['dashboard', 'visits', 'patients', 'invoices', 'clients', 'crm'],
             permissions: {
                 can_manage_users: false,
                 can_manage_settings: false,
@@ -392,11 +402,11 @@ function UserManagement() {
         <Box>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
                 <Box>
-                    <Typography variant="h4" gutterBottom sx={{ fontWeight: 600 }}>
+                    <Typography component="h2" sx={{ fontSize: '1rem', fontWeight: 600, mb: 0.25 }}>
                         {t('settings:userManagement.title')}
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
-                        {t('settings:subtitle')}
+                        {t('settings:userManagement.subtitle', 'Comptes du personnel, rôles et accès aux modules')}
                     </Typography>
                 </Box>
                 <Button
@@ -413,11 +423,11 @@ function UserManagement() {
                 <Grid item xs={12} md={3}>
                     <Card>
                         <CardContent>
-                            <Typography variant="h3" color="primary.main">
+                            <Typography sx={{ fontSize: '1.375rem', fontWeight: 600, color: 'text.primary' }}>
                                 {users.length}
                             </Typography>
                             <Typography variant="body2" color="text.secondary">
-                                {t('common:total')}
+                                {t('settings:userManagement.kpi.total', 'Comptes')}
                             </Typography>
                         </CardContent>
                     </Card>
@@ -425,11 +435,11 @@ function UserManagement() {
                 <Grid item xs={12} md={3}>
                     <Card>
                         <CardContent>
-                            <Typography variant="h3" color="success.main">
+                            <Typography sx={{ fontSize: '1.375rem', fontWeight: 600, color: 'text.primary' }}>
                                 {users.filter(u => u.is_active).length}
                             </Typography>
                             <Typography variant="body2" color="text.secondary">
-                                {t('settings:userManagement.status.active')}
+                                {t('settings:userManagement.kpi.active', 'Actifs')}
                             </Typography>
                         </CardContent>
                     </Card>
@@ -437,11 +447,11 @@ function UserManagement() {
                 <Grid item xs={12} md={3}>
                     <Card>
                         <CardContent>
-                            <Typography variant="h3" color="error.main">
+                            <Typography sx={{ fontSize: '1.375rem', fontWeight: 600, color: 'text.primary' }}>
                                 {users.filter(u => u.role === 'admin').length}
                             </Typography>
                             <Typography variant="body2" color="text.secondary">
-                                {t('settings:userManagement.roles.admin')}s
+                                {t('settings:userManagement.adminsLabel', 'Administrateurs')}
                             </Typography>
                         </CardContent>
                     </Card>
@@ -449,11 +459,11 @@ function UserManagement() {
                 <Grid item xs={12} md={3}>
                     <Card>
                         <CardContent>
-                            <Typography variant="h3" color="text.secondary">
+                            <Typography sx={{ fontSize: '1.375rem', fontWeight: 600, color: 'text.primary' }}>
                                 {users.filter(u => !u.is_active).length}
                             </Typography>
                             <Typography variant="body2" color="text.secondary">
-                                {t('settings:userManagement.status.inactive')}
+                                {t('settings:userManagement.kpi.inactive', 'Désactivés')}
                             </Typography>
                         </CardContent>
                     </Card>
@@ -486,9 +496,11 @@ function UserManagement() {
                                                 <Typography variant="subtitle2">
                                                     {user.first_name} {user.last_name}
                                                 </Typography>
-                                                <Typography variant="caption" color="text.secondary">
-                                                    @{user.username}
-                                                </Typography>
+                                                {user.username && user.username !== user.email && (
+                                                    <Typography variant="caption" color="text.secondary">
+                                                        @{user.username}
+                                                    </Typography>
+                                                )}
                                             </Box>
                                         </Box>
                                     </TableCell>
@@ -497,13 +509,20 @@ function UserManagement() {
                                         <Chip
                                             label={ROLES_CONFIG[user.role]?.label || user.role}
                                             size="small"
-                                            color={getRoleChipColor(user.role)}
+                                            variant="outlined"
                                         />
                                     </TableCell>
                                     <TableCell>
-                                        <Typography variant="body2">
-                                            {user.enabled_modules?.length || 0} {t('settings:userManagement.table.modulesCount')}
-                                        </Typography>
+                                        {(() => {
+                                            // Accès réels : module_access s'il est renseigné (vide = tous les modules actifs)
+                                            const acces = user.permissions?.module_access?.length ? user.permissions.module_access : user.enabled_modules;
+                                            const n = acces?.length || 0;
+                                            return (
+                                                <Typography variant="body2">
+                                                    {t('settings:userManagement.table.modulesCountN', { count: n, defaultValue: n > 1 ? `${n} modules` : `${n} module` })}
+                                                </Typography>
+                                            );
+                                        })()}
                                     </TableCell>
                                     <TableCell>
                                         {user.is_active ? (
@@ -668,7 +687,7 @@ function UserManagement() {
                         <Box>
                             <Typography variant="h6">{t('settings:userManagement.permissionsDialog.title')}</Typography>
                             <Typography variant="caption" color="text.secondary">
-                                {selectedUser?.first_name} {selectedUser?.last_name} (@{selectedUser?.username})
+                                {selectedUser?.first_name} {selectedUser?.last_name} {selectedUser?.username && selectedUser.username !== selectedUser.email ? `(@${selectedUser.username})` : ''}
                             </Typography>
                         </Box>
                     </Box>

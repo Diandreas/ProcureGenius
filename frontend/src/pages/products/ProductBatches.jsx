@@ -161,7 +161,7 @@ const ProductBatches = () => {
         </Box>
         <Box flexGrow={1} />
         <Button variant="contained" startIcon={<AddIcon />} onClick={handleOpenNewBatchDialog}>
-          Nouveau Lot
+          Nouveau lot
         </Button>
       </Box>
 
@@ -276,7 +276,7 @@ const ProductBatches = () => {
 
       {/* Create Dialog */}
       <Dialog open={openDialog} onClose={() => setOpenDialog(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>Nouveau Lot</DialogTitle>
+        <DialogTitle>Nouveau lot</DialogTitle>
         <DialogContent>
           <Grid container spacing={2} sx={{ mt: 1 }}>
             <Grid item xs={6}>

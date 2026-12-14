@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
     Box, Card, CardContent, Grid, TextField, Typography, Chip, Button, Stack,
     Dialog, DialogTitle, DialogContent, DialogActions, Divider, MenuItem,
-    Table, TableBody, TableCell, TableHead, TableRow, Checkbox, FormControlLabel,
+    Table, TableBody, TableCell, TableHead, TableRow, Checkbox, FormControlLabel, Alert,
 } from '@mui/material';
 import { Add as AddIcon, Receipt as ReceiptIcon, Vaccines as VaccinesIcon } from '@mui/icons-material';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -12,7 +12,8 @@ import maternityAPI from '../../../services/maternityAPI';
 import vaccinationAPI from '../../../services/vaccinationAPI';
 import LoadingState from '../../../components/LoadingState';
 import BackButton from '../../../components/navigation/BackButton';
-import { formatDate as formatDisplayDate } from '../../../utils/formatters';
+import { formatDate as formatDisplayDate, formatCurrency } from '../../../utils/formatters';
+import { formatNumber } from '../../../utils/currency';
 import { StatusChip } from '../../../components/healthcare/HealthUI';
 
 const emptyVisit = {
@@ -148,7 +149,7 @@ export default function PregnancyDetail() {
 
     const handleSaveVaccination = async () => {
         if (!vaccinationForm.vaccine_type) {
-            enqueueSnackbar('Sélectionne un vaccin', { variant: 'warning' });
+            enqueueSnackbar('Sélectionnez un vaccin', { variant: 'warning' });
             return;
         }
         setSaving(true);
@@ -186,13 +187,24 @@ export default function PregnancyDetail() {
                 <Box>
                     <Typography variant="h5" fontWeight="700">{pregnancy.patient_details?.name}</Typography>
                     <Typography variant="body2" color="text.secondary">
+                        {pregnancy.status === 'ongoing' && pregnancy.lmp_date && (() => {
+                            const jours = dayjs().startOf('day').diff(dayjs(pregnancy.lmp_date), 'day');
+                            return jours >= 0 ? <><strong>{Math.floor(jours / 7)} SA{jours % 7 ? ` + ${jours % 7} j` : ''}</strong>{' · '}</> : null;
+                        })()}
                         DPA : {pregnancy.expected_delivery_date ? formatDisplayDate(pregnancy.expected_delivery_date) : 'Non renseignée'}
+                        {pregnancy.status === 'ongoing' && <>{' · '}Prochaine CPN : {pregnancy.next_visit_date ? formatDisplayDate(pregnancy.next_visit_date) : 'à programmer'}</>}
                         {' · '}Gravidité {pregnancy.gravidity ?? '-'} / Parité {pregnancy.parity ?? '-'}
                     </Typography>
                 </Box>
-                <Chip label={pregnancy.status === 'delivered' ? 'Accouchée' : pregnancy.status === 'terminated' ? 'Interrompue' : 'En cours'}
-                    color={pregnancy.status === 'delivered' ? 'success' : pregnancy.status === 'terminated' ? 'default' : 'info'} />
+                <StatusChip label={pregnancy.status === 'delivered' ? 'Accouchée' : pregnancy.status === 'terminated' ? 'Interrompue' : 'En cours'}
+                    tone={pregnancy.status === 'delivered' ? 'success' : pregnancy.status === 'terminated' ? 'neutral' : 'primary'} dot />
             </Stack>
+            {(pregnancy.overdue_vaccines || []).map((v, i) => (
+                <Alert key={i} severity="warning" sx={{ mb: 2 }}
+                    action={<Button color="inherit" size="small" onClick={() => setVaccinationDialogOpen(true)}>Vacciner</Button>}>
+                    {v.vaccine}{v.dose ? ` dose ${v.dose}` : ''} prévue le {formatDisplayDate(v.due_date)} : en retard de {v.days_late} jour{v.days_late > 1 ? 's' : ''}.
+                </Alert>
+            ))}
 
             {/* Suivi prénatal */}
             <Card sx={{ mb: 3 }}>
@@ -215,9 +227,9 @@ export default function PregnancyDetail() {
                                 <TableRow key={v.id}>
                                     <TableCell>{dayjs(v.visit_date).format('DD/MM/YYYY HH:mm')}</TableCell>
                                     <TableCell>{v.gestational_age_weeks ?? '-'}</TableCell>
-                                    <TableCell>{v.weight ?? '-'} kg</TableCell>
+                                    <TableCell>{v.weight != null ? `${formatNumber(v.weight, 1)} kg` : '—'}</TableCell>
                                     <TableCell>{v.blood_pressure_systolic ?? '-'}/{v.blood_pressure_diastolic ?? '-'}</TableCell>
-                                    <TableCell>{v.fundal_height ?? '-'} cm</TableCell>
+                                    <TableCell>{v.fundal_height != null ? `${formatNumber(v.fundal_height, 1)} cm` : '—'}</TableCell>
                                     <TableCell>{v.fetal_heart_rate ?? '-'} bpm</TableCell>
                                     <TableCell>
                                         {v.consultation && (
@@ -266,7 +278,7 @@ export default function PregnancyDetail() {
                                     <TableCell>{v.next_dose_due_date ? dayjs(v.next_dose_due_date).format('DD/MM/YYYY') : '-'}</TableCell>
                                     <TableCell>
                                         {v.invoice_detail ? (
-                                            <StatusChip tone="success" label={`Facturé — ${v.invoice_detail.total_amount} FCFA`} />
+                                            <StatusChip tone="success" label={`Facturé — ${formatCurrency(v.invoice_detail.total_amount)}`} />
                                         ) : (
                                             <Chip size="small" variant="outlined" label="Gratuit" />
                                         )}
@@ -350,7 +362,7 @@ export default function PregnancyDetail() {
                                     <TableRow key={v.id}>
                                         <TableCell>{dayjs(v.visit_date).format('DD/MM/YYYY HH:mm')}</TableCell>
                                         <TableCell>{v.days_after_delivery ?? '-'}</TableCell>
-                                        <TableCell>{v.mother_weight ?? '-'} kg</TableCell>
+                                        <TableCell>{v.mother_weight != null ? `${formatNumber(v.mother_weight, 1)} kg` : '—'}</TableCell>
                                         <TableCell>{v.mother_blood_pressure_systolic ?? '-'}/{v.mother_blood_pressure_diastolic ?? '-'}</TableCell>
                                         <TableCell>{v.newborn_weight_grams ?? '-'} g</TableCell>
                                         <TableCell>
@@ -441,7 +453,7 @@ export default function PregnancyDetail() {
                                 onChange={e => setVaccinationForm(p => ({ ...p, vaccine_type: e.target.value }))}>
                                 {vaccineTypes.map(v => (
                                     <MenuItem key={v.id} value={v.id}>
-                                        {v.name} {v.is_billable ? `(${v.price} XAF)` : '(Gratuit)'}
+                                        {v.name} {v.is_billable ? `(${formatCurrency(v.price)})` : '(Gratuit)'}
                                     </MenuItem>
                                 ))}
                             </TextField>

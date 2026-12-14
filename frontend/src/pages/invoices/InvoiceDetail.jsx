@@ -77,7 +77,9 @@ import { invoicesAPI } from '../../services/api';
 import ProvenanceChips from '../../components/crm/ProvenanceChips';
 import RelancesEnAttente from '../../components/crm/RelancesEnAttente';
 import InvoiceCrmPanel from '../../components/crm/InvoiceCrmPanel';
-import { getStatusColor, getStatusLabel, formatDate, formatTime } from '../../utils/formatters';
+import { getInvoiceStatusColor as getStatusColor, getInvoicePatientStatusLabel, formatDate, formatTime } from '../../utils/formatters';
+import { formatCurrency as formatMoney } from '../../utils/currency';
+import { MobileMoneyFields, referenceMobileMoney } from '../../components/invoices/AcompteFields';
 import useCurrency from '../../hooks/useCurrency';
 import { generateInvoicePDF, downloadPDF, openPDFInNewTab, TEMPLATE_TYPES } from '../../services/pdfService';
 import PrintModal from '../../components/PrintModal';
@@ -106,6 +108,11 @@ const UNIT_LABELS = {
   'ml': 'Millilitre',
   'cm': 'Centimètre'
 };
+
+// « Voir le patient » ouvre le dossier patient ; une facture de sous-traitance
+// garde la fiche client.
+const ficheClient = (inv) => (inv.is_subcontractor_invoice
+  ? `/clients/${inv.client.id}` : `/healthcare/patients/${inv.client.id}`);
 
 function InvoiceDetail() {
   const { t } = useTranslation(['invoices', 'common']);
@@ -136,6 +143,9 @@ function InvoiceDetail() {
   const [encaisserSaving, setEncaisserSaving] = useState(false);
   const [encaisserPaymentMethod, setEncaisserPaymentMethod] = useState('cash');
   const [encaisserAmount, setEncaisserAmount] = useState('');
+  // Mobile Money : opérateur + n° de transaction (obligatoire), pour rapprocher la caisse des relevés
+  const [encaisserMomo, setEncaisserMomo] = useState({ operateur: 'mtn', reference: '' });
+  const [encaisserTente, setEncaisserTente] = useState(false);
   // Date réelle du versement (un acompte peut avoir été reçu avant la saisie).
   const [encaisserDate, setEncaisserDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [deletingPaymentId, setDeletingPaymentId] = useState(null);
@@ -413,10 +423,17 @@ function InvoiceDetail() {
   };
 
   const balanceDue = invoice ? parseFloat(invoice.balance_due ?? invoice.total_amount) || 0 : 0;
+  const fmtMoney = (v) => formatMoney(v, invoice?.currency || 'XAF');
+  const MODES_PAIEMENT = { cash: 'Espèces', mobile_money: 'Mobile Money', bank_transfer: 'Virement', check: 'Chèque', insurance: 'Assurance', credit_card: 'Carte', other: 'Autre' };
+  const libelleMode = (p) => [MODES_PAIEMENT[p.payment_method] || p.payment_method, p.reference_number].filter(Boolean).join(' · ');
+  // Même condition partout (desktop, mobile, sous-traitance) : il reste quelque chose à encaisser.
+  const canEncaisser = !!invoice && invoice.status !== 'paid' && invoice.status !== 'cancelled' && invoice.status !== 'draft' && balanceDue > 0;
 
   const handleOpenEncaisser = () => {
     setEncaisserAmount(String(balanceDue));
     setEncaisserDate(new Date().toISOString().slice(0, 10));
+    setEncaisserMomo({ operateur: 'mtn', reference: '' });
+    setEncaisserTente(false);
     setEncaisserDialogOpen(true);
   };
 
@@ -427,13 +444,20 @@ function InvoiceDetail() {
       return;
     }
     if (amount > balanceDue) {
-      enqueueSnackbar(`Le montant dépasse le solde dû (${new Intl.NumberFormat('fr-FR').format(balanceDue)} ${invoice?.currency || 'XAF'})`, { variant: 'warning' });
+      enqueueSnackbar(`Le montant dépasse le solde dû (${fmtMoney(balanceDue)})`, { variant: 'warning' });
+      return;
+    }
+    if (encaisserPaymentMethod === 'mobile_money' && !encaisserMomo.reference.trim()) {
+      setEncaisserTente(true);
+      enqueueSnackbar('Indiquez le n° de transaction Mobile Money', { variant: 'warning' });
       return;
     }
     setEncaisserSaving(true);
     try {
       const response = await invoicesAPI.markPaid(id, {
         payment_method: encaisserPaymentMethod, amount, payment_date: encaisserDate || undefined,
+        ...(encaisserPaymentMethod === 'mobile_money'
+          ? { reference_number: referenceMobileMoney(encaisserMomo.operateur, encaisserMomo.reference) } : {}),
       });
       setInvoice(response.data);
       setEncaisserDialogOpen(false);
@@ -499,9 +523,9 @@ function InvoiceDetail() {
             </Typography>
           </Box>
           <Chip
-            icon={getStatusIcon(isOverdue() ? 'overdue' : invoice.status)}
-            label={isOverdue() ? t('invoices:labels.daysOverdue', { days: getDaysOverdue() }) : getStatusLabel(invoice.status)}
-            color={isOverdue() ? 'error' : getStatusColor(invoice.status)}
+            icon={getStatusIcon(invoice.status)}
+            label={getInvoicePatientStatusLabel(invoice)}
+            color={getStatusColor(invoice.status)}
             size="small"
             sx={{
               fontSize: '0.65rem',
@@ -556,7 +580,7 @@ function InvoiceDetail() {
                 ? t('invoices:tooltips.noClientAssigned', 'Aucun client associé à cette facture')
                 : !invoice.client?.email
                   ? t('invoices:tooltips.noClientEmail', 'Le client n\'a pas d\'adresse email')
-                  : t('invoices:tooltips.sendEmail', 'Envoyer par email')
+                  : t('invoices:tooltips.sendEmail', 'Envoyer par e-mail')
             }
             arrow
           >
@@ -673,6 +697,16 @@ function InvoiceDetail() {
         </Typography>
         {boutonNav('suivant', 'small')}
       </Box>
+      {/* Mobile : l'en-tête desktop est masqué, l'encaissement reste à portée de pouce */}
+      {canEncaisser && (
+        <Button
+          fullWidth variant="contained" color="success" startIcon={<Payment />}
+          onClick={handleOpenEncaisser}
+          sx={{ mb: 1.5, display: { xs: 'flex', md: 'none' }, textTransform: 'none', fontWeight: 600 }}
+        >
+          Encaisser · {fmtMoney(balanceDue)}
+        </Button>
+      )}
 
       {/* Header - Caché sur mobile (géré par top navbar) */}
       <Box sx={{ mb: 3, display: { xs: 'none', md: 'flex' }, justifyContent: 'space-between', alignItems: 'center' }}>
@@ -688,12 +722,12 @@ function InvoiceDetail() {
           </IconButton>
           {boutonNav('precedent')}
           {boutonNav('suivant')}
-          <Typography variant="h4" sx={{ fontSize: '2rem', fontWeight: 600 }}>
+          <Typography variant="h4" sx={{ fontSize: '1.4rem', fontWeight: 600, whiteSpace: 'nowrap' }}>
             {invoice.invoice_number}
           </Typography>
         </Box>
         <Box sx={{ display: 'flex', gap: 2 }}>
-          {invoice.status !== 'paid' && invoice.status !== 'cancelled' && balanceDue > 0 && (
+          {canEncaisser && (
             <Button
               variant="contained"
               color="success"
@@ -720,7 +754,7 @@ function InvoiceDetail() {
             onClick={() => setReceiptModalOpen(true)}
             sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
           >
-            Imprimer Reçu
+            Imprimer le reçu
           </Button>
           <Tooltip
             title={
@@ -816,8 +850,8 @@ Cordialement`
                   {invoice.is_subcontractor_invoice ? 'Laboratoire Sous-traitant' : t('invoices:labels.client')}
                 </Typography>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1.5 }}>
-                  <Avatar sx={{ bgcolor: 'secondary.main', width: 32, height: 32 }}>
-                    <Business fontSize="small" />
+                  <Avatar sx={{ bgcolor: 'grey.100', color: 'text.secondary', width: 32, height: 32 }}>
+                    {invoice.is_subcontractor_invoice ? <Business fontSize="small" /> : <Person fontSize="small" />}
                   </Avatar>
                   <Box>
                     <Typography variant="subtitle2" sx={{ fontSize: '0.875rem', fontWeight: 600 }}>
@@ -843,7 +877,7 @@ Cordialement`
                   fullWidth
                   variant="outlined"
                   size="small"
-                  onClick={() => navigate(`/clients/${invoice.client.id}`)}
+                  onClick={() => navigate(ficheClient(invoice))}
                   sx={{ borderRadius: 2, textTransform: 'none', fontSize: '0.875rem' }}
                 >
                   {t('invoices:buttons.viewClient')}
@@ -878,52 +912,48 @@ Cordialement`
           {/* Financial Summary Mobile - Ultra Compact */}
           <Card sx={{
             mb: 1.5,
-            borderRadius: 3,
-            background: theme => theme.palette.mode === 'dark'
-              ? 'linear-gradient(135deg, #5568d3 0%, #6941a8 100%)'
-              : 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-            boxShadow: theme => theme.palette.mode === 'dark'
-              ? '4px 4px 12px rgba(0,0,0,0.6), -2px -2px 10px rgba(102, 126, 234, 0.1)'
-              : '6px 6px 16px rgba(102, 126, 234, 0.3), -4px -4px 12px rgba(255,255,255,0.5)',
-            overflow: 'hidden',
-            transition: 'all 0.3s ease'
+            borderRadius: '6px',
+            border: '1px solid',
+            borderColor: 'divider',
+            boxShadow: 'none',
+            overflow: 'hidden'
           }}>
             <CardContent sx={{ p: 1.5, '&:last-child': { pb: 1.5 } }}>
               <Stack spacing={0.75}>
                 <Box display="flex" justifyContent="space-between" alignItems="center">
-                  <Typography variant="caption" sx={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.8)', fontWeight: 500 }}>
+                  <Typography variant="caption" sx={{ fontSize: '0.7rem', color: 'text.secondary', fontWeight: 500 }}>
                     {t('invoices:labels.subtotal')}
                   </Typography>
-                  <Typography variant="body2" sx={{ fontSize: '0.85rem', color: 'white', fontWeight: 700 }}>
+                  <Typography variant="body2" sx={{ fontSize: '0.85rem', color: 'text.primary', fontWeight: 700 }}>
                     {formatCurrency(invoice.subtotal || 0)}
                   </Typography>
                 </Box>
                 {invoice.tax_amount > 0 && (
                   <Box display="flex" justifyContent="space-between" alignItems="center">
-                    <Typography variant="caption" sx={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.8)', fontWeight: 500 }}>
+                    <Typography variant="caption" sx={{ fontSize: '0.7rem', color: 'text.secondary', fontWeight: 500 }}>
                       {t('invoices:labels.taxes')}
                     </Typography>
-                    <Typography variant="body2" sx={{ fontSize: '0.85rem', color: 'white', fontWeight: 700 }}>
+                    <Typography variant="body2" sx={{ fontSize: '0.85rem', color: 'text.primary', fontWeight: 700 }}>
                       {formatCurrency(invoice.tax_amount || 0)}
                     </Typography>
                   </Box>
                 )}
                 {invoice.global_discount_amount > 0 && (
                   <Box display="flex" justifyContent="space-between" alignItems="center">
-                    <Typography variant="caption" sx={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.85)', fontWeight: 500 }}>
+                    <Typography variant="caption" sx={{ fontSize: '0.7rem', color: 'text.secondary', fontWeight: 500 }}>
                       {invoice.global_discount_label || 'Remise'}
                     </Typography>
-                    <Typography variant="body2" sx={{ fontSize: '0.85rem', color: '#FFE082', fontWeight: 700 }}>
+                    <Typography variant="body2" sx={{ fontSize: '0.85rem', color: 'success.main', fontWeight: 700 }}>
                       −{formatCurrency(invoice.global_discount_amount)}
                     </Typography>
                   </Box>
                 )}
-                <Divider sx={{ borderColor: 'rgba(255,255,255,0.2)', my: 0.5 }} />
+                <Divider sx={{ borderColor: 'divider', my: 0.5 }} />
                 <Box display="flex" justifyContent="space-between" alignItems="center">
-                  <Typography variant="body2" sx={{ fontSize: '0.8rem', color: 'white', fontWeight: 700 }}>
+                  <Typography variant="body2" sx={{ fontSize: '0.8rem', color: 'text.primary', fontWeight: 700 }}>
                     {t('invoices:labels.total')}
                   </Typography>
-                  <Typography variant="h6" sx={{ fontSize: '1.1rem', color: 'white', fontWeight: 800, letterSpacing: '-0.02em' }}>
+                  <Typography variant="h6" sx={{ fontSize: '1.1rem', color: 'text.primary', fontWeight: 800, letterSpacing: '-0.02em' }}>
                     {formatCurrency(invoice.total_amount || 0)}
                   </Typography>
                 </Box>
@@ -1248,8 +1278,8 @@ Cordialement`
                     {invoice.is_subcontractor_invoice ? 'Laboratoire Sous-traitant' : t('invoices:labels.client')}
                   </Typography>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
-                    <Avatar sx={{ bgcolor: 'secondary.main' }}>
-                      <Business />
+                    <Avatar sx={{ bgcolor: 'grey.100', color: 'text.secondary' }}>
+                      {invoice.is_subcontractor_invoice ? <Business /> : <Person />}
                     </Avatar>
                     <Box>
                       <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
@@ -1274,9 +1304,9 @@ Cordialement`
                   <Button
                     fullWidth
                     variant="outlined"
-                    onClick={() => navigate(`/clients/${invoice.client.id}`)}
+                    onClick={() => navigate(ficheClient(invoice))}
                     sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
-                    startIcon={<Business />}
+                    startIcon={<Person />}
                   >
                     {t('invoices:buttons.viewClient')}
                   </Button>
@@ -1342,7 +1372,7 @@ Cordialement`
                       Voir le sous-traitant
                     </Button>
                   )}
-                  {invoice.status === 'sent' && (
+                  {canEncaisser && (
                     <Button
                       fullWidth
                       variant="contained"
@@ -1375,7 +1405,7 @@ Cordialement`
                     )}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
-                    Réduction appliquée : <strong>{new Intl.NumberFormat('fr-FR').format(invoice.privilege_card_usage.discount_amount)} XAF</strong>
+                    Réduction appliquée : <strong>{fmtMoney(invoice.privilege_card_usage.discount_amount)}</strong>
                   </Typography>
                   {invoice.privilege_card_toggle_available && (
                     <Button
@@ -1483,7 +1513,7 @@ Cordialement`
                       <Chip
                         size="small"
                         color="warning"
-                        label={`Solde dû : ${new Intl.NumberFormat('fr-FR').format(balanceDue)} ${invoice.currency || 'XAF'}`}
+                        label={`Solde dû : ${fmtMoney(balanceDue)}`}
                       />
                     )}
                   </Box>
@@ -1513,8 +1543,8 @@ Cordialement`
                             }
                           >
                             <ListItemText
-                              primary={`${balanceDue > 0 ? 'Acompte · ' : ''}${new Intl.NumberFormat('fr-FR').format(p.amount)} ${invoice.currency || 'XAF'} — ${formatDate(p.payment_date)}`}
-                              secondary={`${p.payment_method}${p.created_by_name ? ' · ' + p.created_by_name : ''}`}
+                              primary={`${balanceDue > 0 ? 'Acompte · ' : ''}${fmtMoney(p.amount)} — ${formatDate(p.payment_date)}`}
+                              secondary={`${libelleMode(p)}${p.created_by_name ? ' · ' + p.created_by_name : ''}`}
                             />
                           </ListItem>
                         );
@@ -1525,7 +1555,7 @@ Cordialement`
                       <ListItem>
                         <ListItemText
                           primary={t('invoices:labels.paymentMethod')}
-                          secondary={invoice.payment_method || t('invoices:labels.notSpecified')}
+                          secondary={(invoice.payment_method && (MODES_PAIEMENT[invoice.payment_method] || invoice.payment_method)) || t('invoices:labels.notSpecified')}
                         />
                       </ListItem>
                     </List>
@@ -1803,7 +1833,7 @@ Cordialement`
           <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
             <Typography variant="body2" color="text.secondary">Solde dû</Typography>
             <Typography variant="body2" fontWeight="700">
-              {new Intl.NumberFormat('fr-FR').format(balanceDue)} {invoice?.currency || 'XAF'}
+              {fmtMoney(balanceDue)}
             </Typography>
           </Box>
 
@@ -1814,10 +1844,10 @@ Cordialement`
             value={encaisserAmount}
             onChange={e => setEncaisserAmount(e.target.value)}
             sx={{ mb: 2 }}
-            InputProps={{ endAdornment: <InputAdornment position="end">{invoice?.currency || 'XAF'}</InputAdornment> }}
+            InputProps={{ endAdornment: <InputAdornment position="end">{['XAF', 'XOF'].includes(invoice?.currency || 'XAF') ? 'FCFA' : invoice?.currency}</InputAdornment> }}
             helperText={
               parseFloat(encaisserAmount) > 0 && parseFloat(encaisserAmount) < balanceDue
-                ? `Acompte — il restera ${new Intl.NumberFormat('fr-FR').format(balanceDue - parseFloat(encaisserAmount))} ${invoice?.currency || 'XAF'} à payer`
+                ? `Acompte — il restera ${fmtMoney(balanceDue - parseFloat(encaisserAmount))} à payer`
                 : ''
             }
           />
@@ -1849,6 +1879,18 @@ Cordialement`
             </Select>
           </FormControl>
 
+          {encaisserPaymentMethod === 'mobile_money' && (
+            <Box sx={{ mb: 2 }}>
+              <MobileMoneyFields
+                size="medium"
+                operateur={encaisserMomo.operateur}
+                reference={encaisserMomo.reference}
+                onChange={setEncaisserMomo}
+                showError={encaisserTente}
+              />
+            </Box>
+          )}
+
           {invoice?.payments?.length > 0 && (
             <>
               <Divider sx={{ mb: 1 }} />
@@ -1857,8 +1899,8 @@ Cordialement`
                 {invoice.payments.map(p => (
                   <ListItem key={p.id} disableGutters>
                     <ListItemText
-                      primary={`${new Intl.NumberFormat('fr-FR').format(p.amount)} ${invoice.currency || 'XAF'} — ${formatDate(p.payment_date)}`}
-                      secondary={p.payment_method}
+                      primary={`${fmtMoney(p.amount)} — ${formatDate(p.payment_date)}`}
+                      secondary={libelleMode(p)}
                     />
                   </ListItem>
                 ))}

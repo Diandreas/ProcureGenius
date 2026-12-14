@@ -215,7 +215,7 @@ export default function LabPanelFormModal({ open, onClose, panel, onSaved }) {
                             onChange={handleChange}
                             size="small"
                             sx={{ width: 180 }}
-                            InputProps={{ endAdornment: <InputAdornment position="end">XAF</InputAdornment> }}
+                            InputProps={{ endAdornment: <InputAdornment position="end">FCFA</InputAdornment> }}
                         />
                         <TextField
                             label="Réduction"
@@ -225,20 +225,20 @@ export default function LabPanelFormModal({ open, onClose, panel, onSaved }) {
                             onChange={handleChange}
                             size="small"
                             sx={{ width: 160 }}
-                            InputProps={{ endAdornment: <InputAdornment position="end">XAF</InputAdornment> }}
+                            InputProps={{ endAdornment: <InputAdornment position="end">FCFA</InputAdornment> }}
                         />
                         <Box>
                             <Typography variant="caption" color="text.secondary">Prix net</Typography>
                             <Typography variant="h6" color="primary">
-                                {netPrice.toLocaleString()} XAF
+                                {netPrice.toLocaleString('fr-FR')} FCFA
                             </Typography>
                         </Box>
                     </Box>
 
                     {individualTotal > 0 && (
                         <Alert severity={forfaitPrice < individualTotal ? 'success' : 'info'} sx={{ py: 0.5 }}>
-                            Prix individuel total : <strong>{individualTotal.toLocaleString()} XAF</strong>
-                            {forfaitPrice < individualTotal && ` — économie de ${(individualTotal - forfaitPrice).toLocaleString()} XAF`}
+                            Prix individuel total : <strong>{individualTotal.toLocaleString('fr-FR')} FCFA</strong>
+                            {forfaitPrice < individualTotal && ` — économie de ${(individualTotal - forfaitPrice).toLocaleString('fr-FR')} FCFA`}
                         </Alert>
                     )}
 
@@ -267,7 +267,7 @@ export default function LabPanelFormModal({ open, onClose, panel, onSaved }) {
                             {selectedTests.map(t => (
                                 <Chip
                                     key={t.id}
-                                    label={`${t.test_code} — ${t.name} (${parseFloat(t.price || 0).toLocaleString()} XAF)`}
+                                    label={`${t.test_code} — ${t.name} (${parseFloat(t.price || 0).toLocaleString('fr-FR')} FCFA)`}
                                     onDelete={() => removeTest(t.id)}
                                     deleteIcon={<DeleteIcon />}
                                     variant="outlined"
@@ -309,7 +309,7 @@ export default function LabPanelFormModal({ open, onClose, panel, onSaved }) {
                             {selectedImagingExams.map(e => (
                                 <Chip
                                     key={e.id}
-                                    label={`${e.name} (${parseFloat(e.price || 0).toLocaleString()} XAF)`}
+                                    label={`${e.name} (${parseFloat(e.price || 0).toLocaleString('fr-FR')} FCFA)`}
                                     onDelete={() => removeImagingExam(e.id)}
                                     deleteIcon={<DeleteIcon />}
                                     variant="outlined"

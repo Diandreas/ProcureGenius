@@ -25,6 +25,16 @@ const consultationAPI = {
         return response.data;
     },
 
+    // Ordonnances (pharmacie : ordonnances à délivrer)
+    getPrescriptions: async (params) => {
+        const response = await api.get('/healthcare/consultations/prescriptions/', { params });
+        return response.data;
+    },
+    getPrescription: async (id) => {
+        const response = await api.get(`/healthcare/consultations/prescriptions/${id}/`);
+        return response.data;
+    },
+
     // Create Prescription
     createPrescription: async (data) => {
         const response = await api.post('/healthcare/consultations/prescriptions/create/', data);

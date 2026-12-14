@@ -1,5 +1,5 @@
 {
-  "title": "Help Center",
+  "title": "Procura Santé Help Center",
   "subtitle": "Find answers and learn how to use Procura Santé",
   "search": {
     "placeholder": "Search for help...",
@@ -7,15 +7,38 @@
     "noResultsDescription": "Try different keywords or browse categories below"
   },
   "categories": {
-    "all": "All",
-    "gettingStarted": "Getting Started",
-    "suppliers": "Suppliers",
-    "purchaseOrders": "Purchase Orders",
-    "invoices": "Invoices",
-    "clients": "Clients",
-    "products": "Products",
-    "settings": "Settings",
-    "tips": "Tips & Tricks"
+    "getting-started": {
+      "title": "Getting started",
+      "description": "First steps in Procura Santé"
+    },
+    "reception": {
+      "title": "Reception and patients",
+      "description": "Register a patient, manage the waiting queue"
+    },
+    "care": {
+      "title": "Care",
+      "description": "Consultations, maternity, vaccination, documents"
+    },
+    "laboratory": {
+      "title": "Laboratory and imaging",
+      "description": "Orders, results, reagents, subcontracting"
+    },
+    "pharmacy": {
+      "title": "Pharmacy and stock",
+      "description": "Dispensing, batches, expiry dates, inventory"
+    },
+    "billing": {
+      "title": "Billing and cash desk",
+      "description": "Collect payments, deposits, Mobile Money, patient balances"
+    },
+    "followup": {
+      "title": "Patient follow-up and analytics",
+      "description": "Reminders, indicators, revenue"
+    },
+    "settings": {
+      "title": "Settings and accounts",
+      "description": "Facility, users and roles, support"
+    }
   },
   "quickActions": {
     "title": "Quick Actions",

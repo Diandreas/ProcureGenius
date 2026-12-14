@@ -113,7 +113,7 @@ export default function HospitalizationList() {
   };
 
   const MobileCard = ({ h }) => (
-    <Card sx={{ mb: 1.5, borderRadius: 1.5 }} onClick={() => navigate(`/healthcare/hospitalizations/${h.id}/edit`)}>
+    <Card sx={{ mb: 1.5, borderRadius: 1.5 }} onClick={() => navigate(`/healthcare/hospitalizations/${h.id}`)}>
       <CardContent sx={{ pb: '12px !important' }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
           <Typography variant="subtitle1" fontWeight={600}>
@@ -181,7 +181,7 @@ export default function HospitalizationList() {
           onClick={() => navigate('/healthcare/hospitalizations/new')}
           size={isMobile ? 'small' : 'medium'}
         >
-          Nouvelle
+          Nouvelle admission
         </Button>
       </Box>
 
@@ -237,7 +237,7 @@ export default function HospitalizationList() {
                   key={h.id}
                   hover
                   sx={{ cursor: 'pointer' }}
-                  onClick={() => navigate(`/healthcare/hospitalizations/${h.id}/edit`)}
+                  onClick={() => navigate(`/healthcare/hospitalizations/${h.id}`)}
                 >
                   <TableCell>
                     <Typography variant="body2" fontWeight={600}>
@@ -246,7 +246,7 @@ export default function HospitalizationList() {
                   </TableCell>
                   <TableCell>
                     {h.admitting_doctor_details
-                      ? `Dr. ${h.admitting_doctor_details.first_name} ${h.admitting_doctor_details.last_name}`
+                      ? `Dr ${h.admitting_doctor_details.first_name} ${h.admitting_doctor_details.last_name}`
                       : '—'}
                   </TableCell>
                   <TableCell>{formatDate(h.admission_date)}</TableCell>

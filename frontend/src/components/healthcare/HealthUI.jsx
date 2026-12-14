@@ -216,16 +216,38 @@ export const VISIT_STATUS = {
   triage: { label: 'Constantes', tone: 'warning' },
   waiting_doctor: { label: 'Attente médecin', tone: 'warning' },
   waiting_consultation: { label: 'Attente médecin', tone: 'warning' },
-  in_consultation: { label: 'Chez le médecin', tone: 'primary' },
+  in_consultation: { label: 'En consultation', tone: 'primary' },
   waiting_lab: { label: 'Envoyé au labo', tone: 'warning' },
   in_lab: { label: 'Au labo', tone: 'primary' },
   waiting_results: { label: 'Attente résultats', tone: 'warning' },
   results_ready: { label: 'Résultats prêts', tone: 'success' },
   waiting_pharmacy: { label: 'Envoyé pharmacie', tone: 'warning' },
-  at_pharmacy: { label: 'À la pharmacie', tone: 'primary' },
+  at_pharmacy: { label: 'Délivré, à encaisser', tone: 'primary' },
   completed: { label: 'Terminé', tone: 'success' },
   cancelled: { label: 'Annulé', tone: 'error' },
   no_show: { label: 'Absent', tone: 'error' },
+};
+
+/** Types de visite, en casse française (les libellés du serveur gardent l'ancienne casse). */
+export const VISIT_TYPE_LABELS = {
+  consultation: 'Consultation médicale', follow_up: 'Consultation de suivi', emergency: 'Urgence',
+  lab_results: 'Retrait de résultats', laboratory: 'Examens de laboratoire', imaging: 'Imagerie médicale',
+  vaccination: 'Vaccination', pharmacy: 'Dispensation pharmacie', prescription_renewal: "Renouvellement d'ordonnance",
+  follow_up_exam: 'Suivi après examens', wound_care: 'Soins infirmiers', physiotherapy: 'Kinésithérapie',
+  administrative: 'Démarche administrative', other: 'Autre',
+};
+
+/**
+ * Étapes d'une consultation, avec les mêmes libellés que la file de l'accueil
+ * (VISIT_STATUS) : un patient a la même étape sur tous les écrans.
+ */
+export const CONSULTATION_STATUS = {
+  waiting: { label: 'Enregistré', tone: 'neutral' },
+  vitals_pending: { label: 'Constantes à prendre', tone: 'warning' },
+  ready_for_doctor: { label: 'Attente médecin', tone: 'warning' },
+  in_consultation: { label: 'En consultation', tone: 'primary' },
+  completed: { label: 'Terminée', tone: 'success' },
+  cancelled: { label: 'Annulée', tone: 'error' },
 };
 
 /** Transforme un code brut (snake_case) en libellé lisible si aucune traduction n'existe. */
