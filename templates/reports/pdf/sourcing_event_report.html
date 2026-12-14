@@ -1,0 +1,225 @@
+{% extends "reports/pdf/base_report.html" %}
+{% load i18n invoice_filters %}
+{# Rapport d'événement d'e-sourcing (RFQ) — contexte : event, organization, logo_base64, qr_code_base64, bids, total_bids, generated_at #}
+{# Libellés sans entrée dans les catalogues : branche FR / EN en ligne (FR si langue active = fr, sinon EN) #}
+
+{% block title %}{% get_current_language as LC %}{% if LC|slice:":2" == "fr" %}Rapport d'appel d'offres{% else %}Sourcing Event Report{% endif %} {{ event.event_number }}{% endblock %}
+
+{% block report_title %}{% get_current_language as LC %}{% if LC|slice:":2" == "fr" %}Rapport d'appel d'offres{% else %}Sourcing Event Report{% endif %} N° {{ event.event_number }}{% endblock %}
+{% block report_subtitle %}{{ event.title }}<span class="sep">·</span>{% blocktrans with date=generated_at|date:_("m/d/Y") time=generated_at|date:_("g:i A") %}Generated on {{ date }} at {{ time }}{% endblocktrans %}{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .event-status { margin-top: 2px; }
+    .event-desc { white-space: normal; }
+    .bids-table { font-size: 8pt; }
+    .bids-table td, .bids-table th { padding-left: 5px; padding-right: 5px; }
+    .info-box table.kv td:first-child { width: 52%; }
+    .bids-table tr.awarded td { background: #eef7f1; }
+    .bids-table tr.awarded td.supplier strong { color: #166443; }
+    .score { font-weight: bold; }
+    .criteria-bar {
+        height: 5px;
+        background: #e1e6ed;
+        border-radius: 2px;
+        margin-top: 3px;
+    }
+    .criteria-bar span {
+        display: block;
+        height: 5px;
+        background: #1f3a5f;
+        border-radius: 2px;
+    }
+    .text-block {
+        font-size: 8.6pt;
+        line-height: 1.6;
+        color: #1a2230;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% get_current_language as LC %}{% with fr=LC|slice:":2" %}
+{% trans "m/d/Y" as date_fmt %}
+
+<!-- Identification de l'événement -->
+<div class="info-grid">
+    <div class="info-box">
+        <h3>{% if fr == "fr" %}Objet de la consultation{% else %}Subject of the request{% endif %}</h3>
+        <div class="content">
+            <strong>{{ event.title }}</strong>
+            <div><span class="label">{% if fr == "fr" %}Référence{% else %}Reference{% endif %}{% if fr == "fr" %}&nbsp;:{% else %}:{% endif %}</span> <span class="value num">{{ event.event_number }}</span></div>
+            {% if event.get_event_type_display %}<div><span class="label">{% if fr == "fr" %}Type{% else %}Type{% endif %}{% if fr == "fr" %}&nbsp;:{% else %}:{% endif %}</span> <span class="value">{{ event.get_event_type_display }}</span></div>{% endif %}
+            <div class="event-status"><span class="label">{% trans "Status" %}{% if fr == "fr" %}&nbsp;:{% else %}:{% endif %}</span>
+                {% if event.status == 'awarded' or event.status == 'closed' %}<span class="badge success">{{ event.get_status_display }}</span>
+                {% elif event.status == 'cancelled' %}<span class="badge danger">{{ event.get_status_display }}</span>
+                {% elif event.status == 'draft' %}<span class="badge info">{{ event.get_status_display }}</span>
+                {% else %}<span class="badge warning">{{ event.get_status_display|default:event.status }}</span>{% endif %}
+            </div>
+            {% if event.created_by %}<div><span class="label">{% if fr == "fr" %}Responsable{% else %}Owner{% endif %}{% if fr == "fr" %}&nbsp;:{% else %}:{% endif %}</span> <span class="value">{{ event.created_by.get_full_name|default:event.created_by.username }}</span></div>{% endif %}
+        </div>
+    </div>
+    <div class="info-box">
+        <h3>{% if fr == "fr" %}Calendrier{% else %}Timeline{% endif %}</h3>
+        <div class="content">
+            <table class="kv">
+                <tbody>
+                    {% if event.created_at %}<tr><td>{% if fr == "fr" %}Création{% else %}Created{% endif %}</td><td class="num">{{ event.created_at|date:date_fmt }}</td></tr>{% endif %}
+                    <tr><td>{% if fr == "fr" %}Publication{% else %}Published{% endif %}</td><td class="num">{% if event.published_at %}{{ event.published_at|date:date_fmt }}{% else %}—{% endif %}</td></tr>
+                    <tr><td><strong>{% if fr == "fr" %}Date limite de soumission{% else %}Submission deadline{% endif %}</strong></td><td class="num"><strong>{% if event.submission_deadline %}{{ event.submission_deadline|date:date_fmt }} {{ event.submission_deadline|date:_("g:i A") }}{% else %}—{% endif %}</strong></td></tr>
+                    <tr><td>{% if fr == "fr" %}Fin d'évaluation{% else %}Evaluation deadline{% endif %}</td><td class="num">{% if event.evaluation_deadline %}{{ event.evaluation_deadline|date:date_fmt }}{% else %}—{% endif %}</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Indicateurs -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="label">{% if fr == "fr" %}Offres reçues{% else %}Bids received{% endif %}</div>
+        <div class="value">{{ total_bids|num }}</div>
+        {% if event.total_invitations %}<div class="subvalue">{% if fr == "fr" %}sur {{ event.total_invitations|num }} invitation(s){% else %}out of {{ event.total_invitations|num }} invitation(s){% endif %}</div>{% endif %}
+    </div>
+    <div class="stat-card">
+        <div class="label">{% if fr == "fr" %}Budget estimé{% else %}Estimated budget{% endif %}</div>
+        <div class="value{% if event.estimated_budget %} small{% endif %}">{% if event.estimated_budget %}{{ event.estimated_budget|money:organization.currency }}{% else %}—{% endif %}</div>
+    </div>
+    <div class="stat-card">
+        <div class="label">{% if fr == "fr" %}Date limite{% else %}Deadline{% endif %}</div>
+        <div class="value small">{% if event.submission_deadline %}{{ event.submission_deadline|date:date_fmt }}{% else %}—{% endif %}</div>
+    </div>
+    <div class="stat-card">
+        <div class="label">{% trans "Status" %}</div>
+        <div class="value small">{{ event.get_status_display|default:event.status }}</div>
+    </div>
+</div>
+
+<!-- Description -->
+{% if event.description %}
+<div class="section">
+    <h2 class="section-title">{% if fr == "fr" %}Description du besoin{% else %}Description of requirements{% endif %}</h2>
+    <div class="text-block">{{ event.description|linebreaksbr }}</div>
+</div>
+{% endif %}
+
+{% if event.requirements %}
+<div class="section">
+    <h2 class="section-title">{% if fr == "fr" %}Exigences{% else %}Requirements{% endif %}</h2>
+    <div class="text-block">{{ event.requirements|linebreaksbr }}</div>
+</div>
+{% endif %}
+
+<!-- Critères d'évaluation (si définis sous forme {critère: pondération}) -->
+{% if event.evaluation_criteria %}{% if event.evaluation_criteria.items or event.evaluation_criteria.0 %}
+<div class="section">
+    <h2 class="section-title">{% if fr == "fr" %}Critères d'évaluation{% else %}Evaluation criteria{% endif %}</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>{% if fr == "fr" %}Critère{% else %}Criterion{% endif %}</th>
+                <th class="text-right" style="width: 18%;">{% if fr == "fr" %}Pondération{% else %}Weight{% endif %}</th>
+                <th style="width: 30%;"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if event.evaluation_criteria.items %}
+            {% for name, weight in event.evaluation_criteria.items %}
+            {% if weight.items %}{% with w=weight.weight %}
+            <tr>
+                <td>{{ name }}{% if weight.description %}<div class="muted" style="font-size: 7.3pt;">{{ weight.description }}</div>{% endif %}</td>
+                <td class="text-right num">{% if w|add:0 %}{{ w }}{% if fr == "fr" %}&nbsp;%{% else %}%{% endif %}{% else %}—{% endif %}</td>
+                <td>{% if w|add:0 %}<div class="criteria-bar"><span style="width: {{ w|add:0 }}%;"></span></div>{% endif %}</td>
+            </tr>
+            {% endwith %}{% else %}
+            <tr>
+                <td>{{ name }}</td>
+                <td class="text-right num">{% if weight|add:0 %}{{ weight }}{% if fr == "fr" %}&nbsp;%{% else %}%{% endif %}{% elif weight %}{{ weight }}{% else %}—{% endif %}</td>
+                <td>{% if weight|add:0 %}<div class="criteria-bar"><span style="width: {{ weight|add:0 }}%;"></span></div>{% endif %}</td>
+            </tr>
+            {% endif %}
+            {% endfor %}
+            {% else %}
+            {% for c in event.evaluation_criteria %}
+            {% with w=c.weight %}
+            <tr>
+                <td>{% if c.items %}{% if c.name %}{{ c.name }}{% elif c.criterion %}{{ c.criterion }}{% elif c.label %}{{ c.label }}{% else %}—{% endif %}{% if c.description %}<div class="muted" style="font-size: 7.3pt;">{{ c.description }}</div>{% endif %}{% else %}{{ c }}{% endif %}</td>
+                <td class="text-right num">{% if c.items and w|add:0 %}{{ w }}{% if fr == "fr" %}&nbsp;%{% else %}%{% endif %}{% else %}—{% endif %}</td>
+                <td>{% if c.items and w|add:0 %}<div class="criteria-bar"><span style="width: {{ w|add:0 }}%;"></span></div>{% endif %}</td>
+            </tr>
+            {% endwith %}
+            {% endfor %}
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+{% endif %}{% endif %}
+
+<!-- Tableau comparatif des offres -->
+<div class="section">
+    <h2 class="section-title">{% if fr == "fr" %}Tableau comparatif des offres{% else %}Bid comparison{% endif %}</h2>
+    <table class="bids-table">
+        <thead>
+            <tr>
+                <th style="width: 4%;">#</th>
+                <th>{% trans "Supplier" %}</th>
+                <th style="width: 12%;">{% trans "Status" %}</th>
+                <th style="width: 10%;">{% if fr == "fr" %}Soumise le{% else %}Submitted{% endif %}</th>
+                <th class="text-right" style="width: 7%;">{% if fr == "fr" %}Délai (j){% else %}Lead (d){% endif %}</th>
+                <th class="text-right" style="width: 7%;">{% if fr == "fr" %}Score{% else %}Score{% endif %}</th>
+                <th class="text-right" style="width: 14%;">{% if fr == "fr" %}Montant HT{% else %}Subtotal{% endif %}</th>
+                <th class="text-right" style="width: 15%;">{% if fr == "fr" %}Total TTC{% else %}Total incl. tax{% endif %}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for bid in bids %}
+            <tr{% if bid.status == 'awarded' %} class="awarded"{% endif %}>
+                <td class="num">{{ forloop.counter }}</td>
+                <td class="supplier"><strong>{{ bid.supplier.name|default:"-" }}</strong>{% if bid.items.count %}<div class="muted" style="font-size: 7.3pt;">{{ bid.items.count }} {% if fr == "fr" %}ligne(s){% else %}line(s){% endif %}</div>{% endif %}</td>
+                <td>
+                    {% if bid.status == 'awarded' %}<span class="badge success">{{ bid.get_status_display }}</span>
+                    {% elif bid.status == 'shortlisted' %}<span class="badge success">{{ bid.get_status_display }}</span>
+                    {% elif bid.status == 'rejected' or bid.status == 'withdrawn' %}<span class="badge danger">{{ bid.get_status_display }}</span>
+                    {% elif bid.status == 'draft' %}<span class="badge info">{{ bid.get_status_display }}</span>
+                    {% else %}<span class="badge warning">{{ bid.get_status_display|default:bid.status }}</span>{% endif %}
+                </td>
+                <td class="num">{% if bid.submitted_at %}{{ bid.submitted_at|date:date_fmt }}{% else %}—{% endif %}</td>
+                <td class="text-right">{% if bid.delivery_time_days %}{{ bid.delivery_time_days|num }}{% else %}—{% endif %}</td>
+                <td class="text-right">{% if bid.evaluation_score is not None %}<span class="score">{{ bid.evaluation_score|num:1 }}</span>{% else %}—{% endif %}</td>
+                <td class="text-right">{{ bid.subtotal|default:0|money:organization.currency }}</td>
+                <td class="text-right"><strong>{{ bid.total_amount|default:0|money:organization.currency }}</strong></td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" class="empty">{% if fr == "fr" %}Aucune offre reçue pour cet appel d'offres.{% else %}No bids received for this event.{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% if total_bids %}<div class="table-note">{% if fr == "fr" %}Montants exprimés en {{ organization.currency|currency_symbol }}. Les offres retenues sont surlignées.{% else %}Amounts in {{ organization.currency|currency_symbol }}. Awarded bids are highlighted.{% endif %}</div>{% endif %}
+</div>
+
+{% if event.terms_and_conditions %}
+<div class="section">
+    <h2 class="section-title">{% trans "Terms and Conditions" %}</h2>
+    <div class="text-block">{{ event.terms_and_conditions|linebreaksbr }}</div>
+</div>
+{% endif %}
+
+<div class="highlight-box">
+    <div class="box-title">{% trans "Summary" %}</div>
+    <div>
+        {% if fr == "fr" %}
+        L'appel d'offres <strong>{{ event.event_number }}</strong> « {{ event.title }} » a reçu <strong>{{ total_bids|num }} offre(s)</strong>{% if event.total_invitations %} pour {{ event.total_invitations|num }} fournisseur(s) invité(s){% endif %}.
+        {% if event.estimated_budget %}Budget estimé : <strong>{{ event.estimated_budget|money:organization.currency }}</strong>.{% endif %}
+        Statut actuel : <strong>{{ event.get_status_display|default:event.status }}</strong>.
+        {% else %}
+        Sourcing event <strong>{{ event.event_number }}</strong> “{{ event.title }}” received <strong>{{ total_bids|num }} bid(s)</strong>{% if event.total_invitations %} from {{ event.total_invitations|num }} invited supplier(s){% endif %}.
+        {% if event.estimated_budget %}Estimated budget: <strong>{{ event.estimated_budget|money:organization.currency }}</strong>.{% endif %}
+        Current status: <strong>{{ event.get_status_display|default:event.status }}</strong>.
+        {% endif %}
+    </div>
+</div>
+
+{% endwith %}
+{% endblock %}

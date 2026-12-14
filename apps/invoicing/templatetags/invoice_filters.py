@@ -135,3 +135,120 @@ def logo_layout(data_uri):
         return 'stack' if h and w / h > 1.8 else 'side'
     except Exception:
         return 'side'
+
+
+# ── Montant en toutes lettres (mention « Arrêtée la présente facture à la somme de … »)
+
+_FR_UNITS = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix',
+             'onze', 'douze', 'treize', 'quatorze', 'quinze', 'seize']
+_FR_TENS = {20: 'vingt', 30: 'trente', 40: 'quarante', 50: 'cinquante', 60: 'soixante'}
+_EN_UNITS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
+             'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen']
+_EN_TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety']
+_CURRENCY_WORDS = {
+    'fr': {'XAF': ('franc CFA', 'francs CFA'), 'XOF': ('franc CFA', 'francs CFA'), 'EUR': ('euro', 'euros'),
+           'USD': ('dollar', 'dollars'), 'CAD': ('dollar canadien', 'dollars canadiens'), 'GBP': ('livre sterling', 'livres sterling'),
+           'GNF': ('franc guinéen', 'francs guinéens'), 'CDF': ('franc congolais', 'francs congolais'), 'NGN': ('naira', 'nairas')},
+    'en': {'XAF': ('CFA franc', 'CFA francs'), 'XOF': ('CFA franc', 'CFA francs'), 'EUR': ('euro', 'euros'),
+           'USD': ('dollar', 'dollars'), 'CAD': ('Canadian dollar', 'Canadian dollars'), 'GBP': ('pound sterling', 'pounds sterling'),
+           'GNF': ('Guinean franc', 'Guinean francs'), 'CDF': ('Congolese franc', 'Congolese francs'), 'NGN': ('naira', 'naira')},
+}
+
+
+def _fr_below_100(n, final=True):
+    if n <= 16:
+        return _FR_UNITS[n]
+    if n < 20:
+        return 'dix-' + _FR_UNITS[n - 10]
+    if n < 70:
+        t, u = divmod(n, 10)
+        base = _FR_TENS[t * 10]
+        if u == 0:
+            return base
+        return base + (' et un' if u == 1 else '-' + _FR_UNITS[u])
+    if n < 80:
+        u = n - 60
+        return 'soixante' + (' et ' if u == 11 else '-') + _fr_below_100(u)
+    u = n - 80
+    if u == 0:
+        return 'quatre-vingts' if final else 'quatre-vingt'
+    return 'quatre-vingt-' + _fr_below_100(u)
+
+
+def _fr_below_1000(n, final=True):
+    h, r = divmod(n, 100)
+    if h == 0:
+        return _fr_below_100(r, final)
+    head = 'cent' if h == 1 else _FR_UNITS[h] + ' cent'
+    if r == 0:
+        return head + ('s' if h > 1 and final else '')
+    return head + ' ' + _fr_below_100(r, final)
+
+
+def _fr_words(n):
+    if n == 0:
+        return 'zéro'
+    parts = []
+    for value, sing, plur in ((10 ** 9, 'milliard', 'milliards'), (10 ** 6, 'million', 'millions')):
+        q, n = divmod(n, value)
+        if q:
+            parts.append(_fr_words(q) + ' ' + (sing if q == 1 else plur))
+    q, n = divmod(n, 1000)
+    if q:
+        parts.append('mille' if q == 1 else _fr_below_1000(q, final=False) + ' mille')
+    if n:
+        parts.append(_fr_below_1000(n))
+    return ' '.join(parts)
+
+
+def _en_below_1000(n):
+    h, r = divmod(n, 100)
+    words = []
+    if h:
+        words.append(_EN_UNITS[h] + ' hundred')
+    if r:
+        if r < 20:
+            words.append(_EN_UNITS[r])
+        else:
+            t, u = divmod(r, 10)
+            words.append(_EN_TENS[t] + ('-' + _EN_UNITS[u] if u else ''))
+    return ' '.join(words)
+
+
+def _en_words(n):
+    if n == 0:
+        return 'zero'
+    parts = []
+    for value, name in ((10 ** 9, 'billion'), (10 ** 6, 'million'), (1000, 'thousand')):
+        q, n = divmod(n, value)
+        if q:
+            parts.append(_en_below_1000(q) + ' ' + name)
+    if n:
+        parts.append(_en_below_1000(n))
+    return ' '.join(parts)
+
+
+@register.filter
+def amount_in_words(value, code=None):
+    """Montant en toutes lettres selon la langue active : « cent sept mille trois cent vingt-cinq francs CFA »."""
+    from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+    code = (str(code or '') or 'EUR').upper()
+    try:
+        amount = abs(Decimal(str(value if value not in (None, '') else 0)))
+    except (InvalidOperation, ValueError, TypeError):
+        return ''
+    lang = 'en' if _lang() == 'en' else 'fr'
+    decimals = 0 if code in ZERO_DECIMALS else 2
+    amount = amount.quantize(Decimal(1) if decimals == 0 else Decimal('0.01'), rounding=ROUND_HALF_UP)
+    whole = int(amount)
+    cents = int((amount - whole) * 100) if decimals else 0
+    words = _en_words if lang == 'en' else _fr_words
+    sing, plur = _CURRENCY_WORDS[lang].get(code, (code, code))
+    unit = sing if whole <= 1 else plur
+    if lang == 'fr' and whole >= 10 ** 6 and whole % 10 ** 6 == 0:
+        unit = 'de ' + unit  # « un million de francs CFA »
+    text = f'{words(whole)} {unit}'
+    if cents:
+        sub = ('cent', 'cents') if lang == 'en' else ('centime', 'centimes')
+        text += f' {"and" if lang == "en" else "et"} {words(cents)} {sub[0] if cents == 1 else sub[1]}'
+    return text[0].upper() + text[1:]

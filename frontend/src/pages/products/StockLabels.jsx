@@ -10,12 +10,30 @@ import { useTranslation } from 'react-i18next';
 import { productsAPI } from '../../services/api';
 import useCurrency from '../../hooks/useCurrency';
 
-// Formats de planche : étiquettes A4 adhésives courantes et étiquette unique (imprimante thermique)
+// Formats de planche : étiquettes A4 adhésives courantes et étiquette unique (imprimante thermique).
+// Cotes en mm, calées sur les planches du commerce (pas horizontal = largeur + gap) pour que
+// chaque étiquette tombe dans sa case : cols x rows par feuille, marges haute et latérale de la
+// planche, espace entre colonnes. Chaque feuille est imprimée sur sa propre page (pas de décalage
+// d'une rangée à l'autre quand les étiquettes remplissent plusieurs planches).
 const FORMATS = {
-  a4_24: { labelKey: 'stock:labels.formats.a4_24', cols: 3, w: 63.5, h: 38, page: 'A4', margin: '12mm 7mm' },
-  a4_65: { labelKey: 'stock:labels.formats.a4_65', cols: 5, w: 38, h: 21, page: 'A4', margin: '10mm 5mm' },
-  thermal: { labelKey: 'stock:labels.formats.thermal', cols: 1, w: 50, h: 30, page: '50mm 30mm', margin: '0' },
+  // 63,5 x 38,1 mm (type Avery L7160 : 3 x 7 par planche, pas horizontal 66 mm)
+  a4_24: {
+    labelKey: 'stock:labels.formats.a4_24', cols: 3, rows: 7, w: 63.5, h: 38.1, gapX: 2.5, gapY: 0,
+    page: 'A4', top: 15.1, side: 7.2, pad: 2, qr: 28, name: 8.5, ref: 7, price: 10, lines: 3,
+  },
+  // 38,1 x 21,2 mm (type Avery L7651 : 5 x 13 par planche, pas horizontal 40,6 mm)
+  a4_65: {
+    labelKey: 'stock:labels.formats.a4_65', cols: 5, rows: 13, w: 38.1, h: 21.2, gapX: 2.5, gapY: 0,
+    page: 'A4', top: 10.7, side: 4.7, pad: 1.2, qr: 17, name: 6, ref: 5.5, price: 7, lines: 2,
+  },
+  // Rouleau thermique : une étiquette par page
+  thermal: {
+    labelKey: 'stock:labels.formats.thermal', cols: 1, rows: 1, w: 50, h: 30, gapX: 0, gapY: 0,
+    page: '50mm 30mm', top: 0, side: 0, pad: 1.8, qr: 24, name: 8, ref: 6.5, price: 9.5, lines: 3,
+  },
 };
+
+const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /**
  * Étiquettes à QR code : le QR contient la référence du produit (et « |LOT » pour un lot), relue
@@ -41,7 +59,7 @@ export default function StockLabels() {
   // QR de chaque produit (data URL), recalculé quand la liste change
   useEffect(() => {
     let alive = true;
-    Promise.all(items.map(async ({ product }) => [product.id, await QRCode.toDataURL(product.reference || product.id, { margin: 0, width: 240 })]))
+    Promise.all(items.map(async ({ product }) => [product.id, await QRCode.toDataURL(String(product.reference || product.id), { margin: 1, width: 300, errorCorrectionLevel: 'M' })]))
       .then((pairs) => { if (alive) setQr(Object.fromEntries(pairs)); });
     return () => { alive = false; };
   }, [items]);
@@ -57,22 +75,35 @@ export default function StockLabels() {
   const labels = items.flatMap(({ product, copies }) => Array.from({ length: Math.max(1, copies) }, () => product));
 
   const print = () => {
-    const css = `@page { size: ${f.page}; margin: ${f.margin}; }
-      body { margin: 0; font-family: Inter, Arial, sans-serif; }
-      .grid { display: grid; grid-template-columns: repeat(${f.cols}, ${f.w}mm); gap: 0; }
-      .lab { width: ${f.w}mm; height: ${f.h}mm; box-sizing: border-box; padding: 1.5mm; display: flex; gap: 1.5mm;
-             align-items: center; overflow: hidden; page-break-inside: avoid; break-inside: avoid; }
-      .lab img { height: ${Math.min(f.h - 3, f.w * 0.45)}mm; width: auto; }
-      .txt { min-width: 0; font-size: ${f.h < 25 ? 6 : 8}pt; line-height: 1.15; }
-      .name { font-weight: 700; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-      .ref { color: #444; } .price { font-weight: 800; font-size: ${f.h < 25 ? 7 : 10}pt; margin-top: 1mm; }`;
-    const html = labels.map((p) => `<div class="lab"><img src="${qr[p.id] || ''}"/><div class="txt">
-      <div class="name">${(p.name || '').replace(/</g, '&lt;')}</div><div class="ref">${p.reference || ''}</div>
-      ${showPrice ? `<div class="price">${format(parseFloat(p.price || 0))}</div>` : ''}</div></div>`).join('');
+    const perSheet = f.cols * f.rows;
+    const sheets = [];
+    for (let i = 0; i < labels.length; i += perSheet) sheets.push(labels.slice(i, i + perSheet));
+    const qrSize = Math.min(f.qr, f.h - 2 * f.pad);
+    const css = `@page { size: ${f.page}; margin: ${f.top}mm ${f.side}mm 0 ${f.side}mm; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body { font-family: Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif; color: #000;
+             -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .sheet { display: grid; grid-template-columns: repeat(${f.cols}, ${f.w}mm); grid-auto-rows: ${f.h}mm;
+               column-gap: ${f.gapX}mm; row-gap: ${f.gapY}mm; break-after: page; page-break-after: always; }
+      .sheet:last-child { break-after: auto; page-break-after: auto; }
+      .lab { width: ${f.w}mm; height: ${f.h}mm; padding: ${f.pad}mm; display: flex; gap: ${Math.max(1, f.pad)}mm;
+             align-items: center; overflow: hidden; break-inside: avoid; page-break-inside: avoid; }
+      .lab img { flex: 0 0 auto; width: ${qrSize}mm; height: ${qrSize}mm; image-rendering: pixelated; }
+      .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; line-height: 1.15; }
+      .name { font-weight: 700; font-size: ${f.name}pt; overflow-wrap: anywhere; display: -webkit-box;
+              -webkit-line-clamp: ${f.lines}; -webkit-box-orient: vertical; overflow: hidden; }
+      .ref { font-family: 'DejaVu Sans Mono', 'Liberation Mono', Consolas, 'Courier New', monospace; font-size: ${f.ref}pt;
+             margin-top: 0.6mm; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .price { font-weight: 800; font-size: ${f.price}pt; margin-top: 0.8mm; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }`;
+    const label = (p) => `<div class="lab">${qr[p.id] ? `<img src="${qr[p.id]}" alt=""/>` : ''}<div class="txt">
+      <div class="name">${esc(p.name)}</div>${p.reference ? `<div class="ref">${esc(p.reference)}</div>` : ''}
+      ${showPrice ? `<div class="price">${esc(format(parseFloat(p.price || 0)))}</div>` : ''}</div></div>`;
+    const html = sheets.map((sheet) => `<section class="sheet">${sheet.map(label).join('')}</section>`).join('');
     const w = window.open('', '_blank');
     if (!w) return;
-    w.document.write(`<!doctype html><html lang="${i18n.language}"><head><meta charset="utf-8"><title>${t('stock:labels.title')}</title><style>${css}</style></head>
-      <body><div class="grid">${html}</div><script>window.onload=()=>{window.print();}</script></body></html>`);
+    w.document.write(`<!doctype html><html lang="${esc(i18n.language)}"><head><meta charset="utf-8"><title>${esc(t('stock:labels.title'))}</title><style>${css}</style></head>
+      <body>${html}<script>window.onload=()=>{window.print();}</script></body></html>`);
     w.document.close();
   };
 

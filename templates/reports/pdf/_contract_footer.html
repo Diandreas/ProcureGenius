@@ -1,0 +1,30 @@
+{% load i18n %}{% get_current_language as LC %}{% if LC|slice:':2' == 'fr' %}{% firstof ' :' as c %}{% else %}{% firstof ':' as c %}{% endif %}{# Pied de document des pièces contractuelles (remplace le bloc page_footer du gabarit des rapports). #}
+<div class="footer">
+    {% if qr_code_base64 %}
+    <div class="qr-code">
+        <img src="{{ qr_code_base64 }}" alt="QR Code">
+        <div class="label">{% trans "Verification" %}</div>
+    </div>
+    {% endif %}
+    <div class="footer-info">
+        {% if organization.name %}<strong>{{ organization.name }}</strong>{% endif %}
+        {% if organization.address %}<span class="sep"> · </span>{{ organization.address|striptags|truncatewords:15 }}{% endif %}
+        {% if organization.phone or organization.email or organization.website %}
+        <div>
+            {% if organization.phone %}{{ organization.phone }}{% endif %}
+            {% if organization.phone and organization.email %} · {% endif %}
+            {% if organization.email %}{{ organization.email }}{% endif %}
+            {% if organization.website %}{% if organization.phone or organization.email %} · {% endif %}{{ organization.website }}{% endif %}
+        </div>
+        {% endif %}
+        {% if organization.bank_account %}
+        <div>
+            <strong>{% trans "Bank" %}{{ c }}</strong> {{ organization.bank_name|default:"" }}{% if organization.bank_name %} · {% endif %}<strong>{% trans "Account" %}{{ c }}</strong> {{ organization.bank_account }}
+        </div>
+        {% endif %}
+        <div class="footer-meta">
+            {% trans "m/d/Y" as date_fmt %}
+            {% if LC|slice:':2' == 'fr' %}{% if contract.contract_number %}Contrat {{ contract.contract_number }} · {% endif %}Document généré le {% if generated_at %}{{ generated_at|date:date_fmt }} à {{ generated_at|date:"H:i" }}{% else %}{% now date_fmt %}{% endif %}{% else %}{% if contract.contract_number %}Contract {{ contract.contract_number }} · {% endif %}Document generated on {% if generated_at %}{{ generated_at|date:date_fmt }} at {{ generated_at|date:"H:i" }}{% else %}{% now date_fmt %}{% endif %}{% endif %}
+        </div>
+    </div>
+</div>

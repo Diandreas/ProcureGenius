@@ -1,806 +1,588 @@
-<!DOCTYPE html>
-<html lang="fr">
+{% load i18n invoice_filters %}{% get_current_language as CUR_LANG %}{% with s1=org_settings s2=purchase_order.created_by.organization.settings lg=language|default:CUR_LANG|slice:":2" %}{% with s=s1|default:s2 %}{% with oc=s.default_currency tpc=template.primary_color %}{% with cur=oc|default:"CAD" %}<!DOCTYPE html>
+<html lang="{% if lg == 'en' %}en{% else %}fr{% endif %}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bon de Commande {{ purchase_order.po_number }}</title>
+    <title>{% if lg == 'en' %}Purchase order{% else %}Bon de commande{% endif %} {{ purchase_order.po_number }}</title>
     <style>
-        /* ====================================
-           🎨 STYLES D'IMPRESSION BON DE COMMANDE
-           ====================================*/
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        /* ==========================================================
+           Impression bon de commande (vue print_purchase_order + PDF WeasyPrint)
+           Style « modèle d'impression » : couleur principale du modèle,
+           bandeau d'en-tête de tableau, total en aplat de couleur.
+           ========================================================== */
+        :root {
+            --pc: {% if tpc and tpc|lower != '#0066cc' %}{{ tpc }}{% elif s.brand_color %}{{ s.brand_color }}{% else %}{{ tpc|default:"#0066cc" }}{% endif %};
+            --sc: {{ template.secondary_color|default:"#00d4ff" }};
+            --ink: {{ template.text_color|default:"#222222" }};
+            --muted: #4b5563;
+            --line: #d9dee5;
+            --zebra: #f5f7fa;
         }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         @page {
             size: {{ config.paper_size|default:"A4" }} {{ config.orientation|default:"portrait" }};
-            margin: {{ config.margin_top|default:20 }}mm {{ config.margin_right|default:20 }}mm {{ config.margin_bottom|default:20 }}mm {{ config.margin_left|default:20 }}mm;
-
-            @top-center {
-                content: "{{ template.header_company_name }}";
-                font-family: {{ config.font_family|default:"Arial" }}, sans-serif;
+            margin: {{ config.margin_top|default:18 }}mm {{ config.margin_right|default:16 }}mm {{ config.margin_bottom|default:20 }}mm {{ config.margin_left|default:16 }}mm;
+            @bottom-left {
+                content: "{% autoescape off %}{% if s.company_name %}{{ s.company_name|addslashes }}{% else %}{{ template.header_company_name|addslashes }}{% endif %}{% endautoescape %} \2014  {{ purchase_order.po_number|addslashes }}";
+                font-family: "{{ config.font_family|default:"Arial" }}", Helvetica, Arial, "DejaVu Sans", sans-serif;
                 font-size: {{ config.font_size_small|default:8 }}pt;
-                color: #666;
+                color: #4b5563;
             }
-
-            @bottom-center {
-                content: "Page " counter(page) " sur " counter(pages);
-                font-family: {{ config.font_family|default:"Arial" }}, sans-serif;
+            {% if config.include_page_numbers or not config %}
+            @bottom-right {
+                content: "Page " counter(page){% if config.include_total_pages or not config %} " / " counter(pages){% endif %};
+                font-family: "{{ config.font_family|default:"Arial" }}", Helvetica, Arial, "DejaVu Sans", sans-serif;
                 font-size: {{ config.font_size_small|default:8 }}pt;
-                color: #666;
+                color: #4b5563;
             }
-        }
-
-        body {
-            font-family: {{ config.font_family|default:"Arial" }}, sans-serif;
-            font-size: {{ config.font_size_normal|default:10 }}pt;
-            color: {{ template.text_color|default:"#333" }};
-            line-height: 1.4;
-            background: white;
-        }
-
-        .po-container {
-            max-width: 100%;
-            margin: 0 auto;
-            background: white;
-            position: relative;
-        }
-
-        /* ====================================
-           📋 EN-TÊTE BON DE COMMANDE
-           ====================================*/
-
-        .po-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 30px;
-            border-bottom: 3px solid {{ template.primary_color|default:"#0066cc" }};
-            padding-bottom: 20px;
-        }
-
-        .company-info {
-            flex: 1;
-        }
-
-        .company-logo {
-            max-width: 150px;
-            max-height: 80px;
-            margin-bottom: 10px;
-        }
-
-        .company-name {
-            font-size: {{ config.font_size_large|default:14 }}pt;
-            font-weight: bold;
-            color: {{ template.primary_color|default:"#0066cc" }};
-            margin-bottom: 5px;
-        }
-
-        .company-address {
-            font-size: {{ config.font_size_small|default:8 }}pt;
-            color: #666;
-            line-height: 1.3;
-        }
-
-        .po-title-section {
-            text-align: right;
-            flex: 1;
-        }
-
-        .po-title {
-            font-size: 24pt;
-            font-weight: bold;
-            color: {{ template.primary_color|default:"#0066cc" }};
-            margin-bottom: 10px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .po-number {
-            font-size: {{ config.font_size_large|default:14 }}pt;
-            font-weight: bold;
-            margin-bottom: 5px;
-        }
-
-        .po-date {
-            font-size: {{ config.font_size_normal|default:10 }}pt;
-            color: #666;
-        }
-
-        /* QR Code */
-        .qr-code-container {
-            position: absolute;
-            {% if template.qr_code_position == 'top-right' %}
-                top: 20px;
-                right: 20px;
-            {% elif template.qr_code_position == 'bottom-left' %}
-                bottom: 20px;
-                left: 20px;
-            {% else %}
-                bottom: 20px;
-                right: 20px;
             {% endif %}
         }
 
-        .qr-code {
-            width: 80px;
-            height: 80px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-        }
-
-        /* ====================================
-           📊 INFORMATIONS COMMANDE
-           ====================================*/
-
-        .po-details {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 30px;
-            gap: 40px;
-        }
-
-        .supplier-info,
-        .delivery-info,
-        .po-info {
-            flex: 1;
-        }
-
-        .section-title {
+        body {
+            font-family: "{{ config.font_family|default:"Arial" }}", Helvetica, Arial, "DejaVu Sans", sans-serif;
             font-size: {{ config.font_size_normal|default:10 }}pt;
-            font-weight: bold;
-            color: {{ template.primary_color|default:"#0066cc" }};
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 8px;
-            border-bottom: 1px solid {{ template.secondary_color|default:"#00d4ff" }};
-            padding-bottom: 3px;
-        }
-
-        .info-content {
-            font-size: {{ config.font_size_small|default:8 }}pt;
+            color: var(--ink);
             line-height: 1.4;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
         }
 
-        .po-meta {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 5px;
-            margin-bottom: 20px;
-        }
+        .po-container { width: 100%; position: relative; }
 
-        .meta-item {
-            display: flex;
-            justify-content: space-between;
-            padding: 5px 0;
-            border-bottom: 1px solid #eee;
-        }
+        table { border-collapse: collapse; width: 100%; }
+        td, th { vertical-align: top; }
+        .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-        .meta-label {
-            font-weight: bold;
-            color: #666;
-        }
-
-        .meta-value {
-            color: #333;
-        }
-
-        /* ====================================
-           📋 TABLEAU DES ARTICLES
-           ====================================*/
-
-        .po-items {
-            margin-bottom: 30px;
-        }
-
-        .items-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: {{ config.font_size_small|default:8 }}pt;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-            border-radius: 8px;
-            overflow: hidden;
-        }
-
-        .items-table thead {
-            background: linear-gradient(135deg, {{ template.primary_color|default:"#0066cc" }}, {{ template.secondary_color|default:"#00d4ff" }});
-            color: white;
-        }
-
-        .items-table th {
-            padding: 12px 8px;
-            text-align: left;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            border: none;
-        }
-
-        .items-table th:last-child {
-            text-align: right;
-        }
-
-        .items-table tbody tr {
-            border-bottom: 1px solid #eee;
-        }
-
-        .items-table tbody tr:nth-child(even) {
-            background: #f9f9f9;
-        }
-
-        .items-table tbody tr:hover {
-            background: #f0f8ff;
-        }
-
-        .items-table td {
-            padding: 10px 8px;
-            border: none;
-            vertical-align: top;
-        }
-
-        .items-table td:last-child {
-            text-align: right;
-            font-weight: bold;
-        }
-
-        .item-code {
-            font-weight: bold;
-            color: {{ template.primary_color|default:"#0066cc" }};
-        }
-
-        .item-description {
-            color: #666;
-            margin-top: 2px;
-            font-size: {{ config.font_size_small|default:8 }}pt;
-        }
-
-        .quantity-cell {
-            text-align: center;
-            font-weight: bold;
-        }
-
-        .price-cell {
-            text-align: right;
-            font-family: 'Courier New', monospace;
-        }
-
-        /* ====================================
-           💰 TOTAUX
-           ====================================*/
-
-        .po-totals {
-            margin-top: 20px;
-            display: flex;
-            justify-content: flex-end;
-        }
-
-        .totals-table {
-            width: 300px;
-            font-size: {{ config.font_size_normal|default:10 }}pt;
-        }
-
-        .totals-table tr {
-            border-bottom: 1px solid #eee;
-        }
-
-        .totals-table td {
-            padding: 8px 12px;
-        }
-
-        .totals-table .label {
-            text-align: left;
-            font-weight: bold;
-            color: #666;
-        }
-
-        .totals-table .amount {
-            text-align: right;
-            font-family: 'Courier New', monospace;
-        }
-
-        .total-final {
-            background: linear-gradient(135deg, {{ template.primary_color|default:"#0066cc" }}, {{ template.secondary_color|default:"#00d4ff" }});
-            color: white !important;
-            font-weight: bold;
+        /* ---------- En-tête ---------- */
+        .po-header { margin-bottom: 4mm; border-bottom: 2.5pt solid var(--pc); }
+        .po-header td { padding-bottom: 3mm; }
+        .hdr-logo { width: 1%; padding-right: 5mm; vertical-align: middle; }
+        .company-logo { display: block; max-width: 190px; max-height: 84px; width: auto; height: auto; }
+        .company-info { vertical-align: middle; }
+        .company-name {
             font-size: {{ config.font_size_large|default:14 }}pt;
-        }
-
-        .total-final td {
-            border: none;
-        }
-
-        /* ====================================
-           ✍️ SIGNATURES
-           ====================================*/
-
-        .signatures-section {
-            margin-top: 40px;
-            display: flex;
-            justify-content: space-between;
-            gap: 40px;
-        }
-
-        .signature-box {
-            flex: 1;
-            text-align: center;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            padding: 20px 15px;
-            background: #f9f9f9;
-        }
-
-        .signature-title {
             font-weight: bold;
-            color: {{ template.primary_color|default:"#0066cc" }};
-            margin-bottom: 30px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+            color: var(--pc);
+            line-height: 1.2;
+            margin-bottom: 1.5mm;
         }
+        .company-address { font-size: 8.5pt; color: var(--muted); line-height: 1.4; }
+        .company-address p { margin: 0; }
+        .company-ids { font-size: 8pt; color: #1f2937; margin-top: 1.5mm; }
+        .company-ids span, .nw { white-space: nowrap; }
+        .company-ids span { margin-right: 3mm; }
 
-        .signature-line {
-            border-top: 1px solid #333;
-            margin: 30px 20px 10px 20px;
-        }
-
-        .signature-name {
-            font-size: {{ config.font_size_small|default:8 }}pt;
-            color: #666;
-            margin-top: 5px;
-        }
-
-        .signature-date {
-            font-size: {{ config.font_size_small|default:8 }}pt;
-            color: #666;
-            margin-top: 10px;
-        }
-
-        /* ====================================
-           📝 CONDITIONS SPÉCIALES
-           ====================================*/
-
-        .special-conditions {
-            margin-top: 30px;
-            padding: 15px;
-            background: #f0f8ff;
-            border-radius: 8px;
-            border-left: 4px solid {{ template.primary_color|default:"#0066cc" }};
-        }
-
-        .conditions-title {
+        .po-title-section { text-align: right; width: 31%; vertical-align: top; }
+        .po-title {
+            font-size: 22pt;
             font-weight: bold;
-            color: {{ template.primary_color|default:"#0066cc" }};
-            margin-bottom: 10px;
+            color: var(--pc);
             text-transform: uppercase;
+            letter-spacing: 1.5px;
+            line-height: 1.05;
         }
+        .po-number { font-size: 12pt; font-weight: bold; color: #111827; margin-top: 1.5mm; }
+        .po-date { font-size: 9pt; color: var(--muted); margin-top: 0.5mm; }
+        .status-line { margin-top: 2.5mm; }
 
-        .conditions-text {
-            font-size: {{ config.font_size_small|default:8 }}pt;
-            color: #666;
-            line-height: 1.5;
-        }
-
-        /* ====================================
-           📝 PIED DE PAGE
-           ====================================*/
-
-        .po-footer {
-            margin-top: 40px;
-            padding-top: 20px;
-            border-top: 2px solid {{ template.primary_color|default:"#0066cc" }};
-            page-break-inside: avoid;
-        }
-
-        .footer-text {
-            font-size: {{ config.font_size_small|default:8 }}pt;
-            color: #666;
-            text-align: center;
-            margin-bottom: 15px;
-            line-height: 1.5;
-        }
-
-        .footer-conditions {
-            font-size: {{ config.font_size_small|default:8 }}pt;
-            color: #888;
-            text-align: justify;
-            line-height: 1.4;
-            margin-top: 15px;
-            padding: 10px;
-            background: #f9f9f9;
-            border-radius: 4px;
-        }
-
-        /* Status badges */
         .status-badge {
             display: inline-block;
-            padding: 4px 12px;
-            border-radius: 15px;
-            font-size: {{ config.font_size_small|default:8 }}pt;
+            padding: 1.2mm 3.2mm;
+            border-radius: 10px;
+            border: 0.75pt solid currentColor;
+            font-size: 7.5pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+        .status-draft { background: #f3f4f6; color: #4b5563; }
+        .status-quote { background: #ede9fe; color: #5b21b6; }
+        .status-sent { background: #dbeafe; color: #1d4ed8; }
+        .status-paid { background: #d1fae5; color: #065f46; }
+        .status-overdue { background: #fee2e2; color: #b91c1c; }
+        .status-cancelled { background: #fee2e2; color: #b91c1c; }
+
+        .qr-code { width: 20mm; height: 20mm; border: 0.75pt solid var(--line); padding: 1mm; background: #fff; }
+        .qr-top { margin-top: 3mm; }
+
+        /* ---------- Méta (dates, conditions) ---------- */
+        .meta-band { margin-bottom: 4mm; border: 0.75pt solid var(--line); border-left: 3pt solid var(--pc); }
+        .meta-band td { padding: 1.6mm 3mm; border-right: 0.75pt solid var(--line); }
+        .meta-band td:last-child { border-right: none; }
+        .meta-label {
+            display: block;
+            font-size: 7pt;
+            font-weight: bold;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.6mm;
+        }
+        .meta-value { font-size: 9.5pt; font-weight: bold; color: #111827; }
+
+        /* ---------- Parties ---------- */
+        .po-details { margin-bottom: 4mm; }
+        .po-details > tbody > tr > td { width: 50%; }
+        .po-details > tbody > tr > td:first-child { padding-right: 5mm; }
+        .po-details > tbody > tr > td:last-child { padding-left: 5mm; }
+        .section-title {
+            font-size: 8pt;
+            font-weight: bold;
+            color: var(--pc);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            padding-bottom: 1mm;
+            margin-bottom: 1.5mm;
+            border-bottom: 1pt solid var(--sc);
+        }
+        .info-content { font-size: 9pt; line-height: 1.4; }
+        .info-content p { margin: 0; }
+        .party-name { font-size: 11pt; font-weight: bold; color: #111827; margin-bottom: 0.8mm; }
+        .lbl { color: var(--muted); }
+        .subject { font-weight: bold; color: #111827; margin-bottom: 1mm; }
+
+        /* ---------- Lignes ---------- */
+        .po-items { margin-bottom: 5mm; }
+        .items-table { font-size: {{ config.font_size_normal|default:10|add:"-1" }}pt; }
+        .items-table thead { display: table-header-group; }
+        .items-table tr { page-break-inside: avoid; break-inside: avoid; }
+        .items-table th {
+            background: var(--pc);
+            color: #fff;
+            padding: 2mm 2.2mm;
+            text-align: left;
+            font-size: 7.5pt;
             font-weight: bold;
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
+        .items-table th.num { text-align: right; }
+        .items-table td { padding: 1.5mm 2.2mm; border-bottom: 0.75pt solid var(--line); }
+        .items-table tbody tr:nth-child(even) td { background: var(--zebra); }
+        .col-idx { width: 5%; color: var(--muted); }
+        .col-code { width: 14%; }
+        .col-qty { width: 11%; }
+        .col-pu { width: 15%; }
+        .col-tot { width: 16%; }
+        .item-code { font-weight: bold; color: var(--pc); font-size: 8pt; word-break: break-all; }
+        .item-label { font-weight: bold; color: #111827; overflow-wrap: break-word; word-wrap: break-word; }
+        .item-description { color: var(--muted); margin-top: 0.6mm; font-size: 8pt; overflow-wrap: break-word; word-wrap: break-word; }
+        .item-unit { color: var(--muted); font-size: 7.5pt; }
+        .items-table td.total-cell { font-weight: bold; color: #111827; }
+        .empty-row td { text-align: center; color: var(--muted); font-style: italic; padding: 6mm; }
 
-        .status-draft {
-            background: #f3f4f6;
-            color: #6b7280;
+        /* ---------- Totaux + montant en lettres ---------- */
+        .summary { page-break-inside: avoid; break-inside: avoid; margin-bottom: 4mm; }
+        .summary-table > tbody > tr > td { vertical-align: top; }
+        .summary-left { padding-right: 8mm; }
+        .summary-right { width: 44%; }
+        .words {
+            border: 0.75pt solid var(--line);
+            border-left: 3pt solid var(--pc);
+            padding: 2.5mm 3mm;
+            font-size: 8.5pt;
+            line-height: 1.45;
+        }
+        .words strong { color: #111827; }
+        .words .words-text { font-style: italic; font-weight: bold; color: #111827; }
+        .pay-info { margin-top: 2.5mm; font-size: 8.5pt; line-height: 1.45; }
+        .pay-info .section-title { margin-bottom: 1.2mm; }
+
+        .totals-table { font-size: 9.5pt; }
+        .totals-table td { padding: 1.8mm 3mm; border-bottom: 0.75pt solid var(--line); }
+        .totals-table .label { color: #374151; }
+        .totals-table .amount { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; color: #111827; }
+        .totals-table .discount .amount { color: #b91c1c; }
+        .total-final td {
+            background: var(--pc);
+            color: #fff;
+            font-weight: bold;
+            font-size: {{ config.font_size_large|default:14 }}pt;
+            border-bottom: none;
+            padding: 2.6mm 3mm;
+        }
+        .total-final .amount, .total-final .label { color: #fff; }
+
+        /* ---------- Conditions / pied ---------- */
+        .notes-box { page-break-inside: avoid; break-inside: avoid; margin-bottom: 5mm; }
+        .footer-conditions {
+            font-size: 8pt;
+            color: #374151;
+            line-height: 1.45;
+            padding: 2.5mm 3mm;
+            background: #f7f8fa;
+            border: 0.75pt solid var(--line);
+        }
+        .footer-conditions p { margin: 0 0 1mm; }
+        .conditions-title {
+            font-weight: bold;
+            color: var(--pc);
+            text-transform: uppercase;
+            font-size: 7.5pt;
+            letter-spacing: 0.6px;
+            margin-bottom: 1mm;
         }
 
-        .status-sent {
-            background: #dbeafe;
-            color: #1d4ed8;
+        .closing { page-break-inside: avoid; break-inside: avoid; margin-bottom: 3mm; }
+        .closing td { vertical-align: top; }
+        .closing-main { padding-right: 4mm; }
+        .closing .qr-cell { width: 28mm; }
+        .closing .qr-cell.right { text-align: right; padding-right: 4mm; }
+        .footer-text { font-size: 9pt; color: #374151; font-style: italic; margin-top: 1.5mm; }
+        .footer-text p { margin: 0; }
+        .stamp-cell { width: 62mm; }
+        .stamp-box { border: 0.75pt solid #9ca3af; height: 20mm; padding: 2mm 3mm; }
+        .stamp-title {
+            font-size: 7.5pt;
+            font-weight: bold;
+            color: #374151;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
         }
 
-        .status-approved {
-            background: #d1fae5;
-            color: #065f46;
+        .po-footer {
+            page-break-inside: avoid;
+            break-inside: avoid;
+            page-break-before: avoid;
+            break-before: avoid;
+            border-top: 1.5pt solid var(--pc);
+            padding-top: 2mm;
+            text-align: center;
+            font-size: 7pt;
+            color: #374151;
+            line-height: 1.55;
         }
+        .po-footer strong { color: #111827; }
+        .po-footer .sep { color: #9ca3af; padding: 0 1.5mm; }
+        .po-footer .gen { color: var(--muted); }
 
-        .status-received {
-            background: #fef3c7;
-            color: #92400e;
-        }
-
-        .status-cancelled {
-            background: #fee2e2;
-            color: #dc2626;
-        }
-
-        /* ====================================
-           🎨 ACCENTS COLORÉS
-           ====================================*/
-
-        .accent-line {
-            height: 3px;
-            background: linear-gradient(90deg, {{ template.primary_color|default:"#0066cc" }}, {{ template.secondary_color|default:"#00d4ff" }});
-            border-radius: 2px;
-            margin: 10px 0;
-        }
-
-        .highlight-box {
-            background: linear-gradient(135deg, rgba(0, 102, 204, 0.1), rgba(0, 212, 255, 0.05));
-            border-left: 4px solid {{ template.primary_color|default:"#0066cc" }};
-            padding: 10px 15px;
-            border-radius: 0 4px 4px 0;
-            margin: 10px 0;
-        }
-
-        /* ====================================
-           📱 RESPONSIVE & PRINT
-           ====================================*/
-
-        @media screen and (max-width: 768px) {
-            .po-header {
-                flex-direction: column;
-                gap: 20px;
-            }
-
-            .po-title-section {
-                text-align: left;
-            }
-
-            .po-details {
-                flex-direction: column;
-                gap: 20px;
-            }
-
-            .signatures-section {
-                flex-direction: column;
-                gap: 20px;
-            }
-
-            .items-table {
-                font-size: 7pt;
-            }
-
-            .items-table th,
-            .items-table td {
-                padding: 6px 4px;
-            }
-
-            .totals-table {
-                width: 100%;
-            }
-        }
-
-        @media print {
-            body {
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-            }
-
-            .po-container {
-                box-shadow: none;
-                border: none;
-            }
-
-            .qr-code-container {
-                {% if not template.show_qr_code %}
-                    display: none;
-                {% endif %}
-            }
-
-            .po-footer,
-            .signatures-section {
-                page-break-inside: avoid;
-            }
-
-            .items-table {
-                page-break-inside: auto;
-            }
-
-            .items-table tr {
-                page-break-inside: avoid;
-                page-break-after: auto;
-            }
-
-            .items-table thead {
-                display: table-header-group;
-            }
-
-            .items-table tbody {
-                display: table-row-group;
-            }
-        }
-
-        /* ====================================
-           🔍 FILIGRANE
-           ====================================*/
-
-        {% if config.include_duplicate_watermark %}
+        /* ---------- Filigranes ---------- */
         .watermark {
             position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%) rotate(-45deg);
-            font-size: 72pt;
-            color: rgba(255, 0, 0, 0.1);
+            top: 42%;
+            left: 0;
+            right: 0;
+            text-align: center;
+            transform: rotate(-35deg);
+            font-size: 78pt;
             font-weight: bold;
-            z-index: -1;
+            letter-spacing: 6px;
+            color: rgba(185, 28, 28, 0.08);
+            z-index: 0;
             pointer-events: none;
         }
-        {% endif %}
+        .watermark.draft { color: rgba(75, 85, 99, 0.09); }
+
+        @media screen {
+            body { background: #eef1f5; padding: 24px 0; }
+            .po-container { max-width: 210mm; margin: 0 auto; background: #fff; padding: 16mm; box-shadow: 0 2px 14px rgba(0,0,0,.12); }
+        }
+        @media screen and (max-width: 768px) {
+            .po-container { padding: 6mm; }
+            .hdr-logo, .company-info, .po-title-section { display: block; width: auto; text-align: left; }
+        }
+        @media print {
+            {% if not template.show_qr_code %}.qr-code { display: none; }{% endif %}
+        }
+
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .status-approved { background: #d1fae5; color: #065f46; }
+        .status-received { background: #e0f2fe; color: #075985; }
+        .status-invoiced { background: #ede9fe; color: #5b21b6; }
+        .meta-alert { color: #b91c1c; }
+        .highlight-box { color: #374151; margin-top: 1mm; }
+        .delivery-info .subject { margin: 1.5mm 0 0; }
+        .special-conditions { margin-top: 3mm; font-size: 8pt; color: #374151; line-height: 1.45; }
+        .special-conditions p { margin: 0 0 0.8mm; }
+        .po-title { font-size: 16pt; white-space: nowrap; letter-spacing: 1px; }
+        .sig-cell { width: 44%; }
+        .sig-gap { width: 4%; }
+        .signature-box { height: 25mm; position: relative; }
+        .signature-name { position: absolute; left: 3mm; bottom: 7mm; font-size: 8.5pt; color: #111827; }
+        .signature-date { position: absolute; left: 3mm; bottom: 2mm; font-size: 8pt; color: #4b5563; }
+        .closing .qr-cell.right { padding-right: 0; padding-left: 4mm; }
+        .po-footer .footer-text { margin: 0 0 0.8mm; font-size: 8.5pt; }
     </style>
 </head>
 <body>
     {% if config.include_duplicate_watermark %}
-    <div class="watermark">DUPLICATA</div>
+    <div class="watermark">{% if lg == 'en' %}DUPLICATE{% else %}DUPLICATA{% endif %}</div>
+    {% elif purchase_order.status == 'draft' %}
+    <div class="watermark draft">{% if lg == 'en' %}DRAFT{% else %}BROUILLON{% endif %}</div>
+    {% elif purchase_order.status == 'cancelled' %}
+    <div class="watermark">{% if lg == 'en' %}CANCELLED{% else %}ANNULÉ{% endif %}</div>
     {% endif %}
 
     <div class="po-container">
-        <!-- En-tête -->
-        <header class="po-header">
-            <div class="company-info">
-                {% if template.header_logo %}
-                <img src="{{ template.header_logo.url }}" alt="Logo" class="company-logo">
+        <!-- En-tête : acheteur (émetteur) + titre du document -->
+        <table class="po-header">
+            <tr>
+                {% if s.company_logo %}
+                <td class="hdr-logo"><img src="{{ s.company_logo.url }}" alt="Logo" class="company-logo"></td>
+                {% elif template.header_logo %}
+                <td class="hdr-logo"><img src="{{ template.header_logo.url }}" alt="Logo" class="company-logo"></td>
                 {% endif %}
-                <div class="company-name">{{ template.header_company_name }}</div>
-                <div class="company-address">
-                    {{ template.header_address|linebreaks }}
-                    {% if template.header_phone %}
-                    <br>Tél: {{ template.header_phone }}
+                <td class="company-info">
+                    <div class="company-name">{% if s.company_name %}{{ s.company_name }}{% else %}{{ template.header_company_name }}{% endif %}</div>
+                    <div class="company-address">
+                        {% if s %}
+                            {% if s.company_address %}{{ s.company_address|linebreaksbr }}<br>{% endif %}
+                            {% if s.company_phone %}<span class="nw">{% if lg == 'en' %}Tel.{% else %}Tél.{% endif %} {{ s.company_phone }}</span>{% endif %}{% if s.company_phone and s.company_email %} &middot; {% endif %}{% if s.company_email %}<span class="nw">{{ s.company_email }}</span>{% endif %}
+                            {% if s.company_website %}<br>{{ s.company_website }}{% endif %}
+                        {% else %}
+                            {% if template.header_address %}{{ template.header_address|linebreaksbr }}<br>{% endif %}
+                            {% if template.header_phone %}{% if lg == 'en' %}Tel.{% else %}Tél.{% endif %} {{ template.header_phone }}{% endif %}{% if template.header_phone and template.header_email %} &middot; {% endif %}{% if template.header_email %}{{ template.header_email }}{% endif %}
+                            {% if template.header_website %}<br>{{ template.header_website }}{% endif %}
+                        {% endif %}
+                    </div>
+                    {% if s %}
+                    <div class="company-ids">
+                        {% if s.tax_region == 'cameroon' or s.tax_region == 'ohada' %}
+                            {% if s.company_niu %}<span><strong>NIU :</strong> {{ s.company_niu }}</span>{% endif %}
+                            {% if s.company_rccm_number %}<span><strong>RCCM :</strong> {{ s.company_rccm_number }}</span>{% elif s.company_rc_number %}<span><strong>RC :</strong> {{ s.company_rc_number }}</span>{% endif %}
+                        {% elif s.tax_region == 'eu' %}
+                            {% if s.company_vat_number %}<span><strong>{% if lg == 'en' %}VAT No.{% else %}N° TVA{% endif %} :</strong> {{ s.company_vat_number }}</span>{% endif %}
+                            {% if s.company_tax_number %}<span><strong>{% if lg == 'en' %}Reg. No.{% else %}SIRET / N° fiscal{% endif %} :</strong> {{ s.company_tax_number }}</span>{% endif %}
+                        {% elif s.tax_region == 'canada' %}
+                            {% if s.company_gst_number %}<span><strong>{% if lg == 'en' %}GST/HST{% else %}TPS/TVH{% endif %} :</strong> {{ s.company_gst_number }}</span>{% endif %}
+                            {% if s.company_qst_number %}<span><strong>{% if lg == 'en' %}QST{% else %}TVQ{% endif %} :</strong> {{ s.company_qst_number }}</span>{% endif %}
+                            {% if s.company_neq %}<span><strong>NEQ :</strong> {{ s.company_neq }}</span>{% endif %}
+                        {% elif s.tax_region == 'usa' %}
+                            {% if s.company_tax_number %}<span><strong>TIN :</strong> {{ s.company_tax_number }}</span>{% endif %}
+                        {% else %}
+                            {% if s.company_vat_number %}<span><strong>{% if lg == 'en' %}VAT No.{% else %}N° TVA{% endif %} :</strong> {{ s.company_vat_number }}</span>{% endif %}
+                            {% if s.company_tax_number %}<span><strong>{% if lg == 'en' %}Tax No.{% else %}N° fiscal{% endif %} :</strong> {{ s.company_tax_number }}</span>{% endif %}
+                        {% endif %}
+                    </div>
                     {% endif %}
-                    {% if template.header_email %}
-                    <br>Email: {{ template.header_email }}
+                </td>
+                <td class="po-title-section">
+                    <div class="po-title">{% if lg == 'en' %}Purchase order{% else %}Bon de commande{% endif %}</div>
+                    <div class="po-number">{{ purchase_order.po_number }}</div>
+                    <div class="po-date">{{ purchase_order.created_at|date:"d/m/Y" }}</div>
+                    {% if purchase_order.status %}
+                    <div class="status-line">
+                        <span class="status-badge status-{{ purchase_order.status }}">{{ purchase_order.get_status_display }}</span>
+                    </div>
                     {% endif %}
-                    {% if template.header_website %}
-                    <br>Web: {{ template.header_website }}
+                    {% if template.show_qr_code and template.qr_code_position == 'top-right' and purchase_order.qr_code_data %}
+                    <div class="qr-top"><img src="data:image/png;base64,{{ purchase_order.qr_code_data }}" alt="QR Code" class="qr-code"></div>
                     {% endif %}
-                </div>
-            </div>
+                </td>
+            </tr>
+        </table>
 
-            <div class="po-title-section">
-                <div class="po-title">Bon de Commande</div>
-                <div class="po-number">{{ purchase_order.po_number }}</div>
-                <div class="po-date">{{ purchase_order.created_at|date:"d/m/Y" }}</div>
-                {% if purchase_order.status %}
-                <div style="margin-top: 10px;">
-                    <span class="status-badge status-{{ purchase_order.status }}">
-                        {{ purchase_order.get_status_display }}
-                    </span>
-                </div>
+        <!-- Bande de dates / priorité -->
+        <table class="meta-band">
+            <tr>
+                <td>
+                    <span class="meta-label">{% if lg == 'en' %}Order date{% else %}Date de commande{% endif %}</span>
+                    <span class="meta-value">{{ purchase_order.created_at|date:"d/m/Y" }}</span>
+                </td>
+                {% if purchase_order.required_date %}
+                <td>
+                    <span class="meta-label">{% if lg == 'en' %}Required by{% else %}Date requise{% endif %}</span>
+                    <span class="meta-value">{{ purchase_order.required_date|date:"d/m/Y" }}</span>
+                </td>
                 {% endif %}
-            </div>
-        </header>
+                {% if purchase_order.expected_delivery_date %}
+                <td>
+                    <span class="meta-label">{% if lg == 'en' %}Expected delivery{% else %}Livraison attendue{% endif %}</span>
+                    <span class="meta-value">{{ purchase_order.expected_delivery_date|date:"d/m/Y" }}</span>
+                </td>
+                {% endif %}
+                {% if purchase_order.priority %}
+                <td>
+                    <span class="meta-label">{% if lg == 'en' %}Priority{% else %}Priorité{% endif %}</span>
+                    <span class="meta-value{% if purchase_order.priority == 'high' or purchase_order.priority == 'urgent' %} meta-alert{% endif %}">{{ purchase_order.get_priority_display }}</span>
+                </td>
+                {% endif %}
+                <td>
+                    <span class="meta-label">{% if lg == 'en' %}Status{% else %}Statut{% endif %}</span>
+                    <span class="meta-value">{{ purchase_order.get_status_display }}</span>
+                </td>
+            </tr>
+        </table>
 
-        <!-- QR Code -->
-        {% if template.show_qr_code %}
-        <div class="qr-code-container">
-            <img src="data:image/png;base64,{{ purchase_order.qr_code_data }}" alt="QR Code" class="qr-code">
-        </div>
-        {% endif %}
-
-        <!-- Détails de la commande -->
-        <section class="po-details">
-            <div class="supplier-info">
-                <div class="section-title">Fournisseur</div>
-                <div class="info-content">
-                    {% if purchase_order.supplier %}
-                    <strong>{{ purchase_order.supplier.name }}</strong><br>
-                    {% if purchase_order.supplier.address %}
-                    {{ purchase_order.supplier.address|linebreaks }}
-                    {% endif %}
-                    {% if purchase_order.supplier.phone %}
-                    Tél: {{ purchase_order.supplier.phone }}<br>
-                    {% endif %}
-                    {% if purchase_order.supplier.email %}
-                    Email: {{ purchase_order.supplier.email }}<br>
-                    {% endif %}
-                    {% else %}
-                    Fournisseur non spécifié
-                    {% endif %}
-                </div>
-            </div>
-
-            <div class="delivery-info">
-                <div class="section-title">Livraison</div>
-                <div class="info-content">
-                    {% if purchase_order.delivery_address %}
-                    {{ purchase_order.delivery_address|linebreaks }}
-                    {% else %}
-                    {{ template.header_address|linebreaks }}
-                    {% endif %}
-                </div>
-            </div>
-
-            <div class="po-info">
-                <div class="section-title">Informations commande</div>
-                <div class="po-meta">
-                    <div class="meta-item">
-                        <span class="meta-label">Date de création:</span>
-                        <span class="meta-value">{{ purchase_order.created_at|date:"d/m/Y" }}</span>
+        <!-- Fournisseur / livraison -->
+        <table class="po-details">
+            <tr>
+                <td class="supplier-info">
+                    <div class="section-title">{% if lg == 'en' %}Supplier{% else %}Fournisseur{% endif %}</div>
+                    <div class="info-content">
+                        {% if purchase_order.supplier %}
+                            <div class="party-name">{{ purchase_order.supplier.name }}</div>
+                            {% if purchase_order.supplier.contact_person %}{% if lg == 'en' %}Attn:{% else %}À l'attention de{% endif %} {{ purchase_order.supplier.contact_person }}<br>{% endif %}
+                            {% if purchase_order.supplier.address %}{{ purchase_order.supplier.address|linebreaksbr }}<br>{% endif %}
+                            {% if purchase_order.supplier.phone %}{% if lg == 'en' %}Tel.{% else %}Tél.{% endif %} {{ purchase_order.supplier.phone }}<br>{% endif %}
+                            {% if purchase_order.supplier.email %}{{ purchase_order.supplier.email }}{% endif %}
+                        {% else %}
+                            <span class="lbl">{% if lg == 'en' %}Supplier not specified{% else %}Fournisseur non spécifié{% endif %}</span>
+                        {% endif %}
                     </div>
-                    {% if purchase_order.expected_delivery_date %}
-                    <div class="meta-item">
-                        <span class="meta-label">Livraison attendue:</span>
-                        <span class="meta-value">{{ purchase_order.expected_delivery_date|date:"d/m/Y" }}</span>
+                </td>
+                <td class="delivery-info">
+                    <div class="section-title">{% if lg == 'en' %}Deliver to{% else %}Adresse de livraison{% endif %}</div>
+                    <div class="info-content">
+                        {% if purchase_order.delivery_address %}{{ purchase_order.delivery_address|linebreaksbr }}{% elif s.company_address %}{{ s.company_address|linebreaksbr }}{% else %}{{ template.header_address|linebreaksbr }}{% endif %}
+                        {% if purchase_order.title %}<div class="subject">{% if lg == 'en' %}Subject:{% else %}Objet :{% endif %} {{ purchase_order.title }}</div>{% endif %}
+                        {% if purchase_order.description %}<div class="highlight-box">{{ purchase_order.description|linebreaksbr }}</div>{% endif %}
+                        <div><span class="lbl">{% if lg == 'en' %}Buyer:{% else %}Acheteur :{% endif %}</span> {{ purchase_order.created_by.get_full_name|default:purchase_order.created_by.username }}{% if purchase_order.created_by.email %} &middot; {{ purchase_order.created_by.email }}{% endif %}</div>
                     </div>
-                    {% endif %}
-                    <div class="meta-item">
-                        <span class="meta-label">Statut:</span>
-                        <span class="meta-value">{{ purchase_order.get_status_display }}</span>
-                    </div>
-                    {% if purchase_order.priority %}
-                    <div class="meta-item">
-                        <span class="meta-label">Priorité:</span>
-                        <span class="meta-value">{{ purchase_order.get_priority_display }}</span>
-                    </div>
-                    {% endif %}
-                </div>
-            </div>
-        </section>
+                </td>
+            </tr>
+        </table>
 
-        <!-- Description de la commande -->
-        {% if purchase_order.description %}
-        <section class="highlight-box">
-            <strong>Description:</strong> {{ purchase_order.description }}
-        </section>
-        {% endif %}
-
-        <div class="accent-line"></div>
 
         <!-- Articles -->
         <section class="po-items">
             <table class="items-table">
                 <thead>
                     <tr>
-                        <th style="width: 15%">Référence</th>
-                        <th style="width: 40%">Description</th>
-                        <th style="width: 10%">Qté</th>
-                        <th style="width: 15%">Prix unit.</th>
-                        <th style="width: 20%">Total</th>
+                        <th class="col-idx">#</th>
+                        <th class="col-code">{% if lg == 'en' %}Reference{% else %}Référence{% endif %}</th>
+                        <th>{% if lg == 'en' %}Description{% else %}Désignation{% endif %}</th>
+                        <th class="col-qty num">{% if lg == 'en' %}Qty{% else %}Qté{% endif %}</th>
+                        <th class="col-pu num">{% if lg == 'en' %}Unit price{% else %}Prix unit.{% endif %}</th>
+                        <th class="col-tot num">{% if lg == 'en' %}Amount{% else %}Montant{% endif %}</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for item in purchase_order.items.all %}
                     <tr>
+                        <td class="col-idx">{{ forloop.counter }}</td>
+                        <td><div class="item-code">{{ item.product_reference|default:item.product_code|default:"N/A" }}</div></td>
                         <td>
-                            <div class="item-code">{{ item.product_reference|default:"N/A" }}</div>
+                            <div class="item-label">{{ item.description }}</div>
+                            {% if item.specifications %}<div class="item-description">{{ item.specifications|linebreaksbr }}</div>{% endif %}
                         </td>
-                        <td>
-                            <div>{{ item.description }}</div>
-                            {% if item.specifications %}
-                            <div class="item-description">{{ item.specifications }}</div>
-                            {% endif %}
-                        </td>
-                        <td class="quantity-cell">{{ item.quantity }}</td>
-                        <td class="price-cell">{{ item.unit_price|floatformat:2 }} {{ org_settings.default_currency|default:"CAD" }}</td>
-                        <td class="price-cell">{{ item.total_price|floatformat:2 }} {{ org_settings.default_currency|default:"CAD" }}</td>
+                        <td class="num">{{ item.quantity|num }}{% if item.unit_of_measure %}<div class="item-unit">{{ item.unit_of_measure }}</div>{% endif %}</td>
+                        <td class="num">{{ item.unit_price|money:cur }}</td>
+                        <td class="num total-cell">{{ item.total_price|money:cur }}</td>
                     </tr>
                     {% empty %}
-                    <tr>
-                        <td colspan="5" style="text-align: center; color: #666; font-style: italic;">
-                            Aucun article dans cette commande
-                        </td>
+                    <tr class="empty-row">
+                        <td colspan="6">{% if lg == 'en' %}No items on this purchase order{% else %}Aucun article dans cette commande{% endif %}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </section>
 
-        <!-- Totaux -->
-        <section class="po-totals">
-            <table class="totals-table">
+        <!-- Totaux + montant en lettres -->
+        <div class="summary">
+            <table class="summary-table">
                 <tr>
-                    <td class="label">Sous-total:</td>
-                    <td class="amount">{{ purchase_order.subtotal|floatformat:2 }} {{ org_settings.default_currency|default:"CAD" }}</td>
-                </tr>
-                {% if purchase_order.tax_amount %}
-                <tr>
-                    <td class="label">Taxes:</td>
-                    <td class="amount">{{ purchase_order.tax_amount|floatformat:2 }} {{ org_settings.default_currency|default:"CAD" }}</td>
-                </tr>
-                {% endif %}
-                {% if purchase_order.shipping_cost %}
-                <tr>
-                    <td class="label">Frais de port:</td>
-                    <td class="amount">{{ purchase_order.shipping_cost|floatformat:2 }} {{ org_settings.default_currency|default:"CAD" }}</td>
-                </tr>
-                {% endif %}
-                <tr class="total-final">
-                    <td class="label">TOTAL:</td>
-                    <td class="amount">{{ purchase_order.total_amount|floatformat:2 }} {{ org_settings.default_currency|default:"CAD" }}</td>
+                    <td class="summary-left">
+                        <div class="words">
+                            {% if lg == 'en' %}
+                                <strong>This purchase order is set at the sum of:</strong><br>
+                            {% else %}
+                                <strong>Arrêté le présent bon de commande à la somme de :</strong><br>
+                            {% endif %}
+                            <span class="words-text">{{ purchase_order.total_amount|amount_in_words:cur }}</span>
+                        </div>
+                        {% if purchase_order.special_conditions or template.footer_conditions %}
+                        <div class="special-conditions">
+                            <div class="conditions-title">{% if lg == 'en' %}Special conditions{% else %}Conditions spéciales{% endif %}</div>
+                            <div class="conditions-text">
+                                {% if purchase_order.special_conditions %}{{ purchase_order.special_conditions|linebreaks }}{% endif %}
+                                {% if template.footer_conditions %}{{ template.footer_conditions|linebreaks }}{% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td class="summary-right">
+                        <table class="totals-table po-totals">
+                            <tr>
+                                <td class="label">{% if lg == 'en' %}Subtotal{% else %}Sous-total{% endif %}</td>
+                                <td class="amount">{{ purchase_order.subtotal|money:cur }}</td>
+                            </tr>
+                            {% if purchase_order.tax_amount %}
+                            {% if s.tax_region == 'canada' %}
+                            {% if purchase_order.tax_gst_hst %}
+                            <tr>
+                                <td class="label">{% if lg == 'en' %}GST/HST{% else %}TPS/TVH{% endif %}</td>
+                                <td class="amount">{{ purchase_order.tax_gst_hst|money:cur }}</td>
+                            </tr>
+                            {% endif %}
+                            {% if purchase_order.tax_qst %}
+                            <tr>
+                                <td class="label">{% if lg == 'en' %}QST{% else %}TVQ{% endif %}</td>
+                                <td class="amount">{{ purchase_order.tax_qst|money:cur }}</td>
+                            </tr>
+                            {% endif %}
+                            {% else %}
+                            <tr>
+                                <td class="label">{% if lg == 'en' %}Taxes{% else %}Taxes{% endif %}{% if s.tax_region != 'usa' %} ({% if lg == 'en' %}VAT{% else %}TVA{% endif %}){% endif %}</td>
+                                <td class="amount">{{ purchase_order.tax_amount|money:cur }}</td>
+                            </tr>
+                            {% endif %}
+                            {% endif %}
+                            {% if purchase_order.shipping_cost %}
+                            <tr>
+                                <td class="label">{% if lg == 'en' %}Shipping{% else %}Frais de port{% endif %}</td>
+                                <td class="amount">{{ purchase_order.shipping_cost|money:cur }}</td>
+                            </tr>
+                            {% endif %}
+                            <tr class="total-final">
+                                <td class="label">{% if lg == 'en' %}Total{% else %}Total TTC{% endif %}</td>
+                                <td class="amount">{{ purchase_order.total_amount|money:cur }}</td>
+                            </tr>
+                        </table>
+                    </td>
                 </tr>
             </table>
-        </section>
+        </div>
 
-        <!-- Conditions spéciales -->
-        {% if purchase_order.special_conditions or template.footer_conditions %}
-        <section class="special-conditions">
-            <div class="conditions-title">Conditions spéciales</div>
-            <div class="conditions-text">
-                {% if purchase_order.special_conditions %}
-                {{ purchase_order.special_conditions|linebreaks }}
+        <!-- Signatures (acheteur / fournisseur) + QR code -->
+        <table class="closing signatures-section">
+            <tr>
+                {% if template.show_qr_code and template.qr_code_position == 'bottom-left' and purchase_order.qr_code_data %}
+                <td class="qr-cell"><img src="data:image/png;base64,{{ purchase_order.qr_code_data }}" alt="QR Code" class="qr-code"></td>
                 {% endif %}
-                {% if template.footer_conditions %}
-                {{ template.footer_conditions|linebreaks }}
+                <td class="sig-cell">
+                    <div class="stamp-box signature-box">
+                        <div class="stamp-title">{% if lg == 'en' %}Buyer — stamp &amp; signature{% else %}Acheteur — cachet et signature{% endif %}</div>
+                        <div class="signature-name">{{ purchase_order.created_by.get_full_name|default:purchase_order.created_by.username }}</div>
+                        <div class="signature-date">{% if lg == 'en' %}Date:{% else %}Date :{% endif %}</div>
+                    </div>
+                </td>
+                <td class="sig-gap"></td>
+                <td class="sig-cell">
+                    <div class="stamp-box signature-box">
+                        <div class="stamp-title">{% if lg == 'en' %}Supplier — acknowledgement{% else %}Fournisseur — bon pour accord{% endif %}</div>
+                        <div class="signature-name">{% if purchase_order.supplier %}{{ purchase_order.supplier.name }}{% else %}{% if lg == 'en' %}Name and stamp{% else %}Nom et cachet{% endif %}{% endif %}</div>
+                        <div class="signature-date">{% if lg == 'en' %}Date:{% else %}Date :{% endif %}</div>
+                    </div>
+                </td>
+                {% if template.show_qr_code and template.qr_code_position != 'bottom-left' and template.qr_code_position != 'top-right' and purchase_order.qr_code_data %}
+                <td class="qr-cell right"><img src="data:image/png;base64,{{ purchase_order.qr_code_data }}" alt="QR Code" class="qr-code"></td>
                 {% endif %}
-            </div>
-        </section>
-        {% endif %}
+            </tr>
+        </table>
 
-        <!-- Signatures -->
-        <section class="signatures-section">
-            <div class="signature-box">
-                <div class="signature-title">Acheteur</div>
-                <div class="signature-line"></div>
-                <div class="signature-name">{{ purchase_order.created_by.get_full_name|default:purchase_order.created_by.username }}</div>
-                <div class="signature-date">Date: ________________</div>
-            </div>
-
-            <div class="signature-box">
-                <div class="signature-title">Fournisseur</div>
-                <div class="signature-line"></div>
-                <div class="signature-name">
-                    {% if purchase_order.supplier %}
-                    {{ purchase_order.supplier.name }}
-                    {% else %}
-                    Nom et cachet
-                    {% endif %}
-                </div>
-                <div class="signature-date">Date: ________________</div>
-            </div>
-        </section>
-
-        <!-- Pied de page -->
+        <!-- Pied de page : mentions de l'acheteur -->
         <footer class="po-footer">
-            {% if template.footer_text %}
-            <div class="footer-text">
-                {{ template.footer_text|linebreaks }}
-            </div>
+            {% if template.footer_text %}<div class="footer-text">{{ template.footer_text|linebreaksbr }}</div>{% endif %}
+            <strong>{% if s.company_name %}{{ s.company_name }}{% else %}{{ template.header_company_name }}{% endif %}</strong>
+            {% if s.company_address %}<span class="sep">|</span>{{ s.company_address|linebreaksbr }}{% elif not s and template.header_address %}<span class="sep">|</span>{{ template.header_address }}{% endif %}
+            {% if s.tax_region == 'cameroon' or s.tax_region == 'ohada' %}
+                {% if s.company_niu %}<span class="sep">|</span>NIU {{ s.company_niu }}{% endif %}
+                {% if s.company_rccm_number %}<span class="sep">|</span>RCCM {{ s.company_rccm_number }}{% elif s.company_rc_number %}<span class="sep">|</span>RC {{ s.company_rc_number }}{% endif %}
+            {% elif s.tax_region == 'canada' %}
+                {% if s.company_gst_number %}<span class="sep">|</span>{% if lg == 'en' %}GST/HST{% else %}TPS/TVH{% endif %} {{ s.company_gst_number }}{% endif %}
+                {% if s.company_qst_number %}<span class="sep">|</span>{% if lg == 'en' %}QST{% else %}TVQ{% endif %} {{ s.company_qst_number }}{% endif %}
+                {% if s.company_neq %}<span class="sep">|</span>NEQ {{ s.company_neq }}{% endif %}
+            {% elif s.tax_region == 'usa' %}
+                {% if s.company_tax_number %}<span class="sep">|</span>TIN {{ s.company_tax_number }}{% endif %}
+            {% elif s %}
+                {% if s.company_vat_number %}<span class="sep">|</span>{% if lg == 'en' %}VAT{% else %}TVA{% endif %} {{ s.company_vat_number }}{% endif %}
+                {% if s.company_tax_number %}<span class="sep">|</span>{{ s.company_tax_number }}{% endif %}
             {% endif %}
-
-            <div class="accent-line"></div>
-
-            <div class="footer-text">
-                <strong>{{ template.header_company_name }}</strong> -
-                Bon de commande généré le {{ "now"|date:"d/m/Y à H:i" }}
-                {% if config.include_page_numbers %}
-                <br>Document contractuel - Merci de retourner une copie signée
-                {% endif %}
-            </div>
+            <span class="sep">|</span><span class="gen">{% if lg == 'en' %}Purchase order generated on{% else %}Bon de commande généré le{% endif %} {% now "d/m/Y H:i" %}{% if config.include_page_numbers %} — {% if lg == 'en' %}Contractual document — please return a signed copy{% else %}Document contractuel — merci de retourner une copie signée{% endif %}{% endif %}</span>
         </footer>
     </div>
 
@@ -816,3 +598,4 @@
     </script>
 </body>
 </html>
+{% endwith %}{% endwith %}{% endwith %}{% endwith %}

@@ -1,1 +1,297 @@
- 
+{% extends "reports/pdf/base_report.html" %}
+{% load i18n invoice_filters %}
+{# Export PDF du tableau de bord (apps/analytics/export_service.py) #}
+{# Contexte : stats_data (DashboardStatsService.get_comprehensive_stats), metadata, user_name, current_datetime, generated_date #}
+{# Pas d'organisation ni de devise dans ce contexte : montants formatés sans symbole monétaire. #}
+{# Libellés : branche FR / EN en ligne (FR si langue active = fr, sinon EN). #}
+
+{% block title %}{% get_current_language as LC %}{% if LC|slice:":2" == "fr" %}Tableau de bord — rapport d'activité{% else %}Dashboard — activity report{% endif %}{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .dash-header {
+        display: table;
+        width: 100%;
+        padding-bottom: 10px;
+    }
+    .dash-header .left, .dash-header .right { display: table-cell; vertical-align: bottom; }
+    .dash-header .right { text-align: right; font-size: 7.8pt; color: #374151; line-height: 1.5; }
+    .dash-header .product {
+        font-size: 12.5pt;
+        font-weight: bold;
+        color: #111827;
+    }
+    .dash-header .product-sub { font-size: 7.8pt; color: #374151; }
+    .trend-up { color: #166443; font-weight: bold; }
+    .trend-down { color: #9b2430; font-weight: bold; }
+    .trend-flat { color: #4b5563; }
+    .two-cols { display: table; width: 100%; table-layout: fixed; margin-bottom: 16px; }
+    .two-cols > .col { display: table-cell; vertical-align: top; }
+    .two-cols > .col:first-child { padding-right: 8px; }
+    .two-cols > .col:last-child { padding-left: 8px; }
+    .two-cols .section { margin-bottom: 0; }
+    .two-cols table.kv td:first-child { width: 64%; }
+    .one-col > .col { display: block; }
+    .one-col table.kv td:first-child { width: 50%; }
+    .bar { height: 5px; background: #e1e6ed; border-radius: 2px; margin-top: 3px; }
+    .bar span { display: block; height: 5px; background: #1f3a5f; border-radius: 2px; }
+    .activity-type { font-size: 6.6pt; }
+    .amount-note { font-size: 7.3pt; color: #4b5563; margin: -8px 0 14px 0; }
+</style>
+{% endblock %}
+
+{% block page_header %}
+{% get_current_language as LC %}
+<div class="dash-header">
+    <div class="left">
+        <div class="product">Procura</div>
+        <div class="product-sub">{% if LC|slice:":2" == "fr" %}Rapport analytique du tableau de bord{% else %}Dashboard analytics report{% endif %}</div>
+    </div>
+    <div class="right">
+        {% if user_name %}<div>{% if LC|slice:":2" == "fr" %}Préparé pour{% else %}Prepared for{% endif %} <strong>{{ user_name }}</strong></div>{% endif %}
+        {% if current_datetime %}<div>{% if LC|slice:":2" == "fr" %}Édité le {{ current_datetime }}{% else %}Issued {{ current_datetime|slice:"3:5" }}/{{ current_datetime|slice:":2" }}/{{ current_datetime|slice:"6:10" }} {{ current_datetime|slice:"-5:" }}{% endif %}</div>{% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block report_title %}{% get_current_language as LC %}{% if LC|slice:":2" == "fr" %}Tableau de bord — rapport d'activité{% else %}Dashboard — activity report{% endif %}{% endblock %}
+{% block report_subtitle %}{% get_current_language as LC %}{% with m=metadata|default:stats_data.metadata %}{% if m.start_date and m.end_date %}{% if LC|slice:":2" == "fr" %}Période du {{ m.start_date|slice:"8:10" }}/{{ m.start_date|slice:"5:7" }}/{{ m.start_date|slice:":4" }} au {{ m.end_date|slice:"8:10" }}/{{ m.end_date|slice:"5:7" }}/{{ m.end_date|slice:":4" }}{% else %}Period {{ m.start_date|slice:"5:7" }}/{{ m.start_date|slice:"8:10" }}/{{ m.start_date|slice:":4" }} – {{ m.end_date|slice:"5:7" }}/{{ m.end_date|slice:"8:10" }}/{{ m.end_date|slice:":4" }}{% endif %}{% if m.period_days %}<span class="sep">·</span>{{ m.period_days }} {% if LC|slice:":2" == "fr" %}jours{% else %}days{% endif %}{% endif %}{% if m.compare_previous %}<span class="sep">·</span>{% if LC|slice:":2" == "fr" %}comparaison avec la période précédente{% else %}compared with previous period{% endif %}{% endif %}{% endif %}{% if generated_date %}<span class="sep">·</span>{% if LC|slice:":2" == "fr" %}Généré le {{ generated_date }}{% else %}Generated on {{ generated_date|slice:"3:5" }}/{{ generated_date|slice:":2" }}/{{ generated_date|slice:"6:10" }}{% endif %}{% endif %}{% endwith %}{% endblock %}
+
+{% block content %}
+{% get_current_language as LC %}{% with fr=LC|slice:":2" s=stats_data %}
+
+{# ============ Synthèse financière ============ #}
+{% if s.financial %}{% with f=s.financial %}
+<div class="section">
+    <h2 class="section-title">{% if fr == "fr" %}Synthèse financière{% else %}Financial summary{% endif %}</h2>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="label">{% if fr == "fr" %}Chiffre d'affaires{% else %}Revenue{% endif %}</div>
+            <div class="value small">{{ f.revenue|num }}</div>
+            {% if f.comparison %}<div class="subvalue">{% if f.comparison.revenue_change > 0 %}<span class="trend-up">▲ +{{ f.comparison.revenue_percent_change|pct }}</span>{% elif f.comparison.revenue_change < 0 %}<span class="trend-down">▼ {{ f.comparison.revenue_percent_change|pct }}</span>{% else %}<span class="trend-flat">=</span>{% endif %} {% if fr == "fr" %}vs période préc.{% else %}vs prev. period{% endif %}</div>{% endif %}
+        </div>
+        <div class="stat-card">
+            <div class="label">{% if fr == "fr" %}Dépenses (achats){% else %}Expenses (purchasing){% endif %}</div>
+            <div class="value small">{{ f.expenses|num }}</div>
+            {% if f.comparison %}<div class="subvalue">{% if f.comparison.expenses_change > 0 %}<span class="trend-down">▲ +{{ f.comparison.expenses_change|num }}</span>{% elif f.comparison.expenses_change < 0 %}<span class="trend-up">▼ {{ f.comparison.expenses_change|num }}</span>{% else %}<span class="trend-flat">=</span>{% endif %}</div>{% endif %}
+        </div>
+        <div class="stat-card{% if f.net_profit < 0 %} danger{% endif %}">
+            <div class="label">{% if fr == "fr" %}Résultat net{% else %}Net profit{% endif %}</div>
+            <div class="value small">{{ f.net_profit|num }}</div>
+            {% if f.comparison %}<div class="subvalue">{% if f.comparison.profit_change > 0 %}<span class="trend-up">▲ +{{ f.comparison.profit_percent_change|pct }}</span>{% elif f.comparison.profit_change < 0 %}<span class="trend-down">▼ {{ f.comparison.profit_percent_change|pct }}</span>{% else %}<span class="trend-flat">=</span>{% endif %} {% if fr == "fr" %}vs période préc.{% else %}vs prev. period{% endif %}</div>{% endif %}
+        </div>
+        <div class="stat-card">
+            <div class="label">{% if fr == "fr" %}Marge nette{% else %}Profit margin{% endif %}</div>
+            <div class="value small">{{ f.profit_margin|pct }}</div>
+            {% if f.pending_revenue %}<div class="subvalue">{% if fr == "fr" %}À encaisser :{% else %}To collect:{% endif %} {{ f.pending_revenue|num }}</div>{% endif %}
+        </div>
+    </div>
+    <div class="amount-note">{% if fr == "fr" %}Montants exprimés dans la devise par défaut de l'organisation.{% else %}Amounts in the organization's default currency.{% endif %}</div>
+</div>
+{% endwith %}{% endif %}
+
+{# ============ Ventes / Achats ============ #}
+{% if s.invoices or s.purchase_orders %}
+<div class="{% if s.invoices and s.purchase_orders %}two-cols{% else %}one-col{% endif %}">
+    <div class="col">
+    {% if s.invoices %}{% with inv=s.invoices %}
+    <div class="section">
+        <h2 class="section-title">{% trans "Invoices" %}</h2>
+        <table class="kv">
+            <tbody>
+                <tr><td>{% if fr == "fr" %}Factures (total){% else %}Invoices (all time){% endif %}</td><td class="text-right num">{{ inv.total|num }}</td></tr>
+                {% if inv.period %}
+                <tr><td>{% if fr == "fr" %}Émises sur la période{% else %}Issued in period{% endif %}</td><td class="text-right num">{{ inv.period.count|num }}{% if inv.comparison %} <span class="{% if inv.comparison.count_change > 0 %}trend-up{% elif inv.comparison.count_change < 0 %}trend-down{% else %}trend-flat{% endif %}">({% if inv.comparison.count_change > 0 %}+{% endif %}{{ inv.comparison.count_change }})</span>{% endif %}</td></tr>
+                <tr><td>{% if fr == "fr" %}Montant facturé{% else %}Amount invoiced{% endif %}</td><td class="text-right num"><strong>{{ inv.period.total_amount|num }}</strong></td></tr>
+                <tr><td>{% if fr == "fr" %}Montant encaissé{% else %}Amount collected{% endif %}</td><td class="text-right num">{{ inv.period.paid_amount|num }}</td></tr>
+                <tr><td>{% if fr == "fr" %}Reste à encaisser{% else %}Outstanding{% endif %}</td><td class="text-right num">{{ inv.period.pending_amount|num }}</td></tr>
+                <tr><td>{% if fr == "fr" %}Taux d'encaissement{% else %}Collection rate{% endif %}</td><td class="text-right num"><strong>{{ inv.period.payment_rate|pct }}</strong></td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+        {% if inv.by_status %}
+        <table>
+            <thead><tr><th>{% trans "Status" %}</th><th class="text-right" style="width: 30%;">{% if fr == "fr" %}Nombre{% else %}Count{% endif %}</th></tr></thead>
+            <tbody>
+                {% for st, n in inv.by_status.items %}
+                <tr>
+                    <td>{% if st == 'draft' %}<span class="badge info">{% if fr == "fr" %}Brouillon{% else %}Draft{% endif %}</span>{% elif st == 'sent' %}<span class="badge warning">{% if fr == "fr" %}Envoyée{% else %}Sent{% endif %}</span>{% elif st == 'paid' %}<span class="badge success">{% if fr == "fr" %}Payée{% else %}Paid{% endif %}</span>{% elif st == 'overdue' %}<span class="badge danger">{% if fr == "fr" %}En retard{% else %}Overdue{% endif %}</span>{% elif st == 'cancelled' %}<span class="badge danger">{% if fr == "fr" %}Annulée{% else %}Cancelled{% endif %}</span>{% else %}{{ st }}{% endif %}</td>
+                    <td class="text-right">{{ n|num }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+    </div>
+    {% endwith %}{% endif %}
+    </div>
+    <div class="col">
+    {% if s.purchase_orders %}{% with po=s.purchase_orders %}
+    <div class="section">
+        <h2 class="section-title">{% trans "Purchase Orders" %}</h2>
+        <table class="kv">
+            <tbody>
+                <tr><td>{% if fr == "fr" %}Bons de commande (total){% else %}Purchase orders (all time){% endif %}</td><td class="text-right num">{{ po.total|num }}</td></tr>
+                {% if po.period %}
+                <tr><td>{% if fr == "fr" %}Émis sur la période{% else %}Issued in period{% endif %}</td><td class="text-right num">{{ po.period.count|num }}{% if po.comparison %} <span class="trend-flat">({% if po.comparison.count_change > 0 %}+{% endif %}{{ po.comparison.count_change }})</span>{% endif %}</td></tr>
+                <tr><td>{% if fr == "fr" %}Montant engagé{% else %}Amount committed{% endif %}</td><td class="text-right num"><strong>{{ po.period.total_amount|num }}</strong></td></tr>
+                <tr><td>{% if fr == "fr" %}Montant moyen{% else %}Average amount{% endif %}</td><td class="text-right num">{{ po.period.average_amount|num }}</td></tr>
+                {% if po.comparison %}<tr><td>{% if fr == "fr" %}Évolution du montant{% else %}Amount change{% endif %}</td><td class="text-right num">{% if po.comparison.amount_change > 0 %}+{% endif %}{{ po.comparison.amount_percent_change|pct }}</td></tr>{% endif %}
+                {% endif %}
+            </tbody>
+        </table>
+        {% if po.by_status %}
+        <table>
+            <thead><tr><th>{% trans "Status" %}</th><th class="text-right" style="width: 30%;">{% if fr == "fr" %}Nombre{% else %}Count{% endif %}</th></tr></thead>
+            <tbody>
+                {% for st, n in po.by_status.items %}
+                <tr>
+                    <td>{% if st == 'draft' %}<span class="badge info">{% if fr == "fr" %}Brouillon{% else %}Draft{% endif %}</span>{% elif st == 'pending' %}<span class="badge warning">{% if fr == "fr" %}En attente{% else %}Pending{% endif %}</span>{% elif st == 'approved' %}<span class="badge success">{% if fr == "fr" %}Approuvé{% else %}Approved{% endif %}</span>{% elif st == 'sent' %}<span class="badge warning">{% if fr == "fr" %}Envoyé{% else %}Sent{% endif %}</span>{% elif st == 'received' %}<span class="badge success">{% if fr == "fr" %}Reçu{% else %}Received{% endif %}</span>{% elif st == 'cancelled' %}<span class="badge danger">{% if fr == "fr" %}Annulé{% else %}Cancelled{% endif %}</span>{% else %}{{ st }}{% endif %}</td>
+                    <td class="text-right">{{ n|num }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+    </div>
+    {% endwith %}{% endif %}
+    </div>
+</div>
+{% endif %}
+
+{# ============ Performance ============ #}
+{% if s.performance %}
+<div class="stats-grid cols-2">
+    <div class="stat-card plain">
+        <div class="label">{% if fr == "fr" %}Délai moyen de paiement{% else %}Average payment delay{% endif %}</div>
+        <div class="value small">{% if s.performance.avg_payment_delay_days is not None %}{{ s.performance.avg_payment_delay_days|num:1 }} {% if fr == "fr" %}jours{% else %}days{% endif %}{% else %}—{% endif %}</div>
+    </div>
+    <div class="stat-card plain">
+        <div class="label">{% if fr == "fr" %}Taux de conversion des factures{% else %}Invoice conversion rate{% endif %}</div>
+        <div class="value small">{% if s.performance.invoice_conversion_rate is not None %}{{ s.performance.invoice_conversion_rate|pct }}{% else %}—{% endif %}</div>
+    </div>
+</div>
+{% endif %}
+
+{# ============ Alertes ============ #}
+{% if s.alerts %}
+<div class="section">
+    <h2 class="section-title">{% trans "Alerts" %}</h2>
+    {% for a in s.alerts %}
+    <div class="note {% if a.type == 'error' %}danger{% elif a.type == 'warning' %}warning{% else %}info{% endif %}"><div class="note-title">{{ a.message }}</div></div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{# ============ Clients ============ #}
+{% if s.clients %}{% with c=s.clients %}
+<div class="section">
+    <h2 class="section-title">{% if fr == "fr" %}Clients{% else %}Clients{% endif %}</h2>
+    <div class="stats-grid">
+        <div class="stat-card plain"><div class="label">{% if fr == "fr" %}Clients{% else %}Clients{% endif %}</div><div class="value small">{{ c.total|num }}</div></div>
+        <div class="stat-card plain"><div class="label">{% if fr == "fr" %}Actifs{% else %}Active{% endif %}</div><div class="value small">{{ c.active|num }}</div></div>
+        <div class="stat-card plain"><div class="label">{% if fr == "fr" %}Nouveaux (période){% else %}New (period){% endif %}</div><div class="value small">{{ c.new_in_period|num }}</div>{% if c.comparison %}<div class="subvalue">{% if fr == "fr" %}préc. :{% else %}prev.:{% endif %} {{ c.comparison.previous_new|num }}</div>{% endif %}</div>
+        <div class="stat-card plain"><div class="label">{% if fr == "fr" %}Avec CA (période){% else %}With revenue (period){% endif %}</div><div class="value small">{{ c.active_with_revenue|num }}</div></div>
+    </div>
+    {% if c.top_clients %}
+    <table>
+        <thead><tr><th style="width: 5%;">#</th><th>{% if fr == "fr" %}Meilleurs clients{% else %}Top clients{% endif %}</th><th class="text-right" style="width: 16%;">{% trans "Invoices" %}</th><th class="text-right" style="width: 24%;">{% if fr == "fr" %}Chiffre d'affaires{% else %}Revenue{% endif %}</th></tr></thead>
+        <tbody>
+            {% for t in c.top_clients %}
+            <tr><td class="num">{{ forloop.counter }}</td><td><strong>{{ t.name }}</strong></td><td class="text-right">{{ t.total_invoices|num }}</td><td class="text-right">{{ t.total_revenue|num }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+</div>
+{% endwith %}{% endif %}
+
+{# ============ Fournisseurs ============ #}
+{% if s.suppliers %}{% with sp=s.suppliers %}
+<div class="section">
+    <h2 class="section-title">{% trans "Suppliers" %}</h2>
+    <div class="stats-grid">
+        <div class="stat-card plain"><div class="label">{% trans "Suppliers" %}</div><div class="value small">{{ sp.total|num }}</div></div>
+        <div class="stat-card plain"><div class="label">{% if fr == "fr" %}Actifs{% else %}Active{% endif %}</div><div class="value small">{{ sp.active|num }}</div></div>
+        <div class="stat-card plain"><div class="label">{% if fr == "fr" %}Inactifs{% else %}Inactive{% endif %}</div><div class="value small">{{ sp.inactive|num }}</div></div>
+        <div class="stat-card plain"><div class="label">{% if fr == "fr" %}Nouveaux (période){% else %}New (period){% endif %}</div><div class="value small">{{ sp.new_in_period|num }}</div></div>
+    </div>
+    {% if sp.by_rating %}
+    <table>
+        <thead><tr><th>{% if fr == "fr" %}Évaluation{% else %}Rating{% endif %}</th><th class="text-right" style="width: 18%;">{% if fr == "fr" %}Fournisseurs{% else %}Suppliers{% endif %}</th></tr></thead>
+        <tbody>
+            {% if sp.by_rating.5_stars is not None %}<tr><td>5 / 5</td><td class="text-right">{{ sp.by_rating.5_stars|num }}</td></tr>{% endif %}
+            {% if sp.by_rating.4_stars is not None %}<tr><td>4 / 5</td><td class="text-right">{{ sp.by_rating.4_stars|num }}</td></tr>{% endif %}
+            {% if sp.by_rating.3_stars is not None %}<tr><td>3 / 5</td><td class="text-right">{{ sp.by_rating.3_stars|num }}</td></tr>{% endif %}
+            {% if sp.by_rating.below_3 is not None %}<tr><td>{% if fr == "fr" %}Moins de 3 / 5{% else %}Below 3 / 5{% endif %}</td><td class="text-right">{{ sp.by_rating.below_3|num }}</td></tr>{% endif %}
+            {% if sp.by_rating.no_rating is not None %}<tr><td>{% if fr == "fr" %}Non évalués{% else %}Not rated{% endif %}</td><td class="text-right">{{ sp.by_rating.no_rating|num }}</td></tr>{% endif %}
+        </tbody>
+    </table>
+    {% endif %}
+    {% if sp.top_suppliers %}
+    <table>
+        <thead><tr><th style="width: 5%;">#</th><th>{% if fr == "fr" %}Principaux fournisseurs{% else %}Top suppliers{% endif %}</th><th class="text-right" style="width: 16%;">{% if fr == "fr" %}Commandes{% else %}Orders{% endif %}</th><th class="text-right" style="width: 24%;">{% if fr == "fr" %}Montant{% else %}Amount{% endif %}</th></tr></thead>
+        <tbody>
+            {% for t in sp.top_suppliers %}
+            <tr><td class="num">{{ forloop.counter }}</td><td><strong>{{ t.name }}</strong></td><td class="text-right">{{ t.total_orders|num }}</td><td class="text-right">{{ t.total_amount|num }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+</div>
+{% endwith %}{% endif %}
+
+{# ============ Produits ============ #}
+{% if s.products %}{% with p=s.products %}
+<div class="section">
+    <h2 class="section-title">{% if fr == "fr" %}Produits et services{% else %}Products & services{% endif %}</h2>
+    <div class="stats-grid">
+        <div class="stat-card plain"><div class="label">{% if fr == "fr" %}Catalogue{% else %}Catalogue{% endif %}</div><div class="value small">{{ p.total|num }}</div>{% if p.by_type %}<div class="subvalue">{{ p.by_type.physical|num }} {% if fr == "fr" %}physiques{% else %}physical{% endif %} · {{ p.by_type.service|num }} services</div>{% endif %}</div>
+        <div class="stat-card plain"><div class="label">{% if fr == "fr" %}Valeur du stock{% else %}Stock value{% endif %}</div><div class="value small">{{ p.stock.total_value|num }}</div></div>
+        <div class="stat-card plain{% if p.stock.low_stock %} danger{% endif %}"><div class="label">{% if fr == "fr" %}Stock faible{% else %}Low stock{% endif %}</div><div class="value small">{{ p.stock.low_stock|num }}</div></div>
+        <div class="stat-card plain{% if p.stock.out_of_stock %} danger{% endif %}"><div class="label">{% if fr == "fr" %}Ruptures{% else %}Out of stock{% endif %}</div><div class="value small">{{ p.stock.out_of_stock|num }}</div></div>
+    </div>
+    {% if p.top_products %}
+    <table>
+        <thead><tr><th style="width: 5%;">#</th><th>{% if fr == "fr" %}Produits les plus vendus{% else %}Best-selling products{% endif %}</th><th class="text-right" style="width: 16%;">{% if fr == "fr" %}Qté vendue{% else %}Qty sold{% endif %}</th><th class="text-right" style="width: 24%;">{% if fr == "fr" %}Chiffre d'affaires{% else %}Revenue{% endif %}</th></tr></thead>
+        <tbody>
+            {% for t in p.top_products %}
+            <tr><td class="num">{{ forloop.counter }}</td><td>{{ t.name }}</td><td class="text-right">{{ t.quantity_sold|num }}</td><td class="text-right">{{ t.revenue|num }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+</div>
+{% endwith %}{% endif %}
+
+{# ============ Activité récente ============ #}
+{% if s.recent_activity %}
+<div class="section">
+    <h2 class="section-title">{% if fr == "fr" %}Activité récente{% else %}Recent activity{% endif %}</h2>
+    <table>
+        <thead><tr><th style="width: 16%;">{% if fr == "fr" %}Date{% else %}Date{% endif %}</th><th style="width: 14%;">{% if fr == "fr" %}Type{% else %}Type{% endif %}</th><th>{% if fr == "fr" %}Description{% else %}Description{% endif %}</th></tr></thead>
+        <tbody>
+            {% for a in s.recent_activity %}
+            <tr>
+                <td class="num">{% if a.date %}{{ a.date|date:_("m/d/Y")|default:a.date }}{% else %}—{% endif %}</td>
+                <td><span class="badge info activity-type">{% if a.type == 'invoice' %}{% if fr == "fr" %}Facture{% else %}Invoice{% endif %}{% elif a.type == 'order' %}{% if fr == "fr" %}Commande{% else %}Order{% endif %}{% elif a.type == 'client' %}Client{% else %}{{ a.type }}{% endif %}</span></td>
+                <td>{{ a.description }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% endwith %}
+{% endblock %}
+
+{% block page_footer %}
+{% get_current_language as LC %}
+<div class="footer">
+    <div class="footer-info">
+        <strong>Procura</strong>{% if user_name %} · {% if LC|slice:":2" == "fr" %}Rapport édité pour {{ user_name }}{% else %}Report issued for {{ user_name }}{% endif %}{% endif %}
+        <div class="footer-meta">{% if current_datetime %}{% if LC|slice:":2" == "fr" %}Données arrêtées le {{ current_datetime }}.{% else %}Data as of {{ current_datetime|slice:"3:5" }}/{{ current_datetime|slice:":2" }}/{{ current_datetime|slice:"6:10" }} {{ current_datetime|slice:"-5:" }}.{% endif %}{% endif %} {% if LC|slice:":2" == "fr" %}Document confidentiel à usage interne.{% else %}Confidential — internal use only.{% endif %}</div>
+    </div>
+</div>
+{% endblock %}

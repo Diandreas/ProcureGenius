@@ -1,0 +1,83 @@
+<style>
+    /* ------------------------------------------------------------------
+       Documents de contrat (contrat, devis, reçu, contrat de paiement).
+       Complète base_report.html : mise en page par tables (WeasyPrint),
+       accent bleu marine du gabarit des rapports, texte foncé lisible en N&B.
+       ------------------------------------------------------------------ */
+    .cd-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .cd-status { margin-left: 6px; vertical-align: 1px; }
+
+    /* Parties */
+    .cd-parties { display: table; width: 100%; table-layout: fixed; margin: 0 0 14px 0; page-break-inside: avoid; }
+    .cd-party { display: table-cell; width: 50%; vertical-align: top; padding-right: 8px; }
+    .cd-party + .cd-party { padding-right: 0; padding-left: 8px; }
+    .cd-party-box { border: 0.75pt solid #d3d9e2; border-radius: 3px; padding: 9px 12px 10px 12px; min-height: 84px; }
+    .cd-party-label { font-size: 7pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.07em; color: #1f3a5f;
+                      padding-bottom: 4px; margin-bottom: 6px; border-bottom: 0.5pt solid #e1e6ed; }
+    .cd-party-name { font-size: 10.2pt; font-weight: bold; color: #111827; line-height: 1.3; }
+    .cd-party-meta { font-size: 8.4pt; color: #374151; line-height: 1.55; margin-top: 2px; }
+    .cd-party-meta .lbl { color: #4b5563; font-weight: bold; }
+
+    /* Bande d'informations clés */
+    .cd-meta { display: table; width: 100%; table-layout: fixed; margin: 0 0 16px 0; background: #f4f6f9;
+               border-top: 1.2pt solid #1f3a5f; border-bottom: 0.6pt solid #c9d1dc; page-break-inside: avoid; }
+    .cd-meta-cell { display: table-cell; vertical-align: top; padding: 6px 10px 7px 10px; border-right: 0.5pt solid #dde3ea; }
+    .cd-meta-cell:last-child { border-right: none; }
+    .cd-meta-k { font-size: 6.6pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.06em; color: #4b5563; }
+    .cd-meta-v { font-size: 9pt; font-weight: bold; color: #111827; margin-top: 2px; line-height: 1.3; }
+
+    /* Texte courant */
+    .cd-lead { font-size: 9.2pt; line-height: 1.6; color: #1a2230; margin: 0 0 10px 0; }
+    .cd-rich { font-size: 9pt; line-height: 1.6; color: #1a2230; text-align: justify; }
+    .cd-rich p { margin: 0 0 7px 0; }
+    .cd-rich ul, .cd-rich ol { margin: 0 0 7px 0; padding-left: 18px; }
+    .cd-rich li { margin-bottom: 3px; }
+    .cd-rich h1, .cd-rich h2, .cd-rich h3, .cd-rich h4 { font-size: 10pt; color: #1f3a5f; margin: 10px 0 5px 0; page-break-after: avoid; }
+    .cd-rich table { width: 100%; }
+
+    /* Titres d'articles / de sections */
+    .cd-h2 { font-size: 10.2pt; font-weight: bold; color: #1f3a5f; text-transform: uppercase; letter-spacing: 0.02em;
+             margin: 16px 0 7px 0; padding: 0 0 4px 0; border-bottom: 0.75pt solid #c9d1dc;
+             page-break-after: avoid; break-after: avoid; }
+    .cd-h2 .no { display: inline-block; min-width: 18px; }
+
+    /* Tableau des lignes */
+    table.cd-items { margin-bottom: 0; }
+    table.cd-items th.idx, table.cd-items td.idx { width: 26px; text-align: center; color: #4b5563; }
+    table.cd-items td { font-size: 8.6pt; }
+
+    /* Totaux + montant en lettres */
+    .cd-totals { display: table; width: 100%; table-layout: fixed; margin-top: 10px; page-break-inside: avoid; break-inside: avoid; }
+    .cd-totals-side { display: table-cell; width: 55%; vertical-align: top; padding-right: 18px; }
+    .cd-totals-box { display: table-cell; width: 45%; vertical-align: top; }
+    .cd-total-row { display: table; width: 100%; border-collapse: collapse; }
+    .cd-total-row .k, .cd-total-row .v { display: table-cell; padding: 4px 9px; font-size: 8.8pt; }
+    .cd-total-row .v { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .cd-total-row.grand .k, .cd-total-row.grand .v { background: #1f3a5f; color: #ffffff; font-weight: bold; font-size: 10.3pt; padding: 7px 9px; }
+    .cd-words { border-left: 2.5pt solid #1f3a5f; background: #f4f6f9; padding: 7px 10px; page-break-inside: avoid; }
+    .cd-words-k { font-size: 7.8pt; color: #374151; }
+    .cd-words-v { font-size: 9pt; font-weight: bold; color: #111827; margin-top: 2px; }
+
+    /* Encadrés */
+    .cd-box { border: 0.75pt solid #d3d9e2; border-left: 2.5pt solid #1f3a5f; border-radius: 3px; background: #f6f8fb;
+              padding: 9px 12px; margin: 10px 0 12px 0; page-break-inside: avoid; }
+    .cd-box-title { font-size: 7pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.07em; color: #1f3a5f; margin-bottom: 4px; }
+
+    /* Signatures */
+    .cd-sign-intro { font-size: 8.6pt; color: #374151; font-style: italic; line-height: 1.55; margin: 0 0 10px 0; }
+    .cd-signs { display: table; width: 100%; table-layout: fixed; margin-top: 6px; page-break-inside: avoid; break-inside: avoid; }
+    .cd-sign { display: table-cell; width: 50%; vertical-align: top; padding-right: 10px; }
+    .cd-sign + .cd-sign { padding-right: 0; padding-left: 10px; }
+    .cd-sign.single { width: 50%; }
+    .cd-sign-spacer { display: table-cell; width: 50%; }
+    .cd-sign-card { border: 0.75pt solid #c9d1dc; border-radius: 3px; padding: 9px 12px 8px 12px; }
+    .cd-sign-role { font-size: 7pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.07em; color: #1f3a5f;
+                    padding-bottom: 4px; margin-bottom: 6px; border-bottom: 0.5pt solid #e1e6ed; }
+    .cd-sign-org { font-size: 9.2pt; font-weight: bold; color: #111827; margin-bottom: 5px; }
+    .cd-sign-line { font-size: 8.4pt; color: #374151; padding: 3px 0 2px 0; border-bottom: 0.5pt dotted #9aa4b2; min-height: 17px; }
+    .cd-sign-line .val { color: #111827; font-weight: bold; }
+    .cd-sign-space { height: 62px; }
+    .cd-sign-mention { font-size: 7.6pt; color: #374151; font-style: italic; text-align: center; border-top: 0.75pt solid #9aa4b2; padding-top: 3px; }
+    .cd-signed { display: inline-block; font-size: 6.6pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.05em;
+                 color: #166443; border: 0.75pt solid #6fb08f; background: #f0f8f3; border-radius: 3px; padding: 0 5px; margin-left: 4px; }
+</style>

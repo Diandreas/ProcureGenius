@@ -118,6 +118,14 @@
             </tr>
             {% endfor %}
         </tbody>
+        <tfoot>
+            <tr>
+                <td>{% trans "Total" %}</td>
+                <td class="text-right">{{ total_count|num }}</td>
+                <td class="text-right">{{ total_amount|money:organization.currency }}</td>
+                <td class="text-right">{{ 100|pct }}</td>
+            </tr>
+        </tfoot>
     </table>
 </div>
 {% endif %}
@@ -156,6 +164,14 @@
             </tr>
             {% endfor %}
         </tbody>
+        {% if purchase_orders %}
+        <tfoot>
+            <tr>
+                <td colspan="4">{% trans "Total" %}</td>
+                <td class="text-right">{{ total_amount|money:organization.currency }}</td>
+            </tr>
+        </tfoot>
+        {% endif %}
     </table>
 </div>
 

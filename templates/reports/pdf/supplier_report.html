@@ -85,6 +85,13 @@
             </tr>
             {% endfor %}
         </tbody>
+        <tfoot>
+            <tr>
+                <td>{% trans "Total" %}</td>
+                <td class="text-right">{{ total_orders|num }}</td>
+                <td class="text-right">{{ total_spent|money:organization.currency }}</td>
+            </tr>
+        </tfoot>
     </table>
 </div>
 {% endif %}

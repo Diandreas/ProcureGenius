@@ -6,230 +6,74 @@
 
 {% block report_title %}{{ contract.title|upper }}{% endblock %}
 {% block report_subtitle %}
-    {{ contract.get_contract_type_display }}
+    {{ contract.get_contract_type_display }}{% if contract.get_status_display %} <span class="badge {% if contract.status == 'active' or contract.status == 'approved' or contract.status == 'renewed' %}success{% elif contract.status == 'expired' or contract.status == 'terminated' %}danger{% elif contract.status == 'expiring_soon' or contract.status == 'pending_review' or contract.status == 'pending_approval' %}warning{% else %}info{% endif %} cd-status">{{ contract.get_status_display }}</span>{% endif %}
     <br>
     {% blocktrans with number=contract.contract_number %}Ref.: {{ number }}{% endblocktrans %}<span class="sep">·</span>{% blocktrans with date=contract.created_at|date:"DATE_FORMAT" %}Date: {{ date }}{% endblocktrans %}
 {% endblock %}
 
 {% block extra_styles %}
+{% include "reports/pdf/_contract_styles.html" %}
 <style>
     .contract-notice {
         text-align: center;
-        font-size: 8.5pt;
-        color: #5b6573;
+        font-size: 8.4pt;
+        color: #374151;
         font-style: italic;
-        margin-bottom: 18px;
-        padding: 8px 16px;
-        border-top: 0.75pt solid #d5dbe3;
-        border-bottom: 0.75pt solid #d5dbe3;
+        margin: 0 0 14px 0;
+        padding: 6px 16px;
+        border-top: 0.6pt solid #c9d1dc;
+        border-bottom: 0.6pt solid #c9d1dc;
     }
 
-    .contract-parties {
-        margin-bottom: 30px;
-    }
-
-    .contract-parties-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 15px;
-        margin-bottom: 15px;
-    }
-
-    .party-box {
-        background: #ffffff;
-        padding: 10px 12px;
-        border-radius: 4px;
-        border: 1px solid #e3e7ee;
-        font-size: 9pt;
-        line-height: 1.6;
-    }
-
-
-
-    .party-box h4 {
-        font-size: 7pt;
+    .between {
+        font-size: 7.4pt;
+        font-weight: bold;
         text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: #6b7685;
-        margin-bottom: 8px;
-        font-weight: 700;
+        letter-spacing: 0.1em;
+        color: #4b5563;
+        margin: 0 0 6px 0;
     }
 
+    table.contract-summary-table { margin: 0 0 6px 0; font-size: 8.8pt; page-break-inside: avoid; }
+    table.contract-summary-table td { padding: 5px 10px; border-bottom: 0.5pt solid #e1e6ed; vertical-align: top; }
+    table.contract-summary-table tbody tr:nth-child(even) td { background: transparent; }
+    table.contract-summary-table td.k { width: 32%; color: #374151; background: #f4f6f9; font-weight: bold; font-size: 8pt; }
+    table.contract-summary-table td.v { color: #111827; }
+    table.contract-summary-table .words { display: block; font-size: 7.8pt; color: #374151; font-style: italic; margin-top: 1px; }
 
+    /* Articles */
+    .contract-article { margin-bottom: 4px; }
+    .contract-article h2 { margin-top: 14px; }
+    .contract-article-body { orphans: 3; widows: 3; }
 
-    .party-box .party-name {
-        font-weight: 700;
-        font-size: 10pt;
-        color: #0f172a;
-        margin-bottom: 4px;
-    }
-
-    .party-box .party-detail {
-        color: #475569;
-    }
-
-    .contract-summary-table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-bottom: 25px;
-        font-size: 9pt;
-    }
-
-    .contract-summary-table td {
-        padding: 5px 10px;
-        border-bottom: 0.5pt solid #e8ebf0;
-    }
-
-    .contract-summary-table td:first-child {
-        font-weight: 400;
-        color: #6b7685;
-        width: 35%;
-        background: #f3f5f8;
-    }
-
-    .contract-summary-table td:last-child {
-        color: #1f2733;
-    }
-
-    /* Sections / Articles */
-    .contract-article {
-        margin-bottom: 20px;
-        page-break-inside: avoid;
-    }
-
-    .contract-article h2 {
-        font-size: 11pt;
-        font-weight: 600;
-        color: #1f2733;
-        margin-bottom: 10px;
-        padding-bottom: 5px;
-        border-bottom: 0.75pt solid #d5dbe3;
-            }
-
-    .contract-article-body {
-        font-size: 9pt;
-        line-height: 1.6;
-        color: #1f2733;
-        text-align: justify;
-    }
-
-    .contract-article-body p {
-        margin-bottom: 8px;
-    }
-
-    .contract-article-body ul,
-    .contract-article-body ol {
-        padding-left: 20px;
-        margin-bottom: 8px;
-    }
-
-    .contract-article-body li {
-        margin-bottom: 4px;
-    }
-
-    .contract-article-body strong {
-        color: #0f172a;
+    /* Ancien contenu (corps monolithique) */
+    .contract-body-legacy { margin-top: 8px; }
+    .contract-body-legacy h2 {
+        font-size: 10.2pt; font-weight: bold; color: #1f3a5f; text-transform: uppercase;
+        margin: 14px 0 7px 0; padding-bottom: 4px; border-bottom: 0.75pt solid #c9d1dc; page-break-after: avoid;
     }
 
     /* Signatures */
-    .signatures-section {
-        margin-top: 50px;
-        page-break-inside: avoid;
-    }
-
-    .signatures-section h2 {
-        font-size: 11pt;
-        font-weight: 600;
-        color: #1f2733;
-        margin-bottom: 10px;
-        padding-bottom: 5px;
-        border-bottom: 0.75pt solid #d5dbe3;
-        text-transform: uppercase;
-    }
-
-    .signatures-intro {
-        font-size: 9pt;
-        color: #475569;
-        line-height: 1.6;
-        margin-bottom: 20px;
-        font-style: italic;
-    }
-
-    .signatures-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 30px;
-        margin-top: 20px;
-    }
-
-    .signature-block {
-        border: 1px solid #e3e7ee;
-        border-radius: 4px;
-        padding: 14px 16px;
-    }
-
-    .signature-block h4 {
-        font-size: 7pt;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: #6b7685;
-        margin-bottom: 12px;
-        font-weight: 700;
-    }
-
-    .signature-block .sig-line {
-        font-size: 9pt;
-        color: #475569;
-        margin-bottom: 8px;
-    }
-
-    .signature-block .sig-space {
-        height: 60px;
-        margin-top: 15px;
-    }
-
-    .signature-block .sig-underline {
-        border-bottom: 1px solid #94a3b8;
-        padding-bottom: 3px;
-        margin-bottom: 8px;
-        min-height: 18px;
-        font-size: 9pt;
-        color: #1e293b;
-        font-weight: 500;
-    }
-
-    /* Ancien contenu (fallback si pas de sections) */
-    .contract-body-legacy {
-        font-size: 9pt;
-        line-height: 1.6;
-        color: #1f2733;
-        text-align: justify;
-    }
-
-    .contract-body-legacy h2 {
-        font-size: 11pt;
-        font-weight: 600;
-        color: #1f2733;
-        margin-top: 20px;
-        margin-bottom: 10px;
-        padding-bottom: 5px;
-        border-bottom: 0.75pt solid #d5dbe3;
-    }
+    .signatures-section { margin-top: 22px; page-break-inside: avoid; break-inside: avoid; }
+    .signatures-place { font-size: 8.8pt; color: #111827; margin: 0 0 8px 0; }
 
     /* Pied de contrat */
     .contract-footer-notice {
-        margin-top: 30px;
+        margin-top: 16px;
         text-align: center;
-        font-size: 8pt;
-        color: #94a3b8;
+        font-size: 7.8pt;
+        color: #374151;
         font-style: italic;
-        border-top: 1px solid #e2e8f0;
-        padding-top: 10px;
+        border-top: 0.6pt solid #c9d1dc;
+        padding-top: 7px;
+        page-break-inside: avoid;
     }
+    .contract-footer-notice .sep { color: #8b95a3; padding: 0 5px; }
 </style>
 {% endblock %}
 
 {% block content %}
+{% get_current_language as LC %}
 {# Translators: PHP-style date format used for numeric dates in PDF reports (fr: d/m/Y, de: d.m.Y) #}
 {% trans "m/d/Y" as date_fmt %}
 {# Notice intégralité #}
@@ -237,67 +81,75 @@
     {% trans "This contract constitutes the entire agreement between the parties. Any amendment must be made by way of a written addendum signed by both parties." %}
 </div>
 
+{# Parties contractantes #}
+<div class="between">{% if LC|slice:':2' == 'fr' %}Entre les soussignés{% else %}Between the undersigned{% endif %}</div>
+<div class="cd-parties">
+    <div class="cd-party">{% trans "Our Organization" as lbl %}{% include "reports/pdf/_contract_party.html" with side='org' label=lbl %}</div>
+    <div class="cd-party">{% trans "Counterparty" as lbl %}{% include "reports/pdf/_contract_party.html" with side='counterpart' label=lbl %}</div>
+</div>
+
 {# Tableau récapitulatif #}
 <table class="contract-summary-table">
+    <tbody>
     <tr>
-        <td>{% trans "Our Organization" %}</td>
-        <td>{% if organization %}{{ organization.name }}{% else %}—{% endif %}</td>
-    </tr>
-    <tr>
-        <td>{% trans "Counterparty" %}</td>
-        <td>{{ contract.counterpart_display }}</td>
-    </tr>
-    <tr>
-        <td>{% trans "Type" %}</td>
-        <td>{{ contract.get_contract_type_display }}</td>
+        <td class="k">{% trans "Type" %}</td>
+        <td class="v">{{ contract.get_contract_type_display }}</td>
     </tr>
     {% if contract.start_date %}
     <tr>
-        <td>{% trans "Start Date" %}</td>
-        <td>{{ contract.start_date|date:date_fmt }}</td>
+        <td class="k">{% trans "Start Date" %}</td>
+        <td class="v">{{ contract.start_date|date:date_fmt }}</td>
     </tr>
     {% endif %}
     {% if contract.end_date %}
     <tr>
-        <td>{% trans "End Date" %}</td>
-        <td>{{ contract.end_date|date:date_fmt }}</td>
+        <td class="k">{% trans "End Date" %}</td>
+        <td class="v">{{ contract.end_date|date:date_fmt }}</td>
+    </tr>
+    {% endif %}
+    {% if contract.auto_renewal %}
+    <tr>
+        <td class="k">{% if LC|slice:':2' == 'fr' %}Reconduction{% else %}Renewal{% endif %}</td>
+        <td class="v">{% if LC|slice:':2' == 'fr' %}Tacite reconduction{% if contract.renewal_notice_days %} — préavis de {{ contract.renewal_notice_days }} jours{% endif %}{% else %}Automatic renewal{% if contract.renewal_notice_days %} — {{ contract.renewal_notice_days }} days' notice{% endif %}{% endif %}</td>
     </tr>
     {% endif %}
     {% if contract.total_value %}
     <tr>
-        <td>{% trans "Total Amount" %}</td>
-        <td><strong>{{ contract.total_value|money:contract.currency }}</strong></td>
+        <td class="k">{% trans "Total Amount" %}</td>
+        <td class="v"><strong class="cd-num">{{ contract.total_value|money:contract.currency }}</strong>
+            <span class="words">{% if LC|slice:':2' == 'fr' %}Soit :{% else %}i.e.{% endif %} {{ contract.total_value|amount_in_words:contract.currency }}</span></td>
     </tr>
     {% endif %}
     {% if contract.payment_terms %}
     <tr>
-        <td>{% trans "Payment Terms" %}</td>
-        <td>{{ contract.payment_terms }}</td>
+        <td class="k">{% trans "Payment Terms" %}</td>
+        <td class="v">{{ contract.payment_terms }}</td>
     </tr>
     {% endif %}
+    </tbody>
 </table>
 
 {# Sections du contrat (nouveau système) #}
 {% if contract.sections.exists %}
     {% for section in contract.sections.all %}
     <div class="contract-article">
-        <h2>{{ section.title }}</h2>
-        <div class="contract-article-body">
+        <h2 class="cd-h2">{{ section.title }}</h2>
+        <div class="contract-article-body cd-rich">
             {{ section.content|safe }}
         </div>
     </div>
     {% endfor %}
 {% elif contract.contract_body %}
-    {# Fallback : ancien système monolithique #}
-    <div class="contract-body-legacy">
-        {{ contract.contract_body|safe }}
+    {# Fallback : ancien système monolithique (HTML, ou texte brut avec retours à la ligne) #}
+    <div class="contract-body-legacy cd-rich">
+        {% if "<" in contract.contract_body %}{{ contract.contract_body|safe }}{% else %}{{ contract.contract_body|linebreaks }}{% endif %}
     </div>
 {% else %}
     {# Fallback minimal #}
     {% if contract.description %}
     <div class="contract-article">
-        <h2>{% trans "Purpose of the Contract" %}</h2>
-        <div class="contract-article-body">
+        <h2 class="cd-h2">{% trans "Purpose of the Contract" %}</h2>
+        <div class="contract-article-body cd-rich">
             <p>{{ contract.description|linebreaksbr }}</p>
         </div>
     </div>
@@ -305,8 +157,8 @@
 
     {% if contract.terms_and_conditions %}
     <div class="contract-article">
-        <h2>{% trans "Terms and Conditions" %}</h2>
-        <div class="contract-article-body">
+        <h2 class="cd-h2">{% trans "Terms and Conditions" %}</h2>
+        <div class="contract-article-body cd-rich">
             {{ contract.terms_and_conditions|safe }}
         </div>
     </div>
@@ -316,18 +168,20 @@
 {# Articles/Produits liés #}
 {% if contract.items.exists %}
 <div class="contract-article">
-    <h2>{% trans "Contracted Items and Services" %}</h2>
-    <table>
+    <h2 class="cd-h2">{% trans "Contracted Items and Services" %}</h2>
+    <table class="cd-items">
         <thead>
             <tr>
+                <th class="idx">#</th>
                 <th>{% trans "Product / Service" %}</th>
-                <th class="text-right">{% trans "Contract Price" %}</th>
-                <th class="text-right">{% trans "Min. Quantity" %}</th>
+                <th class="text-right" style="width: 22%;">{% trans "Contract Price" %}</th>
+                <th class="text-right" style="width: 16%;">{% trans "Min. Quantity" %}</th>
             </tr>
         </thead>
         <tbody>
             {% for item in contract.items.all %}
             <tr>
+                <td class="idx">{{ forloop.counter }}</td>
                 <td>{{ item.product.name }}</td>
                 <td class="text-right">{{ item.contracted_price|money:contract.currency }}</td>
                 <td class="text-right">{{ item.min_quantity|num }}</td>
@@ -341,8 +195,8 @@
 {# Contenu généré supplémentaire #}
 {% if generated_content %}
 <div class="contract-article">
-    <h2>{% trans "Additional Provisions" %}</h2>
-    <div class="contract-article-body">
+    <h2 class="cd-h2">{% trans "Additional Provisions" %}</h2>
+    <div class="contract-article-body cd-rich">
         {{ generated_content|safe }}
     </div>
 </div>
@@ -350,40 +204,44 @@
 
 {# Bloc de signatures — toujours affiché #}
 <div class="signatures-section">
-    <div class="signatures-intro">
+    <h2 class="cd-h2">{% if LC|slice:':2' == 'fr' %}Signatures des parties{% else %}Signatures of the parties{% endif %}</h2>
+    <div class="cd-sign-intro">
         {% blocktrans trimmed %}
         The undersigned declare that they have read, understood and accepted all the terms and conditions of this contract.
         Done in two (2) original copies.
         {% endblocktrans %}
     </div>
-    <div class="signatures-grid">
-        <div class="signature-block">
-            <h4>{% trans "For the Organization" %}</h4>
-            <div class="sig-line">
-                <strong>{% if organization %}{{ organization.name }}{% else %}________________{% endif %}</strong>
+    <div class="signatures-place">{% if LC|slice:':2' == 'fr' %}Fait à ______________________________, le ____ / ____ / ________{% else %}Signed at ______________________________, on ____ / ____ / ________{% endif %}</div>
+    <div class="cd-signs">
+        <div class="cd-sign">
+            <div class="cd-sign-card">
+                <div class="cd-sign-role">{% trans "For the Organization" %}{% if contract.signed_by_us %}<span class="cd-signed">{% if LC|slice:':2' == 'fr' %}Signé{% else %}Signed{% endif %}</span>{% endif %}</div>
+                <div class="cd-sign-org">{% if organization %}{{ organization.name }}{% else %}________________{% endif %}</div>
+                {% if organization.address %}
+                <div style="font-size: 7.8pt; color: #374151; margin: -3px 0 4px 0;">{{ organization.address|striptags|truncatewords:12 }}</div>
+                {% endif %}
+                <div class="cd-sign-line">{% trans "Full name:" %} {% if contract.signed_by_us_name %}<span class="val">{{ contract.signed_by_us_name }}</span>{% endif %}</div>
+                <div class="cd-sign-line">{% trans "Position:" %}</div>
+                <div class="cd-sign-line">{% trans "Date:" %} {% if contract.signed_by_us_at %}<span class="val">{{ contract.signed_by_us_at|date:date_fmt }}</span>{% endif %}</div>
+                <div class="cd-sign-space"></div>
+                <div class="cd-sign-mention">{% if LC|slice:':2' == 'fr' %}« {% trans "Read and approved" %} »{% else %}“{% trans "Read and approved" %}”{% endif %} — {% trans "Signature and Stamp" %}</div>
             </div>
-            {% if organization.address %}
-            <div class="sig-line">{{ organization.address|striptags|truncatewords:12 }}</div>
-            {% endif %}
-            <div class="sig-underline">{% trans "Full name:" %} {% if contract.signed_by_us_name %}{{ contract.signed_by_us_name }}{% endif %}</div>
-            <div class="sig-underline">{% trans "Position:" %} ___________________________</div>
-            <div class="sig-underline">{% trans "Date:" %} {% if contract.signed_by_us_at %}{{ contract.signed_by_us_at|date:date_fmt }}{% endif %}</div>
-            <div class="sig-space"></div>
-            <div style="font-size: 8pt; font-style: italic; color: #94a3b8; text-align: center;">{% trans "Signature and Stamp" %}</div>
         </div>
-        <div class="signature-block">
-            <h4>{% trans "For the Counterparty" %}</h4>
-            <div class="sig-line">
-                <strong>{{ contract.counterpart_display }}</strong>
+        <div class="cd-sign">
+            <div class="cd-sign-card">
+                <div class="cd-sign-role">{% trans "For the Counterparty" %}{% if contract.signed_by_counterpart %}<span class="cd-signed">{% if LC|slice:':2' == 'fr' %}Signé{% else %}Signed{% endif %}</span>{% endif %}</div>
+                <div class="cd-sign-org">{{ contract.counterpart_display }}</div>
+                {% if contract.supplier and contract.supplier.address %}
+                <div style="font-size: 7.8pt; color: #374151; margin: -3px 0 4px 0;">{{ contract.supplier.address|default:"" }}</div>
+                {% elif contract.client and contract.client.address %}
+                <div style="font-size: 7.8pt; color: #374151; margin: -3px 0 4px 0;">{{ contract.client.address|striptags|truncatewords:12 }}</div>
+                {% endif %}
+                <div class="cd-sign-line">{% trans "Full name:" %} {% if contract.signed_by_counterpart_name %}<span class="val">{{ contract.signed_by_counterpart_name }}</span>{% endif %}</div>
+                <div class="cd-sign-line">{% trans "Position:" %}</div>
+                <div class="cd-sign-line">{% trans "Date:" %} {% if contract.signed_by_counterpart_at %}<span class="val">{{ contract.signed_by_counterpart_at|date:date_fmt }}</span>{% endif %}</div>
+                <div class="cd-sign-space"></div>
+                <div class="cd-sign-mention">{% if LC|slice:':2' == 'fr' %}« {% trans "Read and approved" %} »{% else %}“{% trans "Read and approved" %}”{% endif %} — {% trans "Signature and Stamp" %}</div>
             </div>
-            {% if contract.supplier and contract.supplier.address %}
-            <div class="sig-line">{{ contract.supplier.address|default:"" }}</div>
-            {% endif %}
-            <div class="sig-underline">{% trans "Full name:" %} {% if contract.signed_by_counterpart_name %}{{ contract.signed_by_counterpart_name }}{% endif %}</div>
-            <div class="sig-underline">{% trans "Position:" %} ___________________________</div>
-            <div class="sig-underline">{% trans "Date:" %} {% if contract.signed_by_counterpart_at %}{{ contract.signed_by_counterpart_at|date:date_fmt }}{% endif %}</div>
-            <div class="sig-space"></div>
-            <div style="font-size: 8pt; font-style: italic; color: #94a3b8; text-align: center;">{% trans "Signature and Stamp" %}</div>
         </div>
     </div>
 </div>
@@ -394,3 +252,5 @@
     {% trans "Any addendum or amendment must be made in writing, dated and signed by both parties in order to be valid." %}
 </div>
 {% endblock %}
+
+{% block page_footer %}{% include "reports/pdf/_contract_footer.html" %}{% endblock %}

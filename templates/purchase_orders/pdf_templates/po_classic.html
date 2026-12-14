@@ -1,5 +1,5 @@
-{% load i18n %}{% load invoice_filters %}<!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE|default:'fr' }}">
+{% load i18n %}{% load invoice_filters %}{% get_current_language as LANG_FULL %}{% with LANG=LANG_FULL|slice:":2" logo=logo_base64 qr=qr_code_base64 cur=organization.currency accent=brand_color|default:'#2563eb' %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:LANG|default:'fr' }}">
 <head>
     <meta charset="UTF-8">
     <title>{% trans "Purchase Order" %} {{ po.po_number }}</title>
@@ -13,379 +13,441 @@
             margin: {{ print_margins|default:3 }}mm;
             {% else %}
             size: {{ paper_size|default:'A4' }} {{ paper_orientation|default:'portrait' }};
-            margin: {{ print_margins|default:12 }}mm;
+            margin: {{ print_margins|default:12 }}mm {{ print_margins|default:12 }}mm 20mm {{ print_margins|default:12 }}mm;
+            @bottom-left {
+                content: element(pagefoot);
+                width: 82%;
+                vertical-align: top;
+                padding-top: 2.5mm;
+            }
+            @bottom-right {
+                content: "Page " counter(page) " / " counter(pages);
+                width: 18%;
+                vertical-align: top;
+                padding-top: 2.5mm;
+                text-align: right;
+                font-family: 'Helvetica Neue', Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif;
+                font-size: 7.5pt;
+                color: #4a5059;
+            }
             {% endif %}
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            font-family: 'Helvetica Neue', Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif;
             font-size: 9pt;
-            line-height: 1.4;
-            color: #333;
+            line-height: 1.42;
+            color: #1f2328;
         }
 
-        .header {
-            border-bottom: 2px solid {{ brand_color|default:'#2563eb' }};
-            padding-bottom: 12px;
-            margin-bottom: 18px;
-        }
+        .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .muted { color: #4a5059; }
 
-        .header-grid {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
+        /* ---------- Pied de page courant ---------- */
+        .page-foot {
+            position: running(pagefoot);
+            border-top: 0.6pt solid #b9bec6;
+            padding-top: 4px;
+            font-size: 7pt;
+            line-height: 1.45;
+            color: #4a5059;
         }
+        .page-foot strong { color: #1f2328; }
+        .sep { color: #9aa0a8; padding: 0 3px; }
 
-        .company-info {
-            flex: 1;
-        }
+        /* ---------- En-tête ---------- */
+        .header { width: 100%; border-collapse: collapse; }
+        .header td { vertical-align: top; }
+        .header-rule { border-bottom: 2.2pt solid {{ accent }}; padding-bottom: 12px; }
 
-        .logo {
-            max-height: 80px;
-            max-width: 240px;
-            margin-bottom: 8px;
-        }
+        .brand { display: table; }
+        .company-logo { display: table-cell; vertical-align: middle; padding-right: 14px; }
+        .company-logo img { display: block; max-width: 170px; max-height: 84px; }
+        .brand-text { display: table-cell; vertical-align: middle; }
+        .brand-stack, .brand-stack .company-logo, .brand-stack .brand-text { display: block; }
+        .brand-stack .company-logo { padding: 0 0 8px; }
+        .brand-stack .company-logo img { max-width: 240px; max-height: 80px; }
 
         .company-name {
-            font-size: 14pt;
+            font-family: Georgia, 'DejaVu Serif', 'Liberation Serif', serif;
+            font-size: 15pt;
             font-weight: 700;
-            color: {{ brand_color|default:'#2563eb' }};
-            margin-bottom: 4px;
-        }
-
-        .company-details {
-            font-size: 8pt;
-            color: #555;
-            line-height: 1.5;
-        }
-
-        .po-info {
-            text-align: right;
-        }
-
-        .po-title {
-            font-size: 20pt;
-            font-weight: 700;
-            color: {{ brand_color|default:'#2563eb' }};
-            margin-bottom: 6px;
-        }
-
-        .po-number {
-            font-size: 11pt;
-            font-weight: 700;
-            margin-bottom: 4px;
-        }
-
-        .po-status {
-            display: inline-block;
-            padding: 3px 10px;
-            background: {{ brand_color|default:'#2563eb' }};
-            color: white;
-            font-size: 7.5pt;
-            font-weight: 600;
-            border-radius: 3px;
-            text-transform: uppercase;
-        }
-
-        .info-section {
-            display: flex;
-            gap: 18px;
-            margin-bottom: 18px;
-        }
-
-        .info-box {
-            flex: 1;
-            background: #f8f9fa;
-            border-left: 3px solid {{ brand_color|default:'#2563eb' }};
-            padding: 10px 12px;
-        }
-
-        .info-title {
-            font-size: 8pt;
-            font-weight: 700;
-            color: {{ brand_color|default:'#2563eb' }};
-            text-transform: uppercase;
-            margin-bottom: 6px;
-            letter-spacing: 0.3px;
-        }
-
-        .info-content {
-            font-size: 8.5pt;
-            line-height: 1.5;
-        }
-
-        .info-content .label {
-            font-weight: 600;
-            color: #666;
-        }
-
-        .items-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 16px;
-            font-size: 8.5pt;
-        }
-
-        .items-table thead {
-            background: {{ brand_color|default:'#2563eb' }};
-            color: white;
-        }
-
-        .items-table thead th {
-            padding: 8px 6px;
-            text-align: left;
-            font-weight: 600;
-            font-size: 8pt;
-        }
-
-        .items-table thead th:nth-child(2) {
-            text-align: center;
-        }
-
-        .items-table thead th:nth-child(3),
-        .items-table thead th:nth-child(4) {
-            text-align: right;
-        }
-
-        .items-table tbody tr {
-            border-bottom: 1px solid #e0e0e0;
-        }
-
-        .items-table tbody td {
-            padding: 8px 6px;
-        }
-
-        .items-table tbody td:nth-child(2) {
-            text-align: center;
-        }
-
-        .items-table tbody td:nth-child(3),
-        .items-table tbody td:nth-child(4) {
-            text-align: right;
-        }
-
-        .totals-section {
-            display: flex;
-            justify-content: flex-end;
-            margin-bottom: 18px;
-        }
-
-        .totals-box {
-            width: 250px;
-        }
-
-        .total-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 6px 10px;
-            font-size: 8.5pt;
-            border-bottom: 1px solid #e0e0e0;
-        }
-
-        .total-row.final {
-            background: {{ brand_color|default:'#2563eb' }};
-            color: white;
-            font-weight: 700;
-            font-size: 10pt;
-            border: none;
-            margin-top: 2px;
-        }
-
-        .footer-section {
-            display: flex;
-            gap: 18px;
-            margin-top: 18px;
-            padding-top: 12px;
-            border-top: 1px solid #ddd;
-        }
-
-        .notes-box {
-            flex: 1;
-        }
-
-        .notes-title {
-            font-size: 8pt;
-            font-weight: 700;
-            color: {{ brand_color|default:'#2563eb' }};
-            margin-bottom: 4px;
-        }
-
-        .notes-content {
-            font-size: 8pt;
-            color: #555;
-            background: #f8f9fa;
-            padding: 8px;
-            line-height: 1.5;
-        }
-
-        .qr-section {
-            text-align: center;
-        }
-
-        .qr-code {
-            width: 65px;
-            height: 65px;
+            color: #14181f;
             margin-bottom: 3px;
         }
+        .company-details { font-size: 8pt; line-height: 1.5; color: #3d434b; }
+        .company-details .ids { margin-top: 2px; }
 
-        .qr-label {
-            font-size: 7pt;
-            color: #666;
+        .po-info { text-align: right; width: 42%; }
+        .po-title {
+            font-family: Georgia, 'DejaVu Serif', 'Liberation Serif', serif;
+            font-size: 17pt;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            color: {{ accent }};
+            line-height: 1.15;
+        }
+        .po-number { font-size: 11pt; font-weight: 700; margin: 5px 0 6px; color: #14181f; }
+        .po-status {
+            display: inline-block;
+            padding: 2px 9px;
+            border: 1pt solid {{ accent }};
+            color: {{ accent }};
+            font-size: 7.5pt;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+        }
+
+        /* ---------- Bande méta ---------- */
+        .meta { width: 100%; border-collapse: collapse; margin: 12px 0 10px; border: 0.8pt solid #c9ced5; }
+        .meta td { padding: 6px 9px; border-right: 0.8pt solid #c9ced5; vertical-align: top; }
+        .meta td:last-child { border-right: none; }
+        .meta .k { font-size: 6.8pt; text-transform: uppercase; letter-spacing: 0.5px; color: #4a5059; font-weight: 700; }
+        .meta .v { font-size: 9pt; font-weight: 700; color: #14181f; margin-top: 1px; }
+        .meta .v.urgent { color: #b42318; }
+
+        /* ---------- Parties ---------- */
+        .parties { width: 100%; border-collapse: separate; border-spacing: 0; margin-bottom: 12px; }
+        .parties td.box {
+            width: 50%;
+            vertical-align: top;
+            background: #f6f7f9;
+            border-left: 3pt solid {{ accent }};
+            padding: 9px 12px;
+        }
+        .parties td.gap { width: 14px; }
+        .info-title {
+            font-size: 7.5pt; font-weight: 700; color: {{ accent }};
+            text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 5px;
+        }
+        .info-content { font-size: 8.6pt; line-height: 1.5; }
+        .info-content .name { font-weight: 700; font-size: 10pt; color: #14181f; margin-bottom: 2px; }
+        .info-content .label { font-weight: 700; color: #3d434b; }
+
+        .subject { margin: 0 0 10px; font-size: 9pt; }
+        .subject .label { font-weight: 700; color: {{ accent }}; }
+        .subject .desc { margin-top: 2px; color: #3d434b; font-size: 8.5pt; }
+
+        /* ---------- Lignes ---------- */
+        .items-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 8.6pt; }
+        .items-table thead { display: table-header-group; }
+        .items-table tr { page-break-inside: avoid; }
+        .items-table thead th {
+            background: {{ accent }};
+            color: #ffffff;
+            padding: 6px 7px;
+            text-align: left;
+            font-weight: 700;
+            font-size: 7.6pt;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            border: 0.8pt solid {{ accent }};
+        }
+        .items-table thead th.num { text-align: right; }
+        .items-table thead th.c { text-align: center; }
+        .items-table tbody td {
+            padding: 5px 7px;
+            border: 0.8pt solid #c9ced5;
+            vertical-align: top;
+        }
+        .items-table tbody tr:nth-child(even) td { background: #f6f7f9; }
+        .items-table td.c { text-align: center; color: #4a5059; }
+        .items-table .ref { font-size: 7.8pt; color: #3d434b; word-break: break-all; }
+        .items-table .pname { font-weight: 700; color: #14181f; }
+        .items-table .spec { font-size: 7.8pt; color: #3d434b; margin-top: 2px; }
+        .items-table .unit { font-size: 7.6pt; color: #4a5059; }
+
+        /* ---------- Totaux ---------- */
+        .summary { width: 100%; border-collapse: collapse; page-break-inside: avoid; margin-bottom: 12px; }
+        .summary td.left { vertical-align: top; padding-right: 16px; }
+        .summary td.right { vertical-align: top; width: 44%; }
+        .totals-box { width: 100%; border-collapse: collapse; font-size: 8.8pt; border: 0.8pt solid #c9ced5; }
+        .totals-box td { padding: 5px 9px; border-bottom: 0.8pt solid #dde1e6; }
+        .totals-box td.num { font-weight: 600; }
+        .totals-box tr.final td {
+            background: {{ accent }};
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 10.5pt;
+            border-bottom: none;
+            padding: 7px 9px;
+        }
+        .words {
+            border: 0.8pt dashed #9aa0a8;
+            padding: 7px 10px;
+            font-size: 8.4pt;
+            line-height: 1.5;
+        }
+        .words strong { color: #14181f; }
+
+        /* ---------- Notes & conditions ---------- */
+        .notes-box { page-break-inside: avoid; margin-bottom: 10px; }
+        .notes-title {
+            font-size: 7.5pt; font-weight: 700; color: {{ accent }};
+            text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px;
+        }
+        .notes-content { font-size: 8.4pt; line-height: 1.5; color: #24292f; padding-left: 9px; border-left: 1.5pt solid #c9ced5; }
+
+        .notes-grid { width: 100%; border-collapse: collapse; page-break-inside: avoid; }
+        .notes-grid td.ncell { width: 49%; vertical-align: top; padding: 0; }
+        .notes-grid td.ngap { width: 2%; }
+        /* ---------- Signatures ---------- */
+        .sign { width: 100%; border-collapse: collapse; page-break-inside: avoid; margin-top: 6px; }
+        .sign td.cell { width: 50%; vertical-align: top; padding: 0; }
+        .sign td.cell + td.cell { padding-left: 14px; }
+        .sign .sbox { border: 0.8pt solid #9aa0a8; padding: 7px 10px; height: 24mm; }
+        .sign-title { font-size: 7.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: {{ accent }}; }
+        .sign-sub { font-size: 8pt; color: #3d434b; margin-top: 2px; }
+
+        .qr-section { text-align: center; padding-left: 10px; vertical-align: top; width: 70px; }
+        .wq { width: 100%; border-collapse: collapse; }
+        .wq td { vertical-align: top; padding: 0; }
+        .qr-code { width: 62px; height: 62px; }
+        .qr-label { font-size: 6.8pt; color: #4a5059; margin-top: 2px; }
+
+        .watermark {
+            position: fixed;
+            top: 42%;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 82pt;
+            font-weight: 700;
+            letter-spacing: 6px;
+            color: rgba(20, 24, 31, 0.06);
+            transform: rotate(-28deg);
+            text-transform: uppercase;
         }
     </style>
 </head>
 <body>
-    <!-- En-tête -->
-    <div class="header">
-        <div class="header-grid">
-            <div class="company-info">
-                {% if organization.logo_base64 %}
-                    <img src="{{ organization.logo_base64 }}" alt="Logo" class="logo">
-                {% endif %}
-                <div class="company-name">{% if organization.name %}{{ organization.name }}{% else %}{% trans "Your Company" %}{% endif %}</div>
-                <div class="company-details">
-                    {% if organization.address %}<div>{{ organization.address }}</div>{% endif %}
-                    {% if organization.phone %}<div>{% trans "Tel" %}: {{ organization.phone }}</div>{% endif %}
-                    {% if organization.email %}<div>Email: {{ organization.email }}</div>{% endif %}
-                    {# Affichage conditionnel selon la région fiscale #}
-                    {% if organization.tax_region == 'cameroon' or organization.tax_region == 'ohada' %}
-                        {% if organization.niu %}<div>NIU: {{ organization.niu }}</div>{% endif %}
-                        {% if organization.rc_number %}<div>RC: {{ organization.rc_number }}</div>{% elif organization.rccm_number %}<div>RCCM: {{ organization.rccm_number }}</div>{% endif %}
-                    {% elif organization.tax_region == 'eu' %}
-                        {% if organization.vat_number %}<div>{% trans "VAT" %}: {{ organization.vat_number }}</div>{% endif %}
-                    {% elif organization.tax_region == 'canada' %}
-                        {% if organization.neq %}<div>NEQ: {{ organization.neq }}</div>{% endif %}
-                        {% if organization.gst_number %}<div>GST/HST: {{ organization.gst_number }}</div>{% endif %}
-                        {% if organization.qst_number %}<div>QST: {{ organization.qst_number }}</div>{% endif %}
-                    {% elif organization.tax_region == 'usa' %}
-                        {% if organization.tax_number %}<div>TIN: {{ organization.tax_number }}</div>{% endif %}
-                    {% endif %}
-                </div>
-            </div>
+    {% if paper_size != 'thermal_80' and paper_size != 'thermal_58' %}
+    <div class="page-foot">
+        <strong>{% if organization.name %}{{ organization.name }}{% else %}{% trans "Your Company" %}{% endif %}</strong>{% if organization.address %}<span class="sep">·</span>{{ organization.address }}{% endif %}<br>{% if organization.phone %}{% trans "Tel" %} {{ organization.phone }}{% endif %}{% if organization.email %}{% if organization.phone %}<span class="sep">·</span>{% endif %}{{ organization.email }}{% endif %}{% if organization.website %}{% if organization.phone or organization.email %}<span class="sep">·</span>{% endif %}{{ organization.website }}{% endif %}<br>
+        {% if organization.tax_region == 'cameroon' or organization.tax_region == 'ohada' %}{% if organization.niu %}NIU: {{ organization.niu }}{% endif %}{% if organization.rc_number %}<span class="sep">·</span>RC: {{ organization.rc_number }}{% elif organization.rccm_number %}<span class="sep">·</span>RCCM: {{ organization.rccm_number }}{% endif %}{% elif organization.tax_region == 'eu' %}{% if organization.vat_number %}{% trans "VAT" %}: {{ organization.vat_number }}{% endif %}{% if organization.tax_number %}<span class="sep">·</span>{% if 'SIRET' in organization.tax_number %}{{ organization.tax_number }}{% else %}{% if LANG == 'fr' %}SIRET{% else %}Reg. No.{% endif %}: {{ organization.tax_number }}{% endif %}{% endif %}{% elif organization.tax_region == 'canada' %}{% if organization.neq %}NEQ: {{ organization.neq }}{% endif %}{% if organization.gst_number %}<span class="sep">·</span>{% trans "GST/HST" %}: {{ organization.gst_number }}{% endif %}{% if organization.qst_number %}<span class="sep">·</span>{% trans "QST" %}: {{ organization.qst_number }}{% endif %}{% elif organization.tax_region == 'usa' %}{% if organization.tax_number %}TIN: {{ organization.tax_number }}{% endif %}{% endif %}
+        {% if organization.bank_name or organization.bank_account %}<span class="sep">·</span>{% if LANG == 'fr' %}Banque{% else %}Bank{% endif %} : {{ organization.bank_name }}{% if organization.bank_account %} {{ organization.bank_account }}{% endif %}{% if organization.bank_swift %} (SWIFT {{ organization.bank_swift }}){% endif %}{% endif %}
+    </div>
+    {% endif %}
 
-            <div class="po-info">
+    {% if po.status == 'draft' or po.status == 'cancelled' %}
+    <div class="watermark">{{ po.get_status_display }}</div>
+    {% endif %}
+
+    <!-- En-tête -->
+    <table class="header">
+        <tr>
+            <td class="header-rule company-info">
+                <div class="brand brand-{{ logo|logo_layout }}">
+                    {% if logo %}<div class="company-logo"><img src="{{ logo }}" alt="Logo"></div>{% endif %}
+                    <div class="brand-text">
+                        <div class="company-name">{% if organization.name %}{{ organization.name }}{% else %}{% trans "Your Company" %}{% endif %}</div>
+                        <div class="company-details">
+                            {% if organization.address %}<div>{{ organization.address }}</div>{% endif %}
+                            {% if organization.phone or organization.email %}<div>{% if organization.phone %}{% trans "Tel" %} : {{ organization.phone }}{% endif %}{% if organization.phone and organization.email %}<span class="sep">·</span>{% endif %}{% if organization.email %}{{ organization.email }}{% endif %}</div>{% endif %}
+                            {# Affichage conditionnel selon la région fiscale #}
+                            <div class="ids">
+                            {% if organization.tax_region == 'cameroon' or organization.tax_region == 'ohada' %}
+                                {% if organization.niu %}<div>NIU: {{ organization.niu }}</div>{% endif %}
+                                {% if organization.rc_number %}<div>RC: {{ organization.rc_number }}</div>{% elif organization.rccm_number %}<div>RCCM: {{ organization.rccm_number }}</div>{% endif %}
+                            {% elif organization.tax_region == 'eu' %}
+                                {% if organization.vat_number %}<div>{% trans "VAT" %}: {{ organization.vat_number }}</div>{% endif %}
+                            {% elif organization.tax_region == 'canada' %}
+                                {% if organization.neq %}<div>NEQ: {{ organization.neq }}</div>{% endif %}
+                                {% if organization.gst_number %}<div>GST/HST: {{ organization.gst_number }}</div>{% endif %}
+                                {% if organization.qst_number %}<div>QST: {{ organization.qst_number }}</div>{% endif %}
+                            {% elif organization.tax_region == 'usa' %}
+                                {% if organization.tax_number %}<div>TIN: {{ organization.tax_number }}</div>{% endif %}
+                            {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </td>
+            <td class="header-rule po-info">
                 <div class="po-title">{% trans "PURCHASE ORDER" %}</div>
                 <div class="po-number">N° {{ po.po_number }}</div>
                 <div class="po-status">{{ po.get_status_display }}</div>
-            </div>
-        </div>
-    </div>
+            </td>
+        </tr>
+    </table>
 
-    <!-- Section informations -->
-    <div class="info-section">
-        <div class="info-box">
-            <div class="info-title">{% trans "Supplier" %}</div>
-            <div class="info-content">
-                {% if po.supplier %}
-                    <div style="font-weight: 700; margin-bottom: 3px;">{{ po.supplier.name }}</div>
-                    {% if po.supplier.email %}<div>{{ po.supplier.email }}</div>{% endif %}
-                    {% if po.supplier.phone %}<div>{{ po.supplier.phone }}</div>{% endif %}
-                    {% if po.supplier.address %}<div>{{ po.supplier.address }}</div>{% endif %}
+    <!-- Bande méta -->
+    <table class="meta">
+        <tr>
+            <td><div class="k">{% if LANG == 'fr' %}Date d'émission{% else %}{% trans "Date" %}{% endif %}</div><div class="v">{{ po.created_at|date:"d/m/Y" }}</div></td>
+            {% if po.required_date %}<td><div class="k">{% trans "Required Date" %}</div><div class="v">{{ po.required_date|date:"d/m/Y" }}</div></td>{% endif %}
+            {% if po.expected_delivery_date %}<td><div class="k">{% trans "Expected Delivery" %}</div><div class="v">{{ po.expected_delivery_date|date:"d/m/Y" }}</div></td>{% endif %}
+            <td><div class="k">{% trans "Priority" %}</div><div class="v{% if po.priority == 'urgent' or po.priority == 'high' %} urgent{% endif %}">{{ po.get_priority_display }}</div></td>
+            <td><div class="k">{% if LANG == 'fr' %}Référence{% else %}Reference{% endif %}</div><div class="v">{{ po.po_number }}</div></td>
+        </tr>
+    </table>
+
+    <!-- Fournisseur / livraison -->
+    <table class="parties">
+        <tr>
+            <td class="box">
+                <div class="info-title">{% trans "Supplier" %}</div>
+                <div class="info-content">
+                    {% if po.supplier %}
+                        <div class="name">{{ po.supplier.name }}</div>
+                        {% if po.supplier.contact_person %}<div>{% if LANG == 'fr' %}À l'attention de{% else %}Attn.{% endif %} {{ po.supplier.contact_person }}</div>{% endif %}
+                        {% if po.supplier.address %}<div>{{ po.supplier.address|linebreaksbr }}</div>{% endif %}
+                        {% if po.supplier.city and po.supplier.city not in po.supplier.address %}<div>{{ po.supplier.city }}</div>{% endif %}
+                        {% if po.supplier.phone %}<div>{% trans "Tel" %} : {{ po.supplier.phone }}</div>{% endif %}
+                        {% if po.supplier.email %}<div>{{ po.supplier.email }}</div>{% endif %}
+                    {% else %}
+                        <div>{% trans "No supplier specified" %}</div>
+                    {% endif %}
+                </div>
+            </td>
+            <td class="gap"></td>
+            <td class="box">
+                {% if po.delivery_address %}
+                <div class="info-title">{% if LANG == 'fr' %}Adresse de livraison{% else %}Delivery address{% endif %}</div>
+                <div class="info-content">
+                    {{ po.delivery_address|linebreaksbr }}
+                    {% if po.expected_delivery_date %}<div style="margin-top: 3px;"><span class="label">{% trans "Expected Delivery" %} :</span> {{ po.expected_delivery_date|date:"d/m/Y" }}</div>{% endif %}
+                </div>
                 {% else %}
-                    <div>{% trans "No supplier specified" %}</div>
+                <div class="info-title">{% trans "Order Details" %}</div>
+                <div class="info-content">
+                    <div><span class="label">{% trans "Date" %} :</span> {{ po.created_at|date:"d/m/Y" }}</div>
+                    {% if po.required_date %}<div><span class="label">{% trans "Required Date" %} :</span> {{ po.required_date|date:"d/m/Y" }}</div>{% endif %}
+                    {% if po.expected_delivery_date %}<div><span class="label">{% trans "Expected Delivery" %} :</span> {{ po.expected_delivery_date|date:"d/m/Y" }}</div>{% endif %}
+                    <div><span class="label">{% trans "Priority" %} :</span> {{ po.get_priority_display }}</div>
+                </div>
                 {% endif %}
-            </div>
-        </div>
+            </td>
+        </tr>
+    </table>
 
-        <div class="info-box">
-            <div class="info-title">{% trans "Order Details" %}</div>
-            <div class="info-content">
-                <div><span class="label">{% trans "Date" %}:</span> {{ po.created_at|date:"d/m/Y" }}</div>
-                <div><span class="label">{% trans "Required Date" %}:</span> {{ po.required_date|date:"d/m/Y" }}</div>
-                {% if po.expected_delivery_date %}
-                <div><span class="label">{% trans "Expected Delivery" %}:</span> {{ po.expected_delivery_date|date:"d/m/Y" }}</div>
-                {% endif %}
-                <div><span class="label">{% trans "Priority" %}:</span> {{ po.get_priority_display }}</div>
-            </div>
-        </div>
+    {% if po.title or po.description %}
+    <div class="subject">
+        {% if po.title %}<span class="label">{% if LANG == 'fr' %}Objet :{% else %}Subject:{% endif %}</span> {{ po.title }}{% endif %}
+        {% if po.description %}<div class="desc">{{ po.description|linebreaksbr }}</div>{% endif %}
     </div>
+    {% endif %}
 
     <!-- Tableau des articles -->
     <table class="items-table">
         <thead>
             <tr>
-                <th style="width: 50%;">{% trans "Product" %}</th>
-                <th style="width: 15%;">{% trans "Quantity" %}</th>
-                <th style="width: 18%;">{% trans "Unit Price" %}</th>
-                <th style="width: 17%;">{% trans "Total" %}</th>
+                <th class="c" style="width: 5%;">N°</th>
+                <th style="width: 13%;">{% trans "Ref" %}</th>
+                <th style="width: 40%;">{% trans "Product" %}</th>
+                <th class="num" style="width: 11%;">{% trans "Quantity" %}</th>
+                <th class="num" style="width: 15%;">{% trans "Unit Price" %}</th>
+                <th class="num" style="width: 16%;">{% trans "Total" %}</th>
             </tr>
         </thead>
         <tbody>
             {% for item in po.items.all %}
             <tr>
+                <td class="c">{{ forloop.counter }}</td>
+                <td class="ref">{% if item.product_reference %}{{ item.product_reference }}{% else %}—{% endif %}</td>
                 <td>
-                    <strong>{{ item.product_name }}</strong>
-                    {% if item.product_reference %}
-                        <br><span style="color: #777; font-size: 7.5pt;">{% trans "Ref" %}: {{ item.product_reference }}</span>
-                    {% endif %}
+                    <div class="pname">{{ item.product_name }}</div>
+                    {% if item.specifications %}<div class="spec">{{ item.specifications|linebreaksbr }}</div>{% endif %}
+                    {% if item.expected_delivery_date %}<div class="spec">{% trans "Expected Delivery" %} : {{ item.expected_delivery_date|date:"d/m/Y" }}</div>{% endif %}
                 </td>
-                <td>{{ item.quantity }} {% if item.unit %}{{ item.unit }}{% else %}{% trans "unit(s)" %}{% endif %}</td>
-                <td>{{ item.unit_price|money:organization.currency }}</td>
-                <td><strong>{{ item.total_price|money:organization.currency }}</strong></td>
+                <td class="num">{{ item.quantity|num }}<br><span class="unit">{% if item.unit_of_measure %}{{ item.unit_of_measure }}{% elif item.unit %}{{ item.unit }}{% else %}{% trans "unit(s)" %}{% endif %}</span></td>
+                <td class="num">{{ item.unit_price|money:cur }}</td>
+                <td class="num"><strong>{{ item.total_price|money:cur }}</strong></td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
 
     <!-- Totaux -->
-    <div class="totals-section">
-        <div class="totals-box">
-            <div class="total-row">
-                <span>{% trans "Subtotal" %}:</span>
-                <span>{{ po.subtotal|money:organization.currency }}</span>
-            </div>
-            {% if po.shipping_cost > 0 %}
-            <div class="total-row">
-                <span>{% trans "Shipping Cost" %}:</span>
-                <span>{{ po.shipping_cost|money:organization.currency }}</span>
-            </div>
-            {% endif %}
-            {% if po.tax_gst_hst > 0 %}
-            <div class="total-row">
-                <span>{% get_current_language as po_vat_lang %}{% if organization.tax_region == 'canada' %}{% trans "GST/HST" %}{% elif po_vat_lang == 'de' %}USt.{% elif po_vat_lang == 'fr' %}TVA{% else %}VAT{% endif %}:</span>
-                <span>{{ po.tax_gst_hst|money:organization.currency }}</span>
-            </div>
-            {% endif %}
-            {% if po.tax_qst > 0 %}
-            <div class="total-row">
-                <span>{% trans "QST" %}:</span>
-                <span>{{ po.tax_qst|money:organization.currency }}</span>
-            </div>
-            {% endif %}
-            <div class="total-row final">
-                <span>{% trans "TOTAL" %}:</span>
-                <span>{{ po.total_amount|money:organization.currency }}</span>
-            </div>
-        </div>
-    </div>
+    <table class="summary totals-section">
+        <tr>
+            <td class="left">
+                <table class="wq"><tr><td>
+                {% if LANG == 'fr' or LANG == 'en' %}
+                <div class="words">
+                    {% if LANG == 'en' %}This purchase order is set at the sum of:{% else %}Arrêté le présent bon de commande à la somme de :{% endif %}<br>
+                    <strong>{{ po.total_amount|amount_in_words:cur }}</strong>
+                </div>
+                {% endif %}
+                </td>
+                {% if qr %}
+                <td class="qr-section">
+                    <img src="{{ qr }}" alt="QR Code" class="qr-code">
+                    <div class="qr-label">{% trans "Scan to verify" %}</div>
+                </td>
+                {% endif %}
+                </tr></table>
+            </td>
+            <td class="right">
+                <table class="totals-box">
+                    <tr class="total-row">
+                        <td><span>{% trans "Subtotal" %}:</span></td>
+                        <td class="num">{{ po.subtotal|money:cur }}</td>
+                    </tr>
+                    {% if po.shipping_cost > 0 %}
+                    <tr class="total-row">
+                        <td><span>{% trans "Shipping Cost" %}:</span></td>
+                        <td class="num">{{ po.shipping_cost|money:cur }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if po.tax_gst_hst > 0 %}
+                    <tr class="total-row">
+                        <td><span>{% get_current_language as po_vat_lang %}{% if organization.tax_region == 'canada' %}{% trans "GST/HST" %}{% elif po_vat_lang == 'de' %}USt.{% elif po_vat_lang == 'fr' %}TVA{% else %}VAT{% endif %}:</span></td>
+                        <td class="num">{{ po.tax_gst_hst|money:cur }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if po.tax_qst > 0 %}
+                    <tr class="total-row">
+                        <td><span>{% trans "QST" %}:</span></td>
+                        <td class="num">{{ po.tax_qst|money:cur }}</td>
+                    </tr>
+                    {% endif %}
+                    <tr class="total-row final">
+                        <td><span>{% trans "TOTAL" %}:</span></td>
+                        <td class="num">{{ po.total_amount|money:cur }}</td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
 
-    <!-- Footer -->
-    <div class="footer-section">
-        {% if po.notes or po.special_conditions %}
-        <div class="notes-box">
-            {% if po.notes %}
+    <!-- Notes & conditions -->
+    {% if po.notes or po.special_conditions %}
+    <table class="footer-section notes-grid"><tr>
+        {% if po.special_conditions %}
+        <td class="ncell"><div class="notes-box">
+            <div class="notes-title">{% trans "Special Conditions" %}</div>
+            <div class="notes-content">{{ po.special_conditions|linebreaksbr }}</div>
+        </div></td>
+        {% endif %}
+        {% if po.special_conditions and po.notes %}<td class="ngap"></td>{% endif %}
+        {% if po.notes %}
+        <td class="ncell"><div class="notes-box">
             <div class="notes-title">{% trans "Notes" %}</div>
-            <div class="notes-content">{{ po.notes }}</div>
-            {% endif %}
-            {% if po.special_conditions %}
-            <div class="notes-title" style="margin-top: 8px;">{% trans "Special Conditions" %}</div>
-            <div class="notes-content">{{ po.special_conditions }}</div>
-            {% endif %}
-        </div>
+            <div class="notes-content">{{ po.notes|linebreaksbr }}</div>
+        </div></td>
         {% endif %}
+    </tr></table>
+    {% endif %}
 
-        {% if qr_code %}
-        <div class="qr-section">
-            <img src="{{ qr_code }}" alt="QR Code" class="qr-code">
-            <div class="qr-label">{% trans "Scan to verify" %}</div>
-        </div>
-        {% endif %}
-    </div>
+    <!-- Signatures -->
+    <table class="sign">
+        <tr>
+            <td class="cell"><div class="sbox">
+                <div class="sign-title">{% if LANG == 'fr' %}L'acheteur — Cachet et signature{% else %}Buyer — Stamp &amp; signature{% endif %}</div>
+                <div class="sign-sub">{% if organization.name %}{{ organization.name }}{% endif %}</div>
+                {% if po.approved_by %}<div class="sign-sub">{% if LANG == 'fr' %}Approuvé par{% else %}Approved by{% endif %} : {{ po.approved_by.get_full_name|default:po.approved_by.username }}</div>{% endif %}
+            </div></td>
+            <td class="cell"><div class="sbox">
+                <div class="sign-title">{% if LANG == 'fr' %}Le fournisseur — Bon pour accord{% else %}Supplier — Accepted{% endif %}</div>
+                <div class="sign-sub">{% if po.supplier %}{{ po.supplier.name }} — {% endif %}{% if LANG == 'fr' %}Date, cachet et signature{% else %}Date, stamp &amp; signature{% endif %}</div>
+            </div></td>
+        </tr>
+    </table>
 </body>
 </html>
+{% endwith %}

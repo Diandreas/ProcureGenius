@@ -4,154 +4,155 @@
 
 {% block title %}{% blocktrans with number=contract.contract_number %}Payment Receipt {{ number }}{% endblocktrans %}{% endblock %}
 
-{% block report_title %}{% trans "CONTRACT / PAYMENT RECEIPT" %}{% endblock %}
+{% block report_title %}{% get_current_language as LC %}{% if LC|slice:':2' == 'fr' %}REÇU DE PAIEMENT{% elif LC|slice:':2' == 'en' %}PAYMENT RECEIPT{% else %}{% trans "CONTRACT / PAYMENT RECEIPT" %}{% endif %}{% endblock %}
 {% block report_subtitle %}{# Translators: PHP-style date format used for numeric dates in PDF reports (fr: d/m/Y, de: d.m.Y) #}
 {% trans "m/d/Y" as date_fmt %}{% blocktrans with number=contract.contract_number %}Receipt No.: REC-{{ number }}{% endblocktrans %}<span class="sep">·</span>{% blocktrans with date=generated_at|date:date_fmt %}Issue date: {{ date }}{% endblocktrans %}{% endblock %}
 
 {% block extra_styles %}
+{% include "reports/pdf/_contract_styles.html" %}
 <style>
-    .receipt-meta {
-        margin-bottom: 18px;
-    }
-    .receipt-body {
-        font-size: 9.5pt;
-        line-height: 1.6;
-        color: #1f2733;
-    }
-    .receipt-amount-box {
-        border: 1px solid #e3e7ee;
-        border-top: 2px solid #2f4b7c;
-        border-radius: 4px;
-        color: #1f2733;
-        padding: 14px;
-        text-align: center;
-        margin: 20px 0;
+    .receipt-statement {
+        border: 0.75pt solid #c9d1dc;
+        border-top: 2.2pt solid #1f3a5f;
+        border-radius: 3px;
+        padding: 12px 16px 13px 16px;
+        margin: 0 0 14px 0;
+        font-size: 10pt;
+        line-height: 1.75;
+        color: #111827;
         page-break-inside: avoid;
     }
-    .receipt-amount-box .caption {
-        font-size: 7pt;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: #6b7685;
-        font-weight: 600;
+    .receipt-statement .fill {
+        font-weight: bold;
+        border-bottom: 0.6pt dotted #6b7685;
+        padding: 0 2px;
     }
-    .receipt-amount-box .amount {
-        font-size: 16pt;
-        font-weight: 700;
-        display: block;
-        margin: 4px 0;
-        font-variant-numeric: tabular-nums;
-    }
-    .receipt-amount-box .status {
-        display: inline-block;
-        font-size: 7pt;
-        text-transform: uppercase;
-        font-weight: 600;
-        letter-spacing: 0.06em;
-        color: #1f6f4a;
-        border: 0.75pt solid #8cc3a6;
-        border-radius: 3px;
-        padding: 0 6px;
-    }
-    .receipt-table {
-        margin-top: 16px;
+    .receipt-amount {
+        display: table;
         width: 100%;
-        border-collapse: collapse;
+        table-layout: fixed;
+        margin: 0 0 14px 0;
+        page-break-inside: avoid;
     }
-    .receipt-table th, .receipt-table td {
-        padding: 6px 10px;
-        border-bottom: 0.5pt solid #e8ebf0;
+    .receipt-amount .cell { display: table-cell; vertical-align: middle; }
+    .receipt-amount .figure {
+        width: 52%;
+        background: #1f3a5f;
+        color: #ffffff;
+        padding: 10px 14px;
     }
-    .receipt-table th {
-        background: #f3f5f8;
-        text-align: left;
-        color: #6b7685;
-        font-weight: 400;
-        width: 35%;
+    .receipt-amount .caption {
+        font-size: 6.8pt;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        font-weight: bold;
+        color: #dfe6ef;
     }
-    .signatures {
-        margin-top: 60px;
-        display: flex;
-        justify-content: flex-end;
+    .receipt-amount .amount {
+        display: block;
+        font-size: 17pt;
+        font-weight: bold;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        margin-top: 2px;
     }
-    .signature-box {
-        width: 45%;
-        border-top: 0.75pt solid #9aa4b2;
-        padding-top: 10px;
-        text-align: right;
+    .receipt-amount .stamp { width: 48%; text-align: center; border: 0.75pt solid #c9d1dc; border-left: none; padding: 10px; }
+    .receipt-amount .status {
+        display: inline-block;
+        font-size: 7.4pt;
+        text-transform: uppercase;
+        font-weight: bold;
+        letter-spacing: 0.08em;
+        color: #166443;
+        border: 1.2pt solid #166443;
+        border-radius: 3px;
+        padding: 3px 10px;
     }
-    .signature-box p {
-        margin: 5px 0;
-        font-weight: 600;
-        color: #1f2733;
-    }
+    table.receipt-table td { padding: 5px 9px; font-size: 8.8pt; }
+    table.receipt-table tbody tr:nth-child(even) td { background: transparent; }
+    table.receipt-table td.k { width: 34%; color: #4b5563; background: #f4f6f9; }
 </style>
 {% endblock %}
 
 {% block content %}
+{% get_current_language as LC %}
 {% trans "m/d/Y" as date_fmt %}
-<div class="receipt-meta">
-    <div class="info-grid" style="margin-bottom: 0;">
-        <div class="info-box">
-            <h3>{% trans "Issued To" %}</h3>
-            <div class="content">
-                <strong>{% if organization %}{{ organization.name }}{% else %}{% trans "Organization" %}{% endif %}</strong>
-                {% if organization.address %}
-                <span class="label">{% trans "Address" %}:</span> <span class="value">{{ organization.address|striptags }}</span>
-                {% endif %}
-            </div>
-        </div>
-        <div class="info-box">
-            <h3>{% trans "By the Supplier" %}</h3>
-            <div class="content">
-                <strong>{{ contract.supplier.name }}</strong>
-                {% trans "Unspecified" as not_specified %}<span class="label">{% trans "Address" %}:</span> <span class="value">{{ contract.supplier.address|default:not_specified }}</span><br>
-                <span class="label">{% trans "Contact" %}:</span> <span class="value">{{ contract.supplier.contact_email|default:contract.supplier.email }}</span>
-            </div>
-        </div>
-    </div>
-</div>
 
-<div class="receipt-body">
-    <p>{% trans "This document certifies receipt of payment or validates the provisions relating to the contract referred to below." %}</p>
-    
-    <table class="receipt-table">
-        <tbody>
-            <tr>
-                <th>{% trans "Original contract:" %}</th>
-                <td>{% blocktrans with title=contract.title number=contract.contract_number %}{{ title }} (Ref.: {{ number }}){% endblocktrans %}</td>
-            </tr>
-            <tr>
-                <th>{% trans "Contract date:" %}</th>
-                <td>{{ contract.start_date|date:date_fmt }}</td>
-            </tr>
-            <tr>
-                <th>{% trans "Agreed terms:" %}</th>
-                <td>{% trans "Cash" as cash_terms %}{{ contract.payment_terms|default:cash_terms }}</td>
-            </tr>
-        </tbody>
-    </table>
-
-    <div class="receipt-amount-box">
-        <span class="caption">{% trans "TOTAL AMOUNT RECEIVED / COMMITTED" %}</span>
-        <span class="amount">{{ contract.total_value|money:contract.currency }}</span>
-        <span class="status">{% trans "Valid and Certified" %}</span>
-    </div>
-
-    {% if generated_content %}
-    <h3 class="section-title" style="margin-top: 18px;">{% trans "Additional Details (AI-generated)" %}</h3>
-    <div class="highlight-box">
-        {{ generated_content|safe }}
-    </div>
+{# Payeur / bénéficiaire : contrat client -> le client paie notre organisation ; sinon -> notre organisation paie le fournisseur #}
+<div class="cd-parties">
+    {% if contract.client %}
+    <div class="cd-party">{% trans "Issued To" as lbl %}{% include "reports/pdf/_contract_party.html" with side='counterpart' label=lbl %}</div>
+    <div class="cd-party">{% if LC|slice:':2' == 'fr' %}{% include "reports/pdf/_contract_party.html" with side='org' label="Bénéficiaire" %}{% else %}{% include "reports/pdf/_contract_party.html" with side='org' label="Beneficiary" %}{% endif %}</div>
+    {% else %}
+    <div class="cd-party">{% trans "Issued To" as lbl %}{% include "reports/pdf/_contract_party.html" with side='org' label=lbl %}</div>
+    <div class="cd-party">{% trans "By the Supplier" as lbl %}{% include "reports/pdf/_contract_party.html" with side='counterpart' label=lbl %}</div>
     {% endif %}
 </div>
 
-<div class="signatures">
-    <div class="signature-box">
-        <p>{% trans "The Beneficiary / Supplier" %}</p>
-        <p style="font-size: 9pt; font-weight: normal;">{{ contract.supplier.name }}</p>
-        <p style="height: 60px;"></p>
-        <p style="font-size: 8pt; font-style: italic;">{% trans "Received with thanks (Signature and Stamp)" %}</p>
+{# Formule du reçu #}
+<div class="receipt-statement">
+    {% if LC|slice:':2' == 'fr' %}
+        Reçu de <span class="fill">{% if contract.client %}{{ contract.client.name }}{% elif organization.name %}{{ organization.name }}{% else %}{% trans "Organization" %}{% endif %}</span>
+        la somme de <span class="fill">{% if contract.total_value %}{{ contract.total_value|amount_in_words:contract.currency }}{% else %}______________________________{% endif %}</span>
+        (<span class="cd-num"><strong>{{ contract.total_value|money:contract.currency }}</strong></span>),
+        au titre du contrat <strong>{{ contract.title }}</strong> (réf. {{ contract.contract_number }}).
+    {% else %}
+        Received from <span class="fill">{% if contract.client %}{{ contract.client.name }}{% elif organization.name %}{{ organization.name }}{% else %}{% trans "Organization" %}{% endif %}</span>
+        the sum of <span class="fill">{% if contract.total_value %}{{ contract.total_value|amount_in_words:contract.currency }}{% else %}______________________________{% endif %}</span>
+        (<span class="cd-num"><strong>{{ contract.total_value|money:contract.currency }}</strong></span>),
+        in respect of the contract <strong>{{ contract.title }}</strong> (ref. {{ contract.contract_number }}).
+    {% endif %}
+</div>
+
+<div class="receipt-amount">
+    <div class="cell figure">
+        <span class="caption">{% trans "TOTAL AMOUNT RECEIVED / COMMITTED" %}</span>
+        <span class="amount">{{ contract.total_value|money:contract.currency }}</span>
+    </div>
+    <div class="cell stamp">
+        <span class="status">{% trans "Valid and Certified" %}</span>
+    </div>
+</div>
+
+<p class="cd-lead">{% trans "This document certifies receipt of payment or validates the provisions relating to the contract referred to below." %}</p>
+
+<table class="receipt-table">
+    <tbody>
+        <tr>
+            <td class="k">{% trans "Original contract:" %}</td>
+            <td>{% blocktrans with title=contract.title number=contract.contract_number %}{{ title }} (Ref.: {{ number }}){% endblocktrans %}</td>
+        </tr>
+        <tr>
+            <td class="k">{% trans "Contract date:" %}</td>
+            <td>{{ contract.start_date|date:date_fmt|default:"—" }}</td>
+        </tr>
+        <tr>
+            <td class="k">{% trans "Agreed terms:" %}</td>
+            <td>{% trans "Cash" as cash_terms %}{{ contract.payment_terms|default:cash_terms }}</td>
+        </tr>
+    </tbody>
+</table>
+
+{% if generated_content %}
+<h3 class="cd-h2">{% if LC|slice:':2' == 'fr' %}Informations complémentaires{% elif LC|slice:':2' == 'en' %}Additional details{% else %}{% trans "Additional Details (AI-generated)" %}{% endif %}</h3>
+<div class="cd-box">
+    <div class="cd-rich">{{ generated_content|safe }}</div>
+</div>
+{% endif %}
+
+{# Signature du bénéficiaire #}
+<div class="cd-signs" style="margin-top: 22px;">
+    <div class="cd-sign-spacer"></div>
+    <div class="cd-sign">
+        <div class="cd-sign-card">
+            <div class="cd-sign-role">{% if contract.client %}{% if LC|slice:':2' == 'fr' %}Le bénéficiaire{% else %}The Beneficiary{% endif %}{% else %}{% trans "The Beneficiary / Supplier" %}{% endif %}</div>
+            <div class="cd-sign-org">{% if contract.client %}{{ organization.name|default:"" }}{% elif contract.supplier %}{{ contract.supplier.name }}{% else %}{{ contract.counterpart_display|default:"" }}{% endif %}&nbsp;</div>
+            <div class="cd-sign-line">{% trans "Full name:" %}</div>
+            <div class="cd-sign-space"></div>
+            <div class="cd-sign-mention">{% trans "Received with thanks (Signature and Stamp)" %}</div>
+        </div>
     </div>
 </div>
 {% endblock %}
+
+{% block page_footer %}{% include "reports/pdf/_contract_footer.html" %}{% endblock %}

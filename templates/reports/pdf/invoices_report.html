@@ -42,7 +42,7 @@
         <div class="stat-card plain">
             <div class="label">{% trans "Pending" %}</div>
             <div class="value small">{{ pending_amount|money:organization.currency }}</div>
-            <div class="subvalue">{% blocktrans count counter=by_status|length %}{{ counter }} invoice{% plural %}{{ counter }} invoices{% endblocktrans %}</div>
+            <div class="subvalue">{% blocktrans with pct=pending_amount|div:total_amount|mul:100|pct %}{{ pct }} of total{% endblocktrans %}</div>
         </div>
         <div class="stat-card plain">
             <div class="label">{% trans "Overdue" %}</div>
@@ -165,6 +165,14 @@
             </tr>
             {% endfor %}
         </tbody>
+        <tfoot>
+            <tr>
+                <td>{% trans "Total" %}</td>
+                <td class="text-right">{{ total_count|num }}</td>
+                <td class="text-right">{{ total_amount|money:organization.currency }}</td>
+                <td class="text-right">{{ 100|pct }}</td>
+            </tr>
+        </tfoot>
     </table>
 </div>
 {% endif %}
@@ -207,6 +215,7 @@
             {% endfor %}
         </tbody>
     </table>
+    {% if total_count > invoices|length %}{% get_current_language as LC %}<div class="table-note">{% if LC|slice:":2" == "fr" %}Liste limitée aux {{ invoices|length }} premières factures sur {{ total_count|num }} ; les indicateurs ci-dessus portent sur l'ensemble de la sélection.{% else %}List limited to the first {{ invoices|length }} of {{ total_count|num }} invoices; the figures above cover the whole selection.{% endif %}</div>{% endif %}
 </div>
 
 <!-- Résumé exécutif -->

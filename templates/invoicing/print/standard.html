@@ -1,412 +1,348 @@
-<!DOCTYPE html>
-<html lang="fr">
+{% load i18n invoice_filters %}{% get_current_language as CUR_LANG %}{% with s1=invoice.organization.settings s2=invoice.created_by.organization.settings lg=language|default:CUR_LANG|slice:":2" %}{% with s=s1|default:s2 %}{% with oc=s.default_currency %}{% with cur=invoice.currency|default:oc|default:"CAD" %}<!DOCTYPE html>
+<html lang="{% if lg == 'en' %}en{% else %}fr{% endif %}">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Facture - {{ invoice.invoice_number }}</title>
+    <title>{% if invoice.status == 'quote' %}{% if lg == 'en' %}Quote{% else %}Devis{% endif %}{% else %}{% if lg == 'en' %}Invoice{% else %}Facture{% endif %}{% endif %} - {{ invoice.invoice_number }}</title>
     <style>
+        /* Modèle « standard » : titre ardoise, accent de marque, carte client
+           à filet gauche, ligne de signature. Impression navigateur (auto-print). */
+        :root {
+            --accent: {{ s.brand_color|default:"#11998e" }};
+            --slate: #1f2d3d;
+            --ink: #222222;
+            --muted: #4b5563;
+            --line: #dfe3e8;
+            --soft: #f5f7f9;
+        }
+
         @page {
             size: A4;
-            margin: 2cm;
+            margin: 16mm 16mm 18mm 16mm;
+            @bottom-left {
+                content: "{% autoescape off %}{% if s.company_name %}{{ s.company_name|addslashes }}{% else %}{{ invoice.organization.name|addslashes }}{% endif %}{% endautoescape %} \2014  {{ invoice.invoice_number|addslashes }}";
+                font-family: "Segoe UI", Helvetica, Arial, "DejaVu Sans", sans-serif;
+                font-size: 7.5pt;
+                color: #4b5563;
+            }
+            @bottom-right {
+                content: "Page " counter(page) " / " counter(pages);
+                font-family: "Segoe UI", Helvetica, Arial, "DejaVu Sans", sans-serif;
+                font-size: 7.5pt;
+                color: #4b5563;
+            }
         }
+
+        * { box-sizing: border-box; }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            font-size: 12px;
-            line-height: 1.4;
-            color: #333;
+            font-family: "Segoe UI", Helvetica, Arial, "DejaVu Sans", sans-serif;
+            font-size: 9.5pt;
+            line-height: 1.45;
+            color: var(--ink);
             margin: 0;
             padding: 0;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
         }
 
-        .print-container {
-            max-width: 100%;
-            margin: 0 auto;
-        }
+        .print-container { max-width: 100%; margin: 0 auto; }
+
+        table { width: 100%; border-collapse: collapse; }
+        td, th { vertical-align: top; }
+        p { margin: 0; }
 
         /* Header */
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 30px;
-            padding-bottom: 20px;
-            border-bottom: 3px solid #11998e;
-        }
-
-        .company-info {
-            flex: 1;
-        }
-
+        .header { margin-bottom: 6mm; border-bottom: 2.5pt solid var(--accent); }
+        .header td { padding-bottom: 4mm; }
+        .logo-cell { width: 1%; padding-right: 5mm; vertical-align: middle; }
+        .logo-cell img { display: block; max-width: 190px; max-height: 84px; width: auto; height: auto; }
+        .company-info { vertical-align: middle; }
         .company-logo {
-            font-size: 24px;
+            font-size: 15pt;
             font-weight: bold;
-            color: #11998e;
-            margin-bottom: 10px;
+            color: var(--slate);
+            line-height: 1.2;
+            margin-bottom: 1.2mm;
         }
+        .company-details { font-size: 8.5pt; color: var(--muted); line-height: 1.5; }
+        .company-ids { font-size: 8pt; color: var(--slate); margin-top: 1mm; }
+        .company-ids span, .nw { white-space: nowrap; }
+        .company-ids span { margin-right: 3mm; }
 
-        .company-details {
-            font-size: 11px;
-            color: #666;
-        }
-
-        .invoice-info {
-            text-align: right;
-            flex: 1;
-        }
-
+        .invoice-info { text-align: right; width: 34%; padding-left: 4mm; }
         .invoice-title {
-            font-size: 28px;
+            font-size: 22pt;
             font-weight: bold;
-            color: #2c3e50;
-            margin-bottom: 10px;
+            color: var(--slate);
+            letter-spacing: 1px;
+            line-height: 1.05;
+            text-transform: uppercase;
         }
+        .invoice-number { font-size: 12.5pt; color: var(--accent); font-weight: bold; margin-top: 1.5mm; }
+        .invoice-date { font-size: 9pt; color: var(--muted); margin-top: 1.5mm; line-height: 1.6; }
+        .invoice-date strong { color: var(--slate); }
 
-        .invoice-number {
-            font-size: 18px;
-            color: #11998e;
-            font-weight: bold;
-        }
-
-        .invoice-date {
-            font-size: 14px;
-            color: #666;
-            margin-top: 5px;
-        }
-
-        /* Client Info */
-        .client-section {
-            margin-bottom: 30px;
-        }
-
+        /* Client + détails */
+        .parties { margin-bottom: 6mm; }
+        .parties > tbody > tr > td { width: 50%; }
+        .parties > tbody > tr > td:first-child { padding-right: 4mm; }
+        .parties > tbody > tr > td:last-child { padding-left: 4mm; }
         .section-title {
-            font-size: 14px;
+            font-size: 8pt;
             font-weight: bold;
-            color: #2c3e50;
-            margin-bottom: 10px;
-            padding-bottom: 5px;
-            border-bottom: 1px solid #eee;
+            color: var(--slate);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 2mm;
+            padding-bottom: 1mm;
+            border-bottom: 0.75pt solid var(--line);
         }
+        .client-info { background: var(--soft); padding: 3mm 3.5mm; border-left: 3pt solid var(--accent); }
+        .client-name { font-size: 11pt; font-weight: bold; color: var(--slate); margin-bottom: 1mm; }
+        .client-details { font-size: 9pt; color: #374151; line-height: 1.5; }
+        .detail-table td { padding: 1.1mm 0; border-bottom: 0.75pt solid var(--line); font-size: 9pt; }
+        .detail-table td.k { color: var(--muted); width: 42%; padding-right: 2mm; }
+        .detail-table td.v { color: var(--slate); font-weight: 600; }
 
-        .client-info {
-            background: #f8f9fa;
-            padding: 15px;
-            border-radius: 8px;
-            border-left: 4px solid #11998e;
-        }
-
-        .client-name {
-            font-size: 16px;
-            font-weight: bold;
-            color: #2c3e50;
-            margin-bottom: 8px;
-        }
-
-        .client-details {
-            font-size: 11px;
-            color: #666;
-            line-height: 1.5;
-        }
+        .subject { margin-bottom: 4mm; font-size: 9.5pt; }
+        .subject strong { color: var(--slate); }
 
         /* Items Table */
-        .items-section {
-            margin-bottom: 30px;
-        }
-
-        .items-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 15px;
-        }
-
+        .items-section { margin-bottom: 5mm; }
+        .items-table { font-size: 9pt; }
+        .items-table thead { display: table-header-group; }
+        .items-table tr { page-break-inside: avoid; break-inside: avoid; }
         .items-table th {
-            background: #11998e;
-            color: white;
-            padding: 12px 8px;
+            background: var(--accent);
+            color: #fff;
+            padding: 2.2mm 2mm;
             text-align: left;
             font-weight: bold;
-            font-size: 11px;
+            font-size: 7.5pt;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
-
-        .items-table td {
-            padding: 10px 8px;
-            border-bottom: 1px solid #eee;
-            font-size: 11px;
-        }
-
-        .items-table tr:nth-child(even) {
-            background: #f8f9fa;
-        }
-
-        .items-table tr:hover {
-            background: #e8f5e8;
-        }
-
-        .item-code {
-            font-weight: bold;
-            color: #2c3e50;
-        }
-
-        .item-description {
-            max-width: 200px;
-            word-wrap: break-word;
-        }
-
-        .item-quantity {
-            text-align: center;
-            font-weight: bold;
-        }
-
-        .item-price {
-            text-align: right;
-            font-weight: bold;
-        }
-
-        .item-total {
-            text-align: right;
-            font-weight: bold;
-            color: #11998e;
-        }
+        .items-table td { padding: 1.8mm 2mm; border-bottom: 0.75pt solid var(--line); }
+        .items-table tbody tr:nth-child(even) td { background: var(--soft); }
+        .items-table .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .item-code { font-weight: bold; color: var(--slate); font-size: 8pt; word-break: break-all; }
+        .item-description { overflow-wrap: break-word; word-wrap: break-word; color: #111827; }
+        .item-sub { color: var(--muted); font-size: 8pt; margin-top: 0.5mm; }
+        .item-quantity { text-align: right; }
+        .item-unit { color: var(--muted); font-size: 7.5pt; }
+        .item-total { font-weight: bold; color: #111827; }
 
         /* Totals */
-        .totals-section {
-            margin-top: 20px;
-        }
-
-        .totals-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .totals-table td {
-            padding: 8px 12px;
-            border-bottom: 1px solid #eee;
-        }
-
-        .totals-table .label {
-            text-align: right;
-            font-weight: bold;
-            color: #666;
-        }
-
-        .totals-table .amount {
-            text-align: right;
-            font-weight: bold;
-            color: #2c3e50;
-        }
-
-        .totals-table .total-row {
-            background: #11998e;
-            color: white;
-            font-size: 14px;
-            font-weight: bold;
-        }
-
-        .totals-table .total-row td {
-            border-bottom: none;
-        }
+        .totals-section { page-break-inside: avoid; break-inside: avoid; margin-bottom: 5mm; }
+        .totals-left { padding-right: 8mm; }
+        .totals-right { width: 44%; }
+        .words { font-size: 8.5pt; line-height: 1.45; padding: 2.5mm 3mm; border: 0.75pt dashed #9ca3af; }
+        .words strong { color: var(--slate); }
+        .words .w { font-style: italic; font-weight: bold; color: #111827; }
+        .totals-table td { padding: 1.8mm 3mm; border-bottom: 0.75pt solid var(--line); font-size: 9.5pt; }
+        .totals-table .label { text-align: left; color: #374151; }
+        .totals-table .amount { text-align: right; font-weight: bold; color: var(--slate); white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .totals-table .discount .amount { color: #b91c1c; }
+        .totals-table .total-row td { background: var(--slate); color: #fff; font-size: 12pt; font-weight: bold; border-bottom: none; padding: 2.5mm 3mm; }
+        .totals-table .total-row .amount, .totals-table .total-row .label { color: #fff; }
 
         /* Payment Terms */
         .payment-section {
-            margin-top: 30px;
-            background: #f8f9fa;
-            padding: 15px;
-            border-radius: 8px;
-            border-left: 4px solid #ffc107;
+            page-break-inside: avoid;
+            break-inside: avoid;
+            background: var(--soft);
+            padding: 3mm 3.5mm;
+            border-left: 3pt solid var(--accent);
+            margin-bottom: 5mm;
         }
-
-        .payment-title {
-            font-size: 14px;
-            font-weight: bold;
-            color: #2c3e50;
-            margin-bottom: 10px;
-        }
-
-        .payment-details {
-            font-size: 11px;
-            color: #666;
-            line-height: 1.5;
-        }
+        .payment-title { font-size: 8pt; font-weight: bold; color: var(--slate); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 1.5mm; }
+        .payment-details { font-size: 8.5pt; color: #374151; line-height: 1.55; }
+        .payment-details td { padding: 0 4mm 0 0; }
+        .payment-details strong { color: var(--slate); }
 
         /* Notes */
-        .notes-section {
-            margin-top: 30px;
-        }
-
-        .notes-content {
-            background: #f8f9fa;
-            padding: 15px;
-            border-radius: 8px;
-            border-left: 4px solid #28a745;
-            font-size: 11px;
-            line-height: 1.5;
-        }
+        .notes-section { page-break-inside: avoid; break-inside: avoid; margin-bottom: 5mm; }
+        .notes-content { font-size: 8.5pt; line-height: 1.5; color: #374151; padding: 2.5mm 3.5mm; border: 0.75pt solid var(--line); }
 
         /* Footer */
-        .footer {
-            margin-top: 40px;
-            padding-top: 20px;
-            border-top: 2px solid #eee;
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
+        .footer { page-break-inside: avoid; break-inside: avoid; margin-top: 2mm; page-break-before: avoid; break-before: avoid; }
+        .footer td { vertical-align: bottom; }
+        .signature-section { width: 70mm; }
+        .signature-space { height: 16mm; }
+        .signature-line { border-bottom: 0.75pt solid #374151; width: 100%; margin-bottom: 1.2mm; }
+        .signature-label { font-size: 8pt; color: var(--muted); font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; }
+        .print-info { text-align: right; font-size: 7.5pt; color: var(--muted); }
+        .legal {
+            margin-top: 5mm;
+            padding-top: 2mm;
+            border-top: 0.75pt solid var(--line);
+            text-align: center;
+            font-size: 7pt;
+            color: #374151;
+            line-height: 1.55;
+            page-break-inside: avoid;
+            break-inside: avoid;
+            page-break-before: avoid;
+            break-before: avoid;
         }
-
-        .signature-section {
-            flex: 1;
-        }
-
-        .signature-line {
-            border-bottom: 1px solid #333;
-            width: 200px;
-            margin-bottom: 5px;
-        }
-
-        .signature-label {
-            font-size: 10px;
-            color: #666;
-        }
-
-        .print-info {
-            text-align: right;
-            font-size: 10px;
-            color: #999;
-        }
+        .legal .nw { white-space: nowrap; }
+        .legal strong { color: var(--slate); }
+        .legal .sep { color: #9ca3af; padding: 0 1.5mm; }
 
         /* Print specific styles */
         @media print {
-            body {
-                -webkit-print-color-adjust: exact;
-                color-adjust: exact;
-            }
-
-            .print-container {
-                margin: 0;
-            }
-
-            .no-print {
-                display: none !important;
-            }
+            .print-container { margin: 0; }
+            .no-print { display: none !important; }
+        }
+        @media screen {
+            body { background: #eef1f5; padding: 24px 0; }
+            .print-container { max-width: 210mm; background: #fff; padding: 16mm; box-shadow: 0 2px 14px rgba(0,0,0,.12); }
         }
 
         /* Status badges */
         .status-badge {
             display: inline-block;
-            padding: 4px 8px;
-            border-radius: 12px;
-            font-size: 10px;
+            padding: 0.8mm 2.6mm;
+            border-radius: 10px;
+            border: 0.75pt solid currentColor;
+            font-size: 7.5pt;
             font-weight: bold;
             text-transform: uppercase;
+            letter-spacing: 0.4px;
         }
-
-        .status-draft {
-            background: #f8f9fa;
-            color: #6c757d;
-        }
-
-        .status-sent {
-            background: #cce5ff;
-            color: #004085;
-        }
-
-        .status-paid {
-            background: #d4edda;
-            color: #155724;
-        }
-
-        .status-overdue {
-            background: #f8d7da;
-            color: #721c24;
-        }
-
-        .status-cancelled {
-            background: #f8d7da;
-            color: #721c24;
-        }
+        .status-draft { background: #f3f4f6; color: #4b5563; }
+        .status-quote { background: #ede9fe; color: #5b21b6; }
+        .status-sent { background: #dbeafe; color: #1e40af; }
+        .status-paid { background: #d1fae5; color: #065f46; }
+        .status-overdue { background: #fee2e2; color: #991b1b; }
+        .status-cancelled { background: #fee2e2; color: #991b1b; }
     </style>
 </head>
 
 <body>
     <div class="print-container">
         <!-- Header -->
-        <div class="header">
-            <div class="company-info">
-                <div class="company-logo">Procura</div>
-                <div class="company-details">
-                    <strong>Votre Entreprise</strong><br>
-                    123 Rue de l'Innovation<br>
-                    Montréal, QC H1A 1A1<br>
-                    Tél: (514) 123-4567<br>
-                    Email: contact@votreentreprise.com<br>
-                    Site: www.votreentreprise.com
-                </div>
-            </div>
-            <div class="invoice-info">
-                <div class="invoice-title">FACTURE</div>
-                <div class="invoice-number">{{ invoice.invoice_number }}</div>
-                <div class="invoice-date">
-                    Date: {{ invoice.created_at|date:"d/m/Y" }}<br>
-                    Échéance: {{ invoice.due_date|date:"d/m/Y" }}<br>
-                    Statut: <span class="status-badge status-{{ invoice.status }}">{{ invoice.get_status_display
-                        }}</span>
-                </div>
-            </div>
-        </div>
+        <table class="header">
+            <tr>
+                {% if s.company_logo %}
+                <td class="logo-cell"><img src="{{ s.company_logo.url }}" alt="Logo"></td>
+                {% endif %}
+                <td class="company-info">
+                    <div class="company-logo">{% if s.company_name %}{{ s.company_name }}{% else %}{{ invoice.organization.name|default:"Procura" }}{% endif %}</div>
+                    <div class="company-details">
+                        {% if s.company_address %}{{ s.company_address|linebreaksbr }}<br>{% endif %}
+                        {% if s.company_phone %}<span class="nw">{% if lg == 'en' %}Tel.{% else %}Tél.{% endif %} {{ s.company_phone }}</span>{% endif %}{% if s.company_phone and s.company_email %} &middot; {% endif %}{% if s.company_email %}<span class="nw">{{ s.company_email }}</span>{% endif %}
+                        {% if s.company_website %}<br>{{ s.company_website }}{% endif %}
+                    </div>
+                    {% if s %}
+                    <div class="company-ids">
+                        {% if s.tax_region == 'cameroon' or s.tax_region == 'ohada' %}
+                            {% if s.company_niu %}<span><strong>NIU :</strong> {{ s.company_niu }}</span>{% endif %}
+                            {% if s.company_rccm_number %}<span><strong>RCCM :</strong> {{ s.company_rccm_number }}</span>{% elif s.company_rc_number %}<span><strong>RC :</strong> {{ s.company_rc_number }}</span>{% endif %}
+                        {% elif s.tax_region == 'eu' %}
+                            {% if s.company_vat_number %}<span><strong>{% if lg == 'en' %}VAT No.{% else %}N° TVA{% endif %} :</strong> {{ s.company_vat_number }}</span>{% endif %}
+                            {% if s.company_tax_number %}<span><strong>{% if lg == 'en' %}Reg. No.{% else %}SIRET / N° fiscal{% endif %} :</strong> {{ s.company_tax_number }}</span>{% endif %}
+                        {% elif s.tax_region == 'canada' %}
+                            {% if s.company_gst_number %}<span><strong>{% if lg == 'en' %}GST/HST{% else %}TPS/TVH{% endif %} :</strong> {{ s.company_gst_number }}</span>{% endif %}
+                            {% if s.company_qst_number %}<span><strong>{% if lg == 'en' %}QST{% else %}TVQ{% endif %} :</strong> {{ s.company_qst_number }}</span>{% endif %}
+                            {% if s.company_neq %}<span><strong>NEQ :</strong> {{ s.company_neq }}</span>{% endif %}
+                        {% elif s.tax_region == 'usa' %}
+                            {% if s.company_tax_number %}<span><strong>TIN :</strong> {{ s.company_tax_number }}</span>{% endif %}
+                        {% else %}
+                            {% if s.company_vat_number %}<span><strong>{% if lg == 'en' %}VAT No.{% else %}N° TVA{% endif %} :</strong> {{ s.company_vat_number }}</span>{% endif %}
+                            {% if s.company_tax_number %}<span><strong>{% if lg == 'en' %}Tax No.{% else %}N° fiscal{% endif %} :</strong> {{ s.company_tax_number }}</span>{% endif %}
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </td>
+                <td class="invoice-info">
+                    <div class="invoice-title">{% if invoice.status == 'quote' %}{% if lg == 'en' %}Quote{% else %}Devis{% endif %}{% else %}{% if lg == 'en' %}Invoice{% else %}Facture{% endif %}{% endif %}</div>
+                    <div class="invoice-number">{{ invoice.invoice_number }}</div>
+                    <div class="invoice-date">
+                        {% if lg == 'en' %}Date:{% else %}Date :{% endif %} <strong>{{ invoice.created_at|date:"d/m/Y" }}</strong><br>
+                        {% if invoice.status == 'quote' %}{% if lg == 'en' %}Valid until:{% else %}Valable jusqu'au :{% endif %} <strong>{{ invoice.valid_until|default:invoice.due_date|date:"d/m/Y"|default:"—" }}</strong>{% else %}{% if lg == 'en' %}Due:{% else %}Échéance :{% endif %} <strong>{{ invoice.due_date|date:"d/m/Y"|default:"—" }}</strong>{% endif %}<br>
+                        <span class="status-badge status-{{ invoice.status }}">{{ invoice.get_status_display }}</span>
+                    </div>
+                </td>
+            </tr>
+        </table>
 
-        <!-- Client Information -->
-        <div class="client-section">
-            <div class="section-title">Facturé à</div>
-            <div class="client-info">
-                <div class="client-name">{{ invoice.client_name|default:"Client non spécifié" }}</div>
-                <div class="client-details">
-                    {% if invoice.client_email %}
-                    Email: {{ invoice.client_email }}<br>
-                    {% endif %}
-                    {% if invoice.client_phone %}
-                    Tél: {{ invoice.client_phone }}<br>
-                    {% endif %}
-                    {% if invoice.client_address %}
-                    Adresse: {{ invoice.client_address }}
-                    {% endif %}
-                </div>
-            </div>
-        </div>
+        <!-- Client Information + détails -->
+        <table class="parties">
+            <tr>
+                <td class="client-section">
+                    <div class="section-title">{% if invoice.status == 'quote' %}{% if lg == 'en' %}Quote for{% else %}Devis pour{% endif %}{% else %}{% if lg == 'en' %}Billed to{% else %}Facturé à{% endif %}{% endif %}</div>
+                    <div class="client-info">
+                        {% if invoice.client %}
+                        <div class="client-name">{{ invoice.client.name }}</div>
+                        <div class="client-details">
+                            {% if invoice.client.contact_person %}{% if lg == 'en' %}Attn:{% else %}À l'attention de{% endif %} {{ invoice.client.contact_person }}<br>{% endif %}
+                            {% if invoice.billing_address %}{{ invoice.billing_address|linebreaksbr }}<br>{% elif invoice.client.address %}{{ invoice.client.address|linebreaksbr }}<br>{% endif %}
+                            {% if invoice.client.phone %}{% if lg == 'en' %}Tel.{% else %}Tél.{% endif %} {{ invoice.client.phone }}<br>{% endif %}
+                            {% if invoice.client.email %}{{ invoice.client.email }}<br>{% endif %}
+                            {% if invoice.client.tax_id %}{% if s.tax_region == 'cameroon' or s.tax_region == 'ohada' %}NIU{% elif s.tax_region == 'eu' %}{% if lg == 'en' %}VAT No.{% else %}N° TVA{% endif %}{% else %}{% if lg == 'en' %}Tax No.{% else %}N° fiscal{% endif %}{% endif %} : {{ invoice.client.tax_id }}{% endif %}
+                        </div>
+                        {% else %}
+                        <div class="client-name">{% if invoice.client_name %}{{ invoice.client_name }}{% elif lg == 'en' %}Client not specified{% else %}Client non spécifié{% endif %}</div>
+                        <div class="client-details">
+                            {% if invoice.client_email %}{{ invoice.client_email }}<br>{% endif %}
+                            {% if invoice.client_phone %}{% if lg == 'en' %}Tel.{% else %}Tél.{% endif %} {{ invoice.client_phone }}<br>{% endif %}
+                            {% if invoice.client_address %}{{ invoice.client_address }}{% elif invoice.billing_address %}{{ invoice.billing_address|linebreaksbr }}{% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </td>
+                <td>
+                    <div class="section-title">{% if invoice.status == 'quote' %}{% if lg == 'en' %}Quote details{% else %}Détails du devis{% endif %}{% else %}{% if lg == 'en' %}Invoice details{% else %}Détails de la facture{% endif %}{% endif %}</div>
+                    <table class="detail-table">
+                        <tr><td class="k">{% if lg == 'en' %}Period{% else %}Période{% endif %}</td><td class="v">{{ invoice.created_at|date:"d/m/Y" }}{% if invoice.due_date %} – {{ invoice.due_date|date:"d/m/Y" }}{% endif %}</td></tr>
+                        {% if invoice.payment_terms %}<tr><td class="k">{% if lg == 'en' %}Payment terms{% else %}Conditions{% endif %}</td><td class="v">{{ invoice.payment_terms }}</td></tr>{% endif %}
+                        {% if invoice.payment_method %}<tr><td class="k">{% if lg == 'en' %}Payment method{% else %}Mode de paiement{% endif %}</td><td class="v">{{ invoice.payment_method }}</td></tr>{% endif %}
+                        {% if invoice.purchase_order.po_number %}<tr><td class="k">{% if lg == 'en' %}PO reference{% else %}Réf. bon de commande{% endif %}</td><td class="v">{{ invoice.purchase_order.po_number }}</td></tr>{% endif %}
+                        <tr><td class="k">{% if lg == 'en' %}Currency{% else %}Devise{% endif %}</td><td class="v">{{ cur }}</td></tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
 
         <!-- Invoice Details -->
         <div class="items-section">
-            <div class="section-title">Détails de la Facture</div>
-            <div style="margin-bottom: 15px;">
-                <strong>Titre:</strong> {{ invoice.title }}<br>
-                {% if invoice.description %}
-                <strong>Description:</strong> {{ invoice.description }}<br>
-                {% endif %}
-                <strong>Période:</strong> {{ invoice.created_at|date:"d/m/Y" }} - {{ invoice.due_date|date:"d/m/Y" }}
+            {% if invoice.title or invoice.description %}
+            <div class="subject">
+                {% if invoice.title %}<strong>{% if lg == 'en' %}Subject:{% else %}Objet :{% endif %}</strong> {{ invoice.title }}<br>{% endif %}
+                {% if invoice.description %}<strong>{% if lg == 'en' %}Description:{% else %}Description :{% endif %}</strong> {{ invoice.description }}{% endif %}
             </div>
+            {% endif %}
 
             <table class="items-table">
                 <thead>
                     <tr>
-                        <th style="width: 15%;">Code Service</th>
-                        <th style="width: 40%;">Description</th>
-                        <th style="width: 10%;">Quantité</th>
-                        <th style="width: 15%;">Prix Unitaire</th>
-                        <th style="width: 20%;">Total</th>
+                        <th style="width: 15%;">{% if lg == 'en' %}Service code{% else %}Code service{% endif %}</th>
+                        <th>{% if lg == 'en' %}Description{% else %}Désignation{% endif %}</th>
+                        <th class="num" style="width: 11%;">{% if lg == 'en' %}Quantity{% else %}Quantité{% endif %}</th>
+                        <th class="num" style="width: 16%;">{% if lg == 'en' %}Unit price{% else %}Prix unitaire{% endif %}</th>
+                        <th class="num" style="width: 17%;">{% if lg == 'en' %}Total{% else %}Total{% endif %}</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for item in invoice.items.all %}
                     <tr>
                         <td class="item-code">{{ item.service_code|default:"SVC-001" }}</td>
-                        <td class="item-description">{{ item.description }}</td>
-                        <td class="item-quantity">{{ item.quantity }}</td>
-                        <td class="item-price">${{ item.unit_price|floatformat:2 }}</td>
-                        <td class="item-total">${{ item.total_price|floatformat:2 }}</td>
+                        <td class="item-description">
+                            {{ item.description }}
+                            {% if item.detailed_description %}<div class="item-sub">{{ item.detailed_description|linebreaksbr }}</div>{% endif %}
+                            {% if item.discount_percent %}<div class="item-sub">{% if lg == 'en' %}Discount{% else %}Remise{% endif %} {{ item.discount_percent|pct:0 }}</div>{% endif %}
+                        </td>
+                        <td class="item-quantity num">{{ item.quantity|num }}{% if item.unit_of_measure %}<div class="item-unit">{{ item.unit_of_measure }}</div>{% endif %}</td>
+                        <td class="item-price num">{{ item.unit_price|money:cur }}</td>
+                        <td class="item-total num">{{ item.total_price|money:cur }}</td>
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="5" style="text-align: center; padding: 20px; color: #999;">
-                            Aucun service dans cette facture
+                        <td colspan="5" style="text-align: center; padding: 6mm; color: #4b5563; font-style: italic;">
+                            {% if lg == 'en' %}No services on this invoice{% else %}Aucun service dans cette facture{% endif %}
                         </td>
                     </tr>
                     {% endfor %}
@@ -416,42 +352,71 @@
 
         <!-- Totals -->
         <div class="totals-section">
-            <table class="totals-table">
+            <table>
                 <tr>
-                    <td class="label">Sous-total:</td>
-                    <td class="amount">${{ invoice.subtotal|floatformat:2 }}</td>
-                </tr>
-                {% if invoice.tax_amount > 0 %}
-                <tr>
-                    <td class="label">Taxes:</td>
-                    <td class="amount">${{ invoice.tax_amount|floatformat:2 }}</td>
-                </tr>
-                {% endif %}
-                <tr class="total-row">
-                    <td class="label">TOTAL À PAYER:</td>
-                    <td class="amount">${{ invoice.total_amount|floatformat:2 }}</td>
+                    <td class="totals-left">
+                        <div class="words">
+                            {% if lg == 'en' %}<strong>This {% if invoice.status == 'quote' %}quote{% else %}invoice{% endif %} is set at the sum of:</strong>{% else %}<strong>{% if invoice.status == 'quote' %}Arrêté le présent devis{% else %}Arrêtée la présente facture{% endif %} à la somme de :</strong>{% endif %}<br>
+                            <span class="w">{{ invoice.total_amount|amount_in_words:cur }}</span>
+                        </div>
+                    </td>
+                    <td class="totals-right">
+                        <table class="totals-table">
+                            <tr>
+                                <td class="label">{% if lg == 'en' %}Subtotal{% else %}Sous-total{% endif %}</td>
+                                <td class="amount">{{ invoice.subtotal|money:cur }}</td>
+                            </tr>
+                            {% if invoice.discount_amount %}
+                            <tr class="discount">
+                                <td class="label">{% if lg == 'en' %}Discount{% else %}Remise{% endif %}{% if invoice.discount_type == 'percent' and invoice.discount_value %} ({{ invoice.discount_value|pct:0 }}){% endif %}</td>
+                                <td class="amount">−{{ invoice.discount_amount|money:cur }}</td>
+                            </tr>
+                            {% endif %}
+                            {% if invoice.tax_amount > 0 %}
+                            <tr>
+                                <td class="label">{% if lg == 'en' %}Taxes{% else %}Taxes{% endif %}{% if s.tax_region == 'canada' %} ({% if lg == 'en' %}GST/QST{% else %}TPS/TVQ{% endif %}){% elif s.tax_region != 'usa' %} ({% if lg == 'en' %}VAT{% else %}TVA{% endif %}){% endif %}</td>
+                                <td class="amount">{{ invoice.tax_amount|money:cur }}</td>
+                            </tr>
+                            {% endif %}
+                            <tr class="total-row">
+                                <td class="label">{% if invoice.status == 'quote' %}{% if lg == 'en' %}TOTAL{% else %}TOTAL{% endif %}{% else %}{% if lg == 'en' %}TOTAL DUE{% else %}TOTAL À PAYER{% endif %}{% endif %}</td>
+                                <td class="amount">{{ invoice.total_amount|money:cur }}</td>
+                            </tr>
+                        </table>
+                    </td>
                 </tr>
             </table>
         </div>
 
         <!-- Payment Terms -->
+        {% if invoice.status != 'quote' %}
         <div class="payment-section">
-            <div class="payment-title">Conditions de Paiement</div>
+            <div class="payment-title">{% if lg == 'en' %}Payment terms{% else %}Conditions de paiement{% endif %}</div>
             <div class="payment-details">
-                <strong>Méthodes de paiement acceptées:</strong><br>
-                • Virement bancaire<br>
-                • Chèque<br>
-                • Carte de crédit<br><br>
-                <strong>Délai de paiement:</strong> {{ invoice.due_date|timeuntil }}<br>
-                <strong>Numéro de compte:</strong> 1234567890<br>
-                <strong>Code de référence:</strong> {{ invoice.invoice_number }}
+                <table>
+                    <tr>
+                        <td>
+                            {% if invoice.payment_method %}<strong>{% if lg == 'en' %}Payment method:{% else %}Mode de paiement :{% endif %}</strong> {{ invoice.payment_method }}<br>{% endif %}
+                            {% if invoice.due_date %}<strong>{% if lg == 'en' %}Payment due:{% else %}Délai de paiement :{% endif %}</strong> {{ invoice.due_date|date:"d/m/Y" }}{% if invoice.status != 'paid' %} ({{ invoice.due_date|timeuntil }}){% endif %}<br>{% endif %}
+                            <strong>{% if lg == 'en' %}Payment reference:{% else %}Code de référence :{% endif %}</strong> {{ invoice.invoice_number }}
+                        </td>
+                        {% if s.company_bank_account %}
+                        <td>
+                            {% if s.company_bank_name %}<strong>{% if lg == 'en' %}Bank:{% else %}Banque :{% endif %}</strong> {{ s.company_bank_name }}<br>{% endif %}
+                            <strong>{% if lg == 'en' %}Account / IBAN:{% else %}Numéro de compte / IBAN :{% endif %}</strong> {{ s.company_bank_account }}
+                            {% if s.company_bank_swift %}<br><strong>SWIFT/BIC :</strong> {{ s.company_bank_swift }}{% endif %}
+                        </td>
+                        {% endif %}
+                    </tr>
+                </table>
             </div>
         </div>
+        {% endif %}
 
         <!-- Notes -->
         {% if invoice.notes %}
         <div class="notes-section">
-            <div class="section-title">Notes</div>
+            <div class="section-title">{% if lg == 'en' %}Notes{% else %}Notes{% endif %}</div>
             <div class="notes-content">
                 {{ invoice.notes|linebreaks }}
             </div>
@@ -459,31 +424,55 @@
         {% endif %}
 
         <!-- Footer -->
-        <div class="footer">
-            <div class="signature-section">
-                <div class="signature-line"></div>
-                <div class="signature-label">Signature autorisée</div>
-            </div>
-            <div class="print-info">
-                Imprimé le {{ "now"|date:"d/m/Y à H:i" }}<br>
-                Page 1 sur 1
-            </div>
+        <table class="footer">
+            <tr>
+                <td class="print-info" style="text-align: left;">
+                    {% if lg == 'en' %}Printed on{% else %}Imprimé le{% endif %} {% now "d/m/Y H:i" %}
+                </td>
+                <td class="signature-section">
+                    <div class="signature-label">{% if lg == 'en' %}Stamp &amp; authorised signature{% else %}Cachet et signature autorisée{% endif %}</div>
+                    <div class="signature-space"></div>
+                    <div class="signature-line"></div>
+                </td>
+            </tr>
+        </table>
+
+        {% if s %}
+        <div class="legal">
+            <strong>{% if s.company_name %}{{ s.company_name }}{% else %}{{ invoice.organization.name }}{% endif %}</strong>
+            {% if s.company_address %}<span class="sep">|</span>{{ s.company_address }}{% endif %}
+            {% if s.tax_region == 'cameroon' or s.tax_region == 'ohada' %}
+                {% if s.company_niu %}<span class="sep">|</span>NIU {{ s.company_niu }}{% endif %}
+                {% if s.company_rccm_number %}<span class="sep">|</span>RCCM {{ s.company_rccm_number }}{% elif s.company_rc_number %}<span class="sep">|</span>RC {{ s.company_rc_number }}{% endif %}
+            {% elif s.tax_region == 'canada' %}
+                {% if s.company_gst_number %}<span class="sep">|</span>{% if lg == 'en' %}GST/HST{% else %}TPS/TVH{% endif %} {{ s.company_gst_number }}{% endif %}
+                {% if s.company_qst_number %}<span class="sep">|</span>{% if lg == 'en' %}QST{% else %}TVQ{% endif %} {{ s.company_qst_number }}{% endif %}
+                {% if s.company_neq %}<span class="sep">|</span>NEQ {{ s.company_neq }}{% endif %}
+            {% elif s.tax_region == 'usa' %}
+                {% if s.company_tax_number %}<span class="sep">|</span>TIN {{ s.company_tax_number }}{% endif %}
+            {% else %}
+                {% if s.company_vat_number %}<span class="sep">|</span>{% if lg == 'en' %}VAT{% else %}TVA{% endif %} {{ s.company_vat_number }}{% endif %}
+                {% if s.company_tax_number %}<span class="sep">|</span>{{ s.company_tax_number }}{% endif %}
+            {% endif %}
+            {% if s.company_phone %}<span class="sep">|</span><span class="nw">{{ s.company_phone }}</span>{% endif %}
+            {% if s.company_email %}<span class="sep">|</span>{{ s.company_email }}{% endif %}
         </div>
+        {% endif %}
     </div>
 
     <!-- Print Button (hidden when printing) -->
     <div class="no-print" style="position: fixed; top: 20px; right: 20px; z-index: 1000;">
         <button onclick="window.print()" style="
-            background: #11998e;
+            background: {{ s.brand_color|default:'#11998e' }};
             color: white;
             border: none;
             padding: 10px 20px;
             border-radius: 25px;
             cursor: pointer;
             font-weight: bold;
-            box-shadow: 0 4px 15px rgba(17, 153, 142, 0.3);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
         ">
-            <i class="bi bi-printer"></i> Imprimer
+            <i class="bi bi-printer"></i> {% if lg == 'en' %}Print{% else %}Imprimer{% endif %}
         </button>
         <button onclick="window.close()" style="
             background: #6c757d;
@@ -496,7 +485,7 @@
             margin-left: 10px;
             box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
         ">
-            <i class="bi bi-x"></i> Fermer
+            <i class="bi bi-x"></i> {% if lg == 'en' %}Close{% else %}Fermer{% endif %}
         </button>
     </div>
 
@@ -512,3 +501,4 @@
 </body>
 
 </html>
+{% endwith %}{% endwith %}{% endwith %}{% endwith %}

@@ -11,14 +11,38 @@
             size: 58mm 297mm; margin: {{ print_margins|default:3 }}mm;
             {% else %}
             size: {{ paper_size|default:'A4' }} {{ paper_orientation|default:'portrait' }};
-            margin: {{ print_margins|default:10 }}mm;
+            margin: {{ print_margins|default:10 }}mm {{ print_margins|default:10 }}mm 18mm;
+            @bottom-left { content: element(docfooter); vertical-align: top; width: 84%; padding-top: 3mm; }
+            @bottom-right {
+                content: "Page " counter(page) " / " counter(pages);
+                vertical-align: top; width: 16%; padding-top: 3mm; text-align: right;
+                font-family: 'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif; font-size: 7.5pt; color: #4b5563;
+            }
             {% endif %}
         }
+        
+
+        /* ===== Base commune (mise en page compatible WeasyPrint) ===== */
         * { box-sizing: border-box; }
+        body { margin: 0; padding: 0; -weasy-hyphens: none; }
+        .num, .t-right, table.totals td.v { font-variant-numeric: tabular-nums; }
+
+        .doc-footer { position: running(docfooter); }
+        .df-line span { white-space: nowrap; }
+        .df-line span + span::before { content: "·  "; }
+        .df-line span.gen { display: block; white-space: normal; }
+        .df-line span.gen::before { content: none; }
+        {% if paper_size == 'thermal_80' or paper_size == 'thermal_58' %}.doc-footer { display: none; }{% endif %}
+
+        .watermark {
+            position: fixed; top: 38%; left: 0; right: 0; text-align: center;
+            font-size: 68pt; font-weight: 800; letter-spacing: 4px; text-transform: uppercase;
+            color: rgba(120, 120, 120, 0.10); transform: rotate(-28deg); z-index: -1;
+        }
 
         .header { display: table; width: 100%; }
-        .header-left { display: table-cell; width: 58%; vertical-align: top; }
-        .header-right { display: table-cell; width: 42%; vertical-align: top; text-align: right; }
+        .header-left { display: table-cell; width: 60%; vertical-align: top; }
+        .header-right { display: table-cell; width: 40%; vertical-align: top; text-align: right; }
         .brand { display: table; }
         .company-logo { display: table-cell; vertical-align: middle; padding-right: 14px; }
         .company-logo img { display: block; max-width: 170px; max-height: 84px; }
@@ -26,77 +50,171 @@
         .brand-stack, .brand-stack .company-logo, .brand-stack .brand-text { display: block; }
         .brand-stack .company-logo { padding: 0 0 8px; }
         .brand-stack .company-logo img { max-width: 240px; max-height: 80px; }
+
         .status-pill { display: inline-block; margin-top: 8px; padding: 3px 11px; border-radius: 20px;
             font-size: 7pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; }
-        .st-paid { background: #e7f7ee; color: #1d8a4e; } .st-sent { background: #e8effe; color: #2456c9; }
-        .st-draft { background: #f1f3f5; color: #5b636e; } .st-overdue { background: #fdeaea; color: #c0392b; }
-        .st-quote, .st-pending { background: #fff4e5; color: #b06a00; }
+        .st-paid { background: #e3f5ea; color: #166b3d; } .st-sent { background: #e5ecfd; color: #1e4bb8; }
+        .st-draft { background: #eceef1; color: #3f4650; } .st-overdue { background: #fde5e5; color: #a8281c; }
+        .st-quote, .st-pending { background: #fff1dc; color: #8f5500; }
+        .st-cancelled { background: #eceef1; color: #7a1f1f; }
+
         .parties { display: table; width: 100%; }
         .party { display: table-cell; width: 50%; vertical-align: top; padding-right: 18px; }
         .party:last-child { padding-right: 0; padding-left: 18px; }
-        .meta-strip { display: table; width: 100%; }
+        .party-meta .lbl { font-weight: 600; }
+
+        .meta-strip { display: table; width: 100%; page-break-inside: avoid; }
         .meta-cell { display: table-cell; width: 33.33%; vertical-align: middle; }
+
         table.items { width: 100%; border-collapse: collapse; }
+        table.items thead { display: table-header-group; }
+        table.items tr { page-break-inside: avoid; break-inside: avoid; }
+        table.items td, table.items th { word-wrap: break-word; overflow-wrap: break-word; }
         .t-center { text-align: center; } .t-right { text-align: right; white-space: nowrap; }
-        .totals-wrap { display: table; width: 100%; }
-        .totals-spacer { display: table-cell; width: 55%; } .totals-box { display: table-cell; width: 45%; vertical-align: top; }
+        .unit { display: block; font-size: 7pt; color: #4b5563; white-space: nowrap; }
+        .line-disc { font-size: 7.6pt; color: #9a2a1d; margin-top: 2px; }
+
+        .totals-wrap { display: table; width: 100%; page-break-inside: avoid; break-inside: avoid; }
+        .totals-side { display: table-cell; width: 55%; vertical-align: top; padding-right: 22px; }
+        .totals-box { display: table-cell; width: 45%; vertical-align: top; }
         table.totals { width: 100%; border-collapse: collapse; }
         table.totals td.v { text-align: right; white-space: nowrap; }
-        .bottom { display: table; width: 100%; }
+        .exempt { text-align: right; font-style: italic; font-weight: normal; font-size: 8.5pt; padding-top: 6px; }
+
+        .words-k { font-size: 7.8pt; }
+        .words-v { font-weight: 700; font-size: 9pt; margin-top: 2px; }
+
+        .bottom { display: table; width: 100%; page-break-inside: avoid; break-inside: avoid; }
         .notes { display: table-cell; vertical-align: top; padding-right: 18px; }
         .qr-cell { display: table-cell; width: 96px; vertical-align: top; text-align: center; }
         .qr-cell img { width: 84px; height: 84px; }
+        .sign-cell { display: table-cell; width: 36%; vertical-align: top; padding-left: 18px; }
+        .sign-box { height: 76px; }
+        .sign-box + .sign-box { margin-top: 8px; }
 
-        body { font-family: Arial, Helvetica, sans-serif; font-size: 8.4pt; line-height: 1.35; color: #222; margin: 0; }
-        .accent-top { height: 3px; background: {{ brand_color|default:'#2563eb' }}; margin-bottom: 10px; }
-        .company-logo img { max-height: 60px; max-width: 140px; }
-        .brand-stack .company-logo img { max-width: 200px; max-height: 60px; }
-        .company-name { font-size: 12pt; font-weight: 700; }
-        .company-meta { font-size: 7.6pt; color: #666; margin-top: 2px; }
-        .doc-type { font-size: 16pt; font-weight: 800; text-transform: uppercase; color: {{ brand_color|default:'#2563eb' }}; }
-        .doc-number { font-size: 9pt; font-weight: 700; } .doc-number span { color: #999; }
-        .status-pill { margin-top: 4px; padding: 2px 8px; }
-        .header-rule { border: none; border-top: 1px solid #ddd; margin: 8px 0 10px; }
-        .parties { margin-bottom: 10px; }
-        .party-label { font-size: 7pt; font-weight: 700; text-transform: uppercase; color: {{ brand_color|default:'#2563eb' }}; margin-bottom: 2px; }
-        .party-name { font-size: 9.5pt; font-weight: 700; } .party-meta { font-size: 7.8pt; color: #555; margin-top: 1px; }
-        .meta-strip { margin-bottom: 10px; border: 1px solid #ddd; }
-        .meta-cell { padding: 4px 8px; border-right: 1px solid #ddd; } .meta-cell:last-child { border-right: none; }
-        .meta-k { font-size: 6.6pt; text-transform: uppercase; color: #888; } .meta-v { font-size: 8.2pt; font-weight: 700; }
-        table.items thead th { background: #f2f2f2; border-top: 2px solid {{ brand_color|default:'#2563eb' }}; border-bottom: 1px solid #ccc; font-size: 7.2pt; font-weight: 700; text-transform: uppercase; padding: 4px 6px; text-align: left; color: #333; }
-        table.items tbody td { padding: 3px 6px; border-bottom: 1px solid #eee; font-size: 8.2pt; vertical-align: top; }
-        .item-ref { color: #999; font-size: 7.4pt; }
-        .totals-wrap { margin-top: 8px; }
-        table.totals td { padding: 3px 6px; font-size: 8.4pt; } table.totals td.k { color: #666; } table.totals td.v { font-weight: 700; }
-        table.totals tr.discount td { color: #c0392b; }
-        table.totals tr.grand td { border-top: 2px solid {{ brand_color|default:'#2563eb' }}; font-size: 10.5pt; font-weight: 800; color: {{ brand_color|default:'#2563eb' }}; padding-top: 5px; }
-        .bottom { margin-top: 12px; }
-        .notes-label { font-size: 7pt; font-weight: 700; text-transform: uppercase; color: {{ brand_color|default:'#2563eb' }}; margin-bottom: 2px; }
-        .notes-text { font-size: 7.8pt; color: #555; }
-        .qr-cell { width: 70px; } .qr-cell img { width: 62px; height: 62px; }
-        .qr-cap { font-size: 5.6pt; color: #999; text-transform: uppercase; }
-        .footer { margin-top: 12px; padding-top: 6px; border-top: 1px solid #ddd; font-size: 6.8pt; color: #999; text-align: center; }
-    
+        .end-footer { margin-top: 18px; font-size: 7.5pt; text-align: center; }
+
         /* Détails par article et description en texte enrichi */
-        .item-details { font-size: 7.6pt; color: #6b7280; margin-top: 2px; line-height: 1.35; font-weight: normal; white-space: normal; }
+        .item-details { font-size: 7.6pt; color: #4b5563; margin-top: 2px; line-height: 1.35; font-weight: normal; white-space: normal; }
         .rich p { margin: 0 0 3px 0; }
         .rich ul, .rich ol { margin: 2px 0 3px 14px; padding: 0; }
         .rich li { margin: 0 0 1px 0; }
         .rich h1, .rich h2, .rich h3, .rich h4 { font-size: 10pt; margin: 3px 0; }
         .rich blockquote { margin: 3px 0; padding-left: 6px; border-left: 2px solid #d1d5db; }
+
+        /* ===== Identité du modèle ===== */
+
+        /* Compact : dense, une page autant que possible */
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif; font-size: 8.4pt; line-height: 1.35; color: #1f2937; }
+        .accent-top { height: 3px; background: {{ brand_color|default:'#2563eb' }}; margin-bottom: 10px; }
+        .company-logo { padding-right: 10px; }
+        .company-logo img { max-height: 64px; max-width: 140px; }
+        .brand-stack .company-logo { padding-bottom: 5px; }
+        .brand-stack .company-logo img { max-width: 210px; max-height: 64px; }
+        .company-name { font-size: 12pt; font-weight: 700; color: #111827; }
+        .company-meta { font-size: 7.6pt; color: #4b5563; margin-top: 2px; line-height: 1.4; }
+        .company-meta strong { color: #1f2937; }
+        .doc-type { font-size: 17pt; font-weight: 800; text-transform: uppercase; color: {{ brand_color|default:'#2563eb' }}; line-height: 1.05; letter-spacing: 0.5px; }
+        .doc-number { font-size: 9pt; font-weight: 700; margin-top: 2px; }
+        .doc-number span { color: #6b7280; }
+        .status-pill { margin-top: 4px; padding: 2px 8px; font-size: 6.6pt; }
+        .header-rule { border: none; border-top: 1px solid #d1d5db; margin: 8px 0 9px; }
+
+        .parties { margin-bottom: 9px; }
+        .party { padding-right: 12px; } .party:last-child { padding-left: 12px; }
+        .party-label { font-size: 6.9pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: {{ brand_color|default:'#2563eb' }}; margin-bottom: 2px; }
+        .party-name { font-size: 9.4pt; font-weight: 700; color: #111827; }
+        .party-subject { font-size: 8.6pt; font-weight: 600; color: #111827; }
+        .party-meta { font-size: 7.8pt; color: #374151; margin-top: 1px; line-height: 1.4; }
+
+        .meta-strip { margin-bottom: 9px; border: 1px solid #d1d5db; }
+        .meta-cell { padding: 4px 8px; border-right: 1px solid #d1d5db; }
+        .meta-cell:last-child { border-right: none; }
+        .meta-k { font-size: 6.4pt; text-transform: uppercase; letter-spacing: 0.4px; color: #4b5563; font-weight: 700; }
+        .meta-v { font-size: 8.3pt; font-weight: 700; color: #111827; }
+
+        table.items thead th { background: #eef0f3; border-top: 2px solid {{ brand_color|default:'#2563eb' }}; border-bottom: 1px solid #c4c9d0; font-size: 7pt;
+            font-weight: 700; text-transform: uppercase; padding: 4px 6px; text-align: left; color: #1f2937; }
+        table.items thead th.t-right { text-align: right; } table.items thead th.t-center { text-align: center; }
+        table.items tbody td { padding: 3px 6px; border-bottom: 1px solid #e5e7eb; font-size: 8.2pt; vertical-align: top; }
+        table.items tbody tr:nth-child(even) td { background: #f8f9fb; }
+        .item-ref { color: #4b5563; font-size: 7.3pt; }
+        .item-details { font-size: 7.2pt; margin-top: 1px; }
+        .unit { display: inline; font-size: 6.8pt; margin-left: 2px; }
+        .line-total { font-weight: 700; }
+        .empty-row { text-align: center; padding: 10px; color: #6b7280; }
+
+        .totals-wrap { margin-top: 7px; }
+        .totals-side { padding-right: 14px; }
+        .words { border: 1px dashed #c4c9d0; padding: 5px 8px; }
+        .words-k { font-size: 7pt; color: #4b5563; }
+        .words-v { font-size: 8.4pt; color: #111827; margin-top: 1px; }
+        .pay { margin-top: 7px; }
+        table.totals td { padding: 2px 6px; font-size: 8.4pt; }
+        table.totals td.k { color: #374151; }
+        table.totals td.v { font-weight: 700; color: #111827; }
+        table.totals tr.discount td { color: #b42318; }
+        table.totals tr.grand td { border-top: 2px solid {{ brand_color|default:'#2563eb' }}; font-size: 10.5pt; font-weight: 800; color: {{ brand_color|default:'#2563eb' }}; padding-top: 5px; }
+        .exempt { font-size: 7.6pt; }
+
+        .bottom { margin-top: 12px; }
+        .notes { padding-right: 12px; }
+        .notes-label { font-size: 6.9pt; font-weight: 700; text-transform: uppercase; color: {{ brand_color|default:'#2563eb' }}; margin-bottom: 2px; }
+        .notes-text { font-size: 7.8pt; color: #374151; }
+        .qr-cell { width: 72px; } .qr-cell img { width: 62px; height: 62px; }
+        .qr-cap { font-size: 5.6pt; color: #4b5563; text-transform: uppercase; }
+        .sign-cell { padding-left: 12px; width: 34%; }
+        .sign-box { height: 70px; border: 1px solid #c4c9d0; padding: 4px 8px; }
+        .sign-box + .sign-box { margin-top: 6px; }
+        .sign-label { font-size: 6.9pt; font-weight: 700; text-transform: uppercase; color: #1f2937; }
+        .sign-hint { font-size: 7pt; color: #4b5563; }
+
+        .doc-footer { font-family: 'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif; font-size: 6.8pt; color: #4b5563; line-height: 1.4; border-top: 1px solid #d1d5db; padding-top: 4px; }
+        .doc-footer strong { color: #111827; }
+
+
+        /* ===== Formats thermiques (58/80 mm) : mise en page empilée ===== */
+        {% if paper_size == 'thermal_80' or paper_size == 'thermal_58' %}
+        body { font-size: 7.4pt !important; line-height: 1.35 !important; }
+        .header-band { margin: 0 !important; padding: 4px 0 !important; }
+        .header-left, .header-right, .party, .meta-cell, .totals-side, .totals-box, .notes, .qr-cell, .sign-cell {
+            display: block !important; width: auto !important; padding: 0 !important; text-align: left !important; border: none !important; }
+        .brand, .company-logo, .brand-text { display: block !important; padding: 0 !important; }
+        .company-logo img { max-width: 120px !important; max-height: 50px !important; margin-bottom: 4px; }
+        .company-name { font-size: 10pt !important; } .company-meta { font-size: 7pt !important; }
+        .doc-type { font-size: 13pt !important; letter-spacing: 1px !important; margin-top: 6px; }
+        .party + .party, .meta-cell + .meta-cell, .totals-box, .qr-cell, .sign-cell { margin-top: 6px; }
+        table.items th:first-child, table.items td.item-ref { display: none; }
+        table.items thead th, table.items tbody td { padding: 3px 2px !important; font-size: 7pt !important; }
+        table.totals td { padding: 2px 2px !important; font-size: 7.6pt !important; }
+        .watermark { font-size: 28pt; }
+        .qr-cell { text-align: center !important; }
+        .sign-box { height: 60px !important; }
+        {% endif %}
     </style>
 </head>
 <body>
+{% with cur=invoice.currency|default:organization.currency %}
+    <!-- ===== Pied de page répété sur chaque page (élément courant) ===== -->
+    <div class="doc-footer">
+        <div class="df-line">{% if organization.name %}<span><strong>{{ organization.name }}</strong></span>{% endif %} {% if organization.address %}<span>{{ organization.address|striptags|truncatewords:10 }}</span>{% endif %} {% if organization.phone %}<span>{% if language == 'en' %}Tel{% else %}Tél.{% endif %} {{ organization.phone }}</span>{% endif %} {% if organization.email %}<span>{{ organization.email }}</span>{% endif %}</div>
+        <div class="df-line">{% if organization.tax_region == 'cameroon' or organization.tax_region == 'ohada' %}{% if organization.niu %}<span>NIU : {{ organization.niu }}</span>{% endif %} {% if organization.rc_number %}<span>RC : {{ organization.rc_number }}</span>{% elif organization.rccm_number %} <span>RCCM : {{ organization.rccm_number }}</span>{% endif %} {% elif organization.tax_region == 'eu' %}{% if organization.vat_number %}<span>{{ vat_labels.vat_id|default:"VAT" }} : {{ organization.vat_number }}</span>{% endif %} {% if organization.tax_number %}<span>{{ vat_labels.tax_number|default:"Tax No." }} : {{ organization.tax_number }}</span>{% endif %} {% elif organization.tax_region == 'canada' %}{% if organization.gst_number %}<span>GST/HST : {{ organization.gst_number }}</span>{% endif %} {% if organization.qst_number %}<span>QST : {{ organization.qst_number }}</span>{% endif %} {% if organization.neq %}<span>NEQ : {{ organization.neq }}</span>{% endif %} {% elif organization.tax_region == 'usa' %}{% if organization.tax_number %}<span>TIN : {{ organization.tax_number }}</span>{% endif %} {% else %}{% if organization.vat_number %}<span>{{ vat_labels.vat_id|default:"VAT" }} : {{ organization.vat_number }}</span>{% endif %} {% if organization.tax_number %}<span>{{ vat_labels.tax_number|default:"Tax No." }} : {{ organization.tax_number }}</span>{% endif %}{% endif %} {% if organization.bank_account %}<span>{% if language == 'en' %}Bank{% else %}Banque{% endif %} : {% if organization.bank_name %}{{ organization.bank_name }} {% endif %}{{ organization.bank_account }}</span>{% endif %} <span class="gen">{% if language == 'en' %}Document generated on{% else %}Document généré le{% endif %} {% if language == 'en' %}{% now "d/m/Y, H:i" %}{% else %}{% now "d/m/Y à H:i" %}{% endif %}</span></div>
+    </div>
+
+    {% if invoice.status == 'draft' %}<div class="watermark">{% if language == 'en' %}Draft{% else %}Brouillon{% endif %}</div>{% elif invoice.status == 'cancelled' %}<div class="watermark">{% if language == 'en' %}Cancelled{% else %}Annulée{% endif %}</div>{% endif %}
+
     <div class="accent-top"></div>
 
-    <!-- ===== Header ===== -->
+    <!-- ===== En-tête ===== -->
+    <div class="header-band">
     <div class="header">
         <div class="header-left">
             <div class="brand brand-{{ logo_base64|logo_layout }}">{% if logo_base64 %}<div class="company-logo"><img src="{{ logo_base64 }}" alt="Logo"></div>{% endif %}<div class="brand-text">
             {% if organization.name %}<div class="company-name">{{ organization.name }}</div>{% endif %}
             <div class="company-meta">
-                {% if organization.address %}{{ organization.address|striptags|truncatewords:14 }}<br>{% endif %}
+                {% if organization.address %}{{ organization.address|striptags|truncatewords:24 }}<br>{% endif %}
                 {% if organization.phone %}{% if language == 'en' %}Tel{% else %}Tél.{% endif %}: {{ organization.phone }}{% endif %}{% if organization.phone and organization.email %} • {% endif %}{% if organization.email %}{{ organization.email }}{% endif %}
+                {% if organization.website %}<br>{{ organization.website }}{% endif %}
                 {% if organization.tax_region == 'cameroon' or organization.tax_region == 'ohada' %}
                     {% if organization.niu %}<br><strong>NIU:</strong> {{ organization.niu }}{% endif %}
                     {% if organization.rc_number %} • <strong>RC:</strong> {{ organization.rc_number }}{% elif organization.rccm_number %} • <strong>RCCM:</strong> {{ organization.rccm_number }}{% endif %}
@@ -104,7 +222,7 @@
                     {% if organization.vat_number %}<br><strong>{{ vat_labels.vat_id|default:"VAT" }}:</strong> {{ organization.vat_number }}{% endif %}
                     {% if organization.tax_number %}<br><strong>{{ vat_labels.tax_number|default:"Tax No." }}:</strong> {{ organization.tax_number }}{% endif %}
                 {% elif organization.tax_region == 'canada' %}
-                    {% if organization.gst_number %}<br><strong>GST/HST:</strong> {{ organization.gst_number }}{% endif %}{% if organization.qst_number %} • <strong>QST:</strong> {{ organization.qst_number }}{% endif %}
+                    {% if organization.gst_number %}<br><strong>GST/HST:</strong> {{ organization.gst_number }}{% endif %}{% if organization.qst_number %} • <strong>QST:</strong> {{ organization.qst_number }}{% endif %}{% if organization.neq %} • <strong>NEQ:</strong> {{ organization.neq }}{% endif %}
                 {% elif organization.tax_region == 'usa' %}
                     {% if organization.tax_number %}<br><strong>TIN:</strong> {{ organization.tax_number }}{% endif %}
                 {% else %}
@@ -123,21 +241,25 @@
             {% elif invoice.status == 'overdue' %}<span class="status-pill st-overdue">{% if language == 'en' %}Overdue{% else %}En retard{% endif %}</span>
             {% elif invoice.status == 'quote' %}<span class="status-pill st-quote">{{ quote_word|default:"Devis" }}</span>
             {% elif invoice.status == 'pending' %}<span class="status-pill st-pending">{% if language == 'en' %}Pending{% else %}En attente{% endif %}</span>
+            {% elif invoice.status == 'cancelled' %}<span class="status-pill st-cancelled">{% if language == 'en' %}Cancelled{% else %}Annulée{% endif %}</span>
             {% endif %}
         </div>
+    </div>
     </div>
 
     <hr class="header-rule">
 
-    <!-- ===== Parties ===== -->
+    <!-- ===== Destinataire / Objet ===== -->
     <div class="parties">
         <div class="party">
             <div class="party-label">{% if invoice.status == "quote" %}{{ quote_for|default:"Devis pour" }}{% else %}{% if language == 'en' %}Billed to{% else %}Facturé à{% endif %}{% endif %}</div>
             {% if client %}
             <div class="party-name">{{ client.name }}</div>
             <div class="party-meta">
-                {% if client.address %}{{ client.address }}<br>{% endif %}
-                {% if client.email %}{{ client.email }}{% endif %}
+                {% if client.contact_person %}{% if language == 'en' %}Attn:{% else %}À l'attention de{% endif %} {{ client.contact_person }}<br>{% endif %}
+                {% if invoice.billing_address %}{{ invoice.billing_address|linebreaksbr }}<br>{% elif client.address %}{{ client.address|linebreaksbr }}<br>{% endif %}
+                {% if client.phone %}{% if language == 'en' %}Tel{% else %}Tél.{% endif %}: {{ client.phone }}{% endif %}{% if client.phone and client.email %} • {% endif %}{% if client.email %}{{ client.email }}{% endif %}
+                {% if client.tax_id %}<br><span class="lbl">{% if organization.tax_region == 'cameroon' or organization.tax_region == 'ohada' %}NIU{% elif organization.tax_region == 'eu' %}{{ vat_labels.vat_id|default:"VAT" }}{% else %}{{ vat_labels.tax_number|default:"Tax No." }}{% endif %}:</span> {{ client.tax_id }}{% endif %}
             </div>
             {% else %}
             <div class="party-meta">—</div>
@@ -146,7 +268,7 @@
         <div class="party">
             {% if invoice.title %}
             <div class="party-label">{% if language == 'en' %}Subject{% else %}Objet{% endif %}</div>
-            <div class="party-meta" style="margin-top:0;">{{ invoice.title }}</div>
+            <div class="party-subject">{{ invoice.title }}</div>
             {% endif %}
             {% if description_html %}
             <div class="party-meta rich">{{ description_html|safe }}</div>
@@ -162,22 +284,23 @@
         </div>
         <div class="meta-cell">
             <div class="meta-k">{% if invoice.status == "quote" %}{% if language == 'en' %}Valid until{% else %}Valable jusqu'au{% endif %}{% else %}{% if language == 'en' %}Due Date{% else %}Date d'échéance{% endif %}{% endif %}</div>
-            <div class="meta-v">{% if due_date %}{{ due_date|date:"d/m/Y" }}{% else %}—{% endif %}</div>
+            <div class="meta-v">{% if due_date %}{{ due_date|date:"d/m/Y" }}{% elif invoice.status == "quote" and invoice.valid_until %}{{ invoice.valid_until|date:"d/m/Y" }}{% else %}—{% endif %}</div>
         </div>
         <div class="meta-cell">
             <div class="meta-k">{% if language == 'en' %}Terms{% else %}Conditions{% endif %}</div>
-            <div class="meta-v">{% if language == 'en' %}Payment upon receipt{% else %}Paiement à réception{% endif %}</div>
+            <div class="meta-v">{% if invoice.payment_terms %}{{ invoice.payment_terms }}{% elif language == 'en' %}Payment upon receipt{% else %}Paiement à réception{% endif %}</div>
         </div>
     </div>
 
-    <!-- ===== Items ===== -->
+    <!-- ===== Lignes ===== -->
     <table class="items">
         <thead>
             <tr>
-                <th style="width:14%;">{% if language == 'en' %}Reference{% else %}Référence{% endif %}</th>
-                <th style="width:42%;">{% if language == 'en' %}Description{% else %}Description{% endif %}</th>
-                <th style="width:10%;" class="t-center">{% if language == 'en' %}Qty{% else %}Qté{% endif %}</th>
+                <th style="width:{% if vat_breakdown %}15{% else %}14{% endif %}%;">{% if language == 'en' %}Reference{% else %}Référence{% endif %}</th>
+                <th style="width:{% if vat_breakdown %}33{% else %}42{% endif %}%;">{% if language == 'en' %}Description{% else %}Description{% endif %}</th>
+                <th style="width:{% if vat_breakdown %}9{% else %}10{% endif %}%;" class="t-center">{% if language == 'en' %}Qty{% else %}Qté{% endif %}</th>
                 <th style="width:16%;" class="t-right">{% if language == 'en' %}Unit Price{% else %}Prix unitaire{% endif %}</th>
+                {% if vat_breakdown %}<th style="width:9%;" class="t-right">{{ vat_labels.vat|default:"VAT" }}</th>{% endif %}
                 <th style="width:18%;" class="t-right">{% if language == 'en' %}Total{% else %}Total{% endif %}</th>
             </tr>
         </thead>
@@ -185,73 +308,86 @@
             {% for item in items %}
             <tr>
                 <td class="item-ref">{{ item.product_reference|default:"-" }}</td>
-                <td class="item-desc">{{ item.description|default:"-" }}{% if item.detailed_description %}<div class="item-details">{{ item.detailed_description|linebreaksbr }}</div>{% endif %}</td>
-                <td class="t-center">{{ item.quantity|default:0 }}</td>
-                <td class="t-right">{{ item.unit_price|default:0|floatformat:"-2g" }} {{ organization.currency|default:"CAD" }}</td>
-                <td class="t-right">{{ item.quantity|default:0|mul:item.unit_price|default:0|floatformat:"-2g" }} {{ organization.currency|default:"CAD" }}</td>
+                <td class="item-desc">{{ item.description|default:"-" }}{% if item.detailed_description %}<div class="item-details">{{ item.detailed_description|linebreaksbr }}</div>{% endif %}{% if item.discount_percent %}<div class="line-disc">{% if language == 'en' %}Line discount{% else %}Remise ligne{% endif %} {{ item.discount_percent|floatformat:"-2" }} %</div>{% endif %}</td>
+                <td class="t-center num">{{ item.quantity|default:0 }}{% if item.unit_of_measure and item.unit_of_measure != 'unité' %}<span class="unit">{{ item.unit_of_measure }}</span>{% endif %}</td>
+                <td class="t-right">{{ item.unit_price|default:0|money:cur }}</td>
+                {% if vat_breakdown %}<td class="t-right">{{ item.tax_rate|default:0|floatformat:"-2" }} %</td>{% endif %}
+                <td class="t-right line-total">{% if item.total_price is not None and item.total_price != '' %}{{ item.total_price|money:cur }}{% else %}{{ item.quantity|default:0|mul:item.unit_price|default:0|money:cur }}{% endif %}</td>
             </tr>
             {% empty %}
-            <tr><td colspan="5" style="text-align:center; padding:18px; color:#9ca3af;">{% if language == 'en' %}No items{% else %}Aucun article{% endif %}</td></tr>
+            <tr><td colspan="{% if vat_breakdown %}6{% else %}5{% endif %}" class="empty-row">{% if language == 'en' %}No items{% else %}Aucun article{% endif %}</td></tr>
             {% endfor %}
         </tbody>
     </table>
 
-    <!-- ===== Totals ===== -->
+    <!-- ===== Totaux + montant en lettres ===== -->
     <div class="totals-wrap">
-        <div class="totals-spacer"></div>
+        <div class="totals-side">
+            <div class="words">
+                <div class="words-k">{% if language == 'en' %}{% if invoice.status == 'quote' %}{% if quote_label == 'proforma' %}This pro forma invoice{% else %}This quote{% endif %}{% else %}This invoice{% endif %} is set at the sum of:{% else %}{% if invoice.status == 'quote' %}{% if quote_label == 'proforma' %}Arrêtée la présente facture proforma{% else %}Arrêté le présent devis{% endif %}{% else %}Arrêtée la présente facture{% endif %} à la somme de :{% endif %}</div>
+                <div class="words-v">{{ total_amount|amount_in_words:cur }}</div>
+            </div>
+            {% if organization.bank_account %}
+            <div class="pay">
+                <div class="notes-label">{% if language == 'en' %}Payment details{% else %}Coordonnées de paiement{% endif %}</div>
+                <div class="notes-text">
+                    {% if organization.bank_name %}<strong>{% if language == 'en' %}Bank{% else %}Banque{% endif %}:</strong> {{ organization.bank_name }}<br>{% endif %}
+                    <strong>{% if language == 'en' %}Account{% else %}Compte{% endif %}:</strong> {{ organization.bank_account }}
+                    {% if organization.bank_swift %}<br><strong>SWIFT/BIC:</strong> {{ organization.bank_swift }}{% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
         <div class="totals-box">
             <table class="totals">
                 <tr>
                     <td class="k">{% if language == 'en' %}Subtotal{% else %}Sous-total{% endif %}</td>
-                    <td class="v">{{ subtotal|floatformat:"-2g" }} {{ organization.currency|default:"CAD" }}</td>
+                    <td class="v">{{ subtotal|money:cur }}</td>
                 </tr>
                 {% if discount_amount > 0 %}
                 <tr class="discount">
-                    <td class="k">{% if language == 'en' %}Discount{% else %}Remise{% endif %}{% if discount_type == "percent" %} ({{ discount_value|floatformat:"-2g" }}%){% endif %}</td>
-                    <td class="v">−{{ discount_amount|floatformat:"-2g" }} {{ organization.currency|default:"CAD" }}</td>
+                    <td class="k">{% if language == 'en' %}Discount{% else %}Remise{% endif %}{% if discount_type == "percent" %} ({{ discount_value|floatformat:"-2" }}%){% endif %}</td>
+                    <td class="v">−{{ discount_amount|money:cur }}</td>
                 </tr>
                 {% endif %}
                 {% if vat_breakdown %}{# Ventilation de la TVA par taux (obligatoire en Allemagne) #}
                 {% for g in vat_breakdown %}
-                <tr>
+                <tr class="vb">
                     <td class="k">{{ vat_labels.net }} {{ g.rate_label }} %</td>
-                    <td class="v">{{ g.base|floatformat:"-2g" }} {{ organization.currency|default:"CAD" }}</td>
+                    <td class="v">{{ g.base|money:cur }}</td>
                 </tr>
                 <tr>
                     <td class="k">{{ vat_labels.vat }} {{ g.rate_label }} %</td>
-                    <td class="v">{{ g.vat|floatformat:"-2g" }} {{ organization.currency|default:"CAD" }}</td>
+                    <td class="v">{{ g.vat|money:cur }}</td>
                 </tr>
                 {% endfor %}
                 {% elif tax_amount > 0 %}
                 <tr>
                     <td class="k">{% if language == 'en' %}Taxes{% else %}Taxes{% endif %}</td>
-                    <td class="v">{{ tax_amount|floatformat:"-2g" }} {{ organization.currency|default:"CAD" }}</td>
+                    <td class="v">{{ tax_amount|money:cur }}</td>
                 </tr>
                 {% endif %}
                 <tr class="grand">
                     <td class="k">{% if language == 'en' %}Total Due{% else %}Total à payer{% endif %}</td>
-                    <td class="v">{{ total_amount|floatformat:"-2g" }} {{ organization.currency|default:"CAD" }}</td>
+                    <td class="v">{{ total_amount|money:cur }}</td>
                 </tr>
                 {% if vat_exempt_mention %}
-                <tr><td colspan="2" style="text-align: right; font-style: italic; font-weight: normal; font-size: 9pt; padding-top: 6px;">{{ vat_exempt_mention }}</td></tr>
+                <tr><td colspan="2" class="exempt">{{ vat_exempt_mention }}</td></tr>
                 {% endif %}
             </table>
         </div>
     </div>
 
-    <!-- ===== Notes + QR ===== -->
+    <!-- ===== Notes, QR, cachet et signature ===== -->
     <div class="bottom">
         <div class="notes">
-            {% if organization.bank_account %}
-            <div class="notes-label">{% if language == 'en' %}Payment details{% else %}Coordonnées de paiement{% endif %}</div>
-            <div class="notes-text">
-                {% if organization.bank_name %}<strong>{% if language == 'en' %}Bank{% else %}Banque{% endif %}:</strong> {{ organization.bank_name }}<br>{% endif %}
-                {% if language == 'en' %}Account{% else %}Compte{% endif %}: {{ organization.bank_account }}
-            </div>
-            {% endif %}
             {% if invoice.status == "quote" %}
-            <div class="notes-label" style="margin-top:10px;">{% if language == 'en' %}Note{% else %}Note{% endif %}</div>
+            <div class="notes-label">{% if language == 'en' %}Note{% else %}Note{% endif %}</div>
             <div class="notes-text">{{ quote_validity|default:"Ce devis est valable jusqu'à la date indiquée ci-dessus." }}</div>
+            {% if invoice.quote_terms %}
+            <div class="notes-label" style="margin-top:8px;">{% if language == 'en' %}Terms of the quote{% else %}Conditions particulières{% endif %}</div>
+            <div class="notes-text">{{ invoice.quote_terms|linebreaksbr }}</div>
+            {% endif %}
             {% endif %}
         </div>
         {% if qr_code_base64 %}
@@ -260,13 +396,26 @@
             <div class="qr-cap">{% if language == 'en' %}Verification code{% else %}Code de vérification{% endif %}</div>
         </div>
         {% endif %}
+        <div class="sign-cell">
+            {% if invoice.status == "quote" %}
+            <div class="sign-box">
+                <div class="sign-label">{% if language == 'en' %}Approved by the client{% else %}Bon pour accord{% endif %}</div>
+                <div class="sign-hint">{% if language == 'en' %}Date, stamp & signature{% else %}Date, cachet et signature du client{% endif %}</div>
+            </div>
+            {% endif %}
+            <div class="sign-box">
+                <div class="sign-label">{% if language == 'en' %}Stamp & signature{% else %}Cachet et signature{% endif %}</div>
+                {% if organization.name %}<div class="sign-hint">{{ organization.name }}</div>{% endif %}
+            </div>
+        </div>
     </div>
 
-    <!-- ===== Footer ===== -->
-    <div class="footer">
+    {% if paper_size == 'thermal_80' or paper_size == 'thermal_58' %}
+    <div class="end-footer">
         {% if organization.name %}<strong>{{ organization.name }}</strong>{% endif %}
-        {% if organization.address %} — {{ organization.address|striptags|truncatewords:15 }}{% endif %}
-        <br>{% if language == 'en' %}Document generated on{% else %}Document généré le{% endif %} {% now "d/m/Y à H:i" %}
+        <br>{% if language == 'en' %}Document generated on{% else %}Document généré le{% endif %} {% if language == 'en' %}{% now "d/m/Y, H:i" %}{% else %}{% now "d/m/Y à H:i" %}{% endif %}
     </div>
+    {% endif %}
+{% endwith %}
 </body>
 </html>
